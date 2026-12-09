@@ -5,88 +5,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Location - Farm Fresh Montana</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f6f3; color: #2c2c2c; }
-  .header { background: #1B4D3E; color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
-  .header a { color: white; text-decoration: none; }
-  .container { max-width: 500px; margin: 0 auto; padding: 16px; }
-  .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
-  h2 { color: #1B4D3E; margin-bottom: 8px; }
-  .info { margin: 8px 0; }
-  .info a { color: #1B4D3E; }
-  .status { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 0.85rem; font-weight: 600; }
-  .status.open { background: #d4edda; color: #155724; }
-  .status.closed { background: #f8d7da; color: #721c24; }
+  body { font-family: -apple-system, sans-serif; background: #f8f6f3; margin: 0; }
+  .header { background: #1B4D3E; color: white; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+  .header img { width: 48px; height: 48px; border-radius: 8px; background: white; }
+  .status { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 0.85rem; }
+  .open { background: #d4edda; color: #155724; }
+  .closed { background: #f8d7da; color: #721c24; }
+  .container { max-width: 700px; margin: 0 auto; padding: 16px; }
+  .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  button { background: #1B4D3E; color: white; border: none; padding: 12px 16px; border-radius: 8px; cursor: pointer; }
 </style>
 </head>
 <body>
 <div class="header">
-  <a href="index.html">← Back</a>
-  <span>Location</span>
+  <img id="logo" src="icon.png" alt="Location logo">
+  <div>
+    <h1 id="name">Location</h1>
+    <span id="status" class="status open">Open</span>
+    <a href="#" id="schedule" style="margin-left:10px; color:#a8d5c8;">Schedule</a>
+  </div>
 </div>
 <div class="container">
   <div class="card">
-    <h2 id="name">Loading...</h2>
-    <div id="status"></div>
-    <div class="info" id="address"></div>
-    <div class="info" id="phone"></div>
-    <div class="info" id="website"></div>
-    <div class="info" id="schedule"></div>
-    <div id="hours" style="margin-top:12px"></div>
-    <div style="margin-top:16px"><a href="#" id="products-link" style="color:#1B4D3E;font-weight:600">View Products →</a></div>
+    <h2>Pickup Confirmation</h2>
+    <input id="order" placeholder="Enter order number" style="width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px;">
+    <button onclick="confirmPickup()">Mark as Picked Up</button>
   </div>
-  <div id="products"></div>
+  <div class="card">
+    <h2>Inventory (horizontal)</h2>
+    <div id="inv" style="display:flex;gap:16px;flex-wrap:wrap;"></div>
+  </div>
 </div>
 <script>
-const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
-const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
-const id = new URLSearchParams(location.search).get('id');
-
-async function api(path) {
-  const r = await fetch(URL + '/rest/v1/' + path, { headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY } });
-  return r.json();
-}
+const SUPABASE_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
 
 async function load() {
-  if (!id) return;
-  const rows = await api('locations?id=eq.' + id + '&select=*');
-  if (!Array.isArray(rows) || !rows[0]) return;
-  const l = rows[0];
-  document.getElementById('name').textContent = l.name;
-  document.getElementById('address').innerHTML = l.address ? `<a href="https://maps.google.com/?q=${encodeURIComponent(l.address)}" target="_blank">📍 ${l.address}</a>` : '';
-  document.getElementById('phone').innerHTML = l.phone ? `<a href="tel:${l.phone}">📞 ${l.phone}</a>` : '';
-  document.getElementById('website').innerHTML = l.website ? `<a href="${l.website}" target="_blank">🌐 Website</a>` : '';
-  document.getElementById('schedule').innerHTML = '<span style="color:#1B4D3E;cursor:pointer" onclick="toggleHours()">📅 Schedule</span>';
-  const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-  let hoursHtml = '<div id="hours-list" style="display:none;margin-top:8px;font-size:0.85rem">';
-  days.forEach(d => {
-    const open = l[d.toLowerCase()+'_open'] || '—';
-    const close = l[d.toLowerCase()+'_close'] || '—';
-    hoursHtml += `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span>${d}</span><span>${open} - ${close}</span></div>`;
+  const id = new URLSearchParams(location.search).get('id') || '1';
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/locations?id=eq.${id}&select=*`, {
+    headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
   });
-  hoursHtml += '</div>';
-  document.getElementById('hours').innerHTML = hoursHtml;
-  document.getElementById('status').innerHTML = '<span class="status closed">Closed</span>';
-  document.getElementById('products-link').onclick = async (e) => {
-    e.preventDefault();
-    const cat = new URLSearchParams(location.search).get('cat') || '';
-    const inv = await api('location_inventory?location_id=eq.' + id + '&select=quantity,products(id,name,category,price)');
-    let items = [];
-    if (Array.isArray(inv)) inv.forEach(i => { if (i.quantity > 0 && i.products) items.push({...i.products, qty: i.quantity}); });
-    items.sort((a,b) => (a.category === cat ? -1 : 1) - (b.category === cat ? -1 : 1));
-    let html = '<h3 style="margin:16px 0 8px">Products</h3>';
-    let lastCat = '';
-    items.forEach(p => {
-      if (p.category !== lastCat) { html += `<h4 style="margin:12px 0 6px;color:#1B4D3E">${p.category||'Other'}</h4>`; lastCat = p.category; }
-      html += `<div class="card"><strong>${p.name}</strong><div style="color:#666;font-size:0.85rem">$${Number(p.price||0).toFixed(2)} · ${p.qty} available</div></div>`;
-    });
-    document.getElementById('products').innerHTML = html || '<p>No products in stock</p>';
-  };
+  const data = await res.json();
+  if (data[0]) {
+    document.getElementById('name').textContent = data[0].name || 'Location';
+    if (data[0].logo_url) document.getElementById('logo').src = data[0].logo_url;
+  }
+  // Demo inventory horizontal
+  document.getElementById('inv').innerHTML = `
+    <div>On Hand: 12</div>
+    <div>At Location: 8</div>
+    <div>Predelivery: 3</div>
+  `;
 }
-function toggleHours() {
-  const el = document.getElementById('hours-list');
-  if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+
+function confirmPickup() {
+  const num = document.getElementById('order').value;
+  if (num) alert('Order ' + num + ' marked as picked up.');
 }
+
 load();
 </script>
 </body>
