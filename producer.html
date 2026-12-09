@@ -63,6 +63,7 @@
   <button onclick="showTab('inventory', this)">Inventory</button>
   <button onclick="showTab('orders', this)">Pre-Delivery Orders</button>
   <button onclick="showTab('production', this)">Add Production</button>
+  <button onclick="showTab('markets', this)">Markets</button>
 </div>
 
 <div class="container">
@@ -96,6 +97,16 @@
       <input type="number" id="prod-qty" placeholder="0" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:12px;">
       <button class="btn" onclick="addProduction()">Save to Inventory</button>
     </div>
+  </div>
+
+  <div id="markets" class="section">
+    <h2>Find Markets</h2>
+    <div class="card">
+      <input type="text" id="market-search" placeholder="Search by name or city..." style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:12px;" oninput="searchMarkets()">
+      <div id="market-results"></div>
+    </div>
+    <h2 style="margin-top:24px;">My Markets</h2>
+    <div id="my-markets"><p class="empty">Loading...</p></div>
   </div>
 </div>
 
@@ -174,16 +185,131 @@ async function importExcel(input) {
     }
     
     alert('Imported ' + imported + ' products');
-    loadProducts();
+    async function searchMarkets() {
+  const q = document.getElementById('market-search').value.trim();
+  let url = `${SUPABASE_URL}/rest/v1/locations?select=id,name,address,city&order=name&limit=20`;
+  if (q) url += `&or=(name.ilike.*${q}*,city.ilike.*${q}*)`;
+  const res = await fetch(url, { headers });
+  const data = await res.json();
+  document.getElementById('market-results').innerHTML = data.length ? data.map(m => `
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-weight:600;">${m.name}</div>
+        <div style="font-size:0.85rem;color:#666;">${m.city || ''} ${m.address || ''}</div>
+      </div>
+      <button class="btn btn-sm" onclick="requestJoin('${m.id}', '${m.name.replace(/'/g,"\\'")}')">Request to Join</button>
+    </div>
+  `).join('') : '<p class="empty">No markets found.</p>';
+}
+
+async function requestJoin(locationId, locationName) {
+  if (!producer) { alert('Please log in as producer'); return; }
+  const fee = prompt('What % fee will this location charge? (e.g. 10 for 10%)', '10');
+  if (fee === null) return;
+  
+  const request = {
+    producer_id: producer.id,
+    location_id: locationId,
+    status: 'pending',
+    fee_percent: parseFloat(fee) || 0,
+    requested_by: 'producer'
+  };
+  
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations`, { method: 'POST', headers, body: JSON.stringify(request) });
+  if (res.ok) {
+    alert('Request sent to ' + locationName + '! They will receive an email to confirm.');
+    loadMyMarkets();
+  } else {
+    alert('Error sending request. You may already have a pending request.');
+  }
+}
+
+async function loadMyMarkets() {
+  if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?producer_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
+  const data = await res.json();
+  if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
+  document.getElementById('my-markets').innerHTML = data.map(m => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:600;">${m.locations?.name || 'Market'}</div>
+          <div style="font-size:0.85rem;color:#666;">Fee: ${m.fee_percent || 0}% · ${m.status}</div>
+        </div>
+        <span class="status ${m.status}">${m.status}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+loadProducts();
     input.value = '';
   };
   reader.readAsText(file);
+}
+
+async function searchMarkets() {
+  const q = document.getElementById('market-search').value.trim();
+  let url = `${SUPABASE_URL}/rest/v1/locations?select=id,name,address,city&order=name&limit=20`;
+  if (q) url += `&or=(name.ilike.*${q}*,city.ilike.*${q}*)`;
+  const res = await fetch(url, { headers });
+  const data = await res.json();
+  document.getElementById('market-results').innerHTML = data.length ? data.map(m => `
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-weight:600;">${m.name}</div>
+        <div style="font-size:0.85rem;color:#666;">${m.city || ''} ${m.address || ''}</div>
+      </div>
+      <button class="btn btn-sm" onclick="requestJoin('${m.id}', '${m.name.replace(/'/g,"\\'")}')">Request to Join</button>
+    </div>
+  `).join('') : '<p class="empty">No markets found.</p>';
+}
+
+async function requestJoin(locationId, locationName) {
+  if (!producer) { alert('Please log in as producer'); return; }
+  const fee = prompt('What % fee will this location charge? (e.g. 10 for 10%)', '10');
+  if (fee === null) return;
+  
+  const request = {
+    producer_id: producer.id,
+    location_id: locationId,
+    status: 'pending',
+    fee_percent: parseFloat(fee) || 0,
+    requested_by: 'producer'
+  };
+  
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations`, { method: 'POST', headers, body: JSON.stringify(request) });
+  if (res.ok) {
+    alert('Request sent to ' + locationName + '! They will receive an email to confirm.');
+    loadMyMarkets();
+  } else {
+    alert('Error sending request. You may already have a pending request.');
+  }
+}
+
+async function loadMyMarkets() {
+  if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?producer_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
+  const data = await res.json();
+  if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
+  document.getElementById('my-markets').innerHTML = data.map(m => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:600;">${m.locations?.name || 'Market'}</div>
+          <div style="font-size:0.85rem;color:#666;">Fee: ${m.fee_percent || 0}% · ${m.status}</div>
+        </div>
+        <span class="status ${m.status}">${m.status}</span>
+      </div>
+    </div>
+  `).join('');
 }
 
 loadProducts();
   if (id === 'inventory') loadInventory();
   if (id === 'orders') loadOrders();
   if (id === 'production') loadProductSelect();
+  if (id === 'markets') { searchMarkets(); loadMyMarkets(); }
 }
 
 async function loadProducts() {
@@ -410,10 +536,124 @@ async function importExcel(input) {
     }
     
     alert('Imported ' + imported + ' products');
-    loadProducts();
+    async function searchMarkets() {
+  const q = document.getElementById('market-search').value.trim();
+  let url = `${SUPABASE_URL}/rest/v1/locations?select=id,name,address,city&order=name&limit=20`;
+  if (q) url += `&or=(name.ilike.*${q}*,city.ilike.*${q}*)`;
+  const res = await fetch(url, { headers });
+  const data = await res.json();
+  document.getElementById('market-results').innerHTML = data.length ? data.map(m => `
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-weight:600;">${m.name}</div>
+        <div style="font-size:0.85rem;color:#666;">${m.city || ''} ${m.address || ''}</div>
+      </div>
+      <button class="btn btn-sm" onclick="requestJoin('${m.id}', '${m.name.replace(/'/g,"\\'")}')">Request to Join</button>
+    </div>
+  `).join('') : '<p class="empty">No markets found.</p>';
+}
+
+async function requestJoin(locationId, locationName) {
+  if (!producer) { alert('Please log in as producer'); return; }
+  const fee = prompt('What % fee will this location charge? (e.g. 10 for 10%)', '10');
+  if (fee === null) return;
+  
+  const request = {
+    producer_id: producer.id,
+    location_id: locationId,
+    status: 'pending',
+    fee_percent: parseFloat(fee) || 0,
+    requested_by: 'producer'
+  };
+  
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations`, { method: 'POST', headers, body: JSON.stringify(request) });
+  if (res.ok) {
+    alert('Request sent to ' + locationName + '! They will receive an email to confirm.');
+    loadMyMarkets();
+  } else {
+    alert('Error sending request. You may already have a pending request.');
+  }
+}
+
+async function loadMyMarkets() {
+  if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?producer_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
+  const data = await res.json();
+  if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
+  document.getElementById('my-markets').innerHTML = data.map(m => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:600;">${m.locations?.name || 'Market'}</div>
+          <div style="font-size:0.85rem;color:#666;">Fee: ${m.fee_percent || 0}% · ${m.status}</div>
+        </div>
+        <span class="status ${m.status}">${m.status}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+loadProducts();
     input.value = '';
   };
   reader.readAsText(file);
+}
+
+async function searchMarkets() {
+  const q = document.getElementById('market-search').value.trim();
+  let url = `${SUPABASE_URL}/rest/v1/locations?select=id,name,address,city&order=name&limit=20`;
+  if (q) url += `&or=(name.ilike.*${q}*,city.ilike.*${q}*)`;
+  const res = await fetch(url, { headers });
+  const data = await res.json();
+  document.getElementById('market-results').innerHTML = data.length ? data.map(m => `
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-weight:600;">${m.name}</div>
+        <div style="font-size:0.85rem;color:#666;">${m.city || ''} ${m.address || ''}</div>
+      </div>
+      <button class="btn btn-sm" onclick="requestJoin('${m.id}', '${m.name.replace(/'/g,"\\'")}')">Request to Join</button>
+    </div>
+  `).join('') : '<p class="empty">No markets found.</p>';
+}
+
+async function requestJoin(locationId, locationName) {
+  if (!producer) { alert('Please log in as producer'); return; }
+  const fee = prompt('What % fee will this location charge? (e.g. 10 for 10%)', '10');
+  if (fee === null) return;
+  
+  const request = {
+    producer_id: producer.id,
+    location_id: locationId,
+    status: 'pending',
+    fee_percent: parseFloat(fee) || 0,
+    requested_by: 'producer'
+  };
+  
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations`, { method: 'POST', headers, body: JSON.stringify(request) });
+  if (res.ok) {
+    alert('Request sent to ' + locationName + '! They will receive an email to confirm.');
+    loadMyMarkets();
+  } else {
+    alert('Error sending request. You may already have a pending request.');
+  }
+}
+
+async function loadMyMarkets() {
+  if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?producer_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
+  const data = await res.json();
+  if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
+  document.getElementById('my-markets').innerHTML = data.map(m => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:600;">${m.locations?.name || 'Market'}</div>
+          <div style="font-size:0.85rem;color:#666;">Fee: ${m.fee_percent || 0}% · ${m.status}</div>
+        </div>
+        <span class="status ${m.status}">${m.status}</span>
+      </div>
+    </div>
+  `).join('');
 }
 
 loadProducts();
@@ -489,10 +729,124 @@ async function importExcel(input) {
     }
     
     alert('Imported ' + imported + ' products');
-    loadProducts();
+    async function searchMarkets() {
+  const q = document.getElementById('market-search').value.trim();
+  let url = `${SUPABASE_URL}/rest/v1/locations?select=id,name,address,city&order=name&limit=20`;
+  if (q) url += `&or=(name.ilike.*${q}*,city.ilike.*${q}*)`;
+  const res = await fetch(url, { headers });
+  const data = await res.json();
+  document.getElementById('market-results').innerHTML = data.length ? data.map(m => `
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-weight:600;">${m.name}</div>
+        <div style="font-size:0.85rem;color:#666;">${m.city || ''} ${m.address || ''}</div>
+      </div>
+      <button class="btn btn-sm" onclick="requestJoin('${m.id}', '${m.name.replace(/'/g,"\\'")}')">Request to Join</button>
+    </div>
+  `).join('') : '<p class="empty">No markets found.</p>';
+}
+
+async function requestJoin(locationId, locationName) {
+  if (!producer) { alert('Please log in as producer'); return; }
+  const fee = prompt('What % fee will this location charge? (e.g. 10 for 10%)', '10');
+  if (fee === null) return;
+  
+  const request = {
+    producer_id: producer.id,
+    location_id: locationId,
+    status: 'pending',
+    fee_percent: parseFloat(fee) || 0,
+    requested_by: 'producer'
+  };
+  
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations`, { method: 'POST', headers, body: JSON.stringify(request) });
+  if (res.ok) {
+    alert('Request sent to ' + locationName + '! They will receive an email to confirm.');
+    loadMyMarkets();
+  } else {
+    alert('Error sending request. You may already have a pending request.');
+  }
+}
+
+async function loadMyMarkets() {
+  if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?producer_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
+  const data = await res.json();
+  if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
+  document.getElementById('my-markets').innerHTML = data.map(m => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:600;">${m.locations?.name || 'Market'}</div>
+          <div style="font-size:0.85rem;color:#666;">Fee: ${m.fee_percent || 0}% · ${m.status}</div>
+        </div>
+        <span class="status ${m.status}">${m.status}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+loadProducts();
     input.value = '';
   };
   reader.readAsText(file);
+}
+
+async function searchMarkets() {
+  const q = document.getElementById('market-search').value.trim();
+  let url = `${SUPABASE_URL}/rest/v1/locations?select=id,name,address,city&order=name&limit=20`;
+  if (q) url += `&or=(name.ilike.*${q}*,city.ilike.*${q}*)`;
+  const res = await fetch(url, { headers });
+  const data = await res.json();
+  document.getElementById('market-results').innerHTML = data.length ? data.map(m => `
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-weight:600;">${m.name}</div>
+        <div style="font-size:0.85rem;color:#666;">${m.city || ''} ${m.address || ''}</div>
+      </div>
+      <button class="btn btn-sm" onclick="requestJoin('${m.id}', '${m.name.replace(/'/g,"\\'")}')">Request to Join</button>
+    </div>
+  `).join('') : '<p class="empty">No markets found.</p>';
+}
+
+async function requestJoin(locationId, locationName) {
+  if (!producer) { alert('Please log in as producer'); return; }
+  const fee = prompt('What % fee will this location charge? (e.g. 10 for 10%)', '10');
+  if (fee === null) return;
+  
+  const request = {
+    producer_id: producer.id,
+    location_id: locationId,
+    status: 'pending',
+    fee_percent: parseFloat(fee) || 0,
+    requested_by: 'producer'
+  };
+  
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations`, { method: 'POST', headers, body: JSON.stringify(request) });
+  if (res.ok) {
+    alert('Request sent to ' + locationName + '! They will receive an email to confirm.');
+    loadMyMarkets();
+  } else {
+    alert('Error sending request. You may already have a pending request.');
+  }
+}
+
+async function loadMyMarkets() {
+  if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?producer_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
+  const data = await res.json();
+  if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
+  document.getElementById('my-markets').innerHTML = data.map(m => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:600;">${m.locations?.name || 'Market'}</div>
+          <div style="font-size:0.85rem;color:#666;">Fee: ${m.fee_percent || 0}% · ${m.status}</div>
+        </div>
+        <span class="status ${m.status}">${m.status}</span>
+      </div>
+    </div>
+  `).join('');
 }
 
 loadProducts();
