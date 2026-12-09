@@ -69,7 +69,12 @@
   <div id="products" class="section active">
     <h2>Existing Products</h2>
     <div id="product-list"><p class="empty">Loading...</p></div>
-    <button class="btn" onclick="printBarcodes()">🖨️ Print All Barcode Labels</button>
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <button class="btn" onclick="printBarcodes()">🖨️ Print Barcodes</button>
+      <button class="btn" style="background:#2d6a4f;" onclick="exportExcel()">📥 Export Excel</button>
+      <button class="btn" style="background:#2d6a4f;" onclick="document.getElementById('import-file').click()">📤 Import Excel</button>
+    </div>
+    <input type="file" id="import-file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importExcel(this)">
   </div>
 
   <div id="inventory" class="section">
@@ -107,7 +112,75 @@ function showTab(id, btn) {
   document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   btn.classList.add('active');
-  if (id === 'products') loadProducts();
+  if (id === 'products') async function exportExcel() {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=name,category,price,inventory,barcode,description&order=name`, { headers });
+  const data = await res.json();
+  if (!data.length) { alert('No products to export'); return; }
+  
+  // Create CSV
+  const cols = ['name', 'category', 'price', 'inventory', 'barcode', 'description'];
+  let csv = cols.join(',') + '\n';
+  data.forEach(row => {
+    csv += cols.map(c => '"' + (row[c] || '').toString().replace(/"/g, '""') + '"').join(',') + '\n';
+  });
+  
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'products_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function importExcel(input) {
+  const file = input.files[0];
+  if (!file) return;
+  
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    const text = e.target.result;
+    const lines = text.split('\n').filter(l => l.trim());
+    if (lines.length < 2) { alert('No data found'); return; }
+    
+    const headers_row = lines[0].split(',').map(h => h.replace(/"/g, '').trim().toLowerCase());
+    let imported = 0;
+    
+    for (let i = 1; i < lines.length; i++) {
+      const values = lines[i].match(/(".*?"|[^,]+)/g) || [];
+      const row = {};
+      headers_row.forEach((h, idx) => {
+        row[h] = (values[idx] || '').replace(/"/g, '').trim();
+      });
+      
+      if (!row.name) continue;
+      
+      const product = {
+        name: row.name,
+        category: row.category || null,
+        price: parseFloat(row.price) || 0,
+        inventory: parseInt(row.inventory) || 0,
+        barcode: row.barcode || null,
+        description: row.description || null
+      };
+      
+      // Auto-generate barcode if missing
+      if (!product.barcode) {
+        product.barcode = 'FF' + Date.now().toString().slice(-8) + Math.random().toString(36).slice(2,6).toUpperCase();
+      }
+      
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/products`, { method: 'POST', headers, body: JSON.stringify(product) });
+      if (res.ok) imported++;
+    }
+    
+    alert('Imported ' + imported + ' products');
+    loadProducts();
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+
+loadProducts();
   if (id === 'inventory') loadInventory();
   if (id === 'orders') loadOrders();
   if (id === 'production') loadProductSelect();
@@ -275,7 +348,75 @@ async function addProduction() {
   await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${id}`, { method: 'PATCH', headers, body: JSON.stringify({ inventory: newInv }) });
   alert('Added ' + qty + ' to inventory');
   document.getElementById('prod-qty').value = '';
-  loadProducts();
+  async function exportExcel() {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=name,category,price,inventory,barcode,description&order=name`, { headers });
+  const data = await res.json();
+  if (!data.length) { alert('No products to export'); return; }
+  
+  // Create CSV
+  const cols = ['name', 'category', 'price', 'inventory', 'barcode', 'description'];
+  let csv = cols.join(',') + '\n';
+  data.forEach(row => {
+    csv += cols.map(c => '"' + (row[c] || '').toString().replace(/"/g, '""') + '"').join(',') + '\n';
+  });
+  
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'products_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function importExcel(input) {
+  const file = input.files[0];
+  if (!file) return;
+  
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    const text = e.target.result;
+    const lines = text.split('\n').filter(l => l.trim());
+    if (lines.length < 2) { alert('No data found'); return; }
+    
+    const headers_row = lines[0].split(',').map(h => h.replace(/"/g, '').trim().toLowerCase());
+    let imported = 0;
+    
+    for (let i = 1; i < lines.length; i++) {
+      const values = lines[i].match(/(".*?"|[^,]+)/g) || [];
+      const row = {};
+      headers_row.forEach((h, idx) => {
+        row[h] = (values[idx] || '').replace(/"/g, '').trim();
+      });
+      
+      if (!row.name) continue;
+      
+      const product = {
+        name: row.name,
+        category: row.category || null,
+        price: parseFloat(row.price) || 0,
+        inventory: parseInt(row.inventory) || 0,
+        barcode: row.barcode || null,
+        description: row.description || null
+      };
+      
+      // Auto-generate barcode if missing
+      if (!product.barcode) {
+        product.barcode = 'FF' + Date.now().toString().slice(-8) + Math.random().toString(36).slice(2,6).toUpperCase();
+      }
+      
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/products`, { method: 'POST', headers, body: JSON.stringify(product) });
+      if (res.ok) imported++;
+    }
+    
+    alert('Imported ' + imported + ' products');
+    loadProducts();
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+
+loadProducts();
 }
 
 function editProduct(id) {
@@ -284,6 +425,74 @@ function editProduct(id) {
 
 function printBarcodes() {
   alert('Print barcodes feature');
+}
+
+async function exportExcel() {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=name,category,price,inventory,barcode,description&order=name`, { headers });
+  const data = await res.json();
+  if (!data.length) { alert('No products to export'); return; }
+  
+  // Create CSV
+  const cols = ['name', 'category', 'price', 'inventory', 'barcode', 'description'];
+  let csv = cols.join(',') + '\n';
+  data.forEach(row => {
+    csv += cols.map(c => '"' + (row[c] || '').toString().replace(/"/g, '""') + '"').join(',') + '\n';
+  });
+  
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'products_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function importExcel(input) {
+  const file = input.files[0];
+  if (!file) return;
+  
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    const text = e.target.result;
+    const lines = text.split('\n').filter(l => l.trim());
+    if (lines.length < 2) { alert('No data found'); return; }
+    
+    const headers_row = lines[0].split(',').map(h => h.replace(/"/g, '').trim().toLowerCase());
+    let imported = 0;
+    
+    for (let i = 1; i < lines.length; i++) {
+      const values = lines[i].match(/(".*?"|[^,]+)/g) || [];
+      const row = {};
+      headers_row.forEach((h, idx) => {
+        row[h] = (values[idx] || '').replace(/"/g, '').trim();
+      });
+      
+      if (!row.name) continue;
+      
+      const product = {
+        name: row.name,
+        category: row.category || null,
+        price: parseFloat(row.price) || 0,
+        inventory: parseInt(row.inventory) || 0,
+        barcode: row.barcode || null,
+        description: row.description || null
+      };
+      
+      // Auto-generate barcode if missing
+      if (!product.barcode) {
+        product.barcode = 'FF' + Date.now().toString().slice(-8) + Math.random().toString(36).slice(2,6).toUpperCase();
+      }
+      
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/products`, { method: 'POST', headers, body: JSON.stringify(product) });
+      if (res.ok) imported++;
+    }
+    
+    alert('Imported ' + imported + ' products');
+    loadProducts();
+    input.value = '';
+  };
+  reader.readAsText(file);
 }
 
 loadProducts();
