@@ -100,15 +100,24 @@
   <div id="producers" class="section">
     <div class="card">
       <h2>Producers</h2>
-      <table id="prod-table"><thead><tr><th>Name</th><th>Contact</th><th>Phone</th></tr></thead><tbody></tbody></table>
+      <table id="prod-table"><thead><tr><th>Name</th><th>Company</th><th>Phone</th></tr></thead><tbody></tbody></table>
     </div>
     <div class="card">
-      <h2>Add Producer</h2>
-      <label>Name</label><input id="prod-name" placeholder="Producer name">
-      <label>Contact</label><input id="prod-contact" placeholder="Contact person">
+      <h2>Edit Producer</h2>
+      <label>Select Producer</label>
+      <select id="prod-select" onchange="loadProducerEdit()"><option value="">-- Select --</option></select>
+      <label>Producer / Business Name</label><input id="prod-name" placeholder="Business name">
+      <label>Contact Person</label><input id="prod-contact" placeholder="Contact person">
       <label>Phone</label><input id="prod-phone" placeholder="Phone">
       <label>Email</label><input id="prod-email" placeholder="Email">
-      <button class="btn" onclick="addProducer()">Add Producer</button>
+      <label>Address</label><input id="prod-address" placeholder="Address">
+      <label>Fee %</label><input id="prod-fee" type="number" step="0.01" placeholder="5.00">
+      <label>PIN</label><input id="prod-pin" placeholder="PIN">
+      <label>Stripe Account ID</label><input id="prod-stripe" placeholder="acct_...">
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="btn" onclick="saveProducer()">Save</button>
+        <button class="btn" style="background:#2c5aa0;" onclick="clearProducerForm()">Add New</button>
+      </div>
     </div>
   </div>
 
@@ -179,10 +188,33 @@ async function loadLocations() {
   document.querySelector('#loc-table tbody').innerHTML = data.map(l => `<tr><td>${l.name}</td><td>${l.city || ''}</td><td>Active</td></tr>`).join('');
 }
 
+let producersData = [];
 async function loadProducers() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producers?select=id,name,contact,phone`, { headers });
-  const data = await res.json();
-  document.querySelector('#prod-table tbody').innerHTML = data.map(p => `<tr><td>${p.name}</td><td>${p.contact || ''}</td><td>${p.phone || ''}</td></tr>`).join('');
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producers?select=id,name,contact,phone,email,address,fee,pin,stripe_id`, { headers });
+  producersData = await res.json();
+  document.querySelector('#prod-table tbody').innerHTML = producersData.map(p => `<tr onclick="selectProducer('${p.id}')" style="cursor:pointer;"><td>${p.name}</td><td>${p.contact || ''}</td><td>${p.phone || ''}</td></tr>`).join('');
+  document.getElementById('prod-select').innerHTML = '<option value="">-- Select --</option>' + producersData.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+}
+function selectProducer(id) {
+  document.getElementById('prod-select').value = id;
+  loadProducerEdit();
+}
+function loadProducerEdit() {
+  const id = document.getElementById('prod-select').value;
+  const p = producersData.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('prod-name').value = p.name || '';
+  document.getElementById('prod-contact').value = p.contact || '';
+  document.getElementById('prod-phone').value = p.phone || '';
+  document.getElementById('prod-email').value = p.email || '';
+  document.getElementById('prod-address').value = p.address || '';
+  document.getElementById('prod-fee').value = p.fee || '';
+  document.getElementById('prod-pin').value = p.pin || '';
+  document.getElementById('prod-stripe').value = p.stripe_id || '';
+}
+function clearProducerForm() {
+  document.getElementById('prod-select').value = '';
+  ['prod-name','prod-contact','prod-phone','prod-email','prod-address','prod-fee','prod-pin','prod-stripe'].forEach(id => document.getElementById(id).value = '');
 }
 
 async function loadProducts() {
@@ -205,10 +237,16 @@ async function addLocation() {
   loadDashboard();
 }
 
-async function addProducer() {
-  const body = { name: document.getElementById('prod-name').value, contact: document.getElementById('prod-contact').value, phone: document.getElementById('prod-phone').value, email: document.getElementById('prod-email').value };
-  await fetch(`${SUPABASE_URL}/rest/v1/producers`, { method: 'POST', headers, body: JSON.stringify(body) });
-  alert('Producer added');
+async function saveProducer() {
+  const id = document.getElementById('prod-select').value;
+  const body = { name: document.getElementById('prod-name').value, contact: document.getElementById('prod-contact').value, phone: document.getElementById('prod-phone').value, email: document.getElementById('prod-email').value, address: document.getElementById('prod-address').value, fee: parseFloat(document.getElementById('prod-fee').value) || 0, pin: document.getElementById('prod-pin').value, stripe_id: document.getElementById('prod-stripe').value };
+  if (id) {
+    await fetch(`${SUPABASE_URL}/rest/v1/producers?id=eq.${id}`, { method: 'PATCH', headers, body: JSON.stringify(body) });
+    alert('Producer updated');
+  } else {
+    await fetch(`${SUPABASE_URL}/rest/v1/producers`, { method: 'POST', headers, body: JSON.stringify(body) });
+    alert('Producer added');
+  }
   loadProducers();
   loadDashboard();
 }
