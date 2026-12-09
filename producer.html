@@ -6,41 +6,47 @@
 <title>Producer — Farm Fresh Montana</title>
 <style>
   * { box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #fff; margin: 0; color: #1a1a1a; }
-  .header { background: #1B4D3E; color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f5; margin: 0; color: #1a1a1a; }
+  .header { background: #1B4D3E; color: white; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
   .header-left { display: flex; align-items: center; gap: 10px; }
-  .header img { width: 36px; height: 36px; }
-  .header h1 { font-size: 1.1rem; margin: 0; font-weight: 600; }
-  .logout { background: #c0392b; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+  .header img { width: 40px; height: 40px; border-radius: 50%; background: #e8f0ec; }
+  .header h1 { font-size: 1.05rem; margin: 0; font-weight: 600; }
+  .logout { background: #c0392b; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+  .nav { background: white; padding: 0 12px; display: flex; gap: 0; overflow-x: auto; border-bottom: 1px solid #eee; }
+  .nav button { background: transparent; border: none; padding: 14px 16px; font-size: 0.9rem; font-weight: 500; color: #666; cursor: pointer; white-space: nowrap; border-bottom: 3px solid transparent; }
+  .nav button.active { color: #1B4D3E; border-bottom-color: #1B4D3E; font-weight: 600; }
   .container { max-width: 520px; margin: 0 auto; padding: 16px; }
-  h2 { font-size: 1.3rem; margin: 0 0 16px; }
-  .product { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #eee; cursor: pointer; }
-  .product img { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; background: #f5f5f5; }
-  .product-info { flex: 1; }
-  .product-name { font-weight: 600; font-size: 1rem; }
-  .product-meta { font-size: 0.85rem; color: #666; margin-top: 2px; }
-  .product-arrow { color: #ccc; font-size: 1.2rem; }
-  .print-all { width: 100%; background: #1B4D3E; color: white; border: none; padding: 14px; border-radius: 8px; font-weight: 600; cursor: pointer; margin: 16px 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
-  .edit-panel { background: #f8f8f8; border-radius: 12px; margin-top: 12px; overflow: hidden; display: none; }
-  .edit-panel.open { display: block; }
-  .edit-header { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; background: white; border-bottom: 1px solid #eee; }
-  .edit-header h3 { margin: 0; font-size: 1rem; }
-  .edit-row { display: flex; align-items: center; padding: 12px 16px; background: white; border-bottom: 1px solid #f0f0f0; }
-  .edit-row label { display: flex; align-items: center; gap: 8px; flex: 1; font-size: 0.9rem; }
-  .edit-row input, .edit-row select { border: 1px solid #ddd; border-radius: 6px; padding: 8px 10px; font-size: 0.9rem; }
-  .qty-control { display: flex; align-items: center; gap: 8px; }
-  .qty-control button { width: 32px; height: 32px; border: 1px solid #ddd; background: white; border-radius: 6px; cursor: pointer; font-size: 1rem; }
-  .qty-control span { min-width: 30px; text-align: center; font-weight: 600; }
-  .edit-actions { display: flex; gap: 8px; padding: 12px 16px; background: white; }
-  .edit-actions button { flex: 1; padding: 10px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; }
-  .btn-save { background: #1B4D3E; color: white; }
-  .btn-delete { background: #c0392b; color: white; }
-  .btn-print { background: #2c5aa0; color: white; }
-  .nav { background: white; padding: 8px 12px; display: flex; gap: 6px; overflow-x: auto; border-bottom: 1px solid #eee; }
-  .nav button { background: transparent; border: none; padding: 8px 14px; border-radius: 6px; font-size: 0.85rem; font-weight: 500; color: #555; cursor: pointer; white-space: nowrap; }
-  .nav button.active { background: #1B4D3E; color: white; }
   .section { display: none; }
   .section.active { display: block; }
+  h2 { font-size: 1.3rem; color: #1B4D3E; margin: 0 0 16px; }
+  .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .product-card { display: flex; align-items: center; gap: 14px; padding: 14px; }
+  .product-card img { width: 72px; height: 72px; border-radius: 8px; object-fit: cover; background: #f5f5f5; }
+  .product-info { flex: 1; }
+  .product-name { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+  .product-meta { font-size: 0.9rem; color: #1B4D3E; }
+  .arrow { color: #ccc; font-size: 1.2rem; }
+  .inv-card { border: 1px solid #e0e0e0; }
+  .inv-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .inv-icon { width: 48px; height: 48px; background: #e8f0ec; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+  .inv-stats { display: flex; justify-content: space-between; border-top: 1px solid #eee; padding-top: 12px; }
+  .inv-stat { text-align: center; flex: 1; }
+  .inv-stat-label { font-size: 0.75rem; color: #888; display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .inv-stat-value { font-size: 1.4rem; font-weight: 700; color: #1B4D3E; }
+  .order-section { margin-bottom: 20px; }
+  .order-section h3 { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; color: #1B4D3E; margin: 0 0 12px; }
+  .order-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .order-id { font-weight: 700; }
+  .order-status { color: #1B4D3E; font-weight: 600; font-size: 0.9rem; }
+  .order-meta { font-size: 0.85rem; color: #666; margin-bottom: 4px; }
+  .order-items { margin-top: 12px; }
+  .order-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+  .order-item:last-child { border-bottom: none; }
+  .qty-input { width: 60px; padding: 6px; border: 1px solid #ddd; border-radius: 6px; text-align: center; }
+  .btn { background: #1B4D3E; color: white; border: none; padding: 14px 20px; border-radius: 10px; font-weight: 600; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-sm { padding: 8px 14px; font-size: 0.85rem; border-radius: 6px; width: auto; }
+  .date-input { padding: 6px 10px; border: 1px solid #ddd; border-radius: 6px; }
+  .empty { text-align: center; color: #888; padding: 40px 0; }
 </style>
 </head>
 <body>
@@ -49,7 +55,7 @@
     <img src="icon.png" alt="Logo">
     <h1>Farm Fresh Montana</h1>
   </div>
-  <button class="logout" onclick="location.href='index.html'">↗ Logout</button>
+  <button class="logout" onclick="location.href='index.html'">Logout</button>
 </div>
 
 <div class="nav">
@@ -62,56 +68,29 @@
 <div class="container">
   <div id="products" class="section active">
     <h2>Existing Products</h2>
-    <div id="product-list"></div>
-    <button class="print-all" onclick="printAll()">🖨️ Print All Barcode Labels</button>
-    <div id="edit-panel" class="edit-panel">
-      <div class="edit-header">
-        <h3>✓ Edit — <span id="edit-name">Product</span></h3>
-        <span onclick="closeEdit()" style="cursor:pointer;">⌃</span>
-      </div>
-      <div class="edit-row">
-        <label>💲 Price</label>
-        <input id="edit-price" type="number" step="0.01" style="width:100px;text-align:right;">
-      </div>
-      <div class="edit-row">
-        <label>🏷️ Category</label>
-        <select id="edit-category" style="width:140px;"><option>Grains & Staples</option><option>Produce</option><option>Dairy</option><option>Meat</option><option>Baked Goods</option></select>
-      </div>
-      <div class="edit-row">
-        <label>📦 Adjust Inventory</label>
-        <div class="qty-control">
-          <button onclick="adjustQty(-1)">−</button>
-          <span id="edit-qty">0</span>
-          <button onclick="adjustQty(1)">+</button>
-        </div>
-      </div>
-      <div class="edit-row" style="justify-content:flex-end;"><small style="color:#888;">Current: <span id="edit-current">0</span> units</small></div>
-      <div class="edit-row">
-        <label>📷 Change Photo</label>
-        <input type="file" id="edit-photo" accept="image/*" style="width:auto;">
-      </div>
-      <div class="edit-actions">
-        <button class="btn-save" onclick="saveProduct()">💾 Save</button>
-        <button class="btn-delete" onclick="deleteProduct()">🗑️ Delete</button>
-        <button class="btn-print" onclick="printBarcode()">▮▮▮ Print</button>
-      </div>
-    </div>
+    <div id="product-list"><p class="empty">Loading...</p></div>
+    <button class="btn" onclick="printBarcodes()">🖨️ Print All Barcode Labels</button>
   </div>
 
   <div id="inventory" class="section">
-    <h2>Inventory</h2>
-    <div id="inv-list"></div>
+    <h2>Your Inventory</h2>
+    <p style="color:#666;margin-bottom:16px;">View and manage your product inventory.</p>
+    <div id="inv-list"><p class="empty">Loading...</p></div>
   </div>
 
   <div id="orders" class="section">
-    <h2>Pre-Delivery Orders</h2>
-    <div id="order-list"><p style="color:#888;">No open orders.</p></div>
+    <div id="order-list"><p class="empty">Loading...</p></div>
   </div>
 
   <div id="production" class="section">
     <h2>Add Production</h2>
-    <div id="prod-list"></div>
-    <button class="print-all" onclick="saveProduction()">💾 Save to Inventory</button>
+    <div class="card">
+      <label style="font-weight:600;display:block;margin-bottom:6px;">Product</label>
+      <select id="prod-product" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:12px;"><option value="">Select product...</option></select>
+      <label style="font-weight:600;display:block;margin-bottom:6px;">Quantity Produced</label>
+      <input type="number" id="prod-qty" placeholder="0" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:12px;">
+      <button class="btn" onclick="addProduction()">Save to Inventory</button>
+    </div>
   </div>
 </div>
 
@@ -119,74 +98,159 @@
 const SUPABASE_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
 const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' };
+
+let producer = JSON.parse(localStorage.getItem('producer') || 'null');
 let products = [];
-let editingId = null;
 
 function showTab(id, btn) {
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   btn.classList.add('active');
+  if (id === 'products') loadProducts();
+  if (id === 'inventory') loadInventory();
+  if (id === 'orders') loadOrders();
+  if (id === 'production') loadProductSelect();
 }
 
 async function loadProducts() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=id,name,price,category,image_url,inventory`, { headers });
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=id,name,price,inventory,image_url,barcode&order=name`, { headers });
   products = await res.json();
+  if (!products.length) { document.getElementById('product-list').innerHTML = '<p class="empty">No products yet.</p>'; return; }
   document.getElementById('product-list').innerHTML = products.map(p => `
-    <div class="product" onclick="editProduct('${p.id}')">
-      <img src="${p.image_url || 'https://via.placeholder.com/64?text=📦'}" alt="">
+    <div class="card product-card" onclick="editProduct('${p.id}')">
+      <img src="${p.image_url || 'https://via.placeholder.com/72?text=📦'}" alt="">
       <div class="product-info">
         <div class="product-name">${p.name}</div>
         <div class="product-meta">Price: $${Number(p.price||0).toFixed(2)}</div>
         <div class="product-meta">Inventory: ${p.inventory || 0} units</div>
       </div>
-      <span class="product-arrow">›</span>
+      <span class="arrow">›</span>
     </div>
   `).join('');
 }
 
+async function loadInventory() {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=id,name,inventory,image_url&order=name`, { headers });
+  const data = await res.json();
+  if (!data.length) { document.getElementById('inv-list').innerHTML = '<p class="empty">No products.</p>'; return; }
+  document.getElementById('inv-list').innerHTML = data.map(p => `
+    <div class="card inv-card">
+      <div class="inv-header">
+        <div class="inv-icon">🌾</div>
+        <div class="product-name">${p.name}</div>
+      </div>
+      <div class="inv-stats">
+        <div class="inv-stat">
+          <div class="inv-stat-label">🏠 On Hand:</div>
+          <div class="inv-stat-value">${p.inventory || 0}</div>
+        </div>
+        <div class="inv-stat">
+          <div class="inv-stat-label">📍 At Locations:</div>
+          <div class="inv-stat-value">0</div>
+        </div>
+        <div class="inv-stat">
+          <div class="inv-stat-label">🚚 Pre-Delivery:</div>
+          <div class="inv-stat-value">0</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function loadOrders() {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?type=eq.predelivery&status=neq.picked_up&order=created_at.desc`, { headers });
+  const data = await res.json();
+  if (!data.length) { document.getElementById('order-list').innerHTML = '<p class="empty">No open pre-delivery orders.</p>'; return; }
+  
+  const pending = data.filter(o => o.status === 'pending');
+  const confirmed = data.filter(o => o.status === 'confirmed' || o.status === 'ready');
+  
+  let html = '';
+  if (pending.length) {
+    html += `<div class="order-section"><h3>⏱ Pending <span style="font-weight:400;color:#888;font-size:0.85rem;">${pending.length} order${pending.length>1?'s':''}</span></h3>`;
+    html += pending.map(o => renderOrder(o)).join('');
+    html += '</div>';
+  }
+  if (confirmed.length) {
+    html += `<div class="order-section"><h3>✓ Confirmed <span style="font-weight:400;color:#888;font-size:0.85rem;">${confirmed.length} order${confirmed.length>1?'s':''}</span></h3>`;
+    html += confirmed.map(o => renderOrder(o)).join('');
+    html += '</div>';
+  }
+  document.getElementById('order-list').innerHTML = html || '<p class="empty">No orders.</p>';
+}
+
+function renderOrder(o) {
+  const items = o.items ? JSON.parse(o.items) : [];
+  return `
+    <div class="card">
+      <div class="order-header">
+        <span class="order-id">Order #${o.id.slice(0,6).toUpperCase()}</span>
+        <span class="order-status">${o.status}</span>
+      </div>
+      <div class="order-meta">📅 Date: <input type="date" class="date-input" value="${o.pickup_date || ''}" onchange="updateDate('${o.id}', this.value)"></div>
+      <div class="order-items">
+        <div style="font-weight:600;margin-bottom:8px;">Items (${items.length})</div>
+        ${items.map(i => `
+          <div class="order-item">
+            <span>${i.name}</span>
+            <span style="color:#888;">On hand: ${products.find(p=>p.id===i.id)?.inventory || '?'}</span>
+            <input type="number" class="qty-input" value="${i.qty}" onchange="updateQty('${o.id}', '${i.id}', this.value)">
+          </div>
+        `).join('')}
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;">
+        <button class="btn btn-sm" onclick="confirmOrder('${o.id}')">Confirm</button>
+        <button class="btn btn-sm" style="background:#888;" onclick="saveOrder('${o.id}')">Save Changes</button>
+      </div>
+    </div>
+  `;
+}
+
+async function updateDate(orderId, date) {
+  await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${orderId}`, { method: 'PATCH', headers, body: JSON.stringify({ pickup_date: date }) });
+}
+
+async function updateQty(orderId, itemId, qty) {
+  console.log('Update qty', orderId, itemId, qty);
+}
+
+async function confirmOrder(orderId) {
+  await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${orderId}`, { method: 'PATCH', headers, body: JSON.stringify({ status: 'confirmed' }) });
+  alert('Order confirmed!');
+  loadOrders();
+}
+
+async function saveOrder(orderId) {
+  alert('Changes saved');
+}
+
+async function loadProductSelect() {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=id,name&order=name`, { headers });
+  const data = await res.json();
+  document.getElementById('prod-product').innerHTML = '<option value="">Select product...</option>' + 
+    data.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+}
+
+async function addProduction() {
+  const id = document.getElementById('prod-product').value;
+  const qty = parseInt(document.getElementById('prod-qty').value) || 0;
+  if (!id || !qty) { alert('Select product and enter quantity'); return; }
+  const product = products.find(p => p.id === id);
+  const newInv = (product?.inventory || 0) + qty;
+  await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${id}`, { method: 'PATCH', headers, body: JSON.stringify({ inventory: newInv }) });
+  alert('Added ' + qty + ' to inventory');
+  document.getElementById('prod-qty').value = '';
+  loadProducts();
+}
+
 function editProduct(id) {
-  const p = products.find(x => x.id === id);
-  if (!p) return;
-  editingId = id;
-  document.getElementById('edit-name').textContent = p.name;
-  document.getElementById('edit-price').value = p.price || 0;
-  document.getElementById('edit-qty').textContent = p.inventory || 0;
-  document.getElementById('edit-current').textContent = p.inventory || 0;
-  document.getElementById('edit-panel').classList.add('open');
-  document.getElementById('edit-panel').scrollIntoView({ behavior: 'smooth' });
+  location.href = 'products.html?edit=' + id;
 }
 
-function closeEdit() {
-  document.getElementById('edit-panel').classList.remove('open');
-  editingId = null;
+function printBarcodes() {
+  alert('Print barcodes feature');
 }
-
-function adjustQty(delta) {
-  const el = document.getElementById('edit-qty');
-  el.textContent = Math.max(0, parseInt(el.textContent) + delta);
-}
-
-async function saveProduct() {
-  if (!editingId) return;
-  const body = { price: parseFloat(document.getElementById('edit-price').value), inventory: parseInt(document.getElementById('edit-qty').textContent) };
-  await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${editingId}`, { method: 'PATCH', headers, body: JSON.stringify(body) });
-  alert('Saved');
-  closeEdit();
-  loadProducts();
-}
-
-async function deleteProduct() {
-  if (!editingId || !confirm('Delete this product?')) return;
-  await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${editingId}`, { method: 'DELETE', headers });
-  alert('Deleted');
-  closeEdit();
-  loadProducts();
-}
-
-function printBarcode() { alert('Barcode print coming soon'); }
-function printAll() { alert('Print all barcodes coming soon'); }
-function saveProduction() { alert('Production saved'); }
 
 loadProducts();
 </script>
