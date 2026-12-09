@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reports - Farm Fresh Montana</title>
+<style>
+  body { font-family: -apple-system, sans-serif; background: #f8f6f3; margin: 0; }
+  .header { background: #1B4D3E; color: white; padding: 12px 16px; }
+  .container { max-width: 800px; margin: 0 auto; padding: 16px; }
+  .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
+  button { background: #1B4D3E; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="header"><h1>Reports</h1></div>
+<div class="container">
+  <div class="card">
+    <h2>Cash Drawer</h2>
+    <p>Today’s cash: $<span id="cash">0.00</span></p>
+    <p>Card: $<span id="card">0.00</span></p>
+  </div>
+  <div class="card">
+    <h2>Producer Payouts</h2>
+    <table>
+      <thead><tr><th>Producer</th><th>Gross</th><th>Location Fee</th><th>Net</th></tr></thead>
+      <tbody id="payouts">
+        <tr><td>MeadowSweet Farm</td><td>$120.00</td><td>$12.00</td><td>$108.00</td></tr>
+        <tr><td>PlowGirl Farm</td><td>$85.00</td><td>$8.50</td><td>$76.50</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Low Stock Alerts</h2>
+    <div id="lowstock">Hard Red Winter Wheat — 4 remaining</div>
+  </div>
+  <button onclick="alert('Weekly summary email sent to location managers and producers.')">Send Weekly Summary</button>
+</div>
+</body>
+</html>
