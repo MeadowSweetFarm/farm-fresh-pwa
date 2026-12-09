@@ -6,91 +6,84 @@
 <title>Farm Fresh Montana</title>
 <style>
   * { box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #f8f6f3; margin: 0; color: #1a1a1a; }
-  .header { background: #1B4D3E; color: white; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
-  .header-left { display: flex; align-items: center; gap: 10px; }
-  .header img { width: 36px; height: 36px; border-radius: 8px; }
-  .header h1 { font-size: 1.1rem; margin: 0; font-weight: 600; }
-  .header a { color: white; text-decoration: none; font-size: 0.9rem; }
-  .hero { position: relative; text-align: center; }
-  .hero img { width: 100%; height: 280px; object-fit: cover; display: block; }
-  .hero-overlay { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,0.55)); color: white; padding: 40px 16px 16px; }
-  .hero-overlay h2 { margin: 0; font-size: 1.8rem; font-weight: 700; }
-  .hero-overlay p { margin: 4px 0 0; opacity: 0.95; }
-  .icons { display: flex; justify-content: center; gap: 28px; padding: 16px; background: white; }
-  .icon-item { text-align: center; font-size: 0.8rem; color: #1B4D3E; }
-  .icon-item span { display: block; font-size: 1.6rem; margin-bottom: 2px; }
-  .container { max-width: 520px; margin: 0 auto; padding: 20px 16px; }
-  .search-card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-  .search-card h3 { margin: 0 0 10px; color: #1B4D3E; font-size: 0.95rem; font-weight: 600; }
-  .row { display: flex; gap: 8px; }
-  input { flex: 1; padding: 11px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 0.95rem; }
-  button { background: #1B4D3E; color: white; border: none; padding: 11px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; white-space: nowrap; }
-  .links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-  .links a { display: block; background: #1B4D3E; color: white; text-align: center; padding: 12px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; }
-  .links a.secondary { background: #2c5aa0; }
-  .links a.full { grid-column: 1 / -1; }
-  .footer { text-align: center; padding: 20px 16px; font-size: 0.85rem; color: #666; }
+  body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #fff; margin: 0; color: #1a1a1a; }
+  .header { background: #1B4D3E; color: white; padding: 18px 16px; text-align: center; }
+  .header img { width: 48px; height: 48px; border-radius: 10px; }
+  .header h1 { font-size: 1.4rem; margin: 6px 0 0; font-weight: 700; letter-spacing: 0.5px; }
+  .header .sub { font-size: 0.75rem; letter-spacing: 2px; opacity: 0.85; margin-top: 2px; }
+  .hero-text { text-align: center; padding: 28px 16px 8px; }
+  .hero-text h2 { font-size: 1.7rem; margin: 0; color: #1B4D3E; font-weight: 700; line-height: 1.2; }
+  .hero-text p { color: #555; margin: 8px 0 0; font-size: 0.95rem; }
+  .icons { display: flex; justify-content: center; gap: 24px; padding: 16px; }
+  .icon-item { text-align: center; font-size: 0.75rem; color: #1B4D3E; }
+  .icon-item span { display: block; font-size: 1.5rem; margin-bottom: 2px; }
+  .hero-img { width: calc(100% - 32px); max-width: 480px; height: 180px; object-fit: cover; border-radius: 12px; margin: 8px auto 16px; display: block; }
+  .container { max-width: 480px; margin: 0 auto; padding: 0 16px 24px; }
+  .search-box { background: #f8f6f3; border-radius: 12px; padding: 4px; display: flex; align-items: center; margin-bottom: 16px; }
+  .search-box input { flex: 1; border: none; background: transparent; padding: 12px 14px; font-size: 0.95rem; outline: none; }
+  .search-box button { background: #1B4D3E; color: white; border: none; width: 40px; height: 40px; border-radius: 10px; cursor: pointer; font-size: 1rem; }
+  .login-card { background: #f8f6f3; border-radius: 16px; padding: 20px; }
+  .login-card h3 { text-align: center; margin: 0 0 14px; color: #1B4D3E; font-size: 1.1rem; }
+  .field { display: flex; align-items: center; background: white; border-radius: 10px; margin-bottom: 10px; padding: 0 12px; border: 1px solid #e5e5e5; }
+  .field span { margin-right: 8px; opacity: 0.5; }
+  .field input, .field select { flex: 1; border: none; padding: 12px 0; font-size: 0.95rem; outline: none; background: transparent; }
+  .login-btn { width: 100%; background: #1B4D3E; color: white; border: none; padding: 14px; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 4px; }
+  .signup { text-align: center; margin-top: 12px; font-size: 0.9rem; color: #666; }
+  .signup a { color: #1B4D3E; font-weight: 600; text-decoration: none; }
+  .footer { text-align: center; padding: 16px; font-size: 0.85rem; color: #888; }
   .footer a { color: #1B4D3E; text-decoration: none; margin: 0 6px; }
-  #loc-results, #prod-results { margin-top: 10px; font-size: 0.9rem; }
-  #loc-results a, #prod-results a { color: #1B4D3E; text-decoration: none; font-weight: 600; }
 </style>
 </head>
 <body>
 <div class="header">
-  <div class="header-left">
-    <img src="icon.png" alt="Logo">
-    <h1>Farm Fresh Montana</h1>
-  </div>
-  <a href="login.html">Login</a>
+  <img src="icon.png" alt="Logo">
+  <h1>Farm Fresh Montana</h1>
+  <div class="sub">MONTANA</div>
 </div>
 
-<div class="hero">
-  <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200&q=80" alt="Farm landscape">
-  <div class="hero-overlay">
-    <h2>Buy Local Fresh</h2>
-    <p>Fresh farm, ranch, and local foods — direct from producers</p>
-  </div>
+<div class="hero-text">
+  <h2>Buy Fresh Local<br>Farm & Ranch Products</h2>
+  <p>Support local farms and ranches.<br>Get what you need, from people you trust.</p>
 </div>
 
 <div class="icons">
-  <div class="icon-item"><span>🥩</span>Beef & Chicken</div>
-  <div class="icon-item"><span>🥕</span>Vegetables</div>
-  <div class="icon-item"><span>🌾</span>Grains</div>
+  <div class="icon-item"><span>🥬</span>Fresh Produce</div>
+  <div class="icon-item"><span>🥩</span>Meat & Dairy</div>
+  <div class="icon-item"><span>🌾</span>Pantry Staples</div>
   <div class="icon-item"><span>🍞</span>Fresh Baked Goods</div>
 </div>
 
+<img class="hero-img" src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&q=80" alt="Farm landscape">
+
 <div class="container">
-  <div class="search-card">
-    <h3>Find a Market Location</h3>
-    <div class="row">
-      <input id="loc-search" placeholder="Town or ZIP code">
-      <button onclick="searchLocation()">Search</button>
-    </div>
-    <div id="loc-results"></div>
+  <h3 style="text-align:center;color:#1B4D3E;margin:0 0 10px;font-size:1rem;">Find a Market Location</h3>
+  <div class="search-box">
+    <span style="padding-left:10px;opacity:0.5;">📍</span>
+    <input id="loc-search" placeholder="Enter town or ZIP">
+    <button onclick="searchLocation()">🔍</button>
   </div>
+  <div id="loc-results" style="margin-bottom:16px;font-size:0.9rem;"></div>
 
-  <div class="search-card">
-    <h3>Find a Product</h3>
-    <div class="row">
-      <input id="prod-search" placeholder="Product name or category">
-      <input id="prod-loc" placeholder="Town or ZIP" style="max-width:140px;">
-      <button onclick="searchProduct()">Search</button>
+  <div class="login-card">
+    <h3>Log In</h3>
+    <div class="field"><span>✉️</span><input id="email" type="email" placeholder="Email"></div>
+    <div class="field"><span>🔒</span><input id="password" type="password" placeholder="Password"></div>
+    <div class="field">
+      <span>👤</span>
+      <select id="role">
+        <option value="customer">Customer</option>
+        <option value="producer">Producer</option>
+        <option value="location">Location</option>
+        <option value="admin">System Admin</option>
+      </select>
     </div>
-    <div id="prod-results"></div>
-  </div>
-
-  <div class="links">
-    <a href="login.html">Customer Login</a>
-    <a class="secondary" href="admin.html">System Admin</a>
-    <a href="producer.html">Producer</a>
-    <a href="location.html">Location</a>
-    <a class="full" href="checkout.html">Customer Checkout</a>
+    <button class="login-btn" onclick="doLogin()">Log In</button>
+    <div class="signup">Don't have an account? <a href="login.html">Sign up</a></div>
   </div>
 </div>
 
 <div class="footer">
-  <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="mailto:info@farmfreshmt.com">Contact Us</a>
+  <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="mailto:info@farmfreshmt.com">Contact</a>
 </div>
 
 <script>
@@ -100,23 +93,17 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 async function searchLocation() {
   const q = document.getElementById('loc-search').value.trim();
   if (!q) return;
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/locations?select=id,name,address,city,website&or=(name.ilike.*${q}*,city.ilike.*${q}*,zip.ilike.*${q}*)`, {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/locations?select=id,name,city,address&or=(name.ilike.*${q}*,city.ilike.*${q}*,zip.ilike.*${q}*)`, {
     headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
   });
   const data = await res.json();
-  const el = document.getElementById('loc-results');
-  el.innerHTML = data.length ? data.map(l => `<div style="padding:8px 0;border-bottom:1px solid #eee;"><a href="location.html?id=${l.id}">${l.name}</a><br><small style="color:#666;">${l.city || ''} ${l.address || ''}</small></div>`).join('') : '<div style="color:#888;padding:6px 0;">No locations found</div>';
+  document.getElementById('loc-results').innerHTML = data.length ? data.map(l => `<div style="padding:6px 0;border-bottom:1px solid #eee;"><a href="location.html?id=${l.id}" style="color:#1B4D3E;text-decoration:none;font-weight:600;">${l.name}</a> — ${l.city || ''}</div>`).join('') : '<div style="color:#888;">No locations found</div>';
 }
 
-async function searchProduct() {
-  const q = document.getElementById('prod-search').value.trim();
-  if (!q) return;
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=id,name,price,category&name.ilike.*${q}*`, {
-    headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
-  });
-  const data = await res.json();
-  const el = document.getElementById('prod-results');
-  el.innerHTML = data.length ? data.map(p => `<div style="padding:8px 0;border-bottom:1px solid #eee;"><a href="product.html?id=${p.id}">${p.name}</a> — $${Number(p.price||0).toFixed(2)}</div>`).join('') : '<div style="color:#888;padding:6px 0;">No products found</div>';
+function doLogin() {
+  const role = document.getElementById('role').value;
+  const pages = { customer: 'login.html', producer: 'producer.html', location: 'location.html', admin: 'admin.html' };
+  location.href = pages[role] || 'login.html';
 }
 </script>
 </body>
