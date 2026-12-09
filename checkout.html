@@ -12,7 +12,6 @@
   .header .logo { width: 40px; height: 40px; }
   .header h1 { font-size: 1.1rem; font-weight: 600; }
   .header button { background: #c0392b; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; gap: 6px; }
-  .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .container { max-width: 600px; margin: 0 auto; padding: 16px; }
   h2 { font-size: 1.3rem; margin-bottom: 12px; }
   .scan { display: flex; gap: 8px; margin-bottom: 16px; }
@@ -25,264 +24,121 @@
   .qty { display: flex; align-items: center; gap: 8px; }
   .qty button { width: 28px; height: 28px; border: 1px solid #ddd; background: #f5f5f5; border-radius: 6px; cursor: pointer; }
   .total { background: white; border-radius: 12px; padding: 16px; margin: 16px 0; display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 600; }
-  .pay-btn { width: 100%; background: #1B4D3E; color: white; border: none; padding: 16px; border-radius: 8px; font-size: 1.1rem; font-weight: 600; cursor: pointer; }
+  .pay-btn { width: 100%; background: #1B4D3E; color: white; border: none; padding: 16px; border-radius: 8px; font-size: 1.1rem; font-weight: 600; cursor: pointer; margin-bottom: 10px; }
   .empty { text-align: center; padding: 40px; color: #888; }
   .msg { padding: 10px; border-radius: 6px; margin-bottom: 10px; display: none; }
-  .msg.ok { background: #d4edda; color: #155724; display: block; }
-  .msg.err { background: #f8d7da; color: #721c24; display: block; }
+  .msg.success { background: #d4edda; color: #155724; display: block; }
+  .msg.error { background: #f8d7da; color: #721c24; display: block; }
 </style>
 </head>
 <body>
 <div class="header">
   <div class="left">
-    <svg class="logo" viewBox="0 0 48 48" fill="none" stroke="white" stroke-width="1.5">
-      <path d="M8 32 Q16 28 24 32 Q32 28 40 32" />
-      <path d="M8 36 Q16 32 24 36 Q32 32 40 36" />
-      <rect x="18" y="18" width="12" height="14" />
-      <path d="M18 18 L24 12 L30 18" />
-      <rect x="22" y="24" width="4" height="6" />
-      <path d="M10 20 L10 12 M8 14 L10 12 L12 14" />
-      <path d="M14 20 L14 12 M12 14 L14 12 L16 14" />
-    </svg>
-    <h1>Checkout</h1>
+    <img src="icon.png" class="logo" alt="Logo">
+    <h1 id="loc-name">Checkout</h1>
   </div>
-  <div style="display:flex;gap:8px">
-    <a href="index.html" style="color:white;text-decoration:none;padding:8px 12px;background:#2c5a4a;border-radius:6px;font-size:0.85rem">Products</a>
-    <button onclick="location.href='products.html'">
-      <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-      Back
-    </button>
-  </div>
+  <button onclick="location.href='index.html'">Logout</button>
 </div>
 <div class="container">
-  <div id="msg" style="padding:10px;border-radius:6px;margin-bottom:12px;display:none"></div>
-  <div class="row" style="margin-bottom:12px">
-    <label style="width:90px">Location</label>
-    <select id="location" onchange="showLogo()" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:8px"></select>
-  </div>
-  <div id="loc-logo" style="text-align:center;margin-bottom:12px"></div>
-  <div class="row" style="margin-bottom:12px;display:flex;align-items:center">
-    <label style="width:90px">Customer</label>
-    <input type="text" id="cust" placeholder="Email or scan QR" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:8px">
-    <button onclick="checkCustomer()" style="background:#1B4D3E;color:white;border:none;padding:10px 14px;border-radius:8px;margin-left:8px">Enter</button>
-    <button onclick="guestCheckout()" style="background:#6c757d;color:white;border:none;padding:10px 14px;border-radius:8px;margin-left:4px">Guest</button>
-  </div>
-  <div id="cust-name" style="display:none;font-weight:600;margin-bottom:12px;color:#1B4D3E"></div>
-  <div class="row" style="margin-bottom:16px">
-    <label style="width:90px">Pickup</label>
-    <input type="text" id="pickup" placeholder="Predelivery order #" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:8px">
-    <button onclick="doPickup()" style="background:#1B4D3E;color:white;border:none;padding:10px 14px;border-radius:8px;margin-left:8px">Pickup</button>
-  </div>
+  <div id="msg" class="msg"></div>
   <div class="scan">
-    <input type="text" id="barcode" placeholder="Scan or enter barcode" autofocus>
+    <input id="barcode" placeholder="Scan or enter barcode" onkeypress="if(event.key==='Enter') addItem()">
     <button onclick="addItem()">Add</button>
-    <button onclick="startCamera()">📷</button>
   </div>
-  <video id="cam" style="width:100%;display:none;border-radius:8px;margin-bottom:12px;"></video>
-  <div id="cart"><div class="empty">Scan an item to begin</div></div>
-  <div class="total"><span>Total</span><span id="total">$0.00</span></div>
-  <button class="pay-btn" onclick="pay()">Complete Purchase</button>
+  <div id="cart"></div>
+  <div class="total" id="total" style="display:none">Total: $<span id="total-amt">0.00</span></div>
+  <button class="pay-btn" id="cash-btn" style="display:none" onclick="completeCash()">Complete Cash Purchase</button>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.19.1/umd/index.min.js"></script>
 <script>
-if (!localStorage.getItem('ffm_guest')) localStorage.setItem('ffm_guest', 'false');
-const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
-const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
+const SUPABASE_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
+
 let cart = [];
-
-async function api(path, opts = {}) {
-  const r = await fetch(URL + '/rest/v1/' + path, {
-    ...opts,
-    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', ...(opts.headers||{}) }
-  });
-  return r.json();
-}
-
-let codeReader = null;
-async function startCamera() {
-  const video = document.getElementById('cam');
-  video.style.display = 'block';
-  if (!codeReader) codeReader = new ZXing.BrowserMultiFormatReader();
-  try {
-    const result = await codeReader.decodeOnceFromVideoDevice(undefined, 'cam');
-    document.getElementById('barcode').value = result.text;
-    video.style.display = 'none';
-    codeReader.reset();
-    addItem();
-  } catch (e) {
-    show('Camera error: ' + e.message, 'err');
-    video.style.display = 'none';
-  }
-}
-
-let locations = [];
-async function loadLocations() {
-  try {
-    const locs = await api('locations?select=id,name,logo_url&order=name');
-    locations = Array.isArray(locs) ? locs : [];
-    const sel = document.getElementById('location');
-    if (locations.length > 0) {
-      sel.innerHTML = locations.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
-      showLogo();
-    } else {
-      sel.innerHTML = '<option>No locations</option>';
-    }
-  } catch(e) {
-    document.getElementById('location').innerHTML = '<option>Error loading</option>';
-  }
-}
-function showLogo() {
-  const id = document.getElementById('location').value;
-  const loc = locations.find(l => l.id == id);
-  const el = document.getElementById('loc-logo');
-  if (loc && loc.logo_url) el.innerHTML = `<img src="${loc.logo_url}" style="max-width:120px;max-height:60px;border-radius:6px">`;
-  else el.innerHTML = '';
-}
-loadLocations();
-
-async function doPickup() {
-  const num = document.getElementById('pickup').value.trim();
-  if (!num) return;
-  const orders = await api('predelivery_orders?id=eq.' + num + '&select=id,status');
-  if (!Array.isArray(orders) || orders.length === 0) { show('Order not found', 'err'); return; }
-  await api('predelivery_orders?id=eq.' + num, { method: 'PATCH', body: JSON.stringify({ status: 'picked_up' }) });
-  show('Order ' + num + ' marked as picked up', 'ok');
-  document.getElementById('pickup').value = '';
-}
+let locationId = new URLSearchParams(location.search).get('location') || '1';
 
 async function addItem() {
   const code = document.getElementById('barcode').value.trim();
   if (!code) return;
-  const products = await api('products?barcode=eq.' + code + '&select=id,name,price,inventory');
-  if (!Array.isArray(products) || products.length === 0) { show('Product not found', 'err'); return; }
-  const p = products[0];
-  const existing = cart.find(i => i.id === p.id);
-  if (existing) existing.qty++;
-  else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
-  document.getElementById('barcode').value = '';
-  render();
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/products?barcode=eq.${code}&select=*`, {
+    headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+  });
+  const data = await res.json();
+  if (data.length) {
+    const p = data[0];
+    const existing = cart.find(i => i.id === p.id);
+    if (existing) existing.qty++;
+    else cart.push({ ...p, qty: 1 });
+    document.getElementById('barcode').value = '';
+    render();
+  } else {
+    showMsg('Product not found', 'error');
+  }
 }
 
 function render() {
   const el = document.getElementById('cart');
-  if (cart.length === 0) { el.innerHTML = '<div class="empty">Scan an item to begin</div>'; document.getElementById('total').textContent = '$0.00'; return; }
+  if (!cart.length) {
+    el.innerHTML = '<div class="empty">Cart is empty</div>';
+    document.getElementById('total').style.display = 'none';
+    document.getElementById('cash-btn').style.display = 'none';
+    return;
+  }
+  let html = '';
   let total = 0;
-  el.innerHTML = cart.map((i, idx) => {
-    total += i.price * i.qty;
-    return `<div class="cart-item">
-      <div class="info"><div class="name">${i.name}</div><div class="meta">$${Number(i.price).toFixed(2)} each</div></div>
-      <div class="qty"><button onclick="qty(${idx},-1)">−</button><span>${i.qty}</span><button onclick="qty(${idx},1)">+</button></div>
+  cart.forEach((item, idx) => {
+    const line = item.price * item.qty;
+    total += line;
+    html += `<div class="cart-item">
+      <div class="info">
+        <div class="name">${item.name}</div>
+        <div class="meta">$${item.price.toFixed(2)} × ${item.qty}</div>
+      </div>
+      <div class="qty">
+        <button onclick="changeQty(${idx},-1)">−</button>
+        <span>${item.qty}</span>
+        <button onclick="changeQty(${idx},1)">+</button>
+      </div>
     </div>`;
-  }).join('');
-  document.getElementById('total').textContent = '$' + total.toFixed(2);
-}
-
-function qty(idx, n) {
-  cart[idx].qty = Math.max(0, cart[idx].qty + n);
-  if (cart[idx].qty === 0) cart.splice(idx, 1);
-  render();
-}
-
-let currentCustomer = null;
-
-function guestCheckout() {
-  currentCustomer = null;
-  localStorage.setItem('ffm_guest', 'true');
-  document.getElementById('cust').value = '';
-  document.getElementById('cust-name').textContent = 'Checking out as Guest';
-  document.getElementById('cust-name').style.display = 'block';
-}
-
-async function checkCustomer() {
-  const email = document.getElementById('cust').value.trim();
-  if (!email) return;
-  const rows = await api('customers?email=eq.' + encodeURIComponent(email) + '&select=id,name,email');
-  if (Array.isArray(rows) && rows.length > 0) {
-    currentCustomer = rows[0];
-    document.getElementById('cust-name').textContent = 'Customer: ' + currentCustomer.name;
-    document.getElementById('cust-name').style.display = 'block';
-  } else {
-    currentCustomer = null;
-    document.getElementById('cust-name').textContent = '';
-    show('Customer not found', 'err');
-  }
-}
-
-async function pay() {
-  if (cart.length === 0) { show('Cart is empty', 'err'); return; }
-  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-  const method = prompt('Payment method:\n1. Cash\n2. Card\n\nEnter 1 or 2:', '1');
-  if (method === '2') { await payCard(total); return; }
-  await payCash(total);
-}
-async function payCash(total) {
-  const locId = document.getElementById('location').value;
-  const body = { total_amount: total, payment_method: 'cash' };
-  if (locId && !isNaN(parseInt(locId))) body.location_id = parseInt(locId);
-  if (currentCustomer) body.customer_id = currentCustomer.id;
-  try {
-    const sale = await api('sales', { method: 'POST', body: JSON.stringify(body) });
-    await completeSale(total, 'cash', sale);
-  } catch(e) { show('Error: ' + e.message, 'err'); }
-}
-async function payCard(total) {
-  show('Card payment requires Stripe setup. Use Cash for now.', 'err');
-}
-async function completeSale(total, method, sale) {
-  if (sale && sale[0] && sale[0].id) {
-    for (const i of cart) {
-      await api('sale_items', { method: 'POST', body: JSON.stringify({ sale_id: sale[0].id, product_id: i.id, quantity: i.qty, price: i.price }) });
-    }
-  }
-  show('Sale complete: $' + total.toFixed(2), 'ok');
-  printReceipt(total, method);
-  cart = [];
-  currentCustomer = null;
-  localStorage.removeItem('ffm_guest');
-  document.getElementById('cust').value = '';
-  document.getElementById('cust-name').textContent = '';
-  document.getElementById('cust-name').style.display = 'none';
-  document.getElementById('barcode').value = '';
-  render();
-}
-
-function printReceipt(total, method) {
-  const loc = document.getElementById('location').selectedOptions[0]?.text || 'Location';
-  const fee = total * 0.10;
-  const producer = total - fee;
-  const byProducer = {};
-  cart.forEach(i => {
-    const p = i.producer || 'Producer';
-    if (!byProducer[p]) byProducer[p] = { items: [], sub: 0 };
-    byProducer[p].items.push(i);
-    byProducer[p].sub += i.price * i.qty;
   });
-  const w = window.open('', '_blank');
-  let html = `<html><body style="font-family:sans-serif;max-width:320px;margin:0 auto;padding:16px">
-    <div style="text-align:center"><strong>Farm Fresh Montana</strong><br>${loc}<br>Pick up Receipt<br><span style="font-size:0.9rem">${currentCustomer ? currentCustomer.name : 'Guest'}</span></div><hr>`;
-  for (const p in byProducer) {
-    html += `<div style="font-weight:bold;margin-top:8px">${p}</div>`;
-    byProducer[p].items.forEach(i => { html += `<div style="padding-left:12px">${i.name} × ${i.qty} &nbsp; $${(i.price*i.qty).toFixed(2)}</div>`; });
-    html += `<div style="text-align:right;font-size:0.9rem">Subtotal: $${byProducer[p].sub.toFixed(2)}</div>`;
-  }
-  html += `<hr><div style="font-weight:bold">Total: $${total.toFixed(2)}</div>
-    <div>Payment: ${method}</div>
-    <hr><div style="font-size:0.85rem;color:#666">Location fee (10%): $${fee.toFixed(2)}<br>Producers: $${producer.toFixed(2)}</div>
-    <div style="text-align:center;margin-top:16px">Thank you for stopping by ${loc}</div>
-    </body></html>`;
-  w.document.write(html);
-  w.document.close();
-  setTimeout(() => w.print(), 400);
+  el.innerHTML = html;
+  document.getElementById('total-amt').textContent = total.toFixed(2);
+  document.getElementById('total').style.display = 'flex';
+  document.getElementById('cash-btn').style.display = 'block';
 }
 
-function show(text, type) {
-  const m = document.getElementById('msg');
-  m.textContent = text;
-  m.className = 'msg ' + type;
-  setTimeout(() => m.className = 'msg', 3000);
+function changeQty(idx, delta) {
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  render();
 }
 
-document.getElementById('barcode').addEventListener('keypress', e => { if (e.key === 'Enter') addItem(); });
+async function completeCash() {
+  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  // Record sale (simplified)
+  const sale = {
+    location_id: locationId,
+    total: total,
+    payment_type: 'cash',
+    created_at: new Date().toISOString()
+  };
+  await fetch(`${SUPABASE_URL}/rest/v1/sales`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+    body: JSON.stringify(sale)
+  });
+  showMsg(`Cash purchase of $${total.toFixed(2)} completed.`, 'success');
+  cart = [];
+  render();
+}
+
+function showMsg(text, type) {
+  const el = document.getElementById('msg');
+  el.textContent = text;
+  el.className = 'msg ' + type;
+  setTimeout(() => el.className = 'msg', 4000);
+}
+
+render();
 </script>
 </body>
 </html>
