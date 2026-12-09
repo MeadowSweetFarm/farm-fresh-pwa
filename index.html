@@ -48,6 +48,7 @@
 
 <div class="hero-text">
   <h2>Buy Local Fresh</h2>
+  <p style="color:#555;margin:8px 0 0;font-size:0.95rem;">Support local farms and ranches.<br>Get what you need, from people you trust.</p>
 </div>
 
 <div class="icons">
@@ -90,8 +91,18 @@
     <h3>Log in to your account</h3>
     <div class="field"><span class="icon">👤</span><input id="email" type="email" placeholder="Email or username"></div>
     <div class="field"><span class="icon">🔒</span><input id="password" type="password" placeholder="Password"></div>
+    <div class="field" style="margin-top:6px;">
+      <span class="icon">👤</span>
+      <select id="role" style="flex:1;border:none;padding:12px 0;font-size:0.95rem;outline:none;background:transparent;">
+        <option value="customer">Customer</option>
+        <option value="producer">Producer</option>
+        <option value="location">Location</option>
+        <option value="admin">System Admin</option>
+      </select>
+    </div>
     <div class="forgot"><a href="reset.html">Forgot password?</a></div>
     <button class="login-btn" onclick="doLogin()">Log In</button>
+    <p style="text-align:center;margin:12px 0 0;font-size:0.9rem;">Don't have an account? <a href="login.html" style="color:#1B4D3E;font-weight:600;">Create account</a></p>
   </div>
 </div>
 
@@ -130,8 +141,10 @@ async function doSearch() {
 function doLogin() {
   const email = document.getElementById('email').value.trim();
   const pass = document.getElementById('password').value;
+  const role = document.getElementById('role').value;
   if (!email || !pass) { alert('Enter email and password'); return; }
-  location.href = 'login.html?email=' + encodeURIComponent(email);
+  const pages = { customer: 'home.html', producer: 'producer.html', location: 'location.html', admin: 'admin.html' };
+  location.href = pages[role] || 'login.html';
 }
 </script>
 </body>
