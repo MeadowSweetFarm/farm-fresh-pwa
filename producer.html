@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Producer - Farm Fresh Montana</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f6f3; color: #2c2c2c; }
+  .header { background: #1B4D3E; color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .header h1 { font-size: 1rem; }
+  .header button { background: #c0392b; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+  .container { max-width: 600px; margin: 0 auto; padding: 16px; }
+  .menu { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .menu button { padding: 10px 14px; background: #ddd; border: none; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+  .menu button.active { background: #1B4D3E; color: white; }
+  .card { background: white; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #eee; }
+  .row .name { flex: 1; font-size: 0.9rem; }
+  .row .qty { width: 50px; text-align: center; font-size: 0.85rem; color: #666; }
+  .row input { width: 60px; padding: 6px; border: 1px solid #ddd; border-radius: 4px; text-align: center; }
+  .btn { width: 100%; padding: 12px; background: #1B4D3E; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; margin-top: 12px; }
+  .btn.sm { width: auto; padding: 6px 12px; font-size: 0.8rem; margin: 0; }
+  h2 { color: #1B4D3E; margin-bottom: 12px; }
+  h3 { color: #1B4D3E; margin: 12px 0 8px; font-size: 0.95rem; }
+  select { width: 100%; padding: 10px; margin-bottom: 12px; border: 1px solid #ddd; border-radius: 6px; }
+  .msg { padding: 10px; border-radius: 6px; margin-bottom: 12px; display: none; }
+  .msg.ok { background: #d4edda; color: #155724; display: block; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .order { background: #fafafa; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+  .order .status { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+  .status.pending { background: #fff3cd; color: #856404; }
+  .status.confirmed { background: #d4edda; color: #155724; }
+  .status.ready { background: #cce5ff; color: #004085; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1 id="producer-name">Producer</h1>
+  <button onclick="logout()">Logout</button>
+</div>
+<div class="container">
+  <div id="msg" class="msg"></div>
+  <div class="menu">
+    <button onclick="showTab('products')" class="active">Products</button>
+    <button onclick="showTab('production')">Add Production</button>
+    <button onclick="showTab('orders')">Predelivery</button>
+    <button onclick="showTab('transfer')">Transfer</button>
+  </div>
+  <div id="products" class="panel active"></div>
+  <div id="production" class="panel"></div>
+  <div id="orders" class="panel"></div>
+  <div id="transfer" class="panel"></div>
+</div>
+<script>
+const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
+const user = JSON.parse(localStorage.getItem('ffm_user') || 'null');
+if (!user || user.role !== 'producer') location.href = 'index.html';
+let products = [], locations = [], orders = [];
+
+async function api(path, opts = {}) {
+  const r = await fetch(URL + '/rest/v1/' + path, { ...opts, headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...(opts.headers||{}) } });
+  return r.json();
+}
+
+async function load() {
+  products = await api('products?select=id,name,category,inventory,price,barcode,image_url&order=category,name') || [];
+  locations = await api('locations?select=id,name&order=name') || [];
+  orders = await api('predelivery_orders?select=*&order=id.desc&limit=20') || [];
+  if (!Array.isArray(products)) products = [];
+  if (!Array.isArray(locations)) locations = [];
+  if (!Array.isArray(orders)) orders = [];
+  document.getElementById('producer-name').textContent = user.name || 'Producer';
+  renderProducts(); renderProduction(); renderOrders(); renderTransfer();
+}
+
+function renderProducts() {
+  const cats = {};
+  products.forEach(p => { const c = p.category || 'Other'; if (!cats[c]) cats[c] = []; cats[c].push(p); });
+  let html = '<h2>Products</h2><button class="btn sm" onclick="printAllBarcodes()" style="margin-bottom:12px">Print All Barcodes</button>';
+  for (const c in cats) {
+    html += `<h3>${c}</h3>`;
+    cats[c].forEach(p => {
+      const img = p.image_url ? `<img src="${p.image_url}" style="width:40px;height:40px;object-fit:cover;border-radius:4px;margin-right:8px">` : '';
+      html += `<div class="card" style="display:flex;align-items:center">${img}<div style="flex:1"><strong>${p.name}</strong><div style="color:#666;font-size:0.8rem">On hand: ${p.inventory||0} · $${Number(p.price||0).toFixed(2)} · ${p.barcode||'No barcode'}</div></div><button class="btn sm" onclick="editProduct(${p.id})">Edit</button><button class="btn sm sec" onclick="printBarcode(${p.id})">Print</button></div>`;
+    });
+  }
+  document.getElementById('products').innerHTML = html || '<p>No products</p>';
+}
+function printBarcode(id) {
+  const p = products.find(x => x.id === id);
+  const code = p.barcode || 'FFM' + String(id).padStart(6,'0');
+  const w = window.open('', '_blank');
+  w.document.write(`<html><body style="text-align:center;padding:20px"><div style="font-weight:bold">${p.name}</div><div style="font-family:monospace;font-size:1.5rem;margin:10px">${code}</div><div>$${Number(p.price||0).toFixed(2)}</div></body></html>`);
+  w.document.close();
+  setTimeout(() => w.print(), 300);
+}
+function printAllBarcodes() {
+  const w = window.open('', '_blank');
+  let html = '<html><body style="font-family:sans-serif">';
+  products.forEach(p => {
+    const code = p.barcode || 'FFM' + String(p.id).padStart(6,'0');
+    html += `<div style="border:1px solid #ccc;padding:10px;margin:10px;display:inline-block;text-align:center"><div style="font-weight:bold">${p.name}</div><div style="font-family:monospace;font-size:1.2rem">${code}</div><div>$${Number(p.price||0).toFixed(2)}</div></div>`;
+  });
+  html += '</body></html>';
+  w.document.write(html);
+  w.document.close();
+  setTimeout(() => w.print(), 300);
+}
+function editProduct(id) {
+  const p = products.find(x => x.id === id);
+  const name = prompt('Name:', p.name);
+  const price = prompt('Price:', p.price);
+  const inv = prompt('Inventory:', p.inventory);
+  if (name) api('products?id=eq.'+id, {method:'PATCH', body:JSON.stringify({name, price:parseFloat(price)||p.price, inventory:parseInt(inv)||p.inventory})}).then(() => { showMsg('Saved','ok'); load(); });
+}
+
+function renderProduction() {
+  const cats = [...new Set(products.map(p => p.category || 'Other'))];
+  let html = `<h2>Add Production</h2><select id="prod-cat" onchange="filterProd()"><option value="">All Categories</option>${cats.map(c=>`<option>${c}</option>`).join('')}</select><div id="prod-list">`;
+  products.forEach(p => { html += `<div class="row" data-cat="${p.category||'Other'}"><span class="name">${p.name}</span><span class="qty">${p.inventory||0}</span><input type="number" id="add-${p.id}" value="0" min="0"></div>`; });
+  html += '</div><button class="btn" onclick="saveProduction()">Update Inventory</button>';
+  document.getElementById('production').innerHTML = html;
+}
+
+function filterProd() {
+  const cat = document.getElementById('prod-cat').value;
+  document.querySelectorAll('#prod-list .row').forEach(r => { r.style.display = !cat || r.dataset.cat === cat ? 'flex' : 'none'; });
+}
+
+async function saveProduction() {
+  let count = 0;
+  for (const p of products) {
+    const qty = parseInt(document.getElementById('add-'+p.id)?.value || 0);
+    if (qty > 0) { await api('products?id=eq.'+p.id, {method:'PATCH', body:JSON.stringify({inventory:(p.inventory||0)+qty})}); count++; }
+  }
+  showMsg('Updated '+count+' items', 'ok');
+  load();
+}
+
+function renderOrders() {
+  let html = '<h2>Predelivery Orders</h2>';
+  orders.forEach(o => {
+    const st = o.status || 'pending';
+    html += `<div class="order"><div style="display:flex;justify-content:space-between"><strong>Order #${o.order_number||o.id}</strong><span class="status ${st.toLowerCase().replace(' ','_')}">${st}</span></div>
+      <div style="font-size:0.85rem;color:#666;margin:4px 0"><strong>${o.customer_name||'Customer'}</strong> · ${o.customer_email||''}</div>
+      <div style="font-size:0.8rem;color:#888">Pickup: ${o.confirmed_pickup_date||o.requested_pickup_date||'TBD'} · Total: $${Number(o.total||0).toFixed(2)}</div>
+      <div style="margin-top:8px">
+        ${st.toLowerCase().includes('pending')?'<button class="btn sm" onclick="confirmOrder('+o.id+')">Confirm</button>':''}
+        <button class="btn sm sec" onclick="resendEmail('${o.order_number||o.id}','${o.customer_email||''}')">Resend Email</button>
+      </div></div>`;
+  });
+  document.getElementById('orders').innerHTML = html || '<p>No orders</p>';
+}
+
+async function resendEmail(orderNum, email) {
+  if (!email) { showMsg('No email on order', 'err'); return; }
+  const link = 'https://peaceful-sawine-8bff15.netlify.app/confirm.html?order=' + orderNum;
+  await fetch('https://hypkxnzjljqlryxsixyp.supabase.co/functions/v1/resend-email', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY },
+    body: JSON.stringify({
+      to: email,
+      subject: 'Confirm Predelivery Order ' + orderNum,
+      html: '<p>Please confirm your predelivery order ' + orderNum + '.</p><p><a href="' + link + '">Click here to confirm</a></p>'
+    })
+  });
+  showMsg('Email sent to ' + email, 'ok');
+}
+async function confirmOrder(id) {
+  await api('predelivery_orders?id=eq.'+id, {method:'PATCH', body:JSON.stringify({status:'confirmed'})});
+  showMsg('Order confirmed', 'ok');
+  load();
+}
+
+function renderTransfer() {
+  let html = `<h2>Transfer to Location</h2><select id="xfer-loc" onchange="loadLocInv()">${locations.map(l=>`<option value="${l.id}">${l.name}</option>`).join('')}</select>
+    <div style="display:flex;gap:8px;font-size:0.75rem;color:#666;margin:8px 0"><span style="flex:1">Product</span><span style="width:60px;text-align:center">On Hand</span><span style="width:60px;text-align:center">At Loc</span><span style="width:60px;text-align:center">Transfer</span></div>
+    <div id="xfer-list">`;
+  products.forEach(p => { html += `<div class="row" data-id="${p.id}"><span class="name">${p.name}</span><span class="qty" id="onhand-${p.id}">${p.inventory||0}</span><span class="qty" id="atloc-${p.id}">0</span><input type="number" id="xfer-${p.id}" value="0" min="0"></div>`; });
+  html += '</div><button class="btn" onclick="saveTransfer()">Transfer</button>';
+  document.getElementById('transfer').innerHTML = html;
+  loadLocInv();
+}
+async function loadLocInv() {
+  const locId = document.getElementById('xfer-loc')?.value;
+  if (!locId) return;
+  const inv = await api('location_inventory?location_id=eq.' + locId + '&select=product_id,quantity') || [];
+  if (Array.isArray(inv)) inv.forEach(i => { const el = document.getElementById('atloc-'+i.product_id); if (el) el.textContent = i.quantity||0; });
+}
+
+async function saveTransfer() {
+  const locId = document.getElementById('xfer-loc').value;
+  let count = 0;
+  for (const p of products) {
+    const qty = parseInt(document.getElementById('xfer-'+p.id)?.value || 0);
+    if (qty > 0 && qty <= (p.inventory||0)) {
+      await api('products?id=eq.'+p.id, {method:'PATCH', body:JSON.stringify({inventory:(p.inventory||0)-qty})});
+      count++;
+    }
+  }
+  showMsg('Transferred '+count+' items', 'ok');
+  await load();
+  renderTransfer();
+}
+
+function showTab(tab) { document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active')); document.getElementById(tab).classList.add('active'); document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active')); event.target.classList.add('active'); }
+function showMsg(text, type) { const m = document.getElementById('msg'); m.textContent = text; m.className = 'msg '+type; setTimeout(()=>m.className='msg', 2000); }
+function logout() { localStorage.clear(); location.href = 'index.html'; }
+load();
+</script>
+</body>
+</html>

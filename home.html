@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farm Fresh Montana</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f6f3; color: #2c2c2c; }
+  .header { background: #1B4D3E; color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .header h1 { font-size: 1.2rem; }
+  .header button { background: #c0392b; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+  .container { max-width: 500px; margin: 0 auto; padding: 16px; }
+  h2 { margin-bottom: 16px; }
+  .btn { display: block; width: 100%; padding: 16px; background: #1B4D3E; color: white; text-align: center; text-decoration: none; border-radius: 8px; margin-bottom: 12px; font-weight: 600; }
+  .btn.sec { background: #2c5a4a; }
+  .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+  input { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 8px; }
+  .msg { padding: 10px; border-radius: 6px; margin-bottom: 12px; display: none; }
+  .msg.ok { background: #d4edda; color: #155724; display: block; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>Farm Fresh Montana</h1>
+  <button onclick="logout()">Logout</button>
+</div>
+<div class="container">
+  <div id="msg" class="msg"></div>
+  <h2 id="welcome">Welcome</h2>
+  <div id="setup" class="card" style="display:none">
+    <h3>Complete Your Profile</h3>
+    <input type="tel" id="phone" placeholder="Phone">
+    <input type="text" id="address" placeholder="Address">
+    <button class="btn" onclick="saveProfile()">Save Profile</button>
+  </div>
+  <a class="btn" href="predelivery.html">New Predelivery Order</a>
+  <a class="btn sec" href="checkout.html">Location Checkout</a>
+  <a class="btn sec" href="account.html">Edit Account</a>
+  <button class="btn" onclick="loadOrders()" style="margin-top:8px">My Predelivery Orders</button>
+  <div id="orders" style="margin-top:12px"></div>
+</div>
+<script>
+const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
+const cust = JSON.parse(localStorage.getItem('ffm_customer') || 'null');
+if (!cust) location.href = 'login.html';
+
+document.getElementById('welcome').textContent = 'Welcome, ' + (cust.name || 'Customer');
+
+async function api(path, opts = {}) {
+  const r = await fetch(URL + '/rest/v1/' + path, {
+    ...opts,
+    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', ...(opts.headers||{}) }
+  });
+  return r.json();
+}
+
+async function checkProfile() {
+  const rows = await api('customers?id=eq.' + cust.id + '&select=phone,address');
+  if (Array.isArray(rows) && rows[0] && !rows[0].phone) {
+    document.getElementById('setup').style.display = 'block';
+  }
+}
+
+async function saveProfile() {
+  const body = { phone: document.getElementById('phone').value, address: document.getElementById('address').value };
+  await api('customers?id=eq.' + cust.id, { method: 'PATCH', body: JSON.stringify(body) });
+  document.getElementById('setup').style.display = 'none';
+  const m = document.getElementById('msg');
+  m.textContent = 'Profile saved';
+  m.className = 'msg ok';
+}
+
+async function loadOrders() {
+  const orders = await api('predelivery_orders?customer_email=eq.' + encodeURIComponent(cust.email) + '&select=*&order=id.desc');
+  let html = '<h3>My Orders</h3>';
+  if (Array.isArray(orders) && orders.length > 0) {
+    orders.forEach(o => {
+      html += `<div class="card"><strong>${o.order_number||'#'+o.id}</strong><div style="font-size:0.85rem;color:#666">${o.status} · ${o.confirmed_pickup_date||o.requested_pickup_date||'TBD'}</div></div>`;
+    });
+  } else html += '<p>No orders</p>';
+  document.getElementById('orders').innerHTML = html;
+}
+
+function logout() {
+  localStorage.removeItem('ffm_customer');
+  location.href = 'login.html';
+}
+
+checkProfile();
+</script>
+</body>
+</html>

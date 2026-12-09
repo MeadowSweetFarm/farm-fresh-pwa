@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farm Fresh Montana</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f6f3; color: #2c2c2c; }
+  .header { background: #1B4D3E; color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .header .left { display: flex; align-items: center; gap: 10px; }
+  .header .logo { width: 40px; height: 40px; }
+  .icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .header h1 { font-size: 1.2rem; font-weight: 600; }
+  .header button { background: #c0392b; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .container { max-width: 600px; margin: 0 auto; padding: 16px; }
+  h2 { font-size: 1.3rem; margin-bottom: 12px; }
+  .card { background: white; border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); cursor: pointer; }
+  .card img { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; background: #eee; }
+  .card .info { flex: 1; }
+  .card .name { font-weight: 600; font-size: 1rem; }
+  .card .meta { color: #666; font-size: 0.85rem; margin-top: 2px; }
+  .card .chevron { color: #999; font-size: 1.2rem; }
+  .edit-panel { background: white; border-radius: 12px; padding: 16px; margin-top: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: none; }
+  .edit-panel.open { display: block; }
+  .row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .row label { width: 110px; font-size: 0.9rem; display: flex; align-items: center; gap: 6px; }
+  .row input, .row select { flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 1rem; }
+  .inv-ctrl { display: flex; align-items: center; gap: 8px; }
+  .inv-ctrl button { width: 32px; height: 32px; border: 1px solid #ddd; background: #f5f5f5; border-radius: 6px; font-size: 1.2rem; cursor: pointer; }
+  .inv-ctrl span { min-width: 40px; text-align: center; font-weight: 600; }
+  .photo-row { display: flex; align-items: center; gap: 10px; }
+  .photo-row img { width: 48px; height: 48px; border-radius: 6px; object-fit: cover; background: #eee; }
+  .btns { display: flex; gap: 8px; margin-top: 16px; }
+  .btns button { flex: 1; padding: 10px; border: none; border-radius: 6px; color: white; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .save { background: #1B4D3E; }
+  .del { background: #c0392b; }
+  .print { background: #2c3e50; }
+  .print-all { width: 100%; background: #1B4D3E; color: white; border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 600; margin: 16px 0; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .loading { text-align: center; padding: 40px; color: #888; }
+  .msg { padding: 10px; border-radius: 6px; margin-bottom: 10px; display: none; }
+  .msg.ok { background: #d4edda; color: #155724; display: block; }
+  .msg.err { background: #f8d7da; color: #721c24; display: block; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="left">
+    <svg class="logo" viewBox="0 0 64 40" fill="none" stroke="white" stroke-width="1.5">
+      <path d="M4 28c6-3 10 1 16-2s8 1 14-1 8 1 14-1 6 2 12-1" />
+      <path d="M4 33c6-3 10 1 16-2s8 1 14-1 8 1 14-1 6 2 12-1" />
+      <rect x="26" y="14" width="12" height="14" rx="1" />
+      <path d="M26 14l6-6 6 6" />
+      <rect x="30" y="20" width="4" height="6" />
+      <rect x="36" y="18" width="6" height="10" />
+      <path d="M10 16v-8m-2 2l2-2 2 2m2-2v8m-2-6l2-2 2 2" />
+    </svg>
+    <h1>Farm Fresh Montana</h1>
+  </div>
+  <div style="display:flex;gap:8px">
+    <a href="checkout.html" style="color:white;text-decoration:none;padding:8px 12px;background:#2c5a4a;border-radius:6px;font-size:0.85rem">Checkout</a>
+    <button onclick="location.href='https://www.farmfreshmt.com'">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout
+    </button>
+  </div>
+</div>
+<div class="container">
+  <h2>Existing Products</h2>
+  <div id="msg" class="msg"></div>
+  <div id="list"><div class="loading">Loading...</div></div>
+  <button class="print-all" onclick="showAdd()">+ Add Product</button>
+  <button class="print-all" onclick="printAll()">
+    <svg class="icon" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    Print All Barcode Labels
+  </button>
+  <div id="add" class="edit-panel">
+    <h3>Add Product</h3>
+    <div class="row"><label>Name</label><input type="text" id="a-name"></div>
+    <div class="row"><label>💲 Price</label><input type="text" id="a-price" placeholder="0.00"></div>
+    <div class="row"><label>🏷 Category</label><input type="text" id="a-cat" placeholder="Type category"></div>
+    <div class="row"><label>Barcode</label><input type="text" id="a-bar" placeholder="Leave blank to auto-generate"></div>
+    <div class="btns">
+      <button class="save" onclick="addProduct()">💾 Save</button>
+      <button class="del" onclick="hideAdd()">Cancel</button>
+    </div>
+  </div>
+  <div id="edit" class="edit-panel">
+    <h3 id="edit-title">Edit</h3>
+    <div class="row"><label>💲 Price</label><input type="text" id="e-price" placeholder="0.00"></div>
+    <div class="row"><label>🏷 Category</label><select id="e-cat"></select></div>
+    <div class="row">
+      <label>📦 Inventory</label>
+      <div class="inv-ctrl">
+        <button onclick="adj(-1)">−</button>
+        <span id="e-inv">0</span>
+        <button onclick="adj(1)">+</button>
+      </div>
+    </div>
+    <div class="row">
+      <label>📷 Photo</label>
+      <div class="photo-row">
+        <img id="e-photo" src="">
+        <input type="file" id="e-file" accept="image/*" onchange="preview(this)">
+      </div>
+    </div>
+    <div class="btns">
+      <button class="save" onclick="save()">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Save
+      </button>
+      <button class="del" onclick="del()">
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        Delete
+      </button>
+      <button class="print" onclick="printOne()">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M3 5h2M5 5v14M7 5h2M9 5v14M11 5h1M12 5v14M14 5h2M16 5v14M18 5h2M20 5v14"/></svg>
+        Print
+      </button>
+    </div>
+  </div>
+</div>
+<script>
+if (!localStorage.getItem('ffm_customer')) { location.href = 'login.html'; }
+const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
+let products = [], current = null, categories = [], editInv = 0, photoData = null;
+
+async function api(path, opts = {}) {
+  const r = await fetch(URL + '/rest/v1/' + path, {
+    ...opts,
+    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...(opts.headers||{}) }
+  });
+  return r.json();
+}
+
+async function load() {
+  try { products = await api('products?select=id,name,price,inventory,barcode,category,image_url&order=name'); if (!Array.isArray(products)) products = []; } catch(e) { products = []; }
+  try { 
+    categories = await api('categories?select=name&order=name'); 
+    if (!Array.isArray(categories)) { console.log('Categories response:', categories); categories = []; }
+  } catch(e) { console.log('Categories error:', e); categories = []; }
+  render();
+}
+
+function render() {
+  const list = document.getElementById('list');
+  if (products.length === 0) { list.innerHTML = '<p>No products</p>'; return; }
+  list.innerHTML = products.map(p => `
+    <div class="card" onclick="edit(${p.id})">
+      <img src="${p.image_url || 'https://via.placeholder.com/64'}" alt="">
+      <div class="info">
+        <div class="name">${p.name}</div>
+        <div class="meta">Price: $${Number(p.price).toFixed(2)}</div>
+        <div class="meta">Inventory: ${p.inventory || 0} units</div>
+      </div>
+      <div class="chevron">›</div>
+    </div>
+  `).join('');
+}
+
+function edit(id) {
+  current = products.find(p => p.id === id);
+  if (!current) return;
+  document.getElementById('edit-title').textContent = 'Edit — ' + current.name;
+  document.getElementById('e-price').value = Number(current.price).toFixed(2);
+  editInv = current.inventory || 0;
+  document.getElementById('e-inv').textContent = editInv;
+  document.getElementById('e-photo').src = current.image_url || 'https://via.placeholder.com/48';
+  photoData = null;
+  const sel = document.getElementById('e-cat');
+  const cats = Array.isArray(categories) ? categories : [];
+  sel.innerHTML = cats.map(c => `<option ${c.name===current.category?'selected':''}>${c.name}</option>`).join('') || '<option>None</option>';
+  document.getElementById('edit').classList.add('open');
+  document.getElementById('edit').scrollIntoView({behavior:'smooth'});
+}
+
+function adj(n) { editInv = Math.max(0, editInv + n); document.getElementById('e-inv').textContent = editInv; }
+
+function preview(input) {
+  if (input.files && input.files[0]) {
+    const r = new FileReader();
+    r.onload = e => { document.getElementById('e-photo').src = e.target.result; photoData = e.target.result; };
+    r.readAsDataURL(input.files[0]);
+  }
+}
+
+async function save() {
+  if (!current) return;
+  const price = parseFloat(document.getElementById('e-price').value);
+  const cat = document.getElementById('e-cat').value;
+  const body = { price: price, inventory: editInv, category: cat };
+  if (photoData) body.image_url = photoData;
+  const res = await api('products?id=eq.' + current.id, { method: 'PATCH', body: JSON.stringify(body) });
+  console.log('Save response:', res);
+  if (res && res.message) { show(res.message, 'err'); return; }
+  show('Saved', 'ok');
+  load();
+}
+
+async function del() {
+  if (!current || !confirm('Delete ' + current.name + '?')) return;
+  await api('products?id=eq.' + current.id, { method: 'DELETE' });
+  show('Deleted', 'ok');
+  document.getElementById('edit').classList.remove('open');
+  load();
+}
+
+function printOne() {
+  if (!current) return;
+  const w = window.open('', '_blank');
+  w.document.write(`<html><body style="font-family:sans-serif;text-align:center;padding:20px"><h3>${current.name}</h3><svg id="b"></svg><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"><\/script><script>JsBarcode("#b","${current.barcode||current.id}",{format:"CODE128",width:2,height:60});<\/script></body></html>`);
+  w.document.close();
+  setTimeout(() => w.print(), 500);
+}
+
+function showAdd() { document.getElementById('add').classList.add('open'); }
+function hideAdd() { document.getElementById('add').classList.remove('open'); }
+
+async function addProduct() {
+  const name = document.getElementById('a-name').value;
+  const price = parseFloat(document.getElementById('a-price').value) || 0;
+  const cat = document.getElementById('a-cat').value || 'General';
+  let bar = document.getElementById('a-bar').value;
+  if (!name) { show('Name required', 'err'); return; }
+  if (!bar) bar = 'FF' + Date.now().toString().slice(-8);
+  const res = await api('products', { method: 'POST', body: JSON.stringify({ name, price, category: cat, barcode: bar, inventory: 0 }) });
+  if (res && res.message) { show(res.message, 'err'); return; }
+  show('Product added', 'ok');
+  hideAdd();
+  load();
+}
+
+function printAll() {
+  const w = window.open('', '_blank');
+  let html = '<html><body style="font-family:sans-serif">';
+  products.forEach(p => { html += `<div style="page-break-after:always;text-align:center;padding:20px"><h3>${p.name}</h3><svg id="b${p.id}"></svg></div>`; });
+  html += `<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"><\/script><script>`;
+  products.forEach(p => { html += `JsBarcode("#b${p.id}","${p.barcode||p.id}",{format:"CODE128",width:2,height:60});`; });
+  html += `<\/script></body></html>`;
+  w.document.write(html);
+  w.document.close();
+  setTimeout(() => w.print(), 800);
+}
+
+function show(text, type) {
+  const m = document.getElementById('msg');
+  m.textContent = text;
+  m.className = 'msg ' + type;
+  setTimeout(() => m.className = 'msg', 3000);
+}
+
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product - Farm Fresh Montana</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f6f3; color: #2c2c2c; }
+  .header { background: #1B4D3E; color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .header a { color: white; text-decoration: none; }
+  .container { max-width: 500px; margin: 0 auto; padding: 16px; }
+  .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+  h2 { color: #1B4D3E; margin-bottom: 8px; }
+  .item { padding: 12px; border-bottom: 1px solid #eee; }
+  .item a { color: #1B4D3E; text-decoration: none; font-weight: 600; }
+  .meta { font-size: 0.85rem; color: #666; }
+</style>
+</head>
+<body>
+<div class="header">
+  <a href="index.html">← Back</a>
+  <span>Product</span>
+</div>
+<div class="container">
+  <div class="card">
+    <div id="photo" style="margin-bottom:12px"></div>
+    <h2 id="name">Loading...</h2>
+    <div id="info" class="meta"></div>
+  </div>
+  <h3 style="margin:16px 0 8px">Available at</h3>
+  <div id="locations"></div>
+</div>
+<script>
+const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
+const id = new URLSearchParams(location.search).get('id');
+
+async function api(path) {
+  const r = await fetch(URL + '/rest/v1/' + path, { headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY } });
+  return r.json();
+}
+
+async function load() {
+  if (!id) return;
+  const prods = await api('products?id=eq.' + id + '&select=*');
+  if (!Array.isArray(prods) || !prods[0]) return;
+  const p = prods[0];
+  document.getElementById('name').textContent = p.name;
+  document.getElementById('info').textContent = (p.category||'') + ' · $' + Number(p.price||0).toFixed(2);
+  if (p.image_url) document.getElementById('photo').innerHTML = `<img src="${p.image_url}" style="width:80px;height:80px;object-fit:cover;border-radius:8px">`;
+  const inv = await api('location_inventory?product_id=eq.' + id + '&select=*');
+  let html = '';
+  if (Array.isArray(inv) && inv.length > 0) {
+    for (const i of inv) {
+      if (i.quantity > 0) {
+        const locs = await api('locations?id=eq.' + i.location_id + '&select=name,address');
+        const loc = Array.isArray(locs) && locs[0] ? locs[0] : { name: 'Location ' + i.location_id, address: '' };
+        html += `<div class="card item"><a href="location.html?id=${i.location_id}&cat=${encodeURIComponent(p.category||'')}">${loc.name}</a><div class="meta">${i.quantity} available · ${loc.address||''}</div></div>`;
+      }
+    }
+  }
+  document.getElementById('locations').innerHTML = html || '<p style="color:#888">Not currently available at any location</p>';
+}
+load();
+</script>
+</body>
+</html>

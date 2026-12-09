@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Farm Fresh Montana</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f6f3; color: #2c2c2c; }
+  .header { background: #1B4D3E; color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand .logo { width: 36px; height: 36px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .brand h1 { font-size: 0.9rem; font-weight: 700; letter-spacing: 0.5px; line-height: 1.1; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .header-right span { font-size: 0.85rem; }
+  .header button { background: #c0392b; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+  .container { max-width: 500px; margin: 0 auto; padding: 16px; }
+  .menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
+  .menu button { padding: 14px; background: #1B4D3E; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9rem; }
+  .menu button.active { background: #2d6a54; }
+  .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+  .metric { background: white; border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .metric .icon { width: 44px; height: 44px; background: #e8f5e9; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+  .metric .num { font-size: 1.6rem; font-weight: 700; color: #1B4D3E; }
+  .metric .label { font-size: 0.75rem; color: #666; }
+  .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  h2 { color: #1B4D3E; margin-bottom: 12px; font-size: 1.1rem; }
+  h3 { color: #333; margin-bottom: 10px; font-size: 1rem; }
+  input, select { width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; }
+  .btn { width: 100%; padding: 12px; background: #1B4D3E; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+  .btn.sm { width: auto; padding: 6px 12px; font-size: 0.8rem; }
+  .btn.sec { background: #6c757d; }
+  .list-item { background: white; border-radius: 10px; padding: 14px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .list-item .info strong { display: block; margin-bottom: 2px; }
+  .list-item .info span { font-size: 0.8rem; color: #666; }
+  .list-item .actions { display: flex; gap: 6px; }
+  .edit-form { background: #f5f5f5; border-radius: 8px; padding: 12px; margin: -6px 0 10px; }
+  .check-row { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
+  .check-row input { width: auto; margin: 0; }
+  .msg { padding: 10px; border-radius: 8px; margin-bottom: 12px; display: none; }
+  .msg.ok { background: #d4edda; color: #155724; display: block; }
+  .msg.err { background: #f8d7da; color: #721c24; display: block; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .activity { background: white; border-radius: 12px; padding: 4px; }
+  .activity-item { display: flex; align-items: center; gap: 12px; padding: 12px; border-bottom: 1px solid #eee; }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-item .icon { width: 36px; height: 36px; background: #e8f5e9; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .activity-item .text strong { display: block; font-size: 0.9rem; }
+  .activity-item .text span { font-size: 0.75rem; color: #888; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="brand">
+    <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B4D3E" stroke-width="2"><path d="M12 2c-1 3-3 5-6 6 3 1 5 3 6 6 1-3 3-5 6-6-3-1-5-3-6-6z"/></svg></div>
+    <h1>FARM FRESH<br>MONTANA</h1>
+  </div>
+  <div class="header-right">
+    <span>System Admin</span>
+    <button onclick="logout()">Logout</button>
+  </div>
+</div>
+<div class="container">
+  <div id="msg" class="msg"></div>
+  <div class="menu">
+    <button onclick="showTab('dash')" class="active">Dashboard</button>
+    <button onclick="showTab('locations')">Locations</button>
+    <button onclick="showTab('producers')">Producers</button>
+    <button onclick="showTab('customers')">Customers</button>
+    <button onclick="showTab('categories')">Categories</button>
+    <button onclick="showTab('reports')">Reports</button>
+  </div>
+  <div id="dash" class="panel active"></div>
+  <div id="locations" class="panel"></div>
+  <div id="producers" class="panel"></div>
+  <div id="customers" class="panel"></div>
+  <div id="categories" class="panel"></div>
+  <div id="reports" class="panel"></div>
+</div>
+<script>
+const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
+const user = JSON.parse(localStorage.getItem('ffm_user') || 'null');
+if (!user || user.role !== 'admin') location.href = 'index.html';
+let data = { locs: [], prods: [], custs: [], cats: [], products: [] };
+
+async function api(path, opts = {}) {
+  const r = await fetch(URL + '/rest/v1/' + path, { ...opts, headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...(opts.headers||{}) } });
+  return r.json();
+}
+
+async function load() {
+  data.locs = await api('locations?select=*&order=name') || [];
+  data.prods = await api('vendors?select=*&order=name') || [];
+  data.custs = await api('customers?select=*&order=name') || [];
+  data.cats = await api('categories?select=*&order=name') || [];
+  data.products = await api('products?select=id,name&order=name') || [];
+  if (!Array.isArray(data.locs)) data.locs = [];
+  if (!Array.isArray(data.prods)) data.prods = [];
+  if (!Array.isArray(data.custs)) data.custs = [];
+  if (!Array.isArray(data.cats)) data.cats = [];
+  if (!Array.isArray(data.products)) data.products = [];
+  renderDash(); renderLocations(); renderProducers(); renderCustomers(); renderCategories(); renderReports();
+}
+
+function renderDash() {
+  document.getElementById('dash').innerHTML = `
+    <div class="metrics">
+      <div class="metric"><div class="icon">📍</div><div><div class="num">${data.locs.length}</div><div class="label">Locations</div></div></div>
+      <div class="metric"><div class="icon">👤</div><div><div class="num">${data.prods.length}</div><div class="label">Producers</div></div></div>
+      <div class="metric"><div class="icon">👥</div><div><div class="num">${data.custs.length}</div><div class="label">Customers</div></div></div>
+      <div class="metric"><div class="icon">🌿</div><div><div class="num">${data.products.length}</div><div class="label">Products</div></div></div>
+    </div>
+    <h3>Recent Activity</h3>
+    <div class="activity">
+      <div class="activity-item"><div class="icon">📍</div><div class="text"><strong>Locations active</strong><span>${data.locs.length} locations in system</span></div></div>
+      <div class="activity-item"><div class="icon">👤</div><div class="text"><strong>Producers registered</strong><span>${data.prods.length} producers</span></div></div>
+      <div class="activity-item"><div class="icon">📦</div><div class="text"><strong>Products listed</strong><span>${data.products.length} products</span></div></div>
+    </div>`;
+}
+
+function renderLocations() {
+  let html = `<h2>Locations</h2><div class="card"><h3>Add Location</h3>
+    <input id="ln" placeholder="Name"><input id="la" placeholder="Address"><input id="lp" placeholder="Phone"><input id="le" placeholder="Email">
+    <button class="btn" onclick="addLoc()">Add Location</button></div>`;
+  data.locs.forEach(l => {
+    html += `<div class="list-item"><div class="info"><strong>${l.name}</strong><span>${l.address||''}</span></div>
+      <div class="actions"><button class="btn sm" onclick="editLoc(${l.id})">Edit</button></div></div>
+      <div id="edit-loc-${l.id}" class="edit-form" style="display:none"></div>`;
+  });
+  document.getElementById('locations').innerHTML = html;
+}
+
+function renderProducers() {
+  let html = `<h2>Add Producer</h2><div class="card">
+    <label style="font-size:0.85rem;color:#666">Name</label><input id="pn" placeholder="Enter producer name">
+    <label style="font-size:0.85rem;color:#666">Email</label><input id="pe" placeholder="Enter email address">
+    <label style="font-size:0.85rem;color:#666">Phone</label><input id="pp" placeholder="Enter phone number">
+    <label style="font-size:0.85rem;color:#666">Address</label><input id="pa" placeholder="Enter address">
+    <label style="font-size:0.85rem;color:#666">Website</label><input id="pw" placeholder="Enter website">
+    <button class="btn" onclick="addProd()">+ Add Producer</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px"><h2 style="margin:0">Producers</h2><span style="color:#888;font-size:0.85rem">${data.prods.length} producers</span></div>`;
+  data.prods.forEach(p => {
+    html += `<div class="list-item"><div class="info"><strong>${p.name}</strong><span>${p.email||''}</span></div>
+      <div class="actions"><button class="btn sm sec" onclick="editProd(${p.id})">Edit</button></div></div>
+      <div id="edit-prod-${p.id}" class="edit-form" style="display:none"></div>`;
+  });
+  document.getElementById('producers').innerHTML = html;
+}
+
+function renderCustomers() {
+  let html = `<h2>Customers</h2><input id="csearch" placeholder="Search customers" oninput="filterCust()">`;
+  data.custs.forEach(c => {
+    html += `<div class="list-item cust-item" data-name="${(c.name||'').toLowerCase()}"><div class="info"><strong>${c.name}</strong><span>${c.email||''}</span><span style="display:block;font-size:0.75rem;color:#888">${c.address||''}</span></div>
+      <div class="actions"><button class="btn sm" onclick="editCust(${c.id})">Edit</button><button class="btn sm sec" onclick="showQR(${c.id})">QR</button></div></div>
+      <div id="edit-cust-${c.id}" class="edit-form" style="display:none"></div>`;
+  });
+  document.getElementById('customers').innerHTML = html || '<p>No customers</p>';
+}
+
+function renderCategories() {
+  let html = `<h2>Categories</h2><div class="card"><input id="cn" placeholder="Category name"><button class="btn" onclick="addCat()">Add</button></div>`;
+  data.cats.forEach(c => { html += `<div class="list-item"><div class="info"><strong>${c.name}</strong></div><div class="actions"><button class="btn sm sec" onclick="delCat(${c.id})">Delete</button></div></div>`; });
+  document.getElementById('categories').innerHTML = html;
+}
+
+function renderReports() {
+  document.getElementById('reports').innerHTML = `<h2>Reports</h2>
+    <div class="card"><h3>Sales Report</h3>
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+      <input type="date" id="rfrom" style="flex:1;min-width:100px"><input type="date" id="rto" style="flex:1;min-width:100px">
+      <select id="rloc" style="flex:1;min-width:100px"><option value="">All Locations</option>${data.locs.map(l=>`<option value="${l.id}">${l.name}</option>`).join('')}</select>
+      <select id="rcat" style="flex:1;min-width:100px"><option value="">All Categories</option>${data.cats.map(c=>`<option value="${c.name}">${c.name}</option>`).join('')}</select>
+      <select id="rprod" style="flex:1;min-width:100px"><option value="">All Producers</option>${data.prods.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</select>
+    </div>
+    <button class="btn" onclick="genReport()">Generate Sales</button>
+    <button class="btn sec" onclick="exportExcel()" style="margin-top:8px">Export Excel</button></div>
+    <div class="card"><h3>Inventory Report</h3>
+    <button class="btn" onclick="genInvReport()">Generate Inventory</button></div>
+    <div class="card"><h3>Payout Report</h3>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <input type="date" id="pfrom" style="flex:1"><input type="date" id="pto" style="flex:1">
+      <select id="ptype" style="flex:1"><option value="">All Types</option><option value="cash">Cash</option><option value="card">Card</option></select>
+    </div>
+    <button class="btn" onclick="genPayout()">Generate Payouts</button></div>
+    <div id="report-out"></div>`;
+}
+
+async function addLoc() { const n = document.getElementById('ln').value; if (!n) return showMsg('Name required','err'); await api('locations',{method:'POST',body:JSON.stringify({name:n,address:document.getElementById('la').value,phone:document.getElementById('lp').value,email:document.getElementById('le').value})}); showMsg('Added','ok'); load(); }
+async function addProd() { const n = document.getElementById('pn').value; if (!n) return showMsg('Name required','err'); await api('vendors',{method:'POST',body:JSON.stringify({name:n,email:document.getElementById('pe').value,phone:document.getElementById('pp').value,address:document.getElementById('pa').value,website:document.getElementById('pw').value})}); showMsg('Added','ok'); load(); }
+async function addCat() { const n = document.getElementById('cn').value; if (!n) return showMsg('Name required','err'); await api('categories',{method:'POST',body:JSON.stringify({name:n})}); showMsg('Added','ok'); load(); }
+async function delCat(id) { if (!confirm('Delete?')) return; await api('categories?id=eq.'+id,{method:'DELETE'}); showMsg('Deleted','ok'); load(); }
+
+function editLoc(id) {
+  const l = data.locs.find(x=>x.id===id); const el = document.getElementById('edit-loc-'+id);
+  el.style.display = el.style.display==='none'?'block':'none';
+  if (el.style.display==='block') el.innerHTML = `<input id="eln-${id}" value="${l.name||''}" placeholder="Name"><input id="ela-${id}" value="${l.address||''}" placeholder="Address"><input id="elp-${id}" value="${l.phone||''}" placeholder="Phone"><input id="ele-${id}" value="${l.email||''}" placeholder="Email"><input id="elw-${id}" value="${l.website||''}" placeholder="Website"><input id="elpw-${id}" value="${l.password_hash||''}" placeholder="Password"><input id="elst-${id}" value="${l.stripe_account||''}" placeholder="Stripe Account ID"><div style="margin:8px 0"><label style="font-size:0.85rem;color:#666">Logo</label><input type="file" id="ellogo-${id}" accept="image/*" style="margin-top:4px">${l.logo_url?'<img src="'+l.logo_url+'" style="width:60px;height:60px;object-fit:cover;border-radius:6px;margin-top:8px">':''}</div><button class="btn" onclick="saveLoc(${id})">Save</button>`;
+}
+async function saveLoc(id) {
+  const body = {name:document.getElementById('eln-'+id).value,address:document.getElementById('ela-'+id).value,phone:document.getElementById('elp-'+id).value,email:document.getElementById('ele-'+id).value,website:document.getElementById('elw-'+id).value,password_hash:document.getElementById('elpw-'+id).value,stripe_account:document.getElementById('elst-'+id).value};
+  const file = document.getElementById('ellogo-'+id).files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = async () => { body.logo_url = reader.result; await api('locations?id=eq.'+id,{method:'PATCH',body:JSON.stringify(body)}); showMsg('Saved','ok'); load(); };
+    reader.readAsDataURL(file);
+  } else { await api('locations?id=eq.'+id,{method:'PATCH',body:JSON.stringify(body)}); showMsg('Saved','ok'); load(); }
+}
+
+function editProd(id) {
+  const p = data.prods.find(x=>x.id===id); const el = document.getElementById('edit-prod-'+id);
+  el.style.display = el.style.display==='none'?'block':'none';
+  if (el.style.display==='block') el.innerHTML = `<input id="epn-${id}" value="${p.name||''}" placeholder="Name"><input id="epe-${id}" value="${p.email||''}" placeholder="Email"><input id="epp-${id}" value="${p.phone||''}" placeholder="Phone"><input id="epa-${id}" value="${p.address||''}" placeholder="Address"><input id="eppw-${id}" value="${p.password_hash||''}" placeholder="Password"><input id="epst-${id}" value="${p.stripe_account||''}" placeholder="Stripe Account ID"><div class="check-row"><input type="checkbox" id="eppd-${id}" ${p.allow_predelivery?'checked':''}><label>Allow Predelivery</label></div><button class="btn" onclick="saveProd(${id})">Save</button>`;
+}
+async function saveProd(id) {
+  const body = {name:document.getElementById('epn-'+id).value,email:document.getElementById('epe-'+id).value,phone:document.getElementById('epp-'+id).value,address:document.getElementById('epa-'+id).value,password_hash:document.getElementById('eppw-'+id).value,stripe_account:document.getElementById('epst-'+id).value,allow_predelivery:document.getElementById('eppd-'+id).checked};
+  const res = await api('vendors?id=eq.'+id,{method:'PATCH',body:JSON.stringify(body)});
+  if (res && res.message) showMsg('Error: '+res.message, 'err');
+  else { showMsg('Saved','ok'); load(); }
+}
+
+function editCust(id) { const c = data.custs.find(x=>x.id===id); const el = document.getElementById('edit-cust-'+id); el.style.display = el.style.display==='none'?'block':'none'; if (el.style.display==='block') el.innerHTML = `<input id="ecn-${id}" value="${c.name||''}" placeholder="Name"><input id="ece-${id}" value="${c.email||''}" placeholder="Email"><input id="ecp-${id}" value="${c.phone||''}" placeholder="Phone"><button class="btn" onclick="saveCust(${id})">Save</button>`; }
+async function saveCust(id) { await api('customers?id=eq.'+id,{method:'PATCH',body:JSON.stringify({name:document.getElementById('ecn-'+id).value,email:document.getElementById('ece-'+id).value,phone:document.getElementById('ecp-'+id).value})}); showMsg('Saved','ok'); load(); }
+function showQR(id) {
+  const c = data.custs.find(x=>x.id===id);
+  const qrData = 'FFM-CUST-' + id;
+  const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(qrData);
+  const el = document.getElementById('edit-cust-'+id);
+  el.style.display = 'block';
+  el.innerHTML = `<div style="text-align:center;padding:12px"><img src="${qrUrl}" style="width:150px;height:150px"><div style="margin-top:8px;font-size:0.85rem">${c.name}<br>${qrData}</div></div>`;
+}
+function filterCust() { const q = document.getElementById('csearch').value.toLowerCase(); document.querySelectorAll('.cust-item').forEach(el => el.style.display = el.dataset.name.includes(q) ? 'flex' : 'none'); }
+async function genReport() {
+  const from = document.getElementById('rfrom').value;
+  const to = document.getElementById('rto').value;
+  const locId = document.getElementById('rloc').value;
+  let q = 'sales?select=id,sale_date,total_amount,location_id,payment_method&order=sale_date.desc&limit=100';
+  if (from) q += '&sale_date=gte.' + from;
+  if (to) q += '&sale_date=lte.' + to + 'T23:59:59';
+  if (locId) q += '&location_id=eq.' + locId;
+  let sales = await api(q);
+  if (!Array.isArray(sales)) sales = [];
+  let totalSales = 0, totalFee = 0, totalProducer = 0;
+  let html = '<div class="card"><table style="width:100%;font-size:0.85rem"><tr><th>Date</th><th>Total</th><th>Fee</th><th>Producer</th></tr>';
+  sales.forEach(s => {
+    const t = Number(s.total_amount||0);
+    const fee = t * 0.10;
+    const prod = t - fee;
+    totalSales += t; totalFee += fee; totalProducer += prod;
+    html += `<tr><td>${(s.sale_date||'').slice(0,10)}</td><td>$${t.toFixed(2)}</td><td>$${fee.toFixed(2)}</td><td>$${prod.toFixed(2)}</td></tr>`;
+  });
+  html += `</table><hr><div style="font-weight:bold;margin-top:8px">Summary</div>
+    <div>Total Sales: $${totalSales.toFixed(2)}</div>
+    <div>Location Fees: $${totalFee.toFixed(2)}</div>
+    <div>Producer Amount: $${totalProducer.toFixed(2)}</div></div>`;
+  document.getElementById('report-out').innerHTML = html || '<p>No sales</p>';
+}
+
+async function genInvReport() {
+  const products = await api('products?select=id,name,category,inventory&order=category,name') || [];
+  if (!Array.isArray(products)) { document.getElementById('report-out').innerHTML = '<p>No data</p>'; return; }
+  const cats = {};
+  products.forEach(p => { const c = p.category || 'Other'; if (!cats[c]) cats[c] = []; cats[c].push(p); });
+  let html = '<div class="card"><h3>Inventory by Category</h3>';
+  for (const c in cats) {
+    html += `<h4 style="margin:12px 0 6px;color:#1B4D3E">${c}</h4>`;
+    cats[c].forEach(p => { html += `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span>${p.name}</span><span>${p.inventory||0}</span></div>`; });
+  }
+  html += '</div>';
+  document.getElementById('report-out').innerHTML = html;
+}
+async function genPayout() {
+  const from = document.getElementById('pfrom').value;
+  const to = document.getElementById('pto').value;
+  const type = document.getElementById('ptype').value;
+  let q = 'sales?select=id,sale_date,total_amount,payment_method&order=sale_date.desc&limit=100';
+  if (from) q += '&sale_date=gte.' + from;
+  if (to) q += '&sale_date=lte.' + to + 'T23:59:59';
+  if (type) q += '&payment_method=eq.' + type;
+  let sales = await api(q);
+  if (!Array.isArray(sales)) sales = [];
+  let total = 0;
+  let html = '<div class="card"><h3>Payouts</h3><table style="width:100%;font-size:0.85rem"><tr><th>Date</th><th>Type</th><th>Amount</th><th>Producer</th><th>Location</th></tr>';
+  sales.forEach(s => {
+    const t = Number(s.total_amount||0);
+    const fee = t * 0.10;
+    const prod = t - fee;
+    total += t;
+    html += `<tr><td>${(s.sale_date||'').slice(0,10)}</td><td>${s.payment_method||''}</td><td>$${t.toFixed(2)}</td><td>$${prod.toFixed(2)}</td><td>$${fee.toFixed(2)}</td></tr>`;
+  });
+  html += `</table><hr><div style="font-weight:bold;margin-top:8px">Total Payouts: $${total.toFixed(2)}</div></div>`;
+  document.getElementById('report-out').innerHTML = html;
+}
+  const table = document.querySelector('#report-out table');
+  if (!table) { showMsg('Generate report first', 'err'); return; }
+  let csv = 'Date,Total,Fee,Producer\n';
+  table.querySelectorAll('tr').forEach((row, i) => {
+    if (i === 0) return;
+    const cells = row.querySelectorAll('td');
+    csv += Array.from(cells).map(c => c.textContent).join(',') + '\n';
+  });
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'sales_report.csv';
+  a.click();
+}
+function showTab(tab) { document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active')); document.getElementById(tab).classList.add('active'); document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active')); event.target.classList.add('active'); }
+function showMsg(text, type) { const m = document.getElementById('msg'); m.textContent = text; m.className = 'msg '+type; setTimeout(()=>m.className='msg', 2000); }
+function logout() { localStorage.clear(); location.href = 'index.html'; }
+load();
+</script>
+</body>
+</html>

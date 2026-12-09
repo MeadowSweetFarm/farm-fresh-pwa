@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Predelivery Order - Farm Fresh Montana</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f6f3; color: #2c2c2c; }
+  .header { background: #1B4D3E; color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .header a { color: white; text-decoration: none; }
+  .container { max-width: 500px; margin: 0 auto; padding: 16px; }
+  .card { background: white; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  select, input { width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; }
+  .btn { width: 100%; padding: 14px; background: #1B4D3E; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+  .product { display: flex; align-items: center; padding: 10px; border-bottom: 1px solid #eee; }
+  .product .info { flex: 1; }
+  .product input { width: 60px; margin: 0; }
+  .msg { padding: 10px; border-radius: 6px; margin-bottom: 12px; display: none; }
+  .msg.ok { background: #d4edda; color: #155724; display: block; }
+  .msg.err { background: #f8d7da; color: #721c24; display: block; }
+  h2 { color: #1B4D3E; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <a href="home.html">← Back</a>
+  <span>New Predelivery Order</span>
+</div>
+<div class="container">
+  <div id="msg" class="msg"></div>
+  <div class="card">
+    <h2>Select Producer & Location</h2>
+    <select id="producer" onchange="loadProducts()"><option value="">Select Producer</option></select>
+    <select id="location"><option value="">Select Location</option></select>
+    <input type="date" id="pickup" placeholder="Pickup Date">
+  </div>
+  <div class="card">
+    <h2>Products</h2>
+    <div id="products"></div>
+  </div>
+  <button class="btn" onclick="submitOrder()">Submit Order</button>
+</div>
+<script>
+const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
+const cust = JSON.parse(localStorage.getItem('ffm_customer') || 'null');
+if (!cust) location.href = 'login.html';
+let products = [];
+
+async function api(path, opts = {}) {
+  const r = await fetch(URL + '/rest/v1/' + path, { ...opts, headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...(opts.headers||{}) } });
+  return r.json();
+}
+
+async function init() {
+  const prods = await api('vendors?select=id,name&order=name');
+  const locs = await api('locations?select=id,name&order=name');
+  if (Array.isArray(prods)) document.getElementById('producer').innerHTML = '<option value="">Select Producer</option>' + prods.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+  if (Array.isArray(locs)) document.getElementById('location').innerHTML = '<option value="">Select Location</option>' + locs.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+}
+
+async function loadProducts() {
+  const prodId = document.getElementById('producer').value;
+  if (!prodId) { document.getElementById('products').innerHTML = ''; return; }
+  products = await api('products?vendor_id=eq.' + prodId + '&select=id,name,price,inventory&order=name') || [];
+  if (!Array.isArray(products)) products = [];
+  let html = '';
+  products.forEach(p => {
+    html += `<div class="product"><div class="info"><strong>${p.name}</strong><div style="font-size:0.8rem;color:#666">$${Number(p.price||0).toFixed(2)} · ${p.inventory||0} available</div></div><input type="number" id="qty-${p.id}" value="0" min="0"></div>`;
+  });
+  document.getElementById('products').innerHTML = html || '<p>No products</p>';
+}
+
+async function submitOrder() {
+  const prodId = document.getElementById('producer').value;
+  const locId = document.getElementById('location').value;
+  const pickup = document.getElementById('pickup').value;
+  if (!prodId || !locId || !pickup) { show('Select producer, location, and date', 'err'); return; }
+  let items = [];
+  let total = 0;
+  products.forEach(p => {
+    const qty = parseInt(document.getElementById('qty-'+p.id)?.value || 0);
+    if (qty > 0) { items.push({ id: p.id, name: p.name, qty, price: p.price }); total += qty * p.price; }
+  });
+  if (items.length === 0) { show('Add at least one item', 'err'); return; }
+  const orderNum = 'PRE-' + Date.now().toString(36).toUpperCase();
+  const order = await api('predelivery_orders', { method: 'POST', body: JSON.stringify({
+    order_number: orderNum,
+    vendor_id: parseInt(prodId),
+    location_id: parseInt(locId),
+    customer_email: cust.email,
+    customer_name: cust.name,
+    requested_pickup_date: pickup,
+    status: 'pending',
+    total: total
+  })});
+  if (order && order[0]) {
+    await fetch('https://hypkxnzjljqlryxsixyp.supabase.co/functions/v1/resend-email', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY }, body: JSON.stringify({
+      to: cust.email,
+      subject: 'Predelivery Order ' + orderNum,
+      html: '<p>Your order ' + orderNum + ' has been submitted.</p><p>Total: $' + total.toFixed(2) + '</p><p>Pickup: ' + pickup + '</p>'
+    })});
+    show('Order ' + orderNum + ' submitted! Total: $' + total.toFixed(2), 'ok');
+    setTimeout(() => location.href = 'home.html', 2000);
+  } else {
+    show('Error creating order', 'err');
+  }
+}
+
+function show(text, type) { const m = document.getElementById('msg'); m.textContent = text; m.className = 'msg ' + type; }
+init();
+</script>
+</body>
+</html>

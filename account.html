@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Account - Farm Fresh Montana</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f6f3; color: #2c2c2c; }
+  .header { background: #1B4D3E; color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .header h1 { font-size: 1.2rem; }
+  .header a { color: white; text-decoration: none; }
+  .container { max-width: 500px; margin: 0 auto; padding: 16px; }
+  .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+  h2 { margin-bottom: 12px; }
+  input { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; }
+  button { width: 100%; padding: 12px; background: #1B4D3E; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+  .msg { padding: 10px; border-radius: 6px; margin-bottom: 12px; display: none; }
+  .msg.ok { background: #d4edda; color: #155724; display: block; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>My Account</h1>
+  <a href="products.html">Products</a>
+</div>
+<div class="container">
+  <div id="msg" class="msg"></div>
+  <div class="card">
+    <h2>Profile</h2>
+    <input type="text" id="name" placeholder="Name">
+    <input type="email" id="email" placeholder="Email" readonly>
+    <input type="tel" id="phone" placeholder="Phone">
+    <input type="text" id="address" placeholder="Address">
+    <div style="margin:10px 0">
+      <label style="font-size:0.85rem;color:#666;display:block;margin-bottom:6px">Notifications</label>
+      <label style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><input type="checkbox" id="pref-email" style="width:auto;margin:0"> Email</label>
+      <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="pref-text" style="width:auto;margin:0"> Text</label>
+    </div>
+    <button onclick="save()">Save</button>
+  </div>
+</div>
+<script>
+const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
+const cust = JSON.parse(localStorage.getItem('ffm_customer') || 'null');
+if (!cust) location.href = 'login.html';
+
+async function api(path, opts = {}) {
+  const r = await fetch(URL + '/rest/v1/' + path, {
+    ...opts,
+    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', ...(opts.headers||{}) }
+  });
+  return r.json();
+}
+
+async function load() {
+  const rows = await api('customers?id=eq.' + cust.id + '&select=name,email,phone,address');
+  if (Array.isArray(rows) && rows[0]) {
+    document.getElementById('name').value = rows[0].name || '';
+    document.getElementById('email').value = rows[0].email || '';
+    document.getElementById('phone').value = rows[0].phone || '';
+    document.getElementById('address').value = rows[0].address || '';
+    document.getElementById('pref-email').checked = rows[0].notify_email !== false;
+    document.getElementById('pref-text').checked = rows[0].notify_text === true;
+  }
+}
+
+async function save() {
+  const body = {
+    name: document.getElementById('name').value,
+    phone: document.getElementById('phone').value,
+    address: document.getElementById('address').value,
+    notify_email: document.getElementById('pref-email').checked,
+    notify_text: document.getElementById('pref-text').checked
+  };
+  await api('customers?id=eq.' + cust.id, { method: 'PATCH', body: JSON.stringify(body) });
+  const m = document.getElementById('msg');
+  m.textContent = 'Saved';
+  m.className = 'msg ok';
+  setTimeout(() => m.className = 'msg', 2000);
+}
+
+load();
+</script>
+</body>
+</html>
