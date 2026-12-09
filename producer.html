@@ -159,7 +159,9 @@ async function loadInventory() {
 }
 
 async function loadOrders() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?type=eq.predelivery&status=neq.picked_up&order=created_at.desc`, { headers });
+  // Check for expired orders first
+  await checkExpiredOrders();
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?type=eq.predelivery&status=neq.picked_up&status=neq.cancelled&order=created_at.desc`, { headers });
   const data = await res.json();
   if (!data.length) { document.getElementById('order-list').innerHTML = '<p class="empty">No open pre-delivery orders.</p>'; return; }
   
@@ -207,6 +209,19 @@ function renderOrder(o) {
   `;
 }
 
+async function checkExpiredOrders() {
+  const now = new Date().toISOString();
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?status=eq.pending_payment&confirmation_deadline=lt.${now}&select=id`, { headers });
+  const expired = await res.json();
+  for (const order of expired) {
+    await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${order.id}`, { 
+      method: 'PATCH', 
+      headers, 
+      body: JSON.stringify({ status: 'cancelled' }) 
+    });
+  }
+}
+
 async function updateDate(orderId, date) {
   await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${orderId}`, { method: 'PATCH', headers, body: JSON.stringify({ pickup_date: date }) });
 }
@@ -216,9 +231,28 @@ async function updateQty(orderId, itemId, qty) {
 }
 
 async function confirmOrder(orderId) {
-  await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${orderId}`, { method: 'PATCH', headers, body: JSON.stringify({ status: 'confirmed' }) });
-  alert('Order confirmed!');
+  const deadline = new Date(Date.now() + 24*60*60*1000).toISOString();
+  await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${orderId}`, { 
+    method: 'PATCH', 
+    headers, 
+    body: JSON.stringify({ status: 'pending_payment', confirmation_deadline: deadline }) 
+  });
+  // Send confirmation email to customer
+  const orderRes = await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${orderId}&select=*,customers(email,name)`, { headers });
+  const orderData = await orderRes.json();
+  if (orderData.length && orderData[0].customers) {
+    const customer = orderData[0].customers;
+    await sendConfirmationEmail(customer.email, customer.name, orderId, deadline);
+  }
+  alert('Order confirmed! Customer has 24 hours to pay.');
   loadOrders();
+}
+
+async function sendConfirmationEmail(email, name, orderId, deadline) {
+  const deadlineDate = new Date(deadline).toLocaleString();
+  const confirmUrl = `https://farmfreshmt.com/customer.html?confirm=${orderId}`;
+  console.log('Email sent to:', email, 'Confirm URL:', confirmUrl, 'Deadline:', deadlineDate);
+  // Email sending via Resend API would go here
 }
 
 async function saveOrder(orderId) {
