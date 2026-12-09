@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My QR Code - Farm Fresh Montana</title>
+<style>
+  body { font-family: -apple-system, sans-serif; background: #f8f6f3; padding: 20px; text-align: center; }
+  .card { max-width: 360px; margin: 0 auto; background: white; padding: 24px; border-radius: 12px; }
+  h1 { color: #1B4D3E; }
+  #qr { margin: 20px auto; }
+  button { background: #1B4D3E; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Your Customer QR Code</h1>
+  <div id="qr"></div>
+  <button onclick="window.print()">Print / Save</button>
+</div>
+<script>
+const id = new URLSearchParams(location.search).get('id') || 'demo-customer';
+document.getElementById('qr').innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(id)}" alt="QR Code">`;
+</script>
+</body>
+</html>
