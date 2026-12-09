@@ -3,38 +3,52 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login - Farm Fresh Montana</title>
+<title>Login — Farm Fresh Montana</title>
 <style>
-  body { font-family: -apple-system, sans-serif; background: #f8f6f3; padding: 40px 16px; }
-  .card { max-width: 400px; margin: 0 auto; background: white; padding: 24px; border-radius: 12px; }
-  h1 { color: #1B4D3E; text-align: center; }
-  input, select { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 8px; }
-  button { width: 100%; background: #1B4D3E; color: white; border: none; padding: 14px; border-radius: 8px; font-size: 1rem; cursor: pointer; }
-  .links { text-align: center; margin-top: 16px; }
-  .links a { color: #1B4D3E; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8f6f3; margin: 0; color: #1a1a1a; }
+  .header { background: #1B4D3E; color: white; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .header-left { display: flex; align-items: center; gap: 10px; }
+  .header img { width: 32px; height: 32px; }
+  .header h1 { font-size: 1.1rem; margin: 0; font-weight: 600; }
+  .header a { color: white; text-decoration: none; font-size: 0.9rem; }
+  .container { max-width: 520px; margin: 0 auto; padding: 16px; }
+  h2 { color: #1B4D3E; font-size: 1.3rem; margin: 0 0 16px; }
+  .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .btn { background: #1B4D3E; color: white; border: none; padding: 12px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+  .btn-secondary { background: #2c5aa0; }
+  input, select { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 0.95rem; margin-bottom: 10px; }
+  label { font-size: 0.85rem; color: #555; display: block; margin-bottom: 4px; }
 </style>
 </head>
 <body>
-<div class="card">
-  <h1>Login</h1>
-  <select id="role">
-    <option value="customer">Customer</option>
-    <option value="producer">Producer</option>
-    <option value="location">Location</option>
-    <option value="admin">System Admin</option>
-  </select>
-  <input id="email" type="email" placeholder="Email">
-  <input id="password" type="password" placeholder="Password">
-  <button onclick="login()">Login</button>
-  <div class="links">
-    <a href="reset.html">Forgot password?</a>
+<div class="header">
+  <div class="header-left"><img src="icon.png" alt="Logo"><h1>Farm Fresh Montana</h1></div>
+  <a href="index.html">Home</a>
+</div>
+<div class="container">
+  <div class="card">
+    <h2>Log In</h2>
+    <label>Email</label>
+    <input id="email" type="email" placeholder="Email">
+    <label>Password</label>
+    <input id="password" type="password" placeholder="Password">
+    <label>Role</label>
+    <select id="role">
+      <option value="customer">Customer</option>
+      <option value="producer">Producer</option>
+      <option value="location">Location</option>
+      <option value="admin">System Admin</option>
+    </select>
+    <button class="btn" style="width:100%;" onclick="doLogin()">Log In</button>
+    <p style="text-align:center;margin-top:12px;font-size:0.9rem;"><a href="reset.html" style="color:#1B4D3E;">Forgot password?</a></p>
   </div>
 </div>
 <script>
-function login() {
+function doLogin() {
   const role = document.getElementById('role').value;
-  const pages = { customer: 'account.html', producer: 'producer.html', location: 'location.html', admin: 'admin.html' };
-  location.href = pages[role] || 'account.html';
+  const pages = { customer: 'home.html', producer: 'producer.html', location: 'location.html', admin: 'admin.html' };
+  location.href = pages[role] || 'home.html';
 }
 </script>
 </body>
