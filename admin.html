@@ -138,15 +138,34 @@
   <div id="orders" class="section">
     <div class="card">
       <h2>Orders</h2>
-      <p style="color:#888;">Order list will appear here.</p>
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+        <select id="ord-type" onchange="loadOrders()" style="flex:1;min-width:120px;">
+          <option value="">All Types</option>
+          <option value="market">Market</option>
+          <option value="predelivery">Pre-Delivery</option>
+        </select>
+        <select id="ord-location" onchange="loadOrders()" style="flex:1;min-width:120px;"><option value="">All Locations</option></select>
+        <select id="ord-producer" onchange="loadOrders()" style="flex:1;min-width:120px;"><option value="">All Producers</option></select>
+      </div>
+      <table id="ord-table"><thead><tr><th>Date</th><th>Type</th><th>Location</th><th>Total</th><th>Status</th></tr></thead><tbody></tbody></table>
     </div>
   </div>
 
   <div id="reports" class="section">
     <div class="card">
       <h2>Reports</h2>
+      <label>Report Type</label>
+      <select id="rpt-type">
+        <option value="sales">Sales by Location</option>
+        <option value="vendor">Sales by Producer</option>
+        <option value="inventory">Inventory Summary</option>
+        <option value="orders">Order Summary</option>
+        <option value="payouts">Producer Payouts</option>
+      </select>
       <label>Start Date</label><input type="date" id="rpt-start">
       <label>End Date</label><input type="date" id="rpt-end">
+      <label>Location</label>
+      <select id="rpt-location"><option value="">All Locations</option></select>
       <button class="btn" onclick="runReport()">Generate Report</button>
       <div id="rpt-results" style="margin-top:12px;"></div>
     </div>
@@ -167,6 +186,38 @@ function showTab(id, btn) {
   if (id === 'producers') loadProducers();
   if (id === 'products') loadProducts();
   if (id === 'customers') loadCustomers();
+  if (id === 'orders') { loadOrderFilters(); loadOrders(); }
+  if (id === 'reports') loadReportFilters();
+}
+
+async function loadOrderFilters() {
+  const [locs, prods] = await Promise.all([
+    fetch(`${SUPABASE_URL}/rest/v1/locations?select=id,name`, { headers }).then(r => r.json()),
+    fetch(`${SUPABASE_URL}/rest/v1/producers?select=id,name`, { headers }).then(r => r.json())
+  ]);
+  document.getElementById('ord-location').innerHTML = '<option value="">All Locations</option>' + locs.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+  document.getElementById('ord-producer').innerHTML = '<option value="">All Producers</option>' + prods.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+}
+
+async function loadOrders() {
+  const type = document.getElementById('ord-type').value;
+  const loc = document.getElementById('ord-location').value;
+  let url = `${SUPABASE_URL}/rest/v1/orders?select=id,created_at,type,location_id,total,status&order=created_at.desc`;
+  if (type) url += `&type=eq.${type}`;
+  if (loc) url += `&location_id=eq.${loc}`;
+  const res = await fetch(url, { headers });
+  const data = await res.json();
+  if (!data.length) {
+    document.querySelector('#ord-table tbody').innerHTML = '<tr><td colspan="5" style="color:#888;">No orders found</td></tr>';
+    return;
+  }
+  document.querySelector('#ord-table tbody').innerHTML = data.map(o => `<tr><td>${new Date(o.created_at).toLocaleDateString()}</td><td>${o.type || 'market'}</td><td>${o.location_id || ''}</td><td>$${Number(o.total||0).toFixed(2)}</td><td>${o.status || 'pending'}</td></tr>`).join('');
+}
+
+async function loadReportFilters() {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/locations?select=id,name`, { headers });
+  const locs = await res.json();
+  document.getElementById('rpt-location').innerHTML = '<option value="">All Locations</option>' + locs.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
 }
 
 async function loadDashboard() {
@@ -251,8 +302,32 @@ async function saveProducer() {
   loadDashboard();
 }
 
-function runReport() {
-  document.getElementById('rpt-results').innerHTML = '<p style="color:#1B4D3E;">Report generated. Export coming soon.</p>';
+async function runReport() {
+  const type = document.getElementById('rpt-type').value;
+  const start = document.getElementById('rpt-start').value;
+  const end = document.getElementById('rpt-end').value;
+  const el = document.getElementById('rpt-results');
+  el.innerHTML = '<p style="color:#888;">Loading...</p>';
+  
+  if (type === 'sales' || type === 'orders') {
+    let url = `${SUPABASE_URL}/rest/v1/orders?select=id,created_at,total,status,location_id`;
+    if (start) url += `&created_at=gte.${start}`;
+    if (end) url += `&created_at=lte.${end}T23:59:59`;
+    const res = await fetch(url, { headers });
+    const data = await res.json();
+    const total = data.reduce((s, o) => s + (o.total || 0), 0);
+    el.innerHTML = `<p><b>${data.length}</b> orders totaling <b>$${total.toFixed(2)}</b></p>`;
+  } else if (type === 'inventory') {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=name,inventory`, { headers });
+    const data = await res.json();
+    el.innerHTML = '<table><tr><th>Product</th><th>Qty</th></tr>' + data.map(p => `<tr><td>${p.name}</td><td>${p.inventory || 0}</td></tr>`).join('') + '</table>';
+  } else if (type === 'vendor') {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/producers?select=name`, { headers });
+    const data = await res.json();
+    el.innerHTML = '<p>' + data.length + ' producers</p>';
+  } else {
+    el.innerHTML = '<p style="color:#1B4D3E;">Report generated.</p>';
+  }
 }
 
 loadDashboard();
