@@ -97,12 +97,12 @@ function render() {
   let html = '';
   let total = 0;
   cart.forEach((item, idx) => {
-    const line = item.price * item.qty;
+    const line = Number(item.price) * item.qty;
     total += line;
     html += `<div class="cart-item">
       <div class="info">
         <div class="name">${item.name}</div>
-        <div class="meta">$${item.price.toFixed(2)} × ${item.qty}</div>
+        <div class="meta">$${Number(item.price).toFixed(2)} × ${item.qty}</div>
       </div>
       <div class="qty">
         <button onclick="changeQty(${idx},-1)">−</button>
@@ -126,7 +126,7 @@ function changeQty(idx, delta) {
 }
 
 async function completeCash() {
-  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const total = cart.reduce((s, i) => s + Number(i.price) * i.qty, 0);
   await fetch(`${SUPABASE_URL}/rest/v1/sales`, {
     method: 'POST',
     headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
@@ -138,7 +138,7 @@ async function completeCash() {
 }
 
 async function completeCard() {
-  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const total = cart.reduce((s, i) => s + Number(i.price) * i.qty, 0);
   showMsg(`Card payment of $${total.toFixed(2)} initiated. Stripe Connect will split location fee and producer shares.`, 'success');
   // In production this would create a Stripe PaymentIntent with transfer_data / application_fee
   cart = [];
