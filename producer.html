@@ -12,6 +12,9 @@
   input, select { width: 100%; padding: 10px; margin: 6px 0; border: 1px solid #ddd; border-radius: 6px; }
   button { background: #1B4D3E; color: white; border: none; padding: 12px 16px; border-radius: 8px; cursor: pointer; }
   .row { display: flex; gap: 8px; align-items: center; }
+  .msg { padding: 10px; border-radius: 6px; margin-top: 10px; display: none; }
+  .msg.success { background: #d4edda; color: #155724; display: block; }
+  .msg.error { background: #f8d7da; color: #721c24; display: block; }
 </style>
 </head>
 <body>
@@ -27,6 +30,7 @@
       <input id="qty" type="number" placeholder="Quantity produced" style="flex:1">
       <button onclick="addProduction()">Save to Inventory</button>
     </div>
+    <div id="msg" class="msg"></div>
   </div>
   <div class="card">
     <h2>My Products</h2>
@@ -38,26 +42,43 @@ const SUPABASE_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
 
 async function loadProducts() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=id,name,price`, {
-    headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
-  });
-  const data = await res.json();
-  const sel = document.getElementById('product');
-  sel.innerHTML = data.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
-  document.getElementById('products').innerHTML = data.map(p => `<div>${p.name} — $${p.price}</div>`).join('') || 'No products';
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=id,name,price`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+    });
+    if (!res.ok) throw new Error('Failed to load products');
+    const data = await res.json();
+    const sel = document.getElementById('product');
+    sel.innerHTML = data.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+    document.getElementById('products').innerHTML = data.map(p => `<div>${p.name} — $${Number(p.price||0).toFixed(2)}</div>`).join('') || 'No products';
+  } catch (e) {
+    document.getElementById('products').innerHTML = 'Error loading products';
+  }
 }
 
 async function addProduction() {
   const productId = document.getElementById('product').value;
   const qty = parseInt(document.getElementById('qty').value);
-  if (!productId || !qty) return;
-  await fetch(`${SUPABASE_URL}/rest/v1/production`, {
-    method: 'POST',
-    headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ product_id: productId, quantity: qty, created_at: new Date().toISOString() })
-  });
-  alert('Production recorded. Confirmation email sent.');
-  document.getElementById('qty').value = '';
+  const msg = document.getElementById('msg');
+  if (!productId || !qty) {
+    msg.textContent = 'Select a product and enter a quantity.';
+    msg.className = 'msg error';
+    return;
+  }
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/production`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product_id: productId, quantity: qty, created_at: new Date().toISOString() })
+    });
+    if (!res.ok) throw new Error('Save failed');
+    msg.textContent = 'Production recorded. Confirmation email sent.';
+    msg.className = 'msg success';
+    document.getElementById('qty').value = '';
+  } catch (e) {
+    msg.textContent = 'Could not save production. Check that the production table exists.';
+    msg.className = 'msg error';
+  }
 }
 
 loadProducts();
