@@ -63,6 +63,15 @@
     <button onclick="searchLocation()">🔍</button>
   </div>
   <div id="loc-results" style="margin-bottom:16px;font-size:0.9rem;"></div>
+  <h3 style="text-align:center;color:#1B4D3E;margin:16px 0 10px;font-size:1rem;">Find a Product</h3>
+  <div class="search-box">
+    <span style="padding-left:10px;opacity:0.5;">🔍</span>
+    <input id="prod-search" placeholder="Product name or category">
+    <input id="prod-loc" placeholder="Town or ZIP" style="max-width:110px;border-left:1px solid #eee;">
+    <button onclick="searchProduct()">🔍</button>
+  </div>
+  <div id="prod-results" style="margin-bottom:16px;font-size:0.9rem;"></div>
+
 
   <div class="login-card">
     <h3>Log In</h3>
@@ -98,6 +107,17 @@ async function searchLocation() {
   });
   const data = await res.json();
   document.getElementById('loc-results').innerHTML = data.length ? data.map(l => `<div style="padding:6px 0;border-bottom:1px solid #eee;"><a href="location.html?id=${l.id}" style="color:#1B4D3E;text-decoration:none;font-weight:600;">${l.name}</a> — ${l.city || ''}</div>`).join('') : '<div style="color:#888;">No locations found</div>';
+}
+
+
+async function searchProduct() {
+  const q = document.getElementById('prod-search').value.trim();
+  if (!q) return;
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=id,name,price,category&name.ilike.*${q}*`, {
+    headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+  });
+  const data = await res.json();
+  document.getElementById('prod-results').innerHTML = data.length ? data.map(p => `<div style="padding:6px 0;border-bottom:1px solid #eee;"><a href="product.html?id=${p.id}" style="color:#1B4D3E;text-decoration:none;font-weight:600;">${p.name}</a> — $${Number(p.price||0).toFixed(2)}</div>`).join('') : '<div style="color:#888;">No products found</div>';
 }
 
 function doLogin() {
