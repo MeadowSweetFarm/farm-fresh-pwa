@@ -54,6 +54,7 @@ input[type="number"] { width: 70px; padding: 8px; border: 1px solid #ddd; border
   <button onclick="showTab('markets', this)">Markets</button>
   <button onclick="showTab('disbursements', this)">Disbursements</button>
   <button onclick="showTab('reports', this)">Reports</button>
+  <button onclick="showTab('settings', this)">Settings</button>
 </div>
 <div class="container">
   <div id="msg" class="msg"></div>
@@ -128,6 +129,13 @@ input[type="number"] { width: 70px; padding: 8px; border: 1px solid #ddd; border
   </div>
 </div>
 
+<div id="settings" class="section">
+    <div class="card">
+      <h2>Producer Settings</h2>
+      <div id="settings-form">Loading...</div>
+    </div>
+  </div>
+
 <script>
 const SUPABASE_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
@@ -153,7 +161,50 @@ function showTab(id, btn) {
   document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   btn.classList.add('active');
-  if (id === 'products') let reportData = [];
+  if (id === 'products') async function loadSettings() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  if (!vendorId) { document.getElementById('settings-form').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  
+  const data = await api('vendors?id=eq.' + vendorId + '&select=*');
+  if (!data || !data.length) { document.getElementById('settings-form').innerHTML = '<p class="empty">Not found</p>'; return; }
+  const v = data[0];
+  
+  document.getElementById('settings-form').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:12px;max-width:500px">
+      <div><label>Company Name</label><input id="set-name" value="${v.name||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Contact Name</label><input id="set-contact" value="${v.contact_name||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Email</label><input id="set-email" type="email" value="${v.email||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Phone</label><input id="set-phone" value="${v.phone||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Address</label><input id="set-address" value="${v.address||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Website</label><input id="set-website" value="${v.website||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Password</label><input id="set-password" type="password" placeholder="Leave blank to keep current" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <input type="checkbox" id="set-predelivery" ${v.allow_predelivery ? 'checked' : ''}>
+        <label for="set-predelivery">Allow Pre-Delivery Orders</label>
+      </div>
+      <div><button class="btn" onclick="saveSettings()">Save Changes</button></div>
+    </div>`;
+}
+
+async function saveSettings() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  const data = {
+    name: document.getElementById('set-name').value,
+    contact_name: document.getElementById('set-contact').value,
+    email: document.getElementById('set-email').value,
+    phone: document.getElementById('set-phone').value,
+    address: document.getElementById('set-address').value,
+    website: document.getElementById('set-website').value,
+    allow_predelivery: document.getElementById('set-predelivery').checked
+  };
+  const pw = document.getElementById('set-password').value;
+  if (pw) data.password_hash = pw;
+  
+  await api('vendors?id=eq.' + vendorId, { method: 'PATCH', body: JSON.stringify(data) });
+  showMsg('Settings saved');
+}
+
+let reportData = [];
 
 function loadReports() {
   const today = new Date();
@@ -222,6 +273,7 @@ loadProducts();
   if (id === 'markets') loadMarkets();
   if (id === 'disbursements') loadDisbursements();
   if (id === 'reports') loadReports();
+  if (id === 'settings') loadSettings();
 }
 
 async function api(path, opts = {}) {
@@ -283,7 +335,50 @@ async function saveProduct(id) {
   };
   await api('products?id=eq.' + id, { method: 'PATCH', body: JSON.stringify(data) });
   showMsg('Product saved');
-  let reportData = [];
+  async function loadSettings() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  if (!vendorId) { document.getElementById('settings-form').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  
+  const data = await api('vendors?id=eq.' + vendorId + '&select=*');
+  if (!data || !data.length) { document.getElementById('settings-form').innerHTML = '<p class="empty">Not found</p>'; return; }
+  const v = data[0];
+  
+  document.getElementById('settings-form').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:12px;max-width:500px">
+      <div><label>Company Name</label><input id="set-name" value="${v.name||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Contact Name</label><input id="set-contact" value="${v.contact_name||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Email</label><input id="set-email" type="email" value="${v.email||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Phone</label><input id="set-phone" value="${v.phone||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Address</label><input id="set-address" value="${v.address||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Website</label><input id="set-website" value="${v.website||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Password</label><input id="set-password" type="password" placeholder="Leave blank to keep current" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <input type="checkbox" id="set-predelivery" ${v.allow_predelivery ? 'checked' : ''}>
+        <label for="set-predelivery">Allow Pre-Delivery Orders</label>
+      </div>
+      <div><button class="btn" onclick="saveSettings()">Save Changes</button></div>
+    </div>`;
+}
+
+async function saveSettings() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  const data = {
+    name: document.getElementById('set-name').value,
+    contact_name: document.getElementById('set-contact').value,
+    email: document.getElementById('set-email').value,
+    phone: document.getElementById('set-phone').value,
+    address: document.getElementById('set-address').value,
+    website: document.getElementById('set-website').value,
+    allow_predelivery: document.getElementById('set-predelivery').checked
+  };
+  const pw = document.getElementById('set-password').value;
+  if (pw) data.password_hash = pw;
+  
+  await api('vendors?id=eq.' + vendorId, { method: 'PATCH', body: JSON.stringify(data) });
+  showMsg('Settings saved');
+}
+
+let reportData = [];
 
 function loadReports() {
   const today = new Date();
@@ -661,7 +756,50 @@ async function importExcel(input) {
     }
   }
   showMsg('Imported ' + count + ' products');
-  let reportData = [];
+  async function loadSettings() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  if (!vendorId) { document.getElementById('settings-form').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  
+  const data = await api('vendors?id=eq.' + vendorId + '&select=*');
+  if (!data || !data.length) { document.getElementById('settings-form').innerHTML = '<p class="empty">Not found</p>'; return; }
+  const v = data[0];
+  
+  document.getElementById('settings-form').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:12px;max-width:500px">
+      <div><label>Company Name</label><input id="set-name" value="${v.name||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Contact Name</label><input id="set-contact" value="${v.contact_name||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Email</label><input id="set-email" type="email" value="${v.email||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Phone</label><input id="set-phone" value="${v.phone||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Address</label><input id="set-address" value="${v.address||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Website</label><input id="set-website" value="${v.website||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Password</label><input id="set-password" type="password" placeholder="Leave blank to keep current" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <input type="checkbox" id="set-predelivery" ${v.allow_predelivery ? 'checked' : ''}>
+        <label for="set-predelivery">Allow Pre-Delivery Orders</label>
+      </div>
+      <div><button class="btn" onclick="saveSettings()">Save Changes</button></div>
+    </div>`;
+}
+
+async function saveSettings() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  const data = {
+    name: document.getElementById('set-name').value,
+    contact_name: document.getElementById('set-contact').value,
+    email: document.getElementById('set-email').value,
+    phone: document.getElementById('set-phone').value,
+    address: document.getElementById('set-address').value,
+    website: document.getElementById('set-website').value,
+    allow_predelivery: document.getElementById('set-predelivery').checked
+  };
+  const pw = document.getElementById('set-password').value;
+  if (pw) data.password_hash = pw;
+  
+  await api('vendors?id=eq.' + vendorId, { method: 'PATCH', body: JSON.stringify(data) });
+  showMsg('Settings saved');
+}
+
+let reportData = [];
 
 function loadReports() {
   const today = new Date();
@@ -725,6 +863,49 @@ function exportReport() {
 
 loadProducts();
   input.value = '';
+}
+
+async function loadSettings() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  if (!vendorId) { document.getElementById('settings-form').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  
+  const data = await api('vendors?id=eq.' + vendorId + '&select=*');
+  if (!data || !data.length) { document.getElementById('settings-form').innerHTML = '<p class="empty">Not found</p>'; return; }
+  const v = data[0];
+  
+  document.getElementById('settings-form').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:12px;max-width:500px">
+      <div><label>Company Name</label><input id="set-name" value="${v.name||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Contact Name</label><input id="set-contact" value="${v.contact_name||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Email</label><input id="set-email" type="email" value="${v.email||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Phone</label><input id="set-phone" value="${v.phone||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Address</label><input id="set-address" value="${v.address||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Website</label><input id="set-website" value="${v.website||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Password</label><input id="set-password" type="password" placeholder="Leave blank to keep current" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <input type="checkbox" id="set-predelivery" ${v.allow_predelivery ? 'checked' : ''}>
+        <label for="set-predelivery">Allow Pre-Delivery Orders</label>
+      </div>
+      <div><button class="btn" onclick="saveSettings()">Save Changes</button></div>
+    </div>`;
+}
+
+async function saveSettings() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  const data = {
+    name: document.getElementById('set-name').value,
+    contact_name: document.getElementById('set-contact').value,
+    email: document.getElementById('set-email').value,
+    phone: document.getElementById('set-phone').value,
+    address: document.getElementById('set-address').value,
+    website: document.getElementById('set-website').value,
+    allow_predelivery: document.getElementById('set-predelivery').checked
+  };
+  const pw = document.getElementById('set-password').value;
+  if (pw) data.password_hash = pw;
+  
+  await api('vendors?id=eq.' + vendorId, { method: 'PATCH', body: JSON.stringify(data) });
+  showMsg('Settings saved');
 }
 
 let reportData = [];
