@@ -167,7 +167,20 @@ async function doLogin() {
     return;
   }
   
-  const pages = { customer: 'home.html', location: 'location.html' };
+  if (role === 'location') {
+    // Find location by admin email
+    const locRes = await fetch(`${SUPABASE_URL}/rest/v1/locations?email=eq.${email}&select=id,name`, { headers: { 'apikey': SUPABASE_KEY } });
+    const locData = await locRes.json();
+    if (locData && locData.length) {
+      localStorage.setItem('ffm_location_id', locData[0].id);
+      localStorage.setItem('ffm_location_name', locData[0].name);
+      location.href = 'location-admin.html';
+      return;
+    }
+    alert('Location not found for this email');
+    return;
+  }
+  const pages = { customer: 'home.html' };
   location.href = pages[role] || 'index.html';
 }
 </script>
