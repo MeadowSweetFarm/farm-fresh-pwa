@@ -8,177 +8,247 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f6f3; color: #2c2c2c; }
   .header { background: #1B4D3E; color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
-  .header a { color: white; text-decoration: none; margin-right: 12px; }
-  .header button { background: #c0392b; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
-  .container { max-width: 500px; margin: 0 auto; padding: 16px; }
-  .card { background: white; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
-  .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #fafafa; border-radius: 8px; margin-bottom: 8px; }
-  .btn { padding: 8px 14px; background: #1B4D3E; color: white; border: none; border-radius: 6px; cursor: pointer; }
-  input { width: 100%; padding: 10px; margin-bottom: 8px; border: 1px solid #ddd; border-radius: 6px; }
-  .edit-form { background: #f5f5f5; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
-  .msg { padding: 10px; border-radius: 6px; margin-bottom: 12px; display: none; }
-  .msg.ok { background: #d4edda; color: #155724; display: block; }
+  .header a { color: white; text-decoration: none; }
+  .nav { background: white; border-bottom: 1px solid #eee; overflow-x: auto; white-space: nowrap; padding: 8px 16px; }
+  .nav button { background: none; border: none; padding: 8px 16px; font-size: 0.9rem; cursor: pointer; border-radius: 6px; }
+  .nav button.active { background: #1B4D3E; color: white; }
+  .container { max-width: 800px; margin: 0 auto; padding: 16px; }
+  .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
   h2 { color: #1B4D3E; margin-bottom: 12px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px; text-align: left; border-bottom: 1px solid #eee; }
+  th { font-weight: 600; color: #666; font-size: 0.85rem; }
+  .btn { background: #1B4D3E; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; }
+  .thumb { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; background: #eee; }
+  .empty { text-align: center; color: #999; padding: 20px; }
+  .msg { padding: 10px; border-radius: 6px; margin-bottom: 12px; }
+  .msg.ok { background: #d4edda; color: #155724; }
+  .msg.err { background: #f8d7da; color: #721c24; }
+  label { display: block; font-size: 0.85rem; color: #666; margin-bottom: 4px; }
 </style>
 </head>
 <body>
 <div class="header">
-  <div><a href="products.html">← Products</a></div>
-  <button onclick="logout()">Logout</button>
+  <a href="index.html">← Back</a>
+  <span id="location-name">Location</span>
+  <a href="index.html" onclick="localStorage.clear()">Logout</a>
+</div>
+<div class="nav" id="nav">
+  <button class="active" onclick="showTab('inventory', this)">Inventory</button>
+  <button onclick="showTab('producers', this)">Producers</button>
+  <button onclick="showTab('orders', this)">Orders</button>
+  <button onclick="showTab('predelivery', this)">Pre-Delivery</button>
+  <button onclick="showTab('reports', this)">Reports</button>
+  <button onclick="showTab('settings', this)">Settings</button>
 </div>
 <div class="container">
-  <div id="msg" class="msg"></div>
-  <div id="disbursements"></div>
-  <h2>Producers</h2>
-  <div id="list"></div>
-  <h2 style="margin-top:24px">Reports</h2>
-  <div class="card">
-    <input type="date" id="rfrom" style="margin-bottom:8px"><input type="date" id="rto" style="margin-bottom:8px">
-    <button class="btn" onclick="genReport()">Sales Report</button>
-    <button class="btn" onclick="genInv()" style="margin-top:8px">Inventory Report</button>
-    <button class="btn" onclick="loadDisb()" style="margin-top:8px">Disbursements</button>
+  <div id="msg"></div>
+  
+  <div id="inventory" class="section active">
+    <div class="card">
+      <h2>Location Inventory</h2>
+      <div id="inventory-list">Loading...</div>
+    </div>
   </div>
-  <div id="report-out"></div>
+  
+  <div id="producers" class="section">
+    <div class="card">
+      <h2>Connected Producers</h2>
+      <div id="producers-list">Loading...</div>
+    </div>
+  </div>
+  
+  <div id="orders" class="section">
+    <div class="card">
+      <h2>Location Orders</h2>
+      <div id="orders-list">Loading...</div>
+    </div>
+  </div>
+  
+  <div id="predelivery" class="section">
+    <div class="card">
+      <h2>Pre-Delivery Pickups</h2>
+      <div id="predelivery-list">Loading...</div>
+    </div>
+  </div>
+  
+  <div id="reports" class="section">
+    <div class="card">
+      <h2>Reports</h2>
+      <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+        <input type="date" id="report-start" style="padding:8px;border:1px solid #ddd;border-radius:6px">
+        <input type="date" id="report-end" style="padding:8px;border:1px solid #ddd;border-radius:6px">
+        <button class="btn" onclick="runReport()">Generate</button>
+      </div>
+      <div id="report-results"></div>
+    </div>
+  </div>
+  
+  <div id="settings" class="section">
+    <div class="card">
+      <h2>Location Settings</h2>
+      <div id="settings-form">Loading...</div>
+    </div>
+  </div>
 </div>
 <script>
 const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
-let prods = [];
 
 async function api(path, opts = {}) {
-  const r = await fetch(URL + '/rest/v1/' + path, { ...opts, headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...(opts.headers||{}) } });
+  const r = await fetch(URL + '/rest/v1/' + path, {
+    ...opts,
+    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...opts.headers }
+  });
   return r.json();
 }
 
-async function load() {
-  const locId = localStorage.getItem('location_id') || 1;
-  prods = await api('producer_locations?location_id=eq.'+locId+'&select=*,vendors(name,email)') || [];
-  if (!Array.isArray(prods)) prods = [];
-  render();
+function showMsg(text, type = 'ok') {
+  document.getElementById('msg').innerHTML = `<div class="msg ${type}">${text}</div>`;
+  setTimeout(() => document.getElementById('msg').innerHTML = '', 3000);
 }
 
-function render() {
-  let html = '';
-  prods.forEach(p => {
-    const name = p.vendors?.name || 'Producer';
-    const email = p.vendors?.email || '';
-    html += `<div class="list-item" style="flex-direction:column;align-items:stretch;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div><strong>${name}</strong><div style="font-size:0.8rem;color:#666">${email}</div></div>
-        <span class="status ${p.status}">${p.status}</span>
-      </div>
-      <div style="display:flex;gap:12px;align-items:center;margin-top:8px;font-size:0.85rem;">
-        <label>Fee %:</label>
-        <input type="number" value="${p.fee_percent||0}" style="width:60px;padding:6px;" id="fee-${p.id}" onchange="updateFee(${p.id})">
-        <label style="display:flex;align-items:center;gap:4px;">
-          <input type="checkbox" ${p.predelivery_enabled?'checked':''} id="pre-${p.id}" onchange="updatePre(${p.id})">
-          Predelivery
-        </label>
-      </div>
-    </div>`;
-  });
-  document.getElementById('list').innerHTML = html || '<p>No producers connected</p>';
+function showTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'inventory') loadInventory();
+  if (id === 'producers') loadProducers();
+  if (id === 'orders') loadOrders();
+  if (id === 'predelivery') loadPredelivery();
+  if (id === 'reports') loadReports();
+  if (id === 'settings') loadSettings();
 }
 
-async function updateFee(id) {
-  const fee = document.getElementById('fee-'+id).value;
-  await api('producer_locations?id=eq.'+id, { method: 'PATCH', body: JSON.stringify({ fee_percent: parseFloat(fee)||0 }) });
-  showMsg('Fee updated');
-}
-
-async function updatePre(id) {
-  const enabled = document.getElementById('pre-'+id).checked;
-  await api('producer_locations?id=eq.'+id, { method: 'PATCH', body: JSON.stringify({ predelivery_enabled: enabled }) });
-  showMsg('Predelivery updated');
-}
-
-function edit(id) {
-  const p = prods.find(x => x.id === id);
-  const el = document.getElementById('edit-'+id);
-  el.style.display = el.style.display === 'none' ? 'block' : 'none';
-  if (el.style.display === 'block') {
-    el.innerHTML = `<input id="n-${id}" value="${p.name||''}" placeholder="Name">
-      <input id="e-${id}" value="${p.email||''}" placeholder="Email">
-      <input id="p-${id}" value="${p.phone||''}" placeholder="Phone">
-      <input id="a-${id}" value="${p.address||''}" placeholder="Address">
-      <input id="w-${id}" value="${p.website||''}" placeholder="Website">
-      <input id="pw-${id}" value="${p.password_hash||''}" placeholder="Password">
-      <button class="btn" onclick="save(${id})">Save</button>`;
-  }
-}
-
-async function save(id) {
-  const body = {
-    name: document.getElementById('n-'+id).value,
-    email: document.getElementById('e-'+id).value,
-    phone: document.getElementById('p-'+id).value,
-    address: document.getElementById('a-'+id).value,
-    website: document.getElementById('w-'+id).value,
-    password_hash: document.getElementById('pw-'+id).value
-  };
-  await api('vendors?id=eq.'+id, { method: 'PATCH', body: JSON.stringify(body) });
-  showMsg('Saved');
-  load();
-}
-
-async function genReport() {
-  const from = document.getElementById('rfrom').value;
-  const to = document.getElementById('rto').value;
-  let q = 'sales?select=id,sale_date,total_amount,payment_method&order=sale_date.desc&limit=50';
-  if (from) q += '&sale_date=gte.' + from;
-  if (to) q += '&sale_date=lte.' + to + 'T23:59:59';
-  const sales = await api(q) || [];
-  let total = 0;
-  let html = '<div class="card"><h3>Sales</h3>';
-  if (Array.isArray(sales)) sales.forEach(s => { const t = Number(s.total_amount||0); total += t; html += `<div style="padding:6px 0;border-bottom:1px solid #eee">${(s.sale_date||'').slice(0,10)} · $${t.toFixed(2)} · ${s.payment_method||''}</div>`; });
-  html += `<div style="font-weight:bold;margin-top:8px">Total: $${total.toFixed(2)}</div></div>`;
-  document.getElementById('report-out').innerHTML = html;
-}
-async function genInv() {
-  const products = await api('products?select=name,category,inventory&order=category,name') || [];
-  let html = '<div class="card"><h3>Inventory</h3>';
-  if (Array.isArray(products)) products.forEach(p => { html += `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span>${p.name}</span><span>${p.inventory||0}</span></div>`; });
-  html += '</div>';
-  document.getElementById('report-out').innerHTML = html;
-}
-function showMsg(text) { const m = document.getElementById('msg'); m.textContent = text; m.className = 'msg ok'; setTimeout(() => m.className = 'msg', 2000); }
-
-async function loadDisb() {
+async function loadInventory() {
   const locId = localStorage.getItem('ffm_location_id');
-  if (!locId) { showMsg('No location selected'); return; }
-  const disb = await api('cash_disbursements?location_id=eq.' + locId + '&select=*,vendors(name)&order=created_at.desc');
-  const open = (disb || []).filter(d => d.status === 'open');
-  const received = (disb || []).filter(d => d.status === 'received');
-  
-  let html = '<div class="card" style="margin-top:16px"><h2>Disbursements</h2>';
-  const openTotal = open.reduce((s, d) => s + parseFloat(d.location_fee || 0), 0);
-  html += '<h3>Location Fees Due</h3>';
-  html += '<div style="font-size:1.5rem;font-weight:bold;color:#1B4D3E;margin:8px 0">$' + openTotal.toFixed(2) + '</div>';
-  html += '<table style="width:100%;border-collapse:collapse;font-size:0.9rem;margin-top:12px">';
-  html += '<tr style="background:#f5f5f5"><th style="padding:8px;text-align:left">Date</th><th>Producer</th><th>Gross</th><th>Fee</th><th>Action</th></tr>';
-  if (open.length === 0) html += '<tr><td colspan="5" style="padding:12px;text-align:center">No pending fees</td></tr>';
-  open.forEach(d => {
-    html += '<tr style="border-bottom:1px solid #eee"><td style="padding:8px">' + new Date(d.created_at).toLocaleDateString() + '</td><td>' + (d.vendors?.name || '-') + '</td><td>$' + parseFloat(d.gross_amount).toFixed(2) + '</td><td style="font-weight:bold">$' + parseFloat(d.location_fee).toFixed(2) + '</td><td><button class="btn" onclick="markReceived(' + d.id + ')" style="padding:4px 8px;font-size:0.8rem">Received</button></td></tr>';
+  if (!locId) { document.getElementById('inventory-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  const data = await api('location_inventory?location_id=eq.' + locId + '&select=*,products(name,image_url,price)&order=products(name)');
+  if (!data || !data.length) { document.getElementById('inventory-list').innerHTML = '<p class="empty">No inventory</p>'; return; }
+  let html = '<table><tr><th></th><th>Product</th><th>Qty</th><th>Price</th></tr>';
+  data.forEach(i => {
+    const thumb = i.products?.image_url ? `<img src="${i.products.image_url}" class="thumb">` : '<div class="thumb"></div>';
+    html += `<tr><td>${thumb}</td><td>${i.products?.name||'-'}</td><td>${i.quantity||0}</td><td>$${Number(i.products?.price||0).toFixed(2)}</td></tr>`;
   });
   html += '</table>';
-  html += '<h3 style="margin-top:24px">Received</h3>';
-  html += '<table style="width:100%;border-collapse:collapse;font-size:0.9rem;margin-top:12px">';
-  html += '<tr style="background:#f5f5f5"><th style="padding:8px;text-align:left">Date</th><th>Producer</th><th>Fee</th><th>Received</th></tr>';
-  if (received.length === 0) html += '<tr><td colspan="4" style="padding:12px;text-align:center">No received fees</td></tr>';
-  received.forEach(d => {
-    html += '<tr style="border-bottom:1px solid #eee"><td style="padding:8px">' + new Date(d.created_at).toLocaleDateString() + '</td><td>' + (d.vendors?.name || '-') + '</td><td>$' + parseFloat(d.location_fee).toFixed(2) + '</td><td>' + (d.received_at ? new Date(d.received_at).toLocaleDateString() : '-') + '</td></tr>';
-  });
-  html += '</table></div>';
-  document.getElementById('disbursements').innerHTML = html;
+  document.getElementById('inventory-list').innerHTML = html;
 }
 
-async function markReceived(id) {
-  await api('cash_disbursements?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'received', received_at: new Date().toISOString() }) });
-  showMsg('Marked as received');
-  loadDisb();
+async function loadProducers() {
+  const locId = localStorage.getItem('ffm_location_id');
+  if (!locId) { document.getElementById('producers-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  const data = await api('producer_locations?location_id=eq.' + locId + '&select=*,vendors(name,email,phone)');
+  if (!data || !data.length) { document.getElementById('producers-list').innerHTML = '<p class="empty">No producers</p>'; return; }
+  let html = '<table><tr><th>Producer</th><th>Fee</th><th>Status</th></tr>';
+  data.forEach(p => {
+    html += `<tr><td>${p.vendors?.name||'-'}</td><td>${p.fee_percent||0}%</td><td>${p.status||'-'}</td></tr>`;
+  });
+  html += '</table>';
+  document.getElementById('producers-list').innerHTML = html;
 }
-function logout() { localStorage.clear(); location.href = 'index.html'; }
-load();
+
+async function loadOrders() {
+  const locId = localStorage.getItem('ffm_location_id');
+  if (!locId) { document.getElementById('orders-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  const data = await api('orders?location_id=eq.' + locId + '&select=*&order=created_at.desc&limit=50');
+  if (!data || !data.length) { document.getElementById('orders-list').innerHTML = '<p class="empty">No orders</p>'; return; }
+  let html = '<table><tr><th>Order</th><th>Total</th><th>Date</th></tr>';
+  data.forEach(o => {
+    html += `<tr><td>#${o.id}</td><td>$${Number(o.total||0).toFixed(2)}</td><td>${new Date(o.created_at).toLocaleDateString()}</td></tr>`;
+  });
+  html += '</table>';
+  document.getElementById('orders-list').innerHTML = html;
+}
+
+async function loadPredelivery() {
+  const locId = localStorage.getItem('ffm_location_id');
+  if (!locId) { document.getElementById('predelivery-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  const data = await api('predelivery_orders?location_id=eq.' + locId + '&status=eq.ready&select=*,vendors(name)');
+  if (!data || !data.length) { document.getElementById('predelivery-list').innerHTML = '<p class="empty">No pickups pending</p>'; return; }
+  let html = '<table><tr><th>Order</th><th>Producer</th><th>Customer</th><th></th></tr>';
+  data.forEach(o => {
+    html += `<tr><td>#${o.id}</td><td>${o.vendors?.name||'-'}</td><td>${o.customer_name||'-'}</td><td><button class="btn" style="padding:4px 10px" onclick="markPickedUp(${o.id})">Picked Up</button></td></tr>`;
+  });
+  html += '</table>';
+  document.getElementById('predelivery-list').innerHTML = html;
+}
+
+async function markPickedUp(id) {
+  await api('predelivery_orders?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'completed', completed_at: new Date().toISOString() }) });
+  showMsg('Marked as picked up');
+  loadPredelivery();
+}
+
+function loadReports() {
+  const today = new Date();
+  const start = new Date(today.getFullYear(), today.getMonth(), 1);
+  document.getElementById('report-start').value = start.toISOString().slice(0,10);
+  document.getElementById('report-end').value = today.toISOString().slice(0,10);
+  runReport();
+}
+
+async function runReport() {
+  const locId = localStorage.getItem('ffm_location_id');
+  if (!locId) { document.getElementById('report-results').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  const start = document.getElementById('report-start').value;
+  const end = document.getElementById('report-end').value;
+  const data = await api('cash_disbursements?location_id=eq.' + locId + '&created_at=gte.' + start + '&created_at=lte.' + end + 'T23:59:59&select=*,vendors(name)');
+  if (!data || !data.length) { document.getElementById('report-results').innerHTML = '<p class="empty">No data</p>'; return; }
+  const totalFees = data.reduce((s, d) => s + parseFloat(d.location_fee || 0), 0);
+  let html = `<div style="margin-bottom:16px"><div style="font-size:0.85rem;color:#666">Total Fees</div><div style="font-size:1.4rem;font-weight:700;color:#1B4D3E">$${totalFees.toFixed(2)}</div></div>`;
+  html += '<table><tr><th>Date</th><th>Producer</th><th>Gross</th><th>Fee</th></tr>';
+  data.forEach(d => {
+    html += `<tr><td>${new Date(d.created_at).toLocaleDateString()}</td><td>${d.vendors?.name||'-'}</td><td>$${parseFloat(d.gross_amount).toFixed(2)}</td><td>$${parseFloat(d.location_fee).toFixed(2)}</td></tr>`;
+  });
+  html += '</table>';
+  document.getElementById('report-results').innerHTML = html;
+}
+
+async function loadSettings() {
+  const locId = localStorage.getItem('ffm_location_id');
+  if (!locId) { document.getElementById('settings-form').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  const data = await api('locations?id=eq.' + locId + '&select=*');
+  if (!data || !data.length) { document.getElementById('settings-form').innerHTML = '<p class="empty">Not found</p>'; return; }
+  const l = data[0];
+  document.getElementById('settings-form').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:12px;max-width:500px">
+      <div><label>Name</label><input id="set-name" value="${l.name||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Address</label><input id="set-address" value="${l.address||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>City</label><input id="set-city" value="${l.city||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Phone</label><input id="set-phone" value="${l.phone||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Email</label><input id="set-email" value="${l.email||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Website</label><input id="set-website" value="${l.website||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><button class="btn" onclick="saveSettings()">Save Changes</button></div>
+    </div>`;
+}
+
+async function saveSettings() {
+  const locId = localStorage.getItem('ffm_location_id');
+  const data = {
+    name: document.getElementById('set-name').value,
+    address: document.getElementById('set-address').value,
+    city: document.getElementById('set-city').value,
+    phone: document.getElementById('set-phone').value,
+    email: document.getElementById('set-email').value,
+    website: document.getElementById('set-website').value
+  };
+  await api('locations?id=eq.' + locId, { method: 'PATCH', body: JSON.stringify(data) });
+  showMsg('Settings saved');
+  document.getElementById('location-name').textContent = data.name;
+}
+
+// Load location name
+(async function() {
+  const locId = localStorage.getItem('ffm_location_id');
+  if (locId) {
+    const data = await api('locations?id=eq.' + locId + '&select=name');
+    if (data && data[0]) document.getElementById('location-name').textContent = data[0].name;
+  }
+  loadInventory();
+})();
 </script>
 </body>
 </html>
