@@ -39,6 +39,8 @@ input, select { padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
 </header>
 <nav>
   <button class="active" onclick="showTab('schedule', this)">Schedule</button>
+  <button onclick="showTab('producers', this)">Producers</button>
+  <button onclick="showTab('request', this)">Request Producers</button>
   <button onclick="showTab('inventory', this)">Inventory</button>
   <button onclick="showTab('orders', this)">Orders</button>
   <button onclick="showTab('settings', this)">Settings</button>
@@ -53,6 +55,25 @@ input, select { padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
       <button class="btn" style="margin-top:12px" onclick="saveSchedule()">Save Schedule</button>
     </div>
   </div>
+  <div id="producers" class="section">
+    <div class="card">
+      <h2>Producers at This Location</h2>
+      <div id="producers-list">Loading...</div>
+    </div>
+  </div>
+  
+  <div id="request" class="section">
+    <div class="card">
+      <h2>Request Producers</h2>
+      <p style="color:#666;margin-bottom:12px">Search for producers and send them a request to join your location.</p>
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <input id="prod-search" placeholder="Search by name..." style="flex:1">
+        <button class="btn" onclick="searchProducers()">Search</button>
+      </div>
+      <div id="request-list"></div>
+    </div>
+  </div>
+  
   <div id="inventory" class="section">
     <div class="card">
       <h2>Location Inventory</h2>
@@ -96,6 +117,8 @@ function showTab(id, btn) {
   document.getElementById(id).classList.add('active');
   btn.classList.add('active');
   if (id === 'schedule') loadSchedule();
+  if (id === 'producers') loadProducers();
+  if (id === 'request') document.getElementById('request-list').innerHTML = '<p style="color:#666">Search for producers above</p>';
   if (id === 'inventory') loadInventory();
   if (id === 'orders') loadOrders();
   if (id === 'settings') loadSettings();
@@ -108,6 +131,50 @@ function logout() {
 
 const locId = localStorage.getItem('ffm_location_id');
 if (!locId) window.location.href = 'login.html';
+
+async function loadProducers() {
+  const data = await api('location_vendors?location_id=eq.' + locId + '&select=vendor_id,fee_percent,vendors(name,email,phone)');
+  if (!data || !data.length) { document.getElementById('producers-list').innerHTML = '<p>No producers assigned</p>'; return; }
+  let html = '<table><tr><th>Producer</th><th>Email</th><th>Phone</th><th>Fee %</th></tr>';
+  data.forEach(p => {
+    html += '<tr><td>' + (p.vendors?.name||'-') + '</td><td>' + (p.vendors?.email||'-') + '</td><td>' + (p.vendors?.phone||'-') + '</td><td>' + (p.fee_percent||0) + '%</td></tr>';
+  });
+  html += '</table>';
+  document.getElementById('producers-list').innerHTML = html;
+}
+
+async function searchProducers() {
+  const q = document.getElementById('prod-search').value.trim();
+  if (!q) { showMsg('Enter a search term', 'err'); return; }
+  
+  // Get producers already at this location
+  const existing = await api('location_vendors?location_id=eq.' + locId + '&select=vendor_id');
+  const existingIds = Array.isArray(existing) ? existing.map(e => e.vendor_id) : [];
+  
+  // Search producers
+  const data = await api('vendors?name=ilike.*' + encodeURIComponent(q) + '*&select=id,name,email,phone,contacted_status');
+  if (!data || !data.length) { document.getElementById('request-list').innerHTML = '<p>No producers found</p>'; return; }
+  
+  let html = '<table><tr><th>Producer</th><th>Email</th><th>Phone</th><th></th></tr>';
+  data.forEach(p => {
+    const isAssigned = existingIds.includes(p.id);
+    const btn = isAssigned ? '<span style="color:#666">Already assigned</span>' : '<button class="btn sm" onclick="requestProducer(' + p.id + ',\'' + (p.name||'').replace(/'/g, '') + '\')">Request</button>';
+    html += '<tr><td>' + (p.name||'-') + '</td><td>' + (p.email||'-') + '</td><td>' + (p.phone||'-') + '</td><td>' + btn + '</td></tr>';
+  });
+  html += '</table>';
+  document.getElementById('request-list').innerHTML = html;
+}
+
+async function requestProducer(vendorId, name) {
+  // Create request
+  const ok = await api('vendor_location_requests', { method: 'POST', body: JSON.stringify({ vendor_id: vendorId, location_id: parseInt(locId), status: 'pending', requested_by: 'location' }) });
+  if (ok) {
+    showMsg('Request sent to ' + name, 'ok');
+    searchProducers();
+  } else {
+    showMsg('Error sending request', 'err');
+  }
+}
 
 const days = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
 
