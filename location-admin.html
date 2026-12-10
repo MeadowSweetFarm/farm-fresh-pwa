@@ -162,11 +162,42 @@ async function loadOrders() {
   if (!locId) { document.getElementById('orders-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
   const data = await api('orders?location_id=eq.' + locId + '&select=*&order=created_at.desc&limit=50');
   if (!data || !data.length) { document.getElementById('orders-list').innerHTML = '<p class="empty">No orders</p>'; return; }
-  let html = '<table><tr><th>Order</th><th>Total</th><th>Date</th></tr>';
+  let html = '<table><tr><th>Order #</th><th>Date</th><th>Customer</th><th>Total</th><th>Payment</th><th></th></tr>';
   data.forEach(o => {
-    html += `<tr><td>#${o.id}</td><td>$${Number(o.total||0).toFixed(2)}</td><td>${new Date(o.created_at).toLocaleDateString()}</td></tr>`;
+    html += `<tr>
+      <td>#${o.id}</td>
+      <td>${new Date(o.created_at).toLocaleDateString()}</td>
+      <td>${o.customer_name||'-'}</td>
+      <td>$${Number(o.total||0).toFixed(2)}</td>
+      <td>${o.payment_type||'cash'}</td>
+      <td><button class="btn" style="padding:4px 10px;font-size:0.8rem" onclick="viewOrder(${o.id})">View</button></td>
+    </tr>`;
   });
   html += '</table>';
+  document.getElementById('orders-list').innerHTML = html;
+}
+
+async function viewOrder(id) {
+  const data = await api('order_items?order_id=eq.' + id + '&select=*,products(name)');
+  const order = await api('orders?id=eq.' + id + '&select=*');
+  if (!order || !order[0]) return;
+  const o = order[0];
+  let html = `<div class="card" style="margin-top:16px">
+    <h3>Order #${o.id}</h3>
+    <p>Date: ${new Date(o.created_at).toLocaleString()}</p>
+    <p>Customer: ${o.customer_name||'-'}</p>
+    <p>Payment: ${o.payment_type||'cash'}</p>
+    <hr style="margin:12px 0;border:none;border-top:1px solid #eee">
+    <table><tr><th>Item</th><th>Qty</th><th>Price</th></tr>`;
+  if (data && data.length) {
+    data.forEach(i => {
+      html += `<tr><td>${i.products?.name||'-'}</td><td>${i.quantity||1}</td><td>$${Number(i.price||0).toFixed(2)}</td></tr>`;
+    });
+  }
+  html += `</table>
+    <p style="margin-top:12px;font-weight:700">Total: $${Number(o.total||0).toFixed(2)}</p>
+    <button class="btn" style="margin-top:12px" onclick="loadOrders()">Close</button>
+  </div>`;
   document.getElementById('orders-list').innerHTML = html;
 }
 
