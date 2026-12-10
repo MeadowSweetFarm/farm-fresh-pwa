@@ -230,8 +230,45 @@ async function payCard(total) {
 }
 async function completeSale(total, method, sale) {
   if (sale && sale[0] && sale[0].id) {
+    const saleId = sale[0].id;
+    const locId = document.getElementById('location').value;
+    
+    // Group items by producer
+    const byProducer = {};
     for (const i of cart) {
-      await api('sale_items', { method: 'POST', body: JSON.stringify({ sale_id: sale[0].id, product_id: i.id, quantity: i.qty, price: i.price }) });
+      const vid = i.vendor_id || 1;
+      if (!byProducer[vid]) byProducer[vid] = { items: [], sub: 0, name: i.producer || 'Producer' };
+      byProducer[vid].items.push(i);
+      byProducer[vid].sub += i.price * i.qty;
+    }
+    
+    // Save sale items and create disbursements
+    for (const vid in byProducer) {
+      for (const i of byProducer[vid].items) {
+        await api('sale_items', { method: 'POST', body: JSON.stringify({ 
+          sale_id: saleId, product_id: i.id, vendor_id: parseInt(vid), 
+          quantity: i.qty, unit_price: i.price, line_total: i.price * i.qty 
+        })});
+      }
+      
+      // Get fee percent for this producer at this location
+      let feePercent = 10; // default
+      try {
+        const pl = await api('producer_locations?vendor_id=eq.' + vid + '&location_id=eq.' + locId + '&select=fee_percent');
+        if (Array.isArray(pl) && pl.length > 0 && pl[0].fee_percent) feePercent = pl[0].fee_percent;
+      } catch(e) {}
+      
+      const gross = byProducer[vid].sub;
+      const fee = gross * (feePercent / 100);
+      const net = gross - fee;
+      
+      // Create cash disbursement record
+      if (method === 'cash') {
+        await api('cash_disbursements', { method: 'POST', body: JSON.stringify({
+          sale_id: saleId, vendor_id: parseInt(vid), location_id: parseInt(locId),
+          gross_amount: gross, location_fee: fee, net_amount: net, status: 'open'
+        })});
+      }
     }
   }
   show('Sale complete: $' + total.toFixed(2), 'ok');
