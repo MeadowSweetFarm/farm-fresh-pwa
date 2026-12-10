@@ -257,11 +257,57 @@ async function loadOrders() {
   if (!vendorId) { document.getElementById('orders-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
   const data = await api('predelivery_orders?vendor_id=eq.' + vendorId + '&select=*,locations(name)&order=created_at.desc');
   if (!data || !data.length) { document.getElementById('orders-list').innerHTML = '<p class="empty">No orders</p>'; return; }
-  let html = '<table><tr><th>Order</th><th>Location</th><th>Status</th><th>Date</th></tr>';
+  
+  const groups = {
+    'pending': { title: 'New for Review', orders: [] },
+    'confirmed': { title: 'Confirmed - Waiting for Pickup', orders: [] },
+    'ready': { title: 'Ready for Pickup', orders: [] },
+    'cancelled': { title: 'Cancelled', orders: [] },
+    'completed': { title: 'History - Delivered', orders: [] }
+  };
+  
   data.forEach(o => {
-    html += `<tr><td>#${o.id}</td><td>${o.locations?.name||'-'}</td><td>${o.status}</td><td>${new Date(o.created_at).toLocaleDateString()}</td></tr>`;
+    const status = o.status || 'pending';
+    if (groups[status]) groups[status].orders.push(o);
+    else groups['pending'].orders.push(o);
+  });
+  
+  let html = '';
+  Object.keys(groups).forEach(key => {
+    const g = groups[key];
+    if (!g.orders.length) return;
+    html += `<h3 style="margin-top:16px">${g.title} (${g.orders.length})</h3>`;
+    html += '<table><tr><th>Order</th><th>Location</th><th>Customer</th><th>Date</th><th></th></tr>';
+    g.orders.forEach(o => {
+      html += `<tr>
+        <td>#${o.id}</td>
+        <td>${o.locations?.name||'-'}</td>
+        <td>${o.customer_name||o.customer_email||'-'}</td>
+        <td>${new Date(o.created_at).toLocaleDateString()}</td>
+        <td><button class="btn" style="padding:4px 10px;font-size:0.8rem" onclick="viewOrder(${o.id})">View</button></td>
+      </tr>`;
+    });
+    html += '</table>';
+  });
+  document.getElementById('orders-list').innerHTML = html || '<p class="empty">No orders</p>';
+}
+
+async function viewOrder(id) {
+  const order = await api('predelivery_orders?id=eq.' + id + '&select=*,locations(name)');
+  const items = await api('predelivery_order_items?order_id=eq.' + id + '&select=*,products(name)');
+  if (!order || !order.length) return;
+  const o = order[0];
+  let html = `<h3>Order #${o.id}</h3>`;
+  html += `<p><b>Location:</b> ${o.locations?.name||'-'}</p>`;
+  html += `<p><b>Customer:</b> ${o.customer_name||'-'} (${o.customer_email||'-'})</p>`;
+  html += `<p><b>Status:</b> ${o.status}</p>`;
+  html += `<p><b>Pickup Date:</b> ${o.pickup_date||'-'}</p>`;
+  html += '<table style="margin-top:12px"><tr><th>Product</th><th>Qty</th><th>Price</th></tr>';
+  (items || []).forEach(i => {
+    html += `<tr><td>${i.products?.name||'-'}</td><td>${i.quantity}</td><td>$${Number(i.price||0).toFixed(2)}</td></tr>`;
   });
   html += '</table>';
+  html += `<div style="margin-top:16px"><button class="btn" style="background:#666" onclick="loadOrders()">Back</button></div>`;
   document.getElementById('orders-list').innerHTML = html;
 }
 
