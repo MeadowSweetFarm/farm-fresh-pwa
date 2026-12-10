@@ -93,8 +93,16 @@ input[type="number"] { width: 70px; padding: 8px; border: 1px solid #ddd; border
   
   <div id="markets" class="section">
     <div class="card">
-      <h2>Markets</h2>
+      <h2>My Markets</h2>
       <div id="markets-list">Loading...</div>
+    </div>
+    <div class="card">
+      <h2>Find a Market</h2>
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <input id="market-search" placeholder="Search by name or city" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:6px">
+        <button class="btn" onclick="searchMarkets()">Search</button>
+      </div>
+      <div id="market-results"></div>
     </div>
   </div>
   
@@ -369,14 +377,52 @@ async function saveProduction() {
 async function loadMarkets() {
   const vendorId = localStorage.getItem('ffm_vendor_id');
   if (!vendorId) { document.getElementById('markets-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
-  const data = await api('producer_locations?vendor_id=eq.' + vendorId + '&select=*,locations(name,address)');
+  const data = await api('producer_locations?vendor_id=eq.' + vendorId + '&select=*,locations(name,address,city)');
   if (!data || !data.length) { document.getElementById('markets-list').innerHTML = '<p class="empty">Not connected to any markets</p>'; return; }
-  let html = '<table><tr><th>Market</th><th>Fee</th><th>Status</th></tr>';
+  let html = '<table><tr><th>Market</th><th>City</th><th>Fee</th><th>Status</th></tr>';
   data.forEach(m => {
-    html += `<tr><td>${m.locations?.name||'-'}</td><td>${m.fee_percent||0}%</td><td>${m.status||'-'}</td></tr>`;
+    html += `<tr><td>${m.locations?.name||'-'}</td><td>${m.locations?.city||'-'}</td><td>${m.fee_percent||0}%</td><td>${m.status||'-'}</td></tr>`;
   });
   html += '</table>';
   document.getElementById('markets-list').innerHTML = html;
+}
+
+async function searchMarkets() {
+  const q = document.getElementById('market-search').value.trim();
+  let url = 'locations?select=id,name,address,city&order=name&limit=20';
+  if (q) url += '&or=(name.ilike.*' + q + '*,city.ilike.*' + q + '*)';
+  const data = await api(url);
+  if (!data || !data.length) { document.getElementById('market-results').innerHTML = '<p class="empty">No markets found</p>'; return; }
+  let html = '<table><tr><th>Market</th><th>City</th><th></th></tr>';
+  data.forEach(m => {
+    html += `<tr>
+      <td>${m.name}</td>
+      <td>${m.city||'-'}</td>
+      <td><button class="btn" style="padding:4px 10px;font-size:0.8rem" onclick="requestJoin(${m.id}, '${m.name.replace(/'/g, "")}')">Request Join</button></td>
+    </tr>`;
+  });
+  html += '</table>';
+  document.getElementById('market-results').innerHTML = html;
+}
+
+async function requestJoin(locationId, locationName) {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  if (!vendorId) { alert('Please log in'); return; }
+  
+  // Check if already connected
+  const existing = await api('producer_locations?vendor_id=eq.' + vendorId + '&location_id=eq.' + locationId);
+  if (existing && existing.length) { alert('Already connected or pending'); return; }
+  
+  // Create request
+  await api('producer_locations', { method: 'POST', body: JSON.stringify({
+    vendor_id: parseInt(vendorId),
+    location_id: locationId,
+    status: 'pending',
+    fee_percent: 10
+  })});
+  
+  showMsg('Join request sent to ' + locationName);
+  loadMarkets();
 }
 
 async function loadDisbursements() {
