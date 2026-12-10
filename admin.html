@@ -292,10 +292,20 @@ async function loadOrders() {
 async function viewOrder(id) {
   const detail = document.getElementById('order-detail');
   detail.innerHTML = '<p>Loading...</p>';
-  const res = await fetch(SUPABASE_URL + '/rest/v1/sale_items?sale_id=eq.' + id + '&select=product_name,quantity,unit_price,line_total', { headers });
+  const res = await fetch(SUPABASE_URL + '/rest/v1/sale_items?sale_id=eq.' + id + '&select=product_id,quantity,unit_price,line_total', { headers });
   const items = await res.json();
   if (!Array.isArray(items)) { detail.innerHTML = '<p>Error loading details</p>'; return; }
-  detail.innerHTML = '<h3>Order #' + id + '</h3><table><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>' + items.map(i => '<tr><td>' + (i.product_name||'-') + '</td><td>' + (i.quantity||0) + '</td><td>$' + Number(i.unit_price||0).toFixed(2) + '</td><td>$' + Number(i.line_total||0).toFixed(2) + '</td></tr>').join('') + '</tbody></table><button class="btn sm" onclick="document.getElementById(\'order-detail\').innerHTML=\'\'">Close</button>';
+  if (!items.length) { detail.innerHTML = '<p>No items found</p>'; return; }
+  
+  // Get product names
+  const prodIds = [...new Set(items.map(i => i.product_id).filter(Boolean))];
+  let prodMap = {};
+  if (prodIds.length) {
+    const prods = await fetch(SUPABASE_URL + '/rest/v1/products?id=in.(' + prodIds.join(',') + ')&select=id,name', { headers }).then(r => r.json());
+    if (Array.isArray(prods)) prods.forEach(p => prodMap[p.id] = p.name);
+  }
+  
+  detail.innerHTML = '<h3>Order #' + id + '</h3><table><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>' + items.map(i => '<tr><td>' + (prodMap[i.product_id]||'Product #' + i.product_id) + '</td><td>' + (i.quantity||0) + '</td><td>$' + Number(i.unit_price||0).toFixed(2) + '</td><td>$' + Number(i.line_total||0).toFixed(2) + '</td></tr>').join('') + '</tbody></table><button class="btn sm" onclick="document.getElementById(\'order-detail\').innerHTML=\'\'">Close</button>';
 }
 
 async function loadReportFilters() {
