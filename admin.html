@@ -163,7 +163,7 @@ function showTab(id, btn) {
 async function loadDashboard() {
   const [loc, prod, cust, items] = await Promise.all([
     fetch(`${SUPABASE_URL}/rest/v1/locations?select=id`, { headers }).then(r => r.json()),
-    fetch(`${SUPABASE_URL}/rest/v1/producers?select=id`, { headers }).then(r => r.json()),
+    fetch(`${SUPABASE_URL}/rest/v1/vendors?select=id`, { headers }).then(r => r.json()),
     fetch(`${SUPABASE_URL}/rest/v1/customers?select=id`, { headers }).then(r => r.json()),
     fetch(`${SUPABASE_URL}/rest/v1/products?select=id`, { headers }).then(r => r.json())
   ]);
@@ -180,9 +180,9 @@ async function loadLocations() {
 }
 
 async function loadProducers() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producers?select=id,name,contact,phone`, { headers });
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/vendors?select=id,name,email,phone`, { headers });
   const data = await res.json();
-  document.querySelector('#prod-table tbody').innerHTML = data.map(p => `<tr><td>${p.name}</td><td>${p.contact || ''}</td><td>${p.phone || ''}</td></tr>`).join('');
+  document.querySelector('#prod-table tbody').innerHTML = data.map(p => `<tr><td>${p.name}</td><td>${p.email || ''}</td><td>${p.phone || ''}</td></tr>`).join('');
 }
 
 async function loadProducts() {
@@ -207,7 +207,7 @@ async function addLocation() {
 
 async function addProducer() {
   const body = { name: document.getElementById('prod-name').value, contact: document.getElementById('prod-contact').value, phone: document.getElementById('prod-phone').value, email: document.getElementById('prod-email').value };
-  await fetch(`${SUPABASE_URL}/rest/v1/producers`, { method: 'POST', headers, body: JSON.stringify(body) });
+  await fetch(`${SUPABASE_URL}/rest/v1/vendors`, { method: 'POST', headers, body: JSON.stringify(body) });
   alert('Producer added');
   loadProducers();
   loadDashboard();
