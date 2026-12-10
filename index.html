@@ -150,13 +150,13 @@ async function doLogin() {
   const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
   
   if (role === 'admin') {
-    alert('Checking admin: email=' + email + ', pass=' + pass);
+    
     if (email === 'admin@farmfreshmt.com' && pass === '1234') {
-      alert('Match! Going to admin.html');
+      
       location.href = 'admin.html';
       return;
     }
-    alert('No match. Invalid admin credentials');
+    alert('Invalid admin credentials');
     return;
   }
   
