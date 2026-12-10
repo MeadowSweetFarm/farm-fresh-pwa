@@ -107,6 +107,8 @@
         <div><label>From</label><input type="date" id="rpt-from"></div>
         <div><label>To</label><input type="date" id="rpt-to"></div>
         <div><label>Location</label><select id="rpt-loc"><option value="">All Locations</option></select></div>
+        <div><label>Producer</label><select id="rpt-prod"><option value="">All Producers</option></select></div>
+        <div><label>Category</label><select id="rpt-cat"><option value="">All Categories</option></select></div>
         <div><label>Payment</label><select id="rpt-pay"><option value="">All</option><option value="cash">Cash</option><option value="card">Card</option></select></div>
       </div>
       <button class="btn" onclick="runReport()">Generate Report</button>
@@ -252,16 +254,24 @@ async function loadOrders() {
 }
 
 async function loadReportFilters() {
-  const locs = await fetch(SUPABASE_URL + '/rest/v1/locations?select=id,name', { headers }).then(r => r.json());
+  const [locs, prods, cats] = await Promise.all([
+    fetch(SUPABASE_URL + '/rest/v1/locations?select=id,name', { headers }).then(r => r.json()),
+    fetch(SUPABASE_URL + '/rest/v1/vendors?select=id,name', { headers }).then(r => r.json()),
+    fetch(SUPABASE_URL + '/rest/v1/categories?select=id,name', { headers }).then(r => r.json())
+  ]);
   if (Array.isArray(locs)) document.getElementById('rpt-loc').innerHTML = '<option value="">All Locations</option>' + locs.map(l => '<option value="' + l.id + '">' + l.name + '</option>').join('');
+  if (Array.isArray(prods)) document.getElementById('rpt-prod').innerHTML = '<option value="">All Producers</option>' + prods.map(p => '<option value="' + p.id + '">' + p.name + '</option>').join('');
+  if (Array.isArray(cats)) document.getElementById('rpt-cat').innerHTML = '<option value="">All Categories</option>' + cats.map(c => '<option value="' + c.id + '">' + c.name + '</option>').join('');
 }
 
 async function runReport() {
   const from = document.getElementById('rpt-from').value;
   const to = document.getElementById('rpt-to').value;
   const loc = document.getElementById('rpt-loc').value;
+  const prod = document.getElementById('rpt-prod').value;
+  const cat = document.getElementById('rpt-cat').value;
   const pay = document.getElementById('rpt-pay').value;
-  let url = SUPABASE_URL + '/rest/v1/sales?select=id,sale_date,total_amount,payment_method,location_id,locations(name)&order=sale_date.desc&limit=200';
+  let url = SUPABASE_URL + '/rest/v1/sales?select=id,sale_date,total_amount,payment_method,location_id&order=sale_date.desc&limit=200';
   if (from) url += '&sale_date=gte.' + from;
   if (to) url += '&sale_date=lte.' + to + 'T23:59:59';
   if (loc) url += '&location_id=eq.' + loc;
