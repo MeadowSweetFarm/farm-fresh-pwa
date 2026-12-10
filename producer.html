@@ -425,6 +425,16 @@ async function requestJoin(locationId, locationName) {
   loadMarkets();
 }
 
+async function markReceived(id) {
+  if (!confirm('Mark this payment as received?')) return;
+  await api('cash_disbursements?id=eq.' + id, { 
+    method: 'PATCH', 
+    body: JSON.stringify({ status: 'received', received_at: new Date().toISOString() }) 
+  });
+  showMsg('Marked as received');
+  loadDisbursements();
+}
+
 async function loadDisbursements() {
   const vendorId = localStorage.getItem('ffm_vendor_id');
   if (!vendorId) { document.getElementById('disb-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
@@ -436,10 +446,17 @@ async function loadDisbursements() {
   
   let html = '<h3>Awaiting Payment</h3>';
   html += '<div class="total">$' + openTotal.toFixed(2) + '</div>';
-  html += '<table><tr><th>Date</th><th>Location</th><th>Gross</th><th>Fee</th><th>Net</th></tr>';
-  if (!open.length) html += '<tr><td colspan="5" style="text-align:center">No pending payments</td></tr>';
+  html += '<table><tr><th>Date</th><th>Location</th><th>Gross</th><th>Fee</th><th>Net</th><th></th></tr>';
+  if (!open.length) html += '<tr><td colspan="6" style="text-align:center">No pending payments</td></tr>';
   open.forEach(d => {
-    html += `<tr><td>${new Date(d.created_at).toLocaleDateString()}</td><td>${d.locations?.name||'-'}</td><td>$${parseFloat(d.gross_amount).toFixed(2)}</td><td>$${parseFloat(d.location_fee).toFixed(2)}</td><td style="font-weight:bold">$${parseFloat(d.net_amount).toFixed(2)}</td></tr>`;
+    html += `<tr>
+      <td>${new Date(d.created_at).toLocaleDateString()}</td>
+      <td>${d.locations?.name||'-'}</td>
+      <td>$${parseFloat(d.gross_amount).toFixed(2)}</td>
+      <td>$${parseFloat(d.location_fee).toFixed(2)}</td>
+      <td style="font-weight:bold">$${parseFloat(d.net_amount).toFixed(2)}</td>
+      <td><button class="btn" style="padding:4px 10px;font-size:0.8rem" onclick="markReceived(${d.id})">Mark Received</button></td>
+    </tr>`;
   });
   html += '</table>';
   
