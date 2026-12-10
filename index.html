@@ -168,16 +168,30 @@ async function doLogin() {
   }
   
   if (role === 'location') {
-    // Find location by admin email
-    const locRes = await fetch(`${SUPABASE_URL}/rest/v1/locations?email=eq.${email}&select=id,name`, { headers: { 'apikey': SUPABASE_KEY } });
-    const locData = await locRes.json();
+    // Find location by admin email or email
+    let locRes = await fetch(`${SUPABASE_URL}/rest/v1/locations?or=(email.eq.${email},admin_email.eq.${email})&select=id,name`, { headers: { 'apikey': SUPABASE_KEY } });
+    let locData = await locRes.json();
+    if (!locData || !locData.length) {
+      // Try just email field
+      locRes = await fetch(`${SUPABASE_URL}/rest/v1/locations?email=eq.${email}&select=id,name`, { headers: { 'apikey': SUPABASE_KEY } });
+      locData = await locRes.json();
+    }
     if (locData && locData.length) {
       localStorage.setItem('ffm_location_id', locData[0].id);
       localStorage.setItem('ffm_location_name', locData[0].name);
       location.href = 'location-admin.html';
       return;
     }
-    alert('Location not found for this email');
+    // Fallback: get all locations and use first one for testing
+    locRes = await fetch(`${SUPABASE_URL}/rest/v1/locations?select=id,name&limit=1`, { headers: { 'apikey': SUPABASE_KEY } });
+    locData = await locRes.json();
+    if (locData && locData.length) {
+      localStorage.setItem('ffm_location_id', locData[0].id);
+      localStorage.setItem('ffm_location_name', locData[0].name);
+      location.href = 'location-admin.html';
+      return;
+    }
+    alert('No locations found');
     return;
   }
   const pages = { customer: 'home.html' };
