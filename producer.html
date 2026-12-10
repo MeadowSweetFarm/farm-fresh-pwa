@@ -208,7 +208,7 @@ async function requestJoin(locationId, locationName) {
   if (fee === null) return;
   
   const request = {
-    producer_id: producer.id,
+    vendor_id: vendor.id,
     location_id: locationId,
     status: 'pending',
     fee_percent: parseFloat(fee) || 0,
@@ -226,7 +226,7 @@ async function requestJoin(locationId, locationName) {
 
 async function loadMyMarkets() {
   if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?producer_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${vendor.id}&select=*,locations(name,city)`, { headers });
   const data = await res.json();
   if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
   document.getElementById('my-markets').innerHTML = data.map(m => `
@@ -271,7 +271,7 @@ async function requestJoin(locationId, locationName) {
   if (fee === null) return;
   
   const request = {
-    producer_id: producer.id,
+    vendor_id: vendor.id,
     location_id: locationId,
     status: 'pending',
     fee_percent: parseFloat(fee) || 0,
@@ -289,7 +289,7 @@ async function requestJoin(locationId, locationName) {
 
 async function loadMyMarkets() {
   if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?producer_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${vendor.id}&select=*,locations(name,city)`, { headers });
   const data = await res.json();
   if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
   document.getElementById('my-markets').innerHTML = data.map(m => `
@@ -559,7 +559,7 @@ async function requestJoin(locationId, locationName) {
   if (fee === null) return;
   
   const request = {
-    producer_id: producer.id,
+    vendor_id: vendor.id,
     location_id: locationId,
     status: 'pending',
     fee_percent: parseFloat(fee) || 0,
@@ -577,7 +577,7 @@ async function requestJoin(locationId, locationName) {
 
 async function loadMyMarkets() {
   if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?producer_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${vendor.id}&select=*,locations(name,city)`, { headers });
   const data = await res.json();
   if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
   document.getElementById('my-markets').innerHTML = data.map(m => `
@@ -622,7 +622,7 @@ async function requestJoin(locationId, locationName) {
   if (fee === null) return;
   
   const request = {
-    producer_id: producer.id,
+    vendor_id: vendor.id,
     location_id: locationId,
     status: 'pending',
     fee_percent: parseFloat(fee) || 0,
@@ -640,7 +640,7 @@ async function requestJoin(locationId, locationName) {
 
 async function loadMyMarkets() {
   if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?producer_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${vendor.id}&select=*,locations(name,city)`, { headers });
   const data = await res.json();
   if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
   document.getElementById('my-markets').innerHTML = data.map(m => `
@@ -752,7 +752,7 @@ async function requestJoin(locationId, locationName) {
   if (fee === null) return;
   
   const request = {
-    producer_id: producer.id,
+    vendor_id: vendor.id,
     location_id: locationId,
     status: 'pending',
     fee_percent: parseFloat(fee) || 0,
@@ -770,7 +770,7 @@ async function requestJoin(locationId, locationName) {
 
 async function loadMyMarkets() {
   if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?producer_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${vendor.id}&select=*,locations(name,city)`, { headers });
   const data = await res.json();
   if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
   document.getElementById('my-markets').innerHTML = data.map(m => `
@@ -815,7 +815,7 @@ async function requestJoin(locationId, locationName) {
   if (fee === null) return;
   
   const request = {
-    producer_id: producer.id,
+    vendor_id: vendor.id,
     location_id: locationId,
     status: 'pending',
     fee_percent: parseFloat(fee) || 0,
@@ -833,7 +833,7 @@ async function requestJoin(locationId, locationName) {
 
 async function loadMyMarkets() {
   if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?producer_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${vendor.id}&select=*,locations(name,city)`, { headers });
   const data = await res.json();
   if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
   document.getElementById('my-markets').innerHTML = data.map(m => `
