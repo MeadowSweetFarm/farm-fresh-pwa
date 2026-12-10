@@ -268,12 +268,38 @@ async function loadOrders() {
 async function loadProduction() {
   const vendorId = localStorage.getItem('ffm_vendor_id');
   if (!vendorId) { document.getElementById('production-form').innerHTML = '<p class="empty">Please log in</p>'; return; }
-  const data = await api('products?vendor_id=eq.' + vendorId + '&select=id,name,image_url&order=name');
+  const data = await api('products?vendor_id=eq.' + vendorId + '&select=id,name,inventory,image_url&order=name');
   if (!data || !data.length) { document.getElementById('production-form').innerHTML = '<p class="empty">No products</p>'; return; }
-  let html = '<table><tr><th></th><th>Product</th><th>Quantity</th></tr>';
+  
+  // Get location inventory
+  const locInv = await api('location_inventory?select=product_id,quantity');
+  const locMap = {};
+  (locInv || []).forEach(li => {
+    locMap[li.product_id] = (locMap[li.product_id] || 0) + li.quantity;
+  });
+  
+  // Get predelivery reserved
+  const preOrders = await api('predelivery_order_items?select=product_id,quantity,predelivery_orders(status)');
+  const preMap = {};
+  (preOrders || []).forEach(pi => {
+    if (pi.predelivery_orders?.status !== 'cancelled') {
+      preMap[pi.product_id] = (preMap[pi.product_id] || 0) + (pi.quantity || 0);
+    }
+  });
+  
+  let html = '<table><tr><th></th><th>Product</th><th>On Hand</th><th>At Locations</th><th>Pre-Delivery</th><th>Add</th></tr>';
   data.forEach(p => {
     const thumb = p.image_url ? `<img src="${p.image_url}" class="thumb">` : '<div class="thumb"></div>';
-    html += `<tr><td>${thumb}</td><td>${p.name}</td><td><input type="number" id="prod-${p.id}" min="0" value="0"></td></tr>`;
+    const locTotal = locMap[p.id] || 0;
+    const preTotal = preMap[p.id] || 0;
+    html += `<tr>
+      <td>${thumb}</td>
+      <td>${p.name}</td>
+      <td>${p.inventory||0}</td>
+      <td>${locTotal}</td>
+      <td>${preTotal}</td>
+      <td><input type="number" id="prod-${p.id}" min="0" value="0" style="width:60px"></td>
+    </tr>`;
   });
   html += '</table><button class="btn" style="margin-top:16px" onclick="saveProduction()">Save Production</button>';
   document.getElementById('production-form').innerHTML = html;
