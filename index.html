@@ -118,25 +118,27 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 async function doSearch() {
   const loc = document.getElementById('loc-search').value.trim();
   const prod = document.getElementById('prod-search').value.trim();
-  const prodLoc = document.getElementById('prod-loc').value.trim();
   const el = document.getElementById('results');
-  el.innerHTML = '';
+  el.innerHTML = '<div style="color:#888;">Searching...</div>';
+  
+  const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
+  let html = '';
   
   if (loc) {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/locations?select=id,name,city,address&or=(name.ilike.*${loc}*,city.ilike.*${loc}*,zip.ilike.*${loc}*)`, {
-      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
-    });
+    const res = await fetch(SUPABASE_URL + '/rest/v1/locations?select=id,name,address&or=(name.ilike.*' + loc + '*,address.ilike.*' + loc + '*)', { headers });
     const data = await res.json();
-    el.innerHTML += data.length ? '<b>Locations</b><br>' + data.map(l => `<div style="padding:6px 0;border-bottom:1px solid #eee;"><a href="location.html?id=${l.id}">${l.name}</a> — ${l.city || ''}</div>`).join('') : '';
+    if (Array.isArray(data) && data.length) {
+      html += '<b>Locations</b><br>' + data.map(l => '<div style="padding:6px 0;border-bottom:1px solid #eee;"><a href="location.html?id=' + l.id + '">' + l.name + '</a> — ' + (l.address || '') + '</div>').join('');
+    }
   }
   if (prod) {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=id,name,price&name.ilike.*${prod}*`, {
-      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
-    });
+    const res = await fetch(SUPABASE_URL + '/rest/v1/products?select=id,name,price&name.ilike.*' + prod + '*', { headers });
     const data = await res.json();
-    el.innerHTML += data.length ? '<b>Products</b><br>' + data.map(p => `<div style="padding:6px 0;border-bottom:1px solid #eee;"><a href="product.html?id=${p.id}">${p.name}</a> — $${Number(p.price||0).toFixed(2)}</div>`).join('') : '';
+    if (Array.isArray(data) && data.length) {
+      html += '<b>Products</b><br>' + data.map(p => '<div style="padding:6px 0;border-bottom:1px solid #eee;"><a href="product.html?id=' + p.id + '">' + p.name + '</a> — $' + Number(p.price||0).toFixed(2) + '</div>').join('');
+    }
   }
-  if (!el.innerHTML) el.innerHTML = '<div style="color:#888;">No results found</div>';
+  el.innerHTML = html || '<div style="color:#888;">No results found</div>';
 }
 
 async function doLogin() {
