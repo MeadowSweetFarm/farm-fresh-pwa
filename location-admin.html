@@ -173,13 +173,19 @@ async function loadPredelivery() {
   if (!data || !data.length) { document.getElementById('predelivery-list').innerHTML = '<p class="empty">No pickups pending</p>'; return; }
   let html = '<table><tr><th>Order</th><th>Producer</th><th>Customer</th><th></th></tr>';
   data.forEach(o => {
-    html += `<tr><td>#${o.id}</td><td>${o.vendors?.name||'-'}</td><td>${o.customer_name||'-'}</td><td><button class="btn" style="padding:4px 10px" onclick="markPickedUp(${o.id})">Picked Up</button></td></tr>`;
+    html += `<tr><td>#${o.id}</td><td>${o.vendors?.name||'-'}</td><td>${o.customer_name||'-'}</td><td><button class="btn" style="padding:4px 10px" onclick="markPredeliveryPickedUp(${o.id})">Picked Up</button></td></tr>`;
   });
   html += '</table>';
   document.getElementById('predelivery-list').innerHTML = html;
 }
 
 async function markPickedUp(id) {
+  await api('cash_disbursements?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'picked_up', picked_up_at: new Date().toISOString() }) });
+  showMsg('Marked as picked up');
+  runReport();
+}
+
+async function markPredeliveryPickedUp(id) {
   await api('predelivery_orders?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'completed', completed_at: new Date().toISOString() }) });
   showMsg('Marked as picked up');
   loadPredelivery();
@@ -202,9 +208,10 @@ async function runReport() {
   if (!data || !data.length) { document.getElementById('report-results').innerHTML = '<p class="empty">No data</p>'; return; }
   const totalFees = data.reduce((s, d) => s + parseFloat(d.location_fee || 0), 0);
   let html = `<div style="margin-bottom:16px"><div style="font-size:0.85rem;color:#666">Total Fees</div><div style="font-size:1.4rem;font-weight:700;color:#1B4D3E">$${totalFees.toFixed(2)}</div></div>`;
-  html += '<table><tr><th>Date</th><th>Producer</th><th>Gross</th><th>Fee</th></tr>';
+  html += '<table><tr><th>Date</th><th>Producer</th><th>Gross</th><th>Fee</th><th>Status</th><th></th></tr>';
   data.forEach(d => {
-    html += `<tr><td>${new Date(d.created_at).toLocaleDateString()}</td><td>${d.vendors?.name||'-'}</td><td>$${parseFloat(d.gross_amount).toFixed(2)}</td><td>$${parseFloat(d.location_fee).toFixed(2)}</td></tr>`;
+    const btn = d.status !== 'picked_up' ? `<button class="btn" style="padding:4px 10px;font-size:0.8rem" onclick="markPickedUp(${d.id})">Picked Up</button>` : '';
+    html += `<tr><td>${new Date(d.created_at).toLocaleDateString()}</td><td>${d.vendors?.name||'-'}</td><td>$${parseFloat(d.gross_amount).toFixed(2)}</td><td>$${parseFloat(d.location_fee).toFixed(2)}</td><td>${d.status||'pending'}</td><td>${btn}</td></tr>`;
   });
   html += '</table>';
   document.getElementById('report-results').innerHTML = html;
