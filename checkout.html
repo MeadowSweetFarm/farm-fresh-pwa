@@ -229,6 +229,8 @@ async function payCard(total) {
   show('Card payment requires Stripe setup. Use Cash for now.', 'err');
 }
 async function completeSale(total, method, sale) {
+  show('Starting completeSale...', 'ok');
+  console.log('completeSale called', total, method, sale);
   if (sale && sale[0] && sale[0].id) {
     const saleId = sale[0].id;
     const locId = document.getElementById('location').value;
