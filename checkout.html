@@ -245,10 +245,12 @@ async function completeSale(total, method, sale) {
     // Save sale items and create disbursements
     for (const vid in byProducer) {
       for (const i of byProducer[vid].items) {
-        await api('sale_items', { method: 'POST', body: JSON.stringify({ 
-          sale_id: saleId, product_id: i.id, vendor_id: parseInt(vid), 
-          quantity: i.qty, unit_price: i.price, line_total: i.price * i.qty 
-        })});
+        try {
+          await api('sale_items', { method: 'POST', body: JSON.stringify({ 
+            sale_id: saleId, product_id: i.id, vendor_id: parseInt(vid), 
+            quantity: i.qty, unit_price: i.price, line_total: i.price * i.qty 
+          })});
+        } catch(e) { show('sale_items error: ' + e.message, 'err'); }
       }
       
       // Get fee percent for this producer at this location
@@ -264,10 +266,12 @@ async function completeSale(total, method, sale) {
       
       // Create cash disbursement record
       if (method === 'cash') {
-        await api('cash_disbursements', { method: 'POST', body: JSON.stringify({
-          sale_id: saleId, vendor_id: parseInt(vid), location_id: parseInt(locId),
-          gross_amount: gross, location_fee: fee, net_amount: net, status: 'open'
-        })});
+        try {
+          await api('cash_disbursements', { method: 'POST', body: JSON.stringify({
+            sale_id: saleId, vendor_id: parseInt(vid), location_id: parseInt(locId),
+            gross_amount: gross, location_fee: fee, net_amount: net, status: 'open'
+          })});
+        } catch(e) { show('disbursement error: ' + e.message, 'err'); }
       }
     }
   }
