@@ -244,10 +244,11 @@ async function loadCustomers() {
 }
 
 async function loadOrders() {
-  const res = await fetch(SUPABASE_URL + '/rest/v1/sales?select=id,sale_date,total_amount,payment_method,locations(name)&order=sale_date.desc&limit=50', { headers });
+  const res = await fetch(SUPABASE_URL + '/rest/v1/sales?select=id,sale_date,total_amount,payment_method,location_id&order=sale_date.desc&limit=50', { headers });
   const data = await res.json();
-  if (!Array.isArray(data)) { document.querySelector('#order-table tbody').innerHTML = '<tr><td colspan="4">Error loading</td></tr>'; return; }
-  document.querySelector('#order-table tbody').innerHTML = data.map(o => '<tr><td>' + new Date(o.sale_date).toLocaleDateString() + '</td><td>' + (o.locations?.name||'-') + '</td><td>$' + Number(o.total_amount||0).toFixed(2) + '</td><td>' + (o.payment_method||'-') + '</td></tr>').join('');
+  if (!Array.isArray(data)) { document.querySelector('#order-table tbody').innerHTML = '<tr><td colspan="4">No orders yet</td></tr>'; return; }
+  if (!data.length) { document.querySelector('#order-table tbody').innerHTML = '<tr><td colspan="4">No orders yet</td></tr>'; return; }
+  document.querySelector('#order-table tbody').innerHTML = data.map(o => '<tr><td>' + new Date(o.sale_date).toLocaleDateString() + '</td><td>' + (o.location_id||'-') + '</td><td>$' + Number(o.total_amount||0).toFixed(2) + '</td><td>' + (o.payment_method||'-') + '</td></tr>').join('');
 }
 
 async function loadReportFilters() {
