@@ -38,6 +38,7 @@
   .msg { padding: 10px; border-radius: 6px; margin-bottom: 12px; }
   .msg.ok { background: #d4edda; color: #155724; }
   .msg.err { background: #f8d7da; color: #721c24; }
+  .edit-form { background: #f9f9f9; border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -75,24 +76,25 @@
   </div>
   <div id="locations" class="section">
     <div class="card"><h2>Locations</h2><table id="loc-table"><thead><tr><th>Name</th><th>Address</th><th>Phone</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div id="loc-edit"></div>
     <div class="card"><h2>Add Location</h2>
       <label>Name</label><input id="loc-name" placeholder="Location name">
       <label>Address</label><input id="loc-address" placeholder="Address">
-      <label>City</label><input id="loc-city" placeholder="City">
       <label>Phone</label><input id="loc-phone" placeholder="Phone">
       <label>Email</label><input id="loc-email" placeholder="Email">
       <label>Admin Name</label><input id="loc-admin" placeholder="Admin name">
-      <label>Password</label><input id="loc-pass" placeholder="Password" type="password">
+      <label>Password</label><input id="loc-pass" placeholder="Password">
       <button class="btn" onclick="addLocation()">Add Location</button>
     </div>
   </div>
   <div id="producers" class="section">
     <div class="card"><h2>Producers</h2><table id="prod-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div id="prod-edit"></div>
     <div class="card"><h2>Add Producer</h2>
       <label>Name</label><input id="prod-name" placeholder="Producer name">
       <label>Email</label><input id="prod-email" placeholder="Email">
       <label>Phone</label><input id="prod-phone" placeholder="Phone">
-      <label>Password</label><input id="prod-pass" placeholder="Password" type="password">
+      <label>Password</label><input id="prod-pass" placeholder="Password">
       <button class="btn" onclick="addProducer()">Add Producer</button>
     </div>
   </div>
@@ -105,8 +107,6 @@
         <div><label>From</label><input type="date" id="rpt-from"></div>
         <div><label>To</label><input type="date" id="rpt-to"></div>
         <div><label>Location</label><select id="rpt-loc"><option value="">All Locations</option></select></div>
-        <div><label>Producer</label><select id="rpt-prod"><option value="">All Producers</option></select></div>
-        <div><label>Category</label><select id="rpt-cat"><option value="">All Categories</option></select></div>
         <div><label>Payment</label><select id="rpt-pay"><option value="">All</option><option value="cash">Cash</option><option value="card">Card</option></select></div>
       </div>
       <button class="btn" onclick="runReport()">Generate Report</button>
@@ -139,22 +139,23 @@ function showTab(tab, btn) {
   if (tab === 'products') loadProducts();
   if (tab === 'customers') loadCustomers();
   if (tab === 'orders') loadOrders();
-  if (tab === 'disbursements') loadDisbursements(); if (tab === 'reports') loadReportFilters();
+  if (tab === 'disbursements') loadDisbursements();
+  if (tab === 'reports') loadReportFilters();
 }
 
 function showMsg(text, type) {
   const m = document.getElementById('msg');
-  m.innerHTML = `<div class="msg ${type}">${text}</div>`;
+  m.innerHTML = '<div class="msg ' + type + '">' + text + '</div>';
   setTimeout(() => m.innerHTML = '', 3000);
 }
 
 async function loadDashboard() {
   try {
     const [loc, prod, cust, items] = await Promise.all([
-      fetch(`${SUPABASE_URL}/rest/v1/locations?select=id`, { headers }).then(r => r.json()),
-      fetch(`${SUPABASE_URL}/rest/v1/vendors?select=id`, { headers }).then(r => r.json()),
-      fetch(`${SUPABASE_URL}/rest/v1/customers?select=id`, { headers }).then(r => r.json()),
-      fetch(`${SUPABASE_URL}/rest/v1/products?select=id`, { headers }).then(r => r.json())
+      fetch(SUPABASE_URL + '/rest/v1/locations?select=id', { headers }).then(r => r.json()),
+      fetch(SUPABASE_URL + '/rest/v1/vendors?select=id', { headers }).then(r => r.json()),
+      fetch(SUPABASE_URL + '/rest/v1/customers?select=id', { headers }).then(r => r.json()),
+      fetch(SUPABASE_URL + '/rest/v1/products?select=id', { headers }).then(r => r.json())
     ]);
     document.getElementById('m-loc').textContent = Array.isArray(loc) ? loc.length : 0;
     document.getElementById('m-prod').textContent = Array.isArray(prod) ? prod.length : 0;
@@ -165,217 +166,136 @@ async function loadDashboard() {
 }
 
 async function loadLocations() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/locations?select=id,name,address,phone,email&order=name`, { headers });
+  document.getElementById('loc-edit').innerHTML = '';
+  const res = await fetch(SUPABASE_URL + '/rest/v1/locations?select=id,name,address,phone,email&order=name', { headers });
   const data = await res.json();
   if (!Array.isArray(data)) { document.querySelector('#loc-table tbody').innerHTML = '<tr><td colspan="4">Error loading</td></tr>'; return; }
-  document.querySelector('#loc-table tbody').innerHTML = data.map(l => `<tr><td>${l.name||'-'}</td><td>${l.address||'-'}</td><td>${l.phone||'-'}</td><td><button class="btn sm" onclick="editLoc(${l.id})">Edit</button></td></tr>`).join('');
+  document.querySelector('#loc-table tbody').innerHTML = data.map(l => '<tr><td>' + (l.name||'-') + '</td><td>' + (l.address||'-') + '</td><td>' + (l.phone||'-') + '</td><td><button class="btn sm" onclick="editLoc(' + l.id + ')">Edit</button></td></tr>').join('');
 }
 
-async function loadProducers() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/vendors?select=id,name,email,phone&order=name`, { headers });
+async function editLoc(id) {
+  const res = await fetch(SUPABASE_URL + '/rest/v1/locations?id=eq.' + id + '&select=*', { headers });
   const data = await res.json();
-  if (!Array.isArray(data)) { document.querySelector('#prod-table tbody').innerHTML = '<tr><td colspan="4">Error loading</td></tr>'; return; }
-  document.querySelector('#prod-table tbody').innerHTML = data.map(p => `<tr><td>${p.name||'-'}</td><td>${p.email||'-'}</td><td>${p.phone||'-'}</td><td><button class="btn sm" onclick="editProd(${p.id})">Edit</button></td></tr>`).join('');
+  if (!data[0]) return;
+  const l = data[0];
+  document.getElementById('loc-edit').innerHTML = '<div class="edit-form"><h3>Edit ' + (l.name||'') + '</h3><label>Name</label><input id="el-name" value="' + (l.name||'') + '"><label>Address</label><input id="el-address" value="' + (l.address||'') + '"><label>Phone</label><input id="el-phone" value="' + (l.phone||'') + '"><label>Email</label><input id="el-email" value="' + (l.email||'') + '"><label>Admin Name</label><input id="el-admin" value="' + (l.admin_name||'') + '"><label>Website</label><input id="el-web" value="' + (l.website||'') + '"><label>Password</label><input id="el-pass" value="' + (l.password_hash||'') + '"><button class="btn" onclick="saveLoc(' + id + ')">Save</button><button class="btn" style="background:#666;margin-left:8px" onclick="loadLocations()">Cancel</button></div>';
 }
 
-async function loadProducts() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=id,name,price,category&order=name`, { headers });
-  const data = await res.json();
-  if (!Array.isArray(data)) { document.querySelector('#item-table tbody').innerHTML = '<tr><td colspan="3">Error loading</td></tr>'; return; }
-  document.querySelector('#item-table tbody').innerHTML = data.map(p => `<tr><td>${p.name||'-'}</td><td>$${Number(p.price||0).toFixed(2)}</td><td>${p.category||'-'}</td></tr>`).join('');
-}
-
-async function loadCustomers() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/customers?select=id,name,email,phone&order=name`, { headers });
-  const data = await res.json();
-  if (!Array.isArray(data)) { document.querySelector('#cust-table tbody').innerHTML = '<tr><td colspan="3">Error loading</td></tr>'; return; }
-  document.querySelector('#cust-table tbody').innerHTML = data.map(c => `<tr><td>${c.name||'-'}</td><td>${c.email||'-'}</td><td>${c.phone||'-'}</td></tr>`).join('');
-}
-
-async function loadOrders() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/sales?select=id,sale_date,total_amount,payment_method,locations(name)&order=sale_date.desc&limit=50`, { headers });
-  const data = await res.json();
-  if (!Array.isArray(data)) { document.querySelector('#order-table tbody').innerHTML = '<tr><td colspan="4">Error loading</td></tr>'; return; }
-  document.querySelector('#order-table tbody').innerHTML = data.map(o => `<tr><td>${new Date(o.sale_date).toLocaleDateString()}</td><td>${o.locations?.name||'-'}</td><td>$${Number(o.total_amount||0).toFixed(2)}</td><td>${o.payment_method||'-'}</td></tr>`).join('');
-}
-
-async function loadDisbursements() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/cash_disbursements?select=*,vendors(name),locations(name)&order=created_at.desc`, { headers });
-  const data = await res.json();
-  if (!Array.isArray(data)) data = [];
-  const open = data.filter(x => x.status === 'open');
-  const closed = data.filter(x => x.status === 'received');
-  const totalOpen = open.reduce((s, x) => s + (parseFloat(x.net_amount) || 0), 0);
-  const totalClosed = closed.reduce((s, x) => s + (parseFloat(x.net_amount) || 0), 0);
-  document.getElementById('disb-metrics').innerHTML = `
-    <div class="metric"><div class="metric-icon">💰</div><div><div class="metric-num">$${totalOpen.toFixed(2)}</div><div class="metric-label">Open</div></div></div>
-    <div class="metric"><div class="metric-icon">✅</div><div><div class="metric-num">$${totalClosed.toFixed(2)}</div><div class="metric-label">Received</div></div></div>`;
-  document.querySelector('#disb-open tbody').innerHTML = open.length ? open.map(x => `<tr><td>${new Date(x.created_at).toLocaleDateString()}</td><td>${x.vendors?.name||'-'}</td><td>${x.locations?.name||'-'}</td><td>$${parseFloat(x.gross_amount||0).toFixed(2)}</td><td>$${parseFloat(x.location_fee||0).toFixed(2)}</td><td>$${parseFloat(x.net_amount||0).toFixed(2)}</td><td><button class="btn sm green" onclick="markReceived(${x.id})">Received</button></td></tr>`).join('') : '<tr><td colspan="7">No open disbursements</td></tr>';
-  document.querySelector('#disb-closed tbody').innerHTML = closed.length ? closed.map(x => `<tr><td>${new Date(x.created_at).toLocaleDateString()}</td><td>${x.vendors?.name||'-'}</td><td>${x.locations?.name||'-'}</td><td>$${parseFloat(x.net_amount||0).toFixed(2)}</td><td>${x.received_at ? new Date(x.received_at).toLocaleDateString() : '-'}</td></tr>`).join('') : '<tr><td colspan="5">No history</td></tr>';
+async function saveLoc(id) {
+  const body = { name: document.getElementById('el-name').value, address: document.getElementById('el-address').value, phone: document.getElementById('el-phone').value, email: document.getElementById('el-email').value, admin_name: document.getElementById('el-admin').value, website: document.getElementById('el-web').value, password_hash: document.getElementById('el-pass').value };
+  const res = await fetch(SUPABASE_URL + '/rest/v1/locations?id=eq.' + id, { method: 'PATCH', headers, body: JSON.stringify(body) });
+  if (res.ok) { showMsg('Saved', 'ok'); loadLocations(); } else { showMsg('Error saving', 'err'); }
 }
 
 async function addLocation() {
-  const body = {
-    name: document.getElementById('loc-name').value,
-    address: document.getElementById('loc-address').value,
-    city: document.getElementById('loc-city').value,
-    phone: document.getElementById('loc-phone').value,
-    email: document.getElementById('loc-email').value,
-    admin_name: document.getElementById('loc-admin').value,
-    password_hash: document.getElementById('loc-pass').value
-  };
+  const body = { name: document.getElementById('loc-name').value, address: document.getElementById('loc-address').value, phone: document.getElementById('loc-phone').value, email: document.getElementById('loc-email').value, admin_name: document.getElementById('loc-admin').value, password_hash: document.getElementById('loc-pass').value };
   if (!body.name) { showMsg('Name required', 'err'); return; }
-  await fetch(`${SUPABASE_URL}/rest/v1/locations`, { method: 'POST', headers, body: JSON.stringify(body) });
+  await fetch(SUPABASE_URL + '/rest/v1/locations', { method: 'POST', headers, body: JSON.stringify(body) });
   showMsg('Location added', 'ok');
+  document.getElementById('loc-name').value = '';
   loadLocations();
   loadDashboard();
 }
 
+async function loadProducers() {
+  document.getElementById('prod-edit').innerHTML = '';
+  const res = await fetch(SUPABASE_URL + '/rest/v1/vendors?select=id,name,email,phone&order=name', { headers });
+  const data = await res.json();
+  if (!Array.isArray(data)) { document.querySelector('#prod-table tbody').innerHTML = '<tr><td colspan="4">Error loading</td></tr>'; return; }
+  document.querySelector('#prod-table tbody').innerHTML = data.map(p => '<tr><td>' + (p.name||'-') + '</td><td>' + (p.email||'-') + '</td><td>' + (p.phone||'-') + '</td><td><button class="btn sm" onclick="editProd(' + p.id + ')">Edit</button></td></tr>').join('');
+}
+
+async function editProd(id) {
+  const res = await fetch(SUPABASE_URL + '/rest/v1/vendors?id=eq.' + id + '&select=*', { headers });
+  const data = await res.json();
+  if (!data[0]) return;
+  const p = data[0];
+  document.getElementById('prod-edit').innerHTML = '<div class="edit-form"><h3>Edit ' + (p.name||'') + '</h3><label>Name</label><input id="ep-name" value="' + (p.name||'') + '"><label>Email</label><input id="ep-email" value="' + (p.email||'') + '"><label>Phone</label><input id="ep-phone" value="' + (p.phone||'') + '"><label>Address</label><input id="ep-address" value="' + (p.address||'') + '"><label>Website</label><input id="ep-web" value="' + (p.website||'') + '"><label>Password</label><input id="ep-pass" value="' + (p.password_hash||'') + '"><button class="btn" onclick="saveProd(' + id + ')">Save</button><button class="btn" style="background:#666;margin-left:8px" onclick="loadProducers()">Cancel</button></div>';
+}
+
+async function saveProd(id) {
+  const body = { name: document.getElementById('ep-name').value, email: document.getElementById('ep-email').value, phone: document.getElementById('ep-phone').value, address: document.getElementById('ep-address').value, website: document.getElementById('ep-web').value, password_hash: document.getElementById('ep-pass').value };
+  const res = await fetch(SUPABASE_URL + '/rest/v1/vendors?id=eq.' + id, { method: 'PATCH', headers, body: JSON.stringify(body) });
+  if (res.ok) { showMsg('Saved', 'ok'); loadProducers(); } else { showMsg('Error saving', 'err'); }
+}
+
 async function addProducer() {
-  const body = {
-    name: document.getElementById('prod-name').value,
-    email: document.getElementById('prod-email').value,
-    phone: document.getElementById('prod-phone').value,
-    password_hash: document.getElementById('prod-pass').value
-  };
+  const body = { name: document.getElementById('prod-name').value, email: document.getElementById('prod-email').value, phone: document.getElementById('prod-phone').value, password_hash: document.getElementById('prod-pass').value };
   if (!body.name) { showMsg('Name required', 'err'); return; }
-  await fetch(`${SUPABASE_URL}/rest/v1/vendors`, { method: 'POST', headers, body: JSON.stringify(body) });
+  await fetch(SUPABASE_URL + '/rest/v1/vendors', { method: 'POST', headers, body: JSON.stringify(body) });
   showMsg('Producer added', 'ok');
+  document.getElementById('prod-name').value = '';
   loadProducers();
   loadDashboard();
 }
 
-async function markReceived(id) {
-  await fetch(`${SUPABASE_URL}/rest/v1/cash_disbursements?id=eq.${id}`, { method: 'PATCH', headers, body: JSON.stringify({ status: 'received', received_at: new Date().toISOString() }) });
-  showMsg('Marked as received', 'ok');
-  loadDisbursements();
+async function loadProducts() {
+  const res = await fetch(SUPABASE_URL + '/rest/v1/products?select=id,name,price,category&order=name', { headers });
+  const data = await res.json();
+  if (!Array.isArray(data)) { document.querySelector('#item-table tbody').innerHTML = '<tr><td colspan="3">Error loading</td></tr>'; return; }
+  document.querySelector('#item-table tbody').innerHTML = data.map(p => '<tr><td>' + (p.name||'-') + '</td><td>$' + Number(p.price||0).toFixed(2) + '</td><td>' + (p.category||'-') + '</td></tr>').join('');
+}
+
+async function loadCustomers() {
+  const res = await fetch(SUPABASE_URL + '/rest/v1/customers?select=id,name,email,phone&order=name', { headers });
+  const data = await res.json();
+  if (!Array.isArray(data)) { document.querySelector('#cust-table tbody').innerHTML = '<tr><td colspan="3">Error loading</td></tr>'; return; }
+  document.querySelector('#cust-table tbody').innerHTML = data.map(c => '<tr><td>' + (c.name||'-') + '</td><td>' + (c.email||'-') + '</td><td>' + (c.phone||'-') + '</td></tr>').join('');
+}
+
+async function loadOrders() {
+  const res = await fetch(SUPABASE_URL + '/rest/v1/sales?select=id,sale_date,total_amount,payment_method,locations(name)&order=sale_date.desc&limit=50', { headers });
+  const data = await res.json();
+  if (!Array.isArray(data)) { document.querySelector('#order-table tbody').innerHTML = '<tr><td colspan="4">Error loading</td></tr>'; return; }
+  document.querySelector('#order-table tbody').innerHTML = data.map(o => '<tr><td>' + new Date(o.sale_date).toLocaleDateString() + '</td><td>' + (o.locations?.name||'-') + '</td><td>$' + Number(o.total_amount||0).toFixed(2) + '</td><td>' + (o.payment_method||'-') + '</td></tr>').join('');
 }
 
 async function loadReportFilters() {
-  const [locs, prods, cats] = await Promise.all([
-    fetch(`${SUPABASE_URL}/rest/v1/locations?select=id,name`, { headers }).then(r => r.json()),
-    fetch(`${SUPABASE_URL}/rest/v1/vendors?select=id,name`, { headers }).then(r => r.json()),
-    fetch(`${SUPABASE_URL}/rest/v1/categories?select=id,name`, { headers }).then(r => r.json())
-  ]);
-  if (Array.isArray(locs)) document.getElementById('rpt-loc').innerHTML = '<option value="">All Locations</option>' + locs.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
-  if (Array.isArray(prods)) document.getElementById('rpt-prod').innerHTML = '<option value="">All Producers</option>' + prods.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
-  if (Array.isArray(cats)) document.getElementById('rpt-cat').innerHTML = '<option value="">All Categories</option>' + cats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  const locs = await fetch(SUPABASE_URL + '/rest/v1/locations?select=id,name', { headers }).then(r => r.json());
+  if (Array.isArray(locs)) document.getElementById('rpt-loc').innerHTML = '<option value="">All Locations</option>' + locs.map(l => '<option value="' + l.id + '">' + l.name + '</option>').join('');
 }
+
 async function runReport() {
   const from = document.getElementById('rpt-from').value;
   const to = document.getElementById('rpt-to').value;
   const loc = document.getElementById('rpt-loc').value;
-  const prod = document.getElementById('rpt-prod').value;
   const pay = document.getElementById('rpt-pay').value;
-  let url = `${SUPABASE_URL}/rest/v1/sales?select=id,sale_date,total_amount,payment_method,location_id,locations(name)&order=sale_date.desc&limit=200`;
-  if (from) url += `&sale_date=gte.${from}`;
-  if (to) url += `&sale_date=lte.${to}T23:59:59`;
-  if (loc) url += `&location_id=eq.${loc}`;
-  if (pay) url += `&payment_method=eq.${pay}`;
+  let url = SUPABASE_URL + '/rest/v1/sales?select=id,sale_date,total_amount,payment_method,location_id,locations(name)&order=sale_date.desc&limit=200';
+  if (from) url += '&sale_date=gte.' + from;
+  if (to) url += '&sale_date=lte.' + to + 'T23:59:59';
+  if (loc) url += '&location_id=eq.' + loc;
+  if (pay) url += '&payment_method=eq.' + pay;
   const res = await fetch(url, { headers });
   const data = await res.json();
   if (!Array.isArray(data)) { document.getElementById('rpt-results').innerHTML = '<p>Error loading</p>'; return; }
   const total = data.reduce((s, x) => s + (parseFloat(x.total_amount) || 0), 0);
   const cash = data.filter(x => x.payment_method === 'cash').reduce((s, x) => s + (parseFloat(x.total_amount) || 0), 0);
   const card = data.filter(x => x.payment_method === 'card').reduce((s, x) => s + (parseFloat(x.total_amount) || 0), 0);
-  let html = `<div class="metrics" style="margin-bottom:16px">
-    <div class="metric"><div class="metric-num">$${total.toFixed(2)}</div><div class="metric-label">Total (${data.length})</div></div>
-    <div class="metric"><div class="metric-num">$${cash.toFixed(2)}</div><div class="metric-label">Cash</div></div>
-    <div class="metric"><div class="metric-num">$${card.toFixed(2)}</div><div class="metric-label">Card</div></div>
-  </div><table><tr><th>Date</th><th>Location</th><th>Total</th><th>Payment</th></tr>`;
-  data.forEach(o => { html += `<tr><td>${new Date(o.sale_date).toLocaleDateString()}</td><td>${o.locations?.name||'-'}</td><td>$${Number(o.total_amount||0).toFixed(2)}</td><td>${o.payment_method||'-'}</td></tr>`; });
+  let html = '<div class="metrics" style="margin-bottom:16px"><div class="metric"><div class="metric-num">$' + total.toFixed(2) + '</div><div class="metric-label">Total (' + data.length + ')</div></div><div class="metric"><div class="metric-num">$' + cash.toFixed(2) + '</div><div class="metric-label">Cash</div></div><div class="metric"><div class="metric-num">$' + card.toFixed(2) + '</div><div class="metric-label">Card</div></div></div><table><tr><th>Date</th><th>Location</th><th>Total</th><th>Payment</th></tr>';
+  data.forEach(o => { html += '<tr><td>' + new Date(o.sale_date).toLocaleDateString() + '</td><td>' + (o.locations?.name||'-') + '</td><td>$' + Number(o.total_amount||0).toFixed(2) + '</td><td>' + (o.payment_method||'-') + '</td></tr>'; });
   html += '</table>';
   document.getElementById('rpt-results').innerHTML = html;
 }
 
-async function editLoc(id) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/locations?id=eq.${id}&select=*`, { headers });
+async function loadDisbursements() {
+  const res = await fetch(SUPABASE_URL + '/rest/v1/cash_disbursements?select=*,vendors(name),locations(name)&order=created_at.desc', { headers });
   const data = await res.json();
-  if (!data[0]) return;
-  const l = data[0];
-  const html = `<div class="card" style="margin-top:12px;background:#f9f9f9">
-    <h3>Edit ${l.name}</h3>
-    <label>Name</label><input id="el-name" value="${l.name||''}">
-    <label>Address</label><input id="el-address" value="${l.address||''}">
-    <label>Phone</label><input id="el-phone" value="${l.phone||''}">
-    <label>Email</label><input id="el-email" value="${l.email||''}">
-    <label>Admin Name</label><input id="el-admin" value="${l.admin_name||''}">
-    <label>Website</label><input id="el-web" value="${l.website||''}">
-    <label>Password</label><input id="el-pass" value="${l.password_hash||''}" type="text">
-    <button class="btn" onclick="saveLoc(${id})">Save</button>
-    <button class="btn" style="background:#666" onclick="loadLocations()">Cancel</button>
-  </div>`;
-  document.querySelector('#locations .card').insertAdjacentHTML('afterend', html);
+  if (!Array.isArray(data)) { document.querySelector('#disb-open tbody').innerHTML = '<tr><td colspan="7">No data</td></tr>'; return; }
+  const open = data.filter(x => x.status === 'open');
+  const closed = data.filter(x => x.status === 'received');
+  const totalOpen = open.reduce((s, x) => s + (parseFloat(x.net_amount) || 0), 0);
+  const totalClosed = closed.reduce((s, x) => s + (parseFloat(x.net_amount) || 0), 0);
+  document.getElementById('disb-metrics').innerHTML = '<div class="metric"><div class="metric-icon">💰</div><div><div class="metric-num">$' + totalOpen.toFixed(2) + '</div><div class="metric-label">Open</div></div></div><div class="metric"><div class="metric-icon">✅</div><div><div class="metric-num">$' + totalClosed.toFixed(2) + '</div><div class="metric-label">Received</div></div></div>';
+  document.querySelector('#disb-open tbody').innerHTML = open.length ? open.map(x => '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>' + (x.vendors?.name||'-') + '</td><td>' + (x.locations?.name||'-') + '</td><td>$' + parseFloat(x.gross_amount||0).toFixed(2) + '</td><td>$' + parseFloat(x.location_fee||0).toFixed(2) + '</td><td>$' + parseFloat(x.net_amount||0).toFixed(2) + '</td><td><button class="btn sm green" onclick="markReceived(' + x.id + ')">Received</button></td></tr>').join('') : '<tr><td colspan="7">No open disbursements</td></tr>';
+  document.querySelector('#disb-closed tbody').innerHTML = closed.length ? closed.map(x => '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>' + (x.vendors?.name||'-') + '</td><td>' + (x.locations?.name||'-') + '</td><td>$' + parseFloat(x.net_amount||0).toFixed(2) + '</td><td>' + (x.received_at ? new Date(x.received_at).toLocaleDateString() : '-') + '</td></tr>').join('') : '<tr><td colspan="5">No history</td></tr>';
 }
-async function saveLoc(id) {
-  try {
-    const body = {
-      name: document.getElementById('el-name').value,
-      address: document.getElementById('el-address').value,
-      phone: document.getElementById('el-phone').value,
-      email: document.getElementById('el-email').value,
-      admin_name: document.getElementById('el-admin').value,
-      website: document.getElementById('el-web').value,
-      password_hash: document.getElementById('el-pass').value
-    };
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/locations?id=eq.${id}`, { method: 'PATCH', headers, body: JSON.stringify(body) });
-    const result = await res.json();
-    console.log('Save result:', result);
-    if (res.ok) {
-      showMsg('Saved', 'ok');
-      document.querySelectorAll('#locations .card').forEach((c, i) => { if (i > 0) c.remove(); });
-      loadLocations();
-    } else {
-      showMsg('Error: ' + (result.message || 'Failed'), 'err');
-    }
-  } catch (e) {
-    console.error(e);
-    showMsg('Error: ' + e.message, 'err');
-  }
+
+async function markReceived(id) {
+  await fetch(SUPABASE_URL + '/rest/v1/cash_disbursements?id=eq.' + id, { method: 'PATCH', headers, body: JSON.stringify({ status: 'received', received_at: new Date().toISOString() }) });
+  showMsg('Marked as received', 'ok');
+  loadDisbursements();
 }
-async function editProd(id) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/vendors?id=eq.${id}&select=*`, { headers });
-  const data = await res.json();
-  if (!data[0]) return;
-  const p = data[0];
-  const html = `<div class="card" style="margin-top:12px;background:#f9f9f9">
-    <h3>Edit ${p.name}</h3>
-    <label>Name</label><input id="ep-name" value="${p.name||''}">
-    <label>Email</label><input id="ep-email" value="${p.email||''}">
-    <label>Phone</label><input id="ep-phone" value="${p.phone||''}">
-    <label>Address</label><input id="ep-address" value="${p.address||''}">
-    <label>Website</label><input id="ep-web" value="${p.website||''}">
-    <label>Password</label><input id="ep-pass" value="${p.password_hash||''}" type="text">
-    <button class="btn" onclick="saveProd(${id})">Save</button>
-    <button class="btn" style="background:#666" onclick="loadProducers()">Cancel</button>
-  </div>`;
-  document.querySelector('#producers .card').insertAdjacentHTML('afterend', html);
-}
-async function saveProd(id) {
-  try {
-    const body = {
-      name: document.getElementById('ep-name').value,
-      email: document.getElementById('ep-email').value,
-      phone: document.getElementById('ep-phone').value,
-      address: document.getElementById('ep-address').value,
-      website: document.getElementById('ep-web').value,
-      password_hash: document.getElementById('ep-pass').value
-    };
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/vendors?id=eq.${id}`, { method: 'PATCH', headers, body: JSON.stringify(body) });
-    const result = await res.json();
-    console.log('Save result:', result);
-    if (res.ok) {
-      showMsg('Saved', 'ok');
-      document.querySelectorAll('#producers .card').forEach((c, i) => { if (i > 0) c.remove(); });
-      loadProducers();
-    } else {
-      showMsg('Error: ' + (result.message || 'Failed'), 'err');
-    }
-  } catch (e) {
-    console.error(e);
-    showMsg('Error: ' + e.message, 'err');
-  }
-}
+
 function logout() { localStorage.clear(); location.href = 'index.html'; }
 
 loadDashboard();
