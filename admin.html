@@ -191,11 +191,23 @@ async function editLoc(id) {
   const data = await res.json();
   if (!data[0]) return;
   const l = data[0];
-  document.getElementById('loc-edit').innerHTML = '<div class="edit-form"><h3>Edit ' + (l.name||'') + '</h3><label>Name</label><input id="el-name" value="' + (l.name||'') + '"><label>Address</label><input id="el-address" value="' + (l.address||'') + '"><label>Phone</label><input id="el-phone" value="' + (l.phone||'') + '"><label>Email</label><input id="el-email" value="' + (l.email||'') + '"><label>Admin Name</label><input id="el-admin" value="' + (l.admin_name||'') + '"><label>Website</label><input id="el-web" value="' + (l.website||'') + '"><label>Password</label><input id="el-pass" value="' + (l.password_hash||'') + '"><button class="btn" onclick="saveLoc(' + id + ')">Save</button><button class="btn" style="background:#666;margin-left:8px" onclick="loadLocations()">Cancel</button></div>';
+  const days = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
+  let schedHtml = '<h4 style="margin-top:16px">Weekly Schedule</h4><table style="width:100%;margin-bottom:12px"><tr><th>Day</th><th>Open</th><th>Close</th></tr>';
+  days.forEach(d => {
+    const open = l[d+'_open'] || '';
+    const close = l[d+'_close'] || '';
+    schedHtml += '<tr><td style="text-transform:capitalize">' + d + '</td><td><input id="el-'+d+'-open" value="' + open + '" placeholder="08:00" style="width:70px"></td><td><input id="el-'+d+'-close" value="' + close + '" placeholder="17:00" style="width:70px"></td></tr>';
+  });
+  schedHtml += '</table>';
+  document.getElementById('loc-edit').innerHTML = '<div class="edit-form"><h3>Edit ' + (l.name||'') + '</h3><label>Name</label><input id="el-name" value="' + (l.name||'') + '"><label>Address</label><input id="el-address" value="' + (l.address||'') + '"><label>Phone</label><input id="el-phone" value="' + (l.phone||'') + '"><label>Email</label><input id="el-email" value="' + (l.email||'') + '"><label>Admin Name</label><input id="el-admin" value="' + (l.admin_name||'') + '"><label>Website</label><input id="el-web" value="' + (l.website||'') + '"><label>Password</label><input id="el-pass" value="' + (l.password_hash||'') + '">' + schedHtml + '<button class="btn" onclick="saveLoc(' + id + ')">Save</button><button class="btn" style="background:#666;margin-left:8px" onclick="loadLocations()">Cancel</button></div>';
 }
 
 async function saveLoc(id) {
   const body = { name: document.getElementById('el-name').value, address: document.getElementById('el-address').value, phone: document.getElementById('el-phone').value, email: document.getElementById('el-email').value, admin_name: document.getElementById('el-admin').value, website: document.getElementById('el-web').value, password_hash: document.getElementById('el-pass').value };
+  ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'].forEach(d => {
+    body[d+'_open'] = document.getElementById('el-'+d+'-open')?.value || null;
+    body[d+'_close'] = document.getElementById('el-'+d+'-close')?.value || null;
+  });
   const res = await fetch(SUPABASE_URL + '/rest/v1/locations?id=eq.' + id, { method: 'PATCH', headers, body: JSON.stringify(body) });
   if (res.ok) { showMsg('Saved', 'ok'); loadLocations(); } else { showMsg('Error saving', 'err'); }
 }
