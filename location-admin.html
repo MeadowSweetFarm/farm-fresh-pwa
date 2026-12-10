@@ -43,6 +43,7 @@ input, select { padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
   <button onclick="showTab('request', this)">Request Producers</button>
   <button onclick="showTab('inventory', this)">Inventory</button>
   <button onclick="showTab('orders', this)">Orders</button>
+  <button onclick="showTab('payouts', this)">Payouts</button>
   <button onclick="showTab('settings', this)">Settings</button>
 </nav>
 <div id="msg" class="msg"></div>
@@ -86,6 +87,14 @@ input, select { padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
       <div id="orders-list">Loading...</div>
     </div>
   </div>
+  <div id="payouts" class="section">
+    <div class="card">
+      <h2>Producer Payouts</h2>
+      <div id="payout-metrics" style="display:flex;gap:16px;margin-bottom:16px"></div>
+      <div id="payouts-list">Loading...</div>
+    </div>
+  </div>
+  
   <div id="settings" class="section">
     <div class="card">
       <h2>Location Settings</h2>
@@ -121,6 +130,7 @@ function showTab(id, btn) {
   if (id === 'request') document.getElementById('request-list').innerHTML = '<p style="color:#666">Search for producers above</p>';
   if (id === 'inventory') loadInventory();
   if (id === 'orders') loadOrders();
+  if (id === 'payouts') loadPayouts();
   if (id === 'settings') loadSettings();
 }
 
@@ -177,6 +187,45 @@ async function requestProducer(vendorId, name) {
 }
 
 const days = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
+
+async function loadPayouts() {
+  const data = await api('cash_disbursements?location_id=eq.' + locId + '&select=*,vendors(name)&order=created_at.desc');
+  if (!data || !data.length) { document.getElementById('payouts-list').innerHTML = '<p>No payouts</p>'; document.getElementById('payout-metrics').innerHTML = ''; return; }
+  
+  const open = data.filter(x => x.status === 'open');
+  const paid = data.filter(x => x.status === 'received');
+  const totalOpen = open.reduce((s, x) => s + (parseFloat(x.net_amount) || 0), 0);
+  const totalPaid = paid.reduce((s, x) => s + (parseFloat(x.net_amount) || 0), 0);
+  const totalFees = data.reduce((s, x) => s + (parseFloat(x.location_fee) || 0), 0);
+  
+  document.getElementById('payout-metrics').innerHTML = '<div class="metric" style="background:#fff3cd;padding:12px;border-radius:8px"><div style="font-size:1.5rem;font-weight:700">$' + totalOpen.toFixed(2) + '</div><div style="color:#666">Open Payouts</div></div><div class="metric" style="background:#d4edda;padding:12px;border-radius:8px"><div style="font-size:1.5rem;font-weight:700">$' + totalPaid.toFixed(2) + '</div><div style="color:#666">Paid Out</div></div><div class="metric" style="background:#cce5ff;padding:12px;border-radius:8px"><div style="font-size:1.5rem;font-weight:700">$' + totalFees.toFixed(2) + '</div><div style="color:#666">Location Fees</div></div>';
+  
+  let html = '<h3 style="margin-top:16px">Open Payouts</h3>';
+  if (open.length) {
+    html += '<table><tr><th>Date</th><th>Producer</th><th>Gross</th><th>Fee</th><th>Net</th><th></th></tr>';
+    open.forEach(x => {
+      html += '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>' + (x.vendors?.name||'-') + '</td><td>$' + Number(x.gross_amount||0).toFixed(2) + '</td><td>$' + Number(x.location_fee||0).toFixed(2) + '</td><td>$' + Number(x.net_amount||0).toFixed(2) + '</td><td><button class="btn sm" onclick="markPaid(' + x.id + ')">Mark Paid</button></td></tr>';
+    });
+    html += '</table>';
+  } else { html += '<p>None</p>'; }
+  
+  html += '<h3 style="margin-top:16px">Paid History</h3>';
+  if (paid.length) {
+    html += '<table><tr><th>Date</th><th>Producer</th><th>Gross</th><th>Fee</th><th>Net</th></tr>';
+    paid.forEach(x => {
+      html += '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>' + (x.vendors?.name||'-') + '</td><td>$' + Number(x.gross_amount||0).toFixed(2) + '</td><td>$' + Number(x.location_fee||0).toFixed(2) + '</td><td>$' + Number(x.net_amount||0).toFixed(2) + '</td></tr>';
+    });
+    html += '</table>';
+  } else { html += '<p>None</p>'; }
+  
+  document.getElementById('payouts-list').innerHTML = html;
+}
+
+async function markPaid(id) {
+  const ok = await api('cash_disbursements?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'received', received_at: new Date().toISOString() }) });
+  if (ok) { showMsg('Marked as paid', 'ok'); loadPayouts(); }
+  else showMsg('Error', 'err');
+}
 
 async function loadSchedule() {
   const data = await api('locations?id=eq.' + locId + '&select=*');
