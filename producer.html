@@ -161,7 +161,17 @@ function showTab(id, btn) {
   document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   btn.classList.add('active');
-  if (id === 'products') async function loadSettings() {
+  if (id === 'products') loadProducts();
+  if (id === 'inventory') loadInventory();
+  if (id === 'orders') loadOrders();
+  if (id === 'production') loadProduction();
+  if (id === 'markets') loadMarkets();
+  if (id === 'disbursements') loadDisbursements();
+  if (id === 'reports') loadReports();
+  if (id === 'settings') loadSettings();
+}
+
+async function loadSettings() {
   const vendorId = localStorage.getItem('ffm_vendor_id');
   if (!vendorId) { document.getElementById('settings-form').innerHTML = '<p class="empty">Please log in</p>'; return; }
   
