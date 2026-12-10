@@ -350,8 +350,14 @@ async function loadDisbursements() {
   const open = data.filter(x => x.status === 'open');
   const closed = data.filter(x => x.status === 'received');
   const totalOpen = open.reduce((s, x) => s + (parseFloat(x.net_amount) || 0), 0);
-  const totalClosed = closed.reduce((s, x) => s + (parseFloat(x.net_amount) || 0), 0);
-  document.getElementById('disb-metrics').innerHTML = '<div class="metric"><div class="metric-icon">💰</div><div><div class="metric-num">$' + totalOpen.toFixed(2) + '</div><div class="metric-label">Open</div></div></div><div class="metric"><div class="metric-icon">✅</div><div><div class="metric-num">$' + totalClosed.toFixed(2) + '</div><div class="metric-label">Received</div></div></div>';
+  const totalReceived = closed.reduce((s, x) => s + (parseFloat(x.net_amount) || 0), 0);
+  const totalLocFee = closed.reduce((s, x) => s + (parseFloat(x.location_fee) || 0), 0);
+  const totalGross = closed.reduce((s, x) => s + (parseFloat(x.gross_amount) || 0), 0);
+  document.getElementById('disb-metrics').innerHTML = 
+    '<div class="metric"><div class="metric-icon">💰</div><div><div class="metric-num">$' + totalOpen.toFixed(2) + '</div><div class="metric-label">Open</div></div></div>' +
+    '<div class="metric"><div class="metric-icon">✅</div><div><div class="metric-num">$' + totalReceived.toFixed(2) + '</div><div class="metric-label">Received</div></div></div>' +
+    '<div class="metric"><div class="metric-icon">📍</div><div><div class="metric-num">$' + totalLocFee.toFixed(2) + '</div><div class="metric-label">Locations</div></div></div>' +
+    '<div class="metric"><div class="metric-icon">👤</div><div><div class="metric-num">$' + totalReceived.toFixed(2) + '</div><div class="metric-label">Producers</div></div></div>';
   document.querySelector('#disb-open tbody').innerHTML = open.length ? open.map(x => '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>' + (x.vendors?.name||'-') + '</td><td>' + (x.locations?.name||'-') + '</td><td>$' + parseFloat(x.gross_amount||0).toFixed(2) + '</td><td>$' + parseFloat(x.location_fee||0).toFixed(2) + '</td><td>$' + parseFloat(x.net_amount||0).toFixed(2) + '</td><td><button class="btn sm green" onclick="markReceived(' + x.id + ')">Received</button></td></tr>').join('') : '<tr><td colspan="7">No open disbursements</td></tr>';
   document.querySelector('#disb-closed tbody').innerHTML = closed.length ? closed.map(x => '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>' + (x.vendors?.name||'-') + '</td><td>' + (x.locations?.name||'-') + '</td><td>$' + parseFloat(x.net_amount||0).toFixed(2) + '</td><td>' + (x.received_at ? new Date(x.received_at).toLocaleDateString() : '-') + '</td></tr>').join('') : '<tr><td colspan="5">No history</td></tr>';
 }
