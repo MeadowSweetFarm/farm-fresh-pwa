@@ -261,8 +261,70 @@ async function runReport() {
   document.getElementById('rpt-results').innerHTML = html;
 }
 
-function editLoc(id) { alert('Edit location ' + id + ' - coming soon'); }
-function editProd(id) { alert('Edit producer ' + id + ' - coming soon'); }
+async function editLoc(id) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/locations?id=eq.${id}&select=*`, { headers });
+  const data = await res.json();
+  if (!data[0]) return;
+  const l = data[0];
+  const html = `<div class="card" style="margin-top:12px;background:#f9f9f9">
+    <h3>Edit ${l.name}</h3>
+    <label>Name</label><input id="el-name" value="${l.name||''}">
+    <label>Address</label><input id="el-address" value="${l.address||''}">
+    <label>Phone</label><input id="el-phone" value="${l.phone||''}">
+    <label>Email</label><input id="el-email" value="${l.email||''}">
+    <label>Admin Name</label><input id="el-admin" value="${l.admin_name||''}">
+    <label>Website</label><input id="el-web" value="${l.website||''}">
+    <label>Password</label><input id="el-pass" value="${l.password_hash||''}" type="text">
+    <button class="btn" onclick="saveLoc(${id})">Save</button>
+    <button class="btn" style="background:#666" onclick="loadLocations()">Cancel</button>
+  </div>`;
+  document.querySelector('#locations .card').insertAdjacentHTML('afterend', html);
+}
+async function saveLoc(id) {
+  const body = {
+    name: document.getElementById('el-name').value,
+    address: document.getElementById('el-address').value,
+    phone: document.getElementById('el-phone').value,
+    email: document.getElementById('el-email').value,
+    admin_name: document.getElementById('el-admin').value,
+    website: document.getElementById('el-web').value,
+    password_hash: document.getElementById('el-pass').value
+  };
+  await fetch(`${SUPABASE_URL}/rest/v1/locations?id=eq.${id}`, { method: 'PATCH', headers, body: JSON.stringify(body) });
+  showMsg('Saved', 'ok');
+  loadLocations();
+}
+async function editProd(id) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/vendors?id=eq.${id}&select=*`, { headers });
+  const data = await res.json();
+  if (!data[0]) return;
+  const p = data[0];
+  const html = `<div class="card" style="margin-top:12px;background:#f9f9f9">
+    <h3>Edit ${p.name}</h3>
+    <label>Name</label><input id="ep-name" value="${p.name||''}">
+    <label>Email</label><input id="ep-email" value="${p.email||''}">
+    <label>Phone</label><input id="ep-phone" value="${p.phone||''}">
+    <label>Address</label><input id="ep-address" value="${p.address||''}">
+    <label>Website</label><input id="ep-web" value="${p.website||''}">
+    <label>Password</label><input id="ep-pass" value="${p.password_hash||''}" type="text">
+    <button class="btn" onclick="saveProd(${id})">Save</button>
+    <button class="btn" style="background:#666" onclick="loadProducers()">Cancel</button>
+  </div>`;
+  document.querySelector('#producers .card').insertAdjacentHTML('afterend', html);
+}
+async function saveProd(id) {
+  const body = {
+    name: document.getElementById('ep-name').value,
+    email: document.getElementById('ep-email').value,
+    phone: document.getElementById('ep-phone').value,
+    address: document.getElementById('ep-address').value,
+    website: document.getElementById('ep-web').value,
+    password_hash: document.getElementById('ep-pass').value
+  };
+  await fetch(`${SUPABASE_URL}/rest/v1/vendors?id=eq.${id}`, { method: 'PATCH', headers, body: JSON.stringify(body) });
+  showMsg('Saved', 'ok');
+  loadProducers();
+}
 function logout() { localStorage.clear(); location.href = 'index.html'; }
 
 loadDashboard();
