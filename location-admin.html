@@ -133,12 +133,12 @@ function showTab(id, btn) {
 async function loadInventory() {
   const locId = localStorage.getItem('ffm_location_id');
   if (!locId) { document.getElementById('inventory-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
-  const data = await api('location_inventory?location_id=eq.' + locId + '&select=*,products(name,image_url,price)&order=products(name)');
+  const data = await api('location_inventory?location_id=eq.' + locId + '&select=*,products(name,image_url,price)');
   if (!data || !data.length) { document.getElementById('inventory-list').innerHTML = '<p class="empty">No inventory</p>'; return; }
   let html = '<table><tr><th></th><th>Product</th><th>Qty</th><th>Price</th></tr>';
   data.forEach(i => {
     const thumb = i.products?.image_url ? `<img src="${i.products.image_url}" class="thumb">` : '<div class="thumb"></div>';
-    html += `<tr><td>${thumb}</td><td>${i.products?.name||'-'}</td><td>${i.quantity||0}</td><td>$${Number(i.products?.price||0).toFixed(2)}</td></tr>`;
+    html += `<tr><td>${thumb}</td><td>${i.products?.name||'-'}</td><td>${i.inventory||0}</td><td>$${Number(i.products?.price||0).toFixed(2)}</td></tr>`;
   });
   html += '</table>';
   document.getElementById('inventory-list').innerHTML = html;
