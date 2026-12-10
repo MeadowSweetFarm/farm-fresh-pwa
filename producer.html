@@ -217,6 +217,7 @@ async function requestJoin(locationId, locationName) {
   
   const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations`, { method: 'POST', headers, body: JSON.stringify(request) });
   if (res.ok) {
+    sendJoinEmail(locationId, locationName, fee);
     alert('Request sent to ' + locationName + '! They will receive an email to confirm.');
     loadMyMarkets();
   } else {
@@ -226,6 +227,25 @@ async function requestJoin(locationId, locationName) {
 
 
 
+}
+
+
+async function sendJoinEmail(locationId, locationName, fee) {
+  try {
+    await fetch(`${SUPABASE_URL}/functions/v1/send-email`, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        type: 'join_request',
+        location_id: locationId,
+        producer_name: producer.name || 'A producer',
+        fee: fee
+      })
+    });
+  } catch(e) { console.log('Email error:', e); }
 }
 
 async function loadMyMarkets() {
@@ -297,6 +317,7 @@ async function requestJoin(locationId, locationName) {
   
   const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations`, { method: 'POST', headers, body: JSON.stringify(request) });
   if (res.ok) {
+    sendJoinEmail(locationId, locationName, fee);
     alert('Request sent to ' + locationName + '! They will receive an email to confirm.');
     loadMyMarkets();
   } else {
@@ -306,6 +327,25 @@ async function requestJoin(locationId, locationName) {
 
 
 
+}
+
+
+async function sendJoinEmail(locationId, locationName, fee) {
+  try {
+    await fetch(`${SUPABASE_URL}/functions/v1/send-email`, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        type: 'join_request',
+        location_id: locationId,
+        producer_name: producer.name || 'A producer',
+        fee: fee
+      })
+    });
+  } catch(e) { console.log('Email error:', e); }
 }
 
 async function loadMyMarkets() {
@@ -602,6 +642,7 @@ async function requestJoin(locationId, locationName) {
   
   const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations`, { method: 'POST', headers, body: JSON.stringify(request) });
   if (res.ok) {
+    sendJoinEmail(locationId, locationName, fee);
     alert('Request sent to ' + locationName + '! They will receive an email to confirm.');
     loadMyMarkets();
   } else {
@@ -611,6 +652,25 @@ async function requestJoin(locationId, locationName) {
 
 
 
+}
+
+
+async function sendJoinEmail(locationId, locationName, fee) {
+  try {
+    await fetch(`${SUPABASE_URL}/functions/v1/send-email`, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        type: 'join_request',
+        location_id: locationId,
+        producer_name: producer.name || 'A producer',
+        fee: fee
+      })
+    });
+  } catch(e) { console.log('Email error:', e); }
 }
 
 async function loadMyMarkets() {
@@ -682,6 +742,7 @@ async function requestJoin(locationId, locationName) {
   
   const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations`, { method: 'POST', headers, body: JSON.stringify(request) });
   if (res.ok) {
+    sendJoinEmail(locationId, locationName, fee);
     alert('Request sent to ' + locationName + '! They will receive an email to confirm.');
     loadMyMarkets();
   } else {
@@ -691,6 +752,25 @@ async function requestJoin(locationId, locationName) {
 
 
 
+}
+
+
+async function sendJoinEmail(locationId, locationName, fee) {
+  try {
+    await fetch(`${SUPABASE_URL}/functions/v1/send-email`, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        type: 'join_request',
+        location_id: locationId,
+        producer_name: producer.name || 'A producer',
+        fee: fee
+      })
+    });
+  } catch(e) { console.log('Email error:', e); }
 }
 
 async function loadMyMarkets() {
@@ -829,6 +909,7 @@ async function requestJoin(locationId, locationName) {
   
   const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations`, { method: 'POST', headers, body: JSON.stringify(request) });
   if (res.ok) {
+    sendJoinEmail(locationId, locationName, fee);
     alert('Request sent to ' + locationName + '! They will receive an email to confirm.');
     loadMyMarkets();
   } else {
@@ -838,6 +919,25 @@ async function requestJoin(locationId, locationName) {
 
 
 
+}
+
+
+async function sendJoinEmail(locationId, locationName, fee) {
+  try {
+    await fetch(`${SUPABASE_URL}/functions/v1/send-email`, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        type: 'join_request',
+        location_id: locationId,
+        producer_name: producer.name || 'A producer',
+        fee: fee
+      })
+    });
+  } catch(e) { console.log('Email error:', e); }
 }
 
 async function loadMyMarkets() {
@@ -909,6 +1009,7 @@ async function requestJoin(locationId, locationName) {
   
   const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations`, { method: 'POST', headers, body: JSON.stringify(request) });
   if (res.ok) {
+    sendJoinEmail(locationId, locationName, fee);
     alert('Request sent to ' + locationName + '! They will receive an email to confirm.');
     loadMyMarkets();
   } else {
@@ -918,6 +1019,25 @@ async function requestJoin(locationId, locationName) {
 
 
 
+}
+
+
+async function sendJoinEmail(locationId, locationName, fee) {
+  try {
+    await fetch(`${SUPABASE_URL}/functions/v1/send-email`, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        type: 'join_request',
+        location_id: locationId,
+        producer_name: producer.name || 'A producer',
+        fee: fee
+      })
+    });
+  } catch(e) { console.log('Email error:', e); }
 }
 
 async function loadMyMarkets() {
