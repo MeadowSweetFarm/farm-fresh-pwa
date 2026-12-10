@@ -281,18 +281,30 @@ async function editLoc(id) {
   document.querySelector('#locations .card').insertAdjacentHTML('afterend', html);
 }
 async function saveLoc(id) {
-  const body = {
-    name: document.getElementById('el-name').value,
-    address: document.getElementById('el-address').value,
-    phone: document.getElementById('el-phone').value,
-    email: document.getElementById('el-email').value,
-    admin_name: document.getElementById('el-admin').value,
-    website: document.getElementById('el-web').value,
-    password_hash: document.getElementById('el-pass').value
-  };
-  await fetch(`${SUPABASE_URL}/rest/v1/locations?id=eq.${id}`, { method: 'PATCH', headers, body: JSON.stringify(body) });
-  showMsg('Saved', 'ok');
-  loadLocations();
+  try {
+    const body = {
+      name: document.getElementById('el-name').value,
+      address: document.getElementById('el-address').value,
+      phone: document.getElementById('el-phone').value,
+      email: document.getElementById('el-email').value,
+      admin_name: document.getElementById('el-admin').value,
+      website: document.getElementById('el-web').value,
+      password_hash: document.getElementById('el-pass').value
+    };
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/locations?id=eq.${id}`, { method: 'PATCH', headers, body: JSON.stringify(body) });
+    const result = await res.json();
+    console.log('Save result:', result);
+    if (res.ok) {
+      showMsg('Saved', 'ok');
+      document.querySelectorAll('#locations .card').forEach((c, i) => { if (i > 0) c.remove(); });
+      loadLocations();
+    } else {
+      showMsg('Error: ' + (result.message || 'Failed'), 'err');
+    }
+  } catch (e) {
+    console.error(e);
+    showMsg('Error: ' + e.message, 'err');
+  }
 }
 async function editProd(id) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/vendors?id=eq.${id}&select=*`, { headers });
@@ -313,17 +325,29 @@ async function editProd(id) {
   document.querySelector('#producers .card').insertAdjacentHTML('afterend', html);
 }
 async function saveProd(id) {
-  const body = {
-    name: document.getElementById('ep-name').value,
-    email: document.getElementById('ep-email').value,
-    phone: document.getElementById('ep-phone').value,
-    address: document.getElementById('ep-address').value,
-    website: document.getElementById('ep-web').value,
-    password_hash: document.getElementById('ep-pass').value
-  };
-  await fetch(`${SUPABASE_URL}/rest/v1/vendors?id=eq.${id}`, { method: 'PATCH', headers, body: JSON.stringify(body) });
-  showMsg('Saved', 'ok');
-  loadProducers();
+  try {
+    const body = {
+      name: document.getElementById('ep-name').value,
+      email: document.getElementById('ep-email').value,
+      phone: document.getElementById('ep-phone').value,
+      address: document.getElementById('ep-address').value,
+      website: document.getElementById('ep-web').value,
+      password_hash: document.getElementById('ep-pass').value
+    };
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/vendors?id=eq.${id}`, { method: 'PATCH', headers, body: JSON.stringify(body) });
+    const result = await res.json();
+    console.log('Save result:', result);
+    if (res.ok) {
+      showMsg('Saved', 'ok');
+      document.querySelectorAll('#producers .card').forEach((c, i) => { if (i > 0) c.remove(); });
+      loadProducers();
+    } else {
+      showMsg('Error: ' + (result.message || 'Failed'), 'err');
+    }
+  } catch (e) {
+    console.error(e);
+    showMsg('Error: ' + e.message, 'err');
+  }
 }
 function logout() { localStorage.clear(); location.href = 'index.html'; }
 
