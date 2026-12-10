@@ -72,8 +72,12 @@
   
   <div id="predelivery" class="section">
     <div class="card">
-      <h2>Pre-Delivery Pickups</h2>
+      <h2>Pending Pickups</h2>
       <div id="predelivery-list">Loading...</div>
+    </div>
+    <div class="card">
+      <h2>Pickup History</h2>
+      <div id="predelivery-history">Loading...</div>
     </div>
   </div>
   
@@ -169,14 +173,44 @@ async function loadOrders() {
 async function loadPredelivery() {
   const locId = localStorage.getItem('ffm_location_id');
   if (!locId) { document.getElementById('predelivery-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  
+  // Pending pickups
   const data = await api('predelivery_orders?location_id=eq.' + locId + '&status=eq.ready&select=*,vendors(name)');
-  if (!data || !data.length) { document.getElementById('predelivery-list').innerHTML = '<p class="empty">No pickups pending</p>'; return; }
-  let html = '<table><tr><th>Order</th><th>Producer</th><th>Customer</th><th></th></tr>';
-  data.forEach(o => {
-    html += `<tr><td>#${o.id}</td><td>${o.vendors?.name||'-'}</td><td>${o.customer_name||'-'}</td><td><button class="btn" style="padding:4px 10px" onclick="markPredeliveryPickedUp(${o.id})">Picked Up</button></td></tr>`;
-  });
-  html += '</table>';
-  document.getElementById('predelivery-list').innerHTML = html;
+  if (!data || !data.length) { 
+    document.getElementById('predelivery-list').innerHTML = '<p class="empty">No pickups pending</p>'; 
+  } else {
+    let html = '<table><tr><th>Order</th><th>Producer</th><th>Customer</th><th></th></tr>';
+    data.forEach(o => {
+      html += `<tr><td>#${o.id}</td><td>${o.vendors?.name||'-'}</td><td>${o.customer_name||'-'}</td><td><button class="btn" style="padding:4px 10px" onclick="markPredeliveryPickedUp(${o.id})">Picked Up</button></td></tr>`;
+    });
+    html += '</table>';
+    document.getElementById('predelivery-list').innerHTML = html;
+  }
+  
+  // History
+  const history = await api('predelivery_orders?location_id=eq.' + locId + '&status=eq.completed&select=*,vendors(name)&order=completed_at.desc&limit=50');
+  if (!history || !history.length) {
+    document.getElementById('predelivery-history').innerHTML = '<p class="empty">No history</p>';
+  } else {
+    // Group by producer
+    const byProducer = {};
+    history.forEach(o => {
+      const name = o.vendors?.name || 'Unknown';
+      if (!byProducer[name]) byProducer[name] = [];
+      byProducer[name].push(o);
+    });
+    let html = '';
+    Object.keys(byProducer).sort().forEach(name => {
+      html += `<h3 style="margin:16px 0 8px;color:#1B4D3E">${name}</h3>`;
+      html += '<table><tr><th>Order</th><th>Customer</th><th>Pickup Date</th></tr>';
+      byProducer[name].forEach(o => {
+        const date = o.completed_at ? new Date(o.completed_at).toLocaleDateString() : '-';
+        html += `<tr><td>#${o.id}</td><td>${o.customer_name||'-'}</td><td>${date}</td></tr>`;
+      });
+      html += '</table>';
+    });
+    document.getElementById('predelivery-history').innerHTML = html;
+  }
 }
 
 async function markPickedUp(id) {
