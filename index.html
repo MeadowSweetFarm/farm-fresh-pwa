@@ -142,10 +142,9 @@ async function doSearch() {
 }
 
 async function doLogin() {
-  const email = document.getElementById('email').value.trim();
+  const email = document.getElementById('email').value.trim().toLowerCase();
   const pass = document.getElementById('password').value;
   const role = document.getElementById('role').value;
-  alert('Role: ' + role + ', Email: ' + email);
   if (!email || !pass) { alert('Enter email and password'); return; }
   
   const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
