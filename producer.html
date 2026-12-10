@@ -253,14 +253,64 @@ async function loadInventory() {
 async function loadOrders() {
   const vendorId = localStorage.getItem('ffm_vendor_id');
   if (!vendorId) { document.getElementById('orders-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
-  const data = await api('predelivery_orders?vendor_id=eq.' + vendorId + '&select=*&order=created_at.desc&limit=50');
+  const data = await api('predelivery_orders?vendor_id=eq.' + vendorId + '&select=*,locations(name)&order=created_at.desc&limit=50');
   if (!data || !data.length) { document.getElementById('orders-list').innerHTML = '<p class="empty">No pre-delivery orders</p>'; return; }
-  let html = '<table><tr><th>Date</th><th>Customer</th><th>Status</th><th>Total</th></tr>';
-  data.forEach(o => {
-    html += '<tr><td>' + new Date(o.created_at).toLocaleDateString() + '</td><td>' + (o.customer_name||'-') + '</td><td>' + (o.status||'-') + '</td><td>$' + Number(o.total||0).toFixed(2) + '</td></tr>';
-  });
-  html += '</table>';
+  
+  // Group by status
+  const pending = data.filter(o => o.status === 'pending' || o.status === 'Pending');
+  const confirmed = data.filter(o => o.status === 'confirmed' || o.status === 'Confirmed' || o.status === 'Ready for Pickup');
+  const pickedUp = data.filter(o => o.status === 'Picked Up' || o.status === 'picked_up');
+  
+  let html = '';
+  
+  if (pending.length) {
+    html += '<h3>Pending Review (' + pending.length + ')</h3><table><tr><th>Order #</th><th>Customer</th><th>Location</th><th>Requested</th><th>Actions</th></tr>';
+    pending.forEach(o => {
+      html += '<tr><td>' + (o.order_number||o.id) + '</td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (o.locations?.name||'-') + '</td><td>' + (o.requested_pickup_date||'-') + '</td><td><button class="btn sm" onclick="confirmOrder(' + o.id + ')">Confirm</button> <button class="btn sm" style="background:#666" onclick="viewOrder(' + o.id + ')">View</button></td></tr>';
+    });
+    html += '</table>';
+  }
+  
+  if (confirmed.length) {
+    html += '<h3>Ready for Pickup (' + confirmed.length + ')</h3><table><tr><th>Order #</th><th>Customer</th><th>Location</th><th>Pickup Date</th><th>Actions</th></tr>';
+    confirmed.forEach(o => {
+      html += '<tr><td>' + (o.order_number||o.id) + '</td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (o.locations?.name||'-') + '</td><td>' + (o.confirmed_pickup_date||o.requested_pickup_date||'-') + '</td><td><button class="btn sm green" onclick="markPickedUp(' + o.id + ')">Picked Up</button></td></tr>';
+    });
+    html += '</table>';
+  }
+  
+  if (pickedUp.length) {
+    html += '<h3>History (' + pickedUp.length + ')</h3><table><tr><th>Order #</th><th>Customer</th><th>Location</th><th>Picked Up</th></tr>';
+    pickedUp.forEach(o => {
+      html += '<tr><td>' + (o.order_number||o.id) + '</td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (o.locations?.name||'-') + '</td><td>' + new Date(o.created_at).toLocaleDateString() + '</td></tr>';
+    });
+    html += '</table>';
+  }
+  
+  if (!html) html = '<p class="empty">No orders</p>';
   document.getElementById('orders-list').innerHTML = html;
+}
+
+async function confirmOrder(id) {
+  const newDate = prompt('Confirm pickup date (YYYY-MM-DD):', new Date().toISOString().slice(0,10));
+  if (!newDate) return;
+  await api('predelivery_orders?id=eq.' + id, { method: 'PATCH', body: { status: 'confirmed', confirmed_pickup_date: newDate, vendor_reviewed_at: new Date().toISOString() } });
+  showMsg('Order confirmed - customer will be notified');
+  loadOrders();
+}
+
+async function markPickedUp(id) {
+  if (!confirm('Mark this order as picked up?')) return;
+  await api('predelivery_orders?id=eq.' + id, { method: 'PATCH', body: { status: 'Picked Up' } });
+  showMsg('Order marked as picked up');
+  loadOrders();
+}
+
+async function viewOrder(id) {
+  const data = await api('predelivery_orders?id=eq.' + id + '&select=*');
+  if (!data || !data.length) return;
+  const o = data[0];
+  alert('Order: ' + (o.order_number||o.id) + '\nCustomer: ' + (o.customer_name||o.customer_email) + '\nEmail: ' + (o.customer_email||'-') + '\nRequested: ' + (o.requested_pickup_date||'-') + '\nStatus: ' + (o.status||'-'));
 }
 
 async function loadProduction() {
