@@ -104,14 +104,14 @@ label { display: block; margin-bottom: 4px; font-weight: 500; font-size: 0.9rem;
   
   <div id="requests" class="section">
     <div class="card">
-      <h2>Request to Stock at Location</h2>
-      <p style="color:#666;margin-bottom:16px">Request a location to carry your products. They will review and approve.</p>
-      <div style="display:flex;gap:12px;margin-bottom:16px;align-items:end">
-        <div><label>Select Location</label><select id="req-location" style="min-width:200px"><option value="">Loading...</option></select></div>
-        <div><label>Message (optional)</label><input id="req-message" placeholder="Tell them about your products" style="width:250px"></div>
-        <button class="btn" onclick="submitRequest()">Send Request</button>
+      <h2>Find Markets</h2>
+      <p style="color:#666;margin-bottom:16px">Search for markets and request to join.</p>
+      <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+        <input id="loc-search" placeholder="Search by name..." style="padding:8px;border:1px solid #ddd;border-radius:6px" oninput="filterLocations()">
+        <input id="loc-town" placeholder="Town or ZIP" style="padding:8px;border:1px solid #ddd;border-radius:6px" oninput="filterLocations()">
       </div>
-      <h3>My Requests</h3>
+      <div id="locations-list">Loading...</div>
+      <h3 style="margin-top:24px">My Requests</h3>
       <div id="requests-list">Loading...</div>
     </div>
   </div>
@@ -355,30 +355,68 @@ async function saveProduction() {
   loadProduction();
 }
 
+let allLocations = [];
+
 async function loadRequests() {
   const vendorId = localStorage.getItem('ffm_vendor_id');
-  if (!vendorId) { document.getElementById('requests-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  if (!vendorId) { document.getElementById('locations-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
   
-  // Load locations dropdown
-  const locs = await api('locations?select=id,name&order=name');
-  if (Array.isArray(locs)) {
-    document.getElementById('req-location').innerHTML = '<option value="">Select location...</option>' + locs.map(l => '<option value="' + l.id + '">' + l.name + '</option>').join('');
-  }
+  // Load all locations
+  const locs = await api('locations?select=id,name,address,phone,email&order=name');
+  allLocations = locs || [];
+  renderLocations(allLocations);
   
   // Load existing requests
   const data = await api('vendor_location_requests?vendor_id=eq.' + vendorId + '&select=*,locations(name)&order=created_at.desc');
-  if (!data || !data.length) { document.getElementById('requests-list').innerHTML = '<p class="empty">No requests yet</p>'; return; }
-  
-  let html = '<table><tr><th>Date</th><th>Location</th><th>Status</th><th>Message</th></tr>';
-  data.forEach(r => {
-    const statusColor = r.status === 'approved' ? '#27ae60' : r.status === 'denied' ? '#c0392b' : '#f39c12';
-    html += '<tr><td>' + new Date(r.created_at).toLocaleDateString() + '</td><td>' + (r.locations?.name||'-') + '</td><td style="color:' + statusColor + ';font-weight:600">' + (r.status||'pending') + '</td><td>' + (r.message||'-') + '</td></tr>';
-  });
-  html += '</table>';
-  document.getElementById('requests-list').innerHTML = html;
+  if (!data || !data.length) { document.getElementById('requests-list').innerHTML = '<p class="empty">No requests yet</p>'; }
+  else {
+    let html = '<table><tr><th>Date</th><th>Location</th><th>Status</th></tr>';
+    data.forEach(r => {
+      const statusColor = r.status === 'approved' ? '#27ae60' : r.status === 'denied' ? '#c0392b' : '#f39c12';
+      html += '<tr><td>' + new Date(r.created_at).toLocaleDateString() + '</td><td>' + (r.locations?.name||'-') + '</td><td style="color:' + statusColor + ';font-weight:600">' + (r.status||'pending') + '</td></tr>';
+    });
+    html += '</table>';
+    document.getElementById('requests-list').innerHTML = html;
+  }
 }
 
-async function submitRequest() {
+function renderLocations(locs) {
+  if (!locs.length) { document.getElementById('locations-list').innerHTML = '<p class="empty">No locations found</p>'; return; }
+  let html = '<table><tr><th>Market</th><th>Address</th><th>Phone</th><th></th></tr>';
+  locs.forEach(l => {
+    html += '<tr><td>' + (l.name||'-') + '</td><td>' + (l.address||'-') + '</td><td>' + (l.phone||'-') + '</td><td><button class="btn sm" onclick="requestLocation(' + l.id + ')">Request to Join</button></td></tr>';
+  });
+  html += '</table>';
+  document.getElementById('locations-list').innerHTML = html;
+}
+
+function filterLocations() {
+  const search = document.getElementById('loc-search').value.toLowerCase();
+  const town = document.getElementById('loc-town').value.toLowerCase();
+  const filtered = allLocations.filter(l => {
+    const matchName = !search || (l.name||'').toLowerCase().includes(search);
+    const matchTown = !town || (l.address||'').toLowerCase().includes(town);
+    return matchName && matchTown;
+  });
+  renderLocations(filtered);
+}
+
+async function requestLocation(locId) {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  const loc = allLocations.find(l => l.id === locId);
+  if (!loc) return;
+  if (!confirm('Request to join ' + loc.name + '?')) return;
+  
+  // Check existing
+  const existing = await api('vendor_location_requests?vendor_id=eq.' + vendorId + '&location_id=eq.' + locId);
+  if (existing && existing.length) { showMsg('Already requested', 'err'); return; }
+  
+  await api('vendor_location_requests', { method: 'POST', body: { vendor_id: parseInt(vendorId), location_id: locId, status: 'pending' } });
+  showMsg('Request sent to ' + loc.name);
+  loadRequests();
+}
+
+async function submitRequest_old() {
   const vendorId = localStorage.getItem('ffm_vendor_id');
   const locationId = document.getElementById('req-location').value;
   const message = document.getElementById('req-message').value;
