@@ -28,6 +28,7 @@
 </div>
 <div class="container">
   <div id="msg" class="msg"></div>
+  <div id="disbursements"></div>
   <h2>Producers</h2>
   <div id="list"></div>
   <h2 style="margin-top:24px">Reports</h2>
@@ -35,6 +36,7 @@
     <input type="date" id="rfrom" style="margin-bottom:8px"><input type="date" id="rto" style="margin-bottom:8px">
     <button class="btn" onclick="genReport()">Sales Report</button>
     <button class="btn" onclick="genInv()" style="margin-top:8px">Inventory Report</button>
+    <button class="btn" onclick="loadDisb()" style="margin-top:8px">Disbursements</button>
   </div>
   <div id="report-out"></div>
 </div>
@@ -140,6 +142,41 @@ async function genInv() {
   document.getElementById('report-out').innerHTML = html;
 }
 function showMsg(text) { const m = document.getElementById('msg'); m.textContent = text; m.className = 'msg ok'; setTimeout(() => m.className = 'msg', 2000); }
+
+async function loadDisb() {
+  const locId = localStorage.getItem('ffm_location_id');
+  if (!locId) { showMsg('No location selected'); return; }
+  const disb = await api('cash_disbursements?location_id=eq.' + locId + '&select=*,vendors(name)&order=created_at.desc');
+  const open = (disb || []).filter(d => d.status === 'open');
+  const received = (disb || []).filter(d => d.status === 'received');
+  
+  let html = '<div class="card" style="margin-top:16px"><h2>Disbursements</h2>';
+  const openTotal = open.reduce((s, d) => s + parseFloat(d.location_fee || 0), 0);
+  html += '<h3>Location Fees Due</h3>';
+  html += '<div style="font-size:1.5rem;font-weight:bold;color:#1B4D3E;margin:8px 0">$' + openTotal.toFixed(2) + '</div>';
+  html += '<table style="width:100%;border-collapse:collapse;font-size:0.9rem;margin-top:12px">';
+  html += '<tr style="background:#f5f5f5"><th style="padding:8px;text-align:left">Date</th><th>Producer</th><th>Gross</th><th>Fee</th><th>Action</th></tr>';
+  if (open.length === 0) html += '<tr><td colspan="5" style="padding:12px;text-align:center">No pending fees</td></tr>';
+  open.forEach(d => {
+    html += '<tr style="border-bottom:1px solid #eee"><td style="padding:8px">' + new Date(d.created_at).toLocaleDateString() + '</td><td>' + (d.vendors?.name || '-') + '</td><td>$' + parseFloat(d.gross_amount).toFixed(2) + '</td><td style="font-weight:bold">$' + parseFloat(d.location_fee).toFixed(2) + '</td><td><button class="btn" onclick="markReceived(' + d.id + ')" style="padding:4px 8px;font-size:0.8rem">Received</button></td></tr>';
+  });
+  html += '</table>';
+  html += '<h3 style="margin-top:24px">Received</h3>';
+  html += '<table style="width:100%;border-collapse:collapse;font-size:0.9rem;margin-top:12px">';
+  html += '<tr style="background:#f5f5f5"><th style="padding:8px;text-align:left">Date</th><th>Producer</th><th>Fee</th><th>Received</th></tr>';
+  if (received.length === 0) html += '<tr><td colspan="4" style="padding:12px;text-align:center">No received fees</td></tr>';
+  received.forEach(d => {
+    html += '<tr style="border-bottom:1px solid #eee"><td style="padding:8px">' + new Date(d.created_at).toLocaleDateString() + '</td><td>' + (d.vendors?.name || '-') + '</td><td>$' + parseFloat(d.location_fee).toFixed(2) + '</td><td>' + (d.received_at ? new Date(d.received_at).toLocaleDateString() : '-') + '</td></tr>';
+  });
+  html += '</table></div>';
+  document.getElementById('disbursements').innerHTML = html;
+}
+
+async function markReceived(id) {
+  await api('cash_disbursements?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'received', received_at: new Date().toISOString() }) });
+  showMsg('Marked as received');
+  loadDisb();
+}
 function logout() { localStorage.clear(); location.href = 'index.html'; }
 load();
 </script>
