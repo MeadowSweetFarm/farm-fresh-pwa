@@ -208,7 +208,7 @@ async function requestJoin(locationId, locationName) {
   if (fee === null) return;
   
   const request = {
-    vendor_id: vendor.id,
+    vendor_id: producer.id,
     location_id: locationId,
     status: 'pending',
     fee_percent: parseFloat(fee) || 0,
@@ -224,22 +224,39 @@ async function requestJoin(locationId, locationName) {
   }
 }
 
+
+
+}
+
 async function loadMyMarkets() {
   if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${vendor.id}&select=*,locations(name,city)`, { headers });
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
   const data = await res.json();
   if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
-  document.getElementById('my-markets').innerHTML = data.map(m => `
+  document.getElementById('my-markets').innerHTML = `
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div style="font-weight:600;">${m.locations?.name || 'Market'}</div>
-          <div style="font-size:0.85rem;color:#666;">Fee: ${m.fee_percent || 0}% · ${m.status}</div>
-        </div>
-        <span class="status ${m.status}">${m.status}</span>
-      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+        <thead>
+          <tr style="border-bottom:2px solid #1B4D3E;text-align:left;">
+            <th style="padding:8px;">Location</th>
+            <th style="padding:8px;">Fee %</th>
+            <th style="padding:8px;">Predelivery</th>
+            <th style="padding:8px;">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${data.map(m => `
+            <tr style="border-bottom:1px solid #eee;">
+              <td style="padding:8px;font-weight:600;">${m.locations?.name || 'Market'}</td>
+              <td style="padding:8px;">${m.fee_percent || 0}%</td>
+              <td style="padding:8px;">${m.predelivery_enabled ? '✓ Yes' : 'No'}</td>
+              <td style="padding:8px;"><span class="status ${m.status}">${m.status}</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
     </div>
-  `).join('');
+  `;
 }
 
 loadProducts();
@@ -271,7 +288,7 @@ async function requestJoin(locationId, locationName) {
   if (fee === null) return;
   
   const request = {
-    vendor_id: vendor.id,
+    vendor_id: producer.id,
     location_id: locationId,
     status: 'pending',
     fee_percent: parseFloat(fee) || 0,
@@ -287,22 +304,39 @@ async function requestJoin(locationId, locationName) {
   }
 }
 
+
+
+}
+
 async function loadMyMarkets() {
   if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${vendor.id}&select=*,locations(name,city)`, { headers });
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
   const data = await res.json();
   if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
-  document.getElementById('my-markets').innerHTML = data.map(m => `
+  document.getElementById('my-markets').innerHTML = `
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div style="font-weight:600;">${m.locations?.name || 'Market'}</div>
-          <div style="font-size:0.85rem;color:#666;">Fee: ${m.fee_percent || 0}% · ${m.status}</div>
-        </div>
-        <span class="status ${m.status}">${m.status}</span>
-      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+        <thead>
+          <tr style="border-bottom:2px solid #1B4D3E;text-align:left;">
+            <th style="padding:8px;">Location</th>
+            <th style="padding:8px;">Fee %</th>
+            <th style="padding:8px;">Predelivery</th>
+            <th style="padding:8px;">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${data.map(m => `
+            <tr style="border-bottom:1px solid #eee;">
+              <td style="padding:8px;font-weight:600;">${m.locations?.name || 'Market'}</td>
+              <td style="padding:8px;">${m.fee_percent || 0}%</td>
+              <td style="padding:8px;">${m.predelivery_enabled ? '✓ Yes' : 'No'}</td>
+              <td style="padding:8px;"><span class="status ${m.status}">${m.status}</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
     </div>
-  `).join('');
+  `;
 }
 
 loadProducts();
@@ -559,7 +593,7 @@ async function requestJoin(locationId, locationName) {
   if (fee === null) return;
   
   const request = {
-    vendor_id: vendor.id,
+    vendor_id: producer.id,
     location_id: locationId,
     status: 'pending',
     fee_percent: parseFloat(fee) || 0,
@@ -575,22 +609,39 @@ async function requestJoin(locationId, locationName) {
   }
 }
 
+
+
+}
+
 async function loadMyMarkets() {
   if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${vendor.id}&select=*,locations(name,city)`, { headers });
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
   const data = await res.json();
   if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
-  document.getElementById('my-markets').innerHTML = data.map(m => `
+  document.getElementById('my-markets').innerHTML = `
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div style="font-weight:600;">${m.locations?.name || 'Market'}</div>
-          <div style="font-size:0.85rem;color:#666;">Fee: ${m.fee_percent || 0}% · ${m.status}</div>
-        </div>
-        <span class="status ${m.status}">${m.status}</span>
-      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+        <thead>
+          <tr style="border-bottom:2px solid #1B4D3E;text-align:left;">
+            <th style="padding:8px;">Location</th>
+            <th style="padding:8px;">Fee %</th>
+            <th style="padding:8px;">Predelivery</th>
+            <th style="padding:8px;">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${data.map(m => `
+            <tr style="border-bottom:1px solid #eee;">
+              <td style="padding:8px;font-weight:600;">${m.locations?.name || 'Market'}</td>
+              <td style="padding:8px;">${m.fee_percent || 0}%</td>
+              <td style="padding:8px;">${m.predelivery_enabled ? '✓ Yes' : 'No'}</td>
+              <td style="padding:8px;"><span class="status ${m.status}">${m.status}</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
     </div>
-  `).join('');
+  `;
 }
 
 loadProducts();
@@ -622,7 +673,7 @@ async function requestJoin(locationId, locationName) {
   if (fee === null) return;
   
   const request = {
-    vendor_id: vendor.id,
+    vendor_id: producer.id,
     location_id: locationId,
     status: 'pending',
     fee_percent: parseFloat(fee) || 0,
@@ -638,22 +689,39 @@ async function requestJoin(locationId, locationName) {
   }
 }
 
+
+
+}
+
 async function loadMyMarkets() {
   if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${vendor.id}&select=*,locations(name,city)`, { headers });
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
   const data = await res.json();
   if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
-  document.getElementById('my-markets').innerHTML = data.map(m => `
+  document.getElementById('my-markets').innerHTML = `
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div style="font-weight:600;">${m.locations?.name || 'Market'}</div>
-          <div style="font-size:0.85rem;color:#666;">Fee: ${m.fee_percent || 0}% · ${m.status}</div>
-        </div>
-        <span class="status ${m.status}">${m.status}</span>
-      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+        <thead>
+          <tr style="border-bottom:2px solid #1B4D3E;text-align:left;">
+            <th style="padding:8px;">Location</th>
+            <th style="padding:8px;">Fee %</th>
+            <th style="padding:8px;">Predelivery</th>
+            <th style="padding:8px;">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${data.map(m => `
+            <tr style="border-bottom:1px solid #eee;">
+              <td style="padding:8px;font-weight:600;">${m.locations?.name || 'Market'}</td>
+              <td style="padding:8px;">${m.fee_percent || 0}%</td>
+              <td style="padding:8px;">${m.predelivery_enabled ? '✓ Yes' : 'No'}</td>
+              <td style="padding:8px;"><span class="status ${m.status}">${m.status}</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
     </div>
-  `).join('');
+  `;
 }
 
 loadProducts();
@@ -752,7 +820,7 @@ async function requestJoin(locationId, locationName) {
   if (fee === null) return;
   
   const request = {
-    vendor_id: vendor.id,
+    vendor_id: producer.id,
     location_id: locationId,
     status: 'pending',
     fee_percent: parseFloat(fee) || 0,
@@ -768,22 +836,39 @@ async function requestJoin(locationId, locationName) {
   }
 }
 
+
+
+}
+
 async function loadMyMarkets() {
   if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${vendor.id}&select=*,locations(name,city)`, { headers });
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
   const data = await res.json();
   if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
-  document.getElementById('my-markets').innerHTML = data.map(m => `
+  document.getElementById('my-markets').innerHTML = `
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div style="font-weight:600;">${m.locations?.name || 'Market'}</div>
-          <div style="font-size:0.85rem;color:#666;">Fee: ${m.fee_percent || 0}% · ${m.status}</div>
-        </div>
-        <span class="status ${m.status}">${m.status}</span>
-      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+        <thead>
+          <tr style="border-bottom:2px solid #1B4D3E;text-align:left;">
+            <th style="padding:8px;">Location</th>
+            <th style="padding:8px;">Fee %</th>
+            <th style="padding:8px;">Predelivery</th>
+            <th style="padding:8px;">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${data.map(m => `
+            <tr style="border-bottom:1px solid #eee;">
+              <td style="padding:8px;font-weight:600;">${m.locations?.name || 'Market'}</td>
+              <td style="padding:8px;">${m.fee_percent || 0}%</td>
+              <td style="padding:8px;">${m.predelivery_enabled ? '✓ Yes' : 'No'}</td>
+              <td style="padding:8px;"><span class="status ${m.status}">${m.status}</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
     </div>
-  `).join('');
+  `;
 }
 
 loadProducts();
@@ -815,7 +900,7 @@ async function requestJoin(locationId, locationName) {
   if (fee === null) return;
   
   const request = {
-    vendor_id: vendor.id,
+    vendor_id: producer.id,
     location_id: locationId,
     status: 'pending',
     fee_percent: parseFloat(fee) || 0,
@@ -831,22 +916,39 @@ async function requestJoin(locationId, locationName) {
   }
 }
 
+
+
+}
+
 async function loadMyMarkets() {
   if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${vendor.id}&select=*,locations(name,city)`, { headers });
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
   const data = await res.json();
   if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
-  document.getElementById('my-markets').innerHTML = data.map(m => `
+  document.getElementById('my-markets').innerHTML = `
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div style="font-weight:600;">${m.locations?.name || 'Market'}</div>
-          <div style="font-size:0.85rem;color:#666;">Fee: ${m.fee_percent || 0}% · ${m.status}</div>
-        </div>
-        <span class="status ${m.status}">${m.status}</span>
-      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+        <thead>
+          <tr style="border-bottom:2px solid #1B4D3E;text-align:left;">
+            <th style="padding:8px;">Location</th>
+            <th style="padding:8px;">Fee %</th>
+            <th style="padding:8px;">Predelivery</th>
+            <th style="padding:8px;">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${data.map(m => `
+            <tr style="border-bottom:1px solid #eee;">
+              <td style="padding:8px;font-weight:600;">${m.locations?.name || 'Market'}</td>
+              <td style="padding:8px;">${m.fee_percent || 0}%</td>
+              <td style="padding:8px;">${m.predelivery_enabled ? '✓ Yes' : 'No'}</td>
+              <td style="padding:8px;"><span class="status ${m.status}">${m.status}</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
     </div>
-  `).join('');
+  `;
 }
 
 loadProducts();
