@@ -74,7 +74,7 @@
     <div class="card" id="activity">Loading...</div>
   </div>
   <div id="locations" class="section">
-    <div class="card"><h2>Locations</h2><table id="loc-table"><thead><tr><th>Name</th><th>City</th><th>Phone</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="card"><h2>Locations</h2><table id="loc-table"><thead><tr><th>Name</th><th>Address</th><th>Phone</th><th></th></tr></thead><tbody></tbody></table></div>
     <div class="card"><h2>Add Location</h2>
       <label>Name</label><input id="loc-name" placeholder="Location name">
       <label>Address</label><input id="loc-address" placeholder="Address">
@@ -159,10 +159,10 @@ async function loadDashboard() {
 }
 
 async function loadLocations() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/locations?select=id,name,city,phone,email&order=name`, { headers });
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/locations?select=id,name,address,phone,email&order=name`, { headers });
   const data = await res.json();
   if (!Array.isArray(data)) { document.querySelector('#loc-table tbody').innerHTML = '<tr><td colspan="4">Error loading</td></tr>'; return; }
-  document.querySelector('#loc-table tbody').innerHTML = data.map(l => `<tr><td>${l.name||'-'}</td><td>${l.city||'-'}</td><td>${l.phone||'-'}</td><td><button class="btn sm" onclick="editLoc(${l.id})">Edit</button></td></tr>`).join('');
+  document.querySelector('#loc-table tbody').innerHTML = data.map(l => `<tr><td>${l.name||'-'}</td><td>${l.address||'-'}</td><td>${l.phone||'-'}</td><td><button class="btn sm" onclick="editLoc(${l.id})">Edit</button></td></tr>`).join('');
 }
 
 async function loadProducers() {
