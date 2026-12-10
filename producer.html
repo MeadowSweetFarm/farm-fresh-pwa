@@ -58,6 +58,7 @@ label { display: block; margin-bottom: 4px; font-weight: 500; font-size: 0.9rem;
   <button onclick="showTab('inventory', this)">Inventory</button>
   <button onclick="showTab('orders', this)">Pre-Delivery Orders</button>
   <button onclick="showTab('production', this)">Add Production</button>
+  <button onclick="showTab('requests', this)">Request Location</button>
   <button onclick="showTab('markets', this)">Markets</button>
   <button onclick="showTab('disbursements', this)">Disbursements</button>
   <button onclick="showTab('reports', this)">Reports</button>
@@ -98,6 +99,20 @@ label { display: block; margin-bottom: 4px; font-weight: 500; font-size: 0.9rem;
     <div class="card">
       <h2>Add Production</h2>
       <div id="production-form">Loading...</div>
+    </div>
+  </div>
+  
+  <div id="requests" class="section">
+    <div class="card">
+      <h2>Request to Stock at Location</h2>
+      <p style="color:#666;margin-bottom:16px">Request a location to carry your products. They will review and approve.</p>
+      <div style="display:flex;gap:12px;margin-bottom:16px;align-items:end">
+        <div><label>Select Location</label><select id="req-location" style="min-width:200px"><option value="">Loading...</option></select></div>
+        <div><label>Message (optional)</label><input id="req-message" placeholder="Tell them about your products" style="width:250px"></div>
+        <button class="btn" onclick="submitRequest()">Send Request</button>
+      </div>
+      <h3>My Requests</h3>
+      <div id="requests-list">Loading...</div>
     </div>
   </div>
   
@@ -164,6 +179,7 @@ function showTab(id, btn) {
   if (id === 'inventory') loadInventory();
   if (id === 'orders') loadOrders();
   if (id === 'production') loadProduction();
+  if (id === 'requests') loadRequests();
   if (id === 'markets') loadMarkets();
   if (id === 'disbursements') loadDisbursements();
   if (id === 'reports') initReport();
@@ -337,6 +353,46 @@ async function saveProduction() {
   }
   showMsg('Production saved');
   loadProduction();
+}
+
+async function loadRequests() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  if (!vendorId) { document.getElementById('requests-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  
+  // Load locations dropdown
+  const locs = await api('locations?select=id,name&order=name');
+  if (Array.isArray(locs)) {
+    document.getElementById('req-location').innerHTML = '<option value="">Select location...</option>' + locs.map(l => '<option value="' + l.id + '">' + l.name + '</option>').join('');
+  }
+  
+  // Load existing requests
+  const data = await api('vendor_location_requests?vendor_id=eq.' + vendorId + '&select=*,locations(name)&order=created_at.desc');
+  if (!data || !data.length) { document.getElementById('requests-list').innerHTML = '<p class="empty">No requests yet</p>'; return; }
+  
+  let html = '<table><tr><th>Date</th><th>Location</th><th>Status</th><th>Message</th></tr>';
+  data.forEach(r => {
+    const statusColor = r.status === 'approved' ? '#27ae60' : r.status === 'denied' ? '#c0392b' : '#f39c12';
+    html += '<tr><td>' + new Date(r.created_at).toLocaleDateString() + '</td><td>' + (r.locations?.name||'-') + '</td><td style="color:' + statusColor + ';font-weight:600">' + (r.status||'pending') + '</td><td>' + (r.message||'-') + '</td></tr>';
+  });
+  html += '</table>';
+  document.getElementById('requests-list').innerHTML = html;
+}
+
+async function submitRequest() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  const locationId = document.getElementById('req-location').value;
+  const message = document.getElementById('req-message').value;
+  
+  if (!locationId) { showMsg('Please select a location', 'err'); return; }
+  
+  // Check if already requested
+  const existing = await api('vendor_location_requests?vendor_id=eq.' + vendorId + '&location_id=eq.' + locationId + '&status=eq.pending');
+  if (existing && existing.length) { showMsg('You already have a pending request for this location', 'err'); return; }
+  
+  await api('vendor_location_requests', { method: 'POST', body: { vendor_id: parseInt(vendorId), location_id: parseInt(locationId), message: message, status: 'pending' } });
+  showMsg('Request sent');
+  document.getElementById('req-message').value = '';
+  loadRequests();
 }
 
 async function loadMarkets() {
