@@ -93,9 +93,10 @@ let cart = [];
 async function api(path, opts = {}) {
   const r = await fetch(URL + '/rest/v1/' + path, {
     ...opts,
-    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', ...(opts.headers||{}) }
+    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...(opts.headers||{}) }
   });
-  return r.json();
+  const text = await r.text();
+  return text ? JSON.parse(text) : null;
 }
 
 let codeReader = null;
