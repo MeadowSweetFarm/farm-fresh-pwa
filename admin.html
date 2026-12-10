@@ -101,8 +101,14 @@
   <div id="orders" class="section"><div class="card"><h2>Orders</h2><table id="order-table"><thead><tr><th>Date</th><th>Location</th><th>Total</th><th>Payment</th></tr></thead><tbody></tbody></table></div></div>
   <div id="reports" class="section">
     <div class="card"><h2>Sales Reports</h2>
-      <label>From</label><input type="date" id="rpt-from">
-      <label>To</label><input type="date" id="rpt-to">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label>From</label><input type="date" id="rpt-from"></div>
+        <div><label>To</label><input type="date" id="rpt-to"></div>
+        <div><label>Location</label><select id="rpt-loc"><option value="">All Locations</option></select></div>
+        <div><label>Producer</label><select id="rpt-prod"><option value="">All Producers</option></select></div>
+        <div><label>Category</label><select id="rpt-cat"><option value="">All Categories</option></select></div>
+        <div><label>Payment</label><select id="rpt-pay"><option value="">All</option><option value="cash">Cash</option><option value="card">Card</option></select></div>
+      </div>
       <button class="btn" onclick="runReport()">Generate Report</button>
       <div id="rpt-results" style="margin-top:16px"></div>
     </div>
@@ -133,7 +139,7 @@ function showTab(tab, btn) {
   if (tab === 'products') loadProducts();
   if (tab === 'customers') loadCustomers();
   if (tab === 'orders') loadOrders();
-  if (tab === 'disbursements') loadDisbursements();
+  if (tab === 'disbursements') loadDisbursements(); if (tab === 'reports') loadReportFilters();
 }
 
 function showMsg(text, type) {
@@ -245,17 +251,38 @@ async function markReceived(id) {
   loadDisbursements();
 }
 
+async function loadReportFilters() {
+  const [locs, prods, cats] = await Promise.all([
+    fetch(`${SUPABASE_URL}/rest/v1/locations?select=id,name`, { headers }).then(r => r.json()),
+    fetch(`${SUPABASE_URL}/rest/v1/vendors?select=id,name`, { headers }).then(r => r.json()),
+    fetch(`${SUPABASE_URL}/rest/v1/categories?select=id,name`, { headers }).then(r => r.json())
+  ]);
+  if (Array.isArray(locs)) document.getElementById('rpt-loc').innerHTML = '<option value="">All Locations</option>' + locs.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+  if (Array.isArray(prods)) document.getElementById('rpt-prod').innerHTML = '<option value="">All Producers</option>' + prods.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+  if (Array.isArray(cats)) document.getElementById('rpt-cat').innerHTML = '<option value="">All Categories</option>' + cats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+}
 async function runReport() {
   const from = document.getElementById('rpt-from').value;
   const to = document.getElementById('rpt-to').value;
-  let url = `${SUPABASE_URL}/rest/v1/sales?select=id,sale_date,total_amount,payment_method,locations(name)&order=sale_date.desc&limit=100`;
+  const loc = document.getElementById('rpt-loc').value;
+  const prod = document.getElementById('rpt-prod').value;
+  const pay = document.getElementById('rpt-pay').value;
+  let url = `${SUPABASE_URL}/rest/v1/sales?select=id,sale_date,total_amount,payment_method,location_id,locations(name)&order=sale_date.desc&limit=200`;
   if (from) url += `&sale_date=gte.${from}`;
   if (to) url += `&sale_date=lte.${to}T23:59:59`;
+  if (loc) url += `&location_id=eq.${loc}`;
+  if (pay) url += `&payment_method=eq.${pay}`;
   const res = await fetch(url, { headers });
   const data = await res.json();
   if (!Array.isArray(data)) { document.getElementById('rpt-results').innerHTML = '<p>Error loading</p>'; return; }
   const total = data.reduce((s, x) => s + (parseFloat(x.total_amount) || 0), 0);
-  let html = `<p><strong>Total Sales: $${total.toFixed(2)}</strong> (${data.length} orders)</p><table><tr><th>Date</th><th>Location</th><th>Total</th><th>Payment</th></tr>`;
+  const cash = data.filter(x => x.payment_method === 'cash').reduce((s, x) => s + (parseFloat(x.total_amount) || 0), 0);
+  const card = data.filter(x => x.payment_method === 'card').reduce((s, x) => s + (parseFloat(x.total_amount) || 0), 0);
+  let html = `<div class="metrics" style="margin-bottom:16px">
+    <div class="metric"><div class="metric-num">$${total.toFixed(2)}</div><div class="metric-label">Total (${data.length})</div></div>
+    <div class="metric"><div class="metric-num">$${cash.toFixed(2)}</div><div class="metric-label">Cash</div></div>
+    <div class="metric"><div class="metric-num">$${card.toFixed(2)}</div><div class="metric-label">Card</div></div>
+  </div><table><tr><th>Date</th><th>Location</th><th>Total</th><th>Payment</th></tr>`;
   data.forEach(o => { html += `<tr><td>${new Date(o.sale_date).toLocaleDateString()}</td><td>${o.locations?.name||'-'}</td><td>$${Number(o.total_amount||0).toFixed(2)}</td><td>${o.payment_method||'-'}</td></tr>`; });
   html += '</table>';
   document.getElementById('rpt-results').innerHTML = html;
