@@ -6,82 +6,102 @@
 <title>Checkout — Farm Fresh Montana</title>
 <style>
   * { box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8f6f3; margin: 0; color: #1a1a1a; }
-  .header { background: #1B4D3E; color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f5; margin: 0; color: #1a1a1a; }
+  .header { background: #1B4D3E; color: white; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
   .header-left { display: flex; align-items: center; gap: 10px; }
-  .header img { width: 32px; height: 32px; }
-  .header h1 { font-size: 1.1rem; margin: 0; font-weight: 600; }
-  .header-right { display: flex; gap: 8px; }
-  .header button { border: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
-  .btn-products { background: #2d6a4f; color: white; }
-  .btn-back { background: #c0392b; color: white; }
+  .header img { width: 40px; height: 40px; border-radius: 50%; background: #e8f0ec; }
+  .header h1 { font-size: 1.05rem; margin: 0; font-weight: 600; }
+  .logout { background: #c0392b; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; }
   .container { max-width: 520px; margin: 0 auto; padding: 16px; }
-  .row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-  .row label { font-weight: 600; min-width: 70px; font-size: 0.95rem; }
-  .row input, .row select { flex: 1; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 0.95rem; }
-  .row button { background: #1B4D3E; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-  .barcode-row { display: flex; gap: 8px; margin: 16px 0; }
-  .barcode-row input { flex: 1; padding: 14px 16px; border: 2px solid #4a90d9; border-radius: 10px; font-size: 1rem; }
-  .barcode-row button { background: #1B4D3E; color: white; border: none; padding: 14px 18px; border-radius: 10px; font-weight: 600; cursor: pointer; }
-  .cart-empty { text-align: center; color: #888; padding: 40px 0; font-size: 1rem; }
-  .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; }
-  .cart-item-name { font-weight: 500; }
-  .cart-item-qty { display: flex; align-items: center; gap: 8px; }
-  .cart-item-qty button { width: 28px; height: 28px; border: 1px solid #ddd; background: white; border-radius: 6px; cursor: pointer; }
-  .total-box { background: white; border-radius: 12px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; margin: 16px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-  .total-box span { font-size: 1.1rem; font-weight: 700; }
-  .complete-btn { width: 100%; background: #1B4D3E; color: white; border: none; padding: 16px; border-radius: 12px; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
-  .complete-btn:disabled { background: #ccc; }
-  .customer-name { color: #1B4D3E; font-weight: 600; font-size: 0.9rem; }
+  .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .location-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .location-header img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; }
+  .location-name { font-size: 1.3rem; font-weight: 700; color: #1B4D3E; }
+  .location-info { font-size: 0.85rem; color: #666; }
+  h2 { font-size: 1.1rem; color: #1B4D3E; margin: 0 0 12px; }
+  .btn { background: #1B4D3E; color: white; border: none; padding: 14px 20px; border-radius: 10px; font-weight: 600; cursor: pointer; width: 100%; }
+  .btn-sm { padding: 8px 14px; font-size: 0.85rem; width: auto; }
+  .btn-secondary { background: #666; }
+  input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 12px; font-size: 1rem; }
+  .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
+  .cart-item:last-child { border-bottom: none; }
+  .cart-total { font-size: 1.3rem; font-weight: 700; color: #1B4D3E; text-align: right; margin-top: 12px; }
+  .customer-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .customer-bar input { margin: 0; flex: 1; }
+  .customer-name { font-weight: 600; color: #1B4D3E; }
+  .empty { text-align: center; color: #888; padding: 20px 0; }
+  .receipt { font-family: monospace; font-size: 0.85rem; }
+  .receipt-header { text-align: center; margin-bottom: 16px; }
+  .receipt-logo { width: 50px; height: 50px; }
+  .vendor-group { margin-bottom: 12px; }
+  .vendor-name { font-weight: 700; border-bottom: 1px solid #ccc; padding-bottom: 4px; margin-bottom: 8px; }
+  .receipt-line { display: flex; justify-content: space-between; }
+  .receipt-subtotal { text-align: right; font-weight: 600; margin-top: 4px; }
+  .receipt-total { font-size: 1.1rem; font-weight: 700; text-align: right; border-top: 2px solid #000; padding-top: 8px; margin-top: 12px; }
+  .receipt-footer { text-align: center; margin-top: 16px; font-style: italic; }
 </style>
 </head>
 <body>
 <div class="header">
   <div class="header-left">
     <img src="icon.png" alt="Logo">
-    <h1>Checkout</h1>
+    <h1>Farm Fresh Montana</h1>
   </div>
-  <div class="header-right">
-    <button class="btn-products" onclick="location.href='products.html'">Products</button>
-    <button class="btn-back" onclick="location.href='index.html'">→ Back</button>
-  </div>
+  <button class="logout" onclick="location.href='index.html'">Exit</button>
 </div>
 
 <div class="container">
-  <div class="row">
-    <label>Location</label>
-    <select id="location"><option value="">Select location...</option></select>
+  <div class="card" id="location-info">
+    <div class="location-header">
+      <img id="loc-logo" src="icon.png" alt="">
+      <div>
+        <div class="location-name" id="loc-name">Select Location</div>
+        <div class="location-info" id="loc-address"></div>
+      </div>
+    </div>
   </div>
-  
-  <div class="row">
-    <label>Customer</label>
-    <input id="customer-email" placeholder="Email or scan QR">
-    <button onclick="lookupCustomer()">Enter</button>
+
+  <div class="card">
+    <h2>Customer</h2>
+    <div class="customer-bar">
+      <input type="email" id="customer-email" placeholder="Email or scan QR">
+      <button class="btn btn-sm" onclick="lookupCustomer()">Enter</button>
+    </div>
+    <div id="customer-display"></div>
   </div>
-  <div id="customer-display" style="margin-left:80px;margin-bottom:8px;"></div>
-  
-  <div class="row">
-    <label>Pickup</label>
-    <input id="order-num" placeholder="Predelivery order #" style="max-width:180px;">
-    <button onclick="pickupOrder()">Pickup</button>
+
+  <div class="card">
+    <h2>Scan Products</h2>
+    <input type="text" id="barcode" placeholder="Scan or enter barcode" onkeypress="if(event.key==='Enter')addItem()">
+    <div id="cart"><p class="empty">No items yet</p></div>
+    <div class="cart-total" id="total" style="display:none;">Total: $0.00</div>
   </div>
-  
-  <div class="barcode-row">
-    <input id="barcode" placeholder="Scan or enter barcode" onkeypress="if(event.key==='Enter')addItem()">
-    <button onclick="addItem()">Add</button>
-    <button onclick="startCamera()">📷</button>
+
+  <div class="card">
+    <h2>Payment</h2>
+    <select id="payment-type" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:12px;">
+      <option value="cash">Cash</option>
+      <option value="card">Card</option>
+    </select>
+    <button class="btn" onclick="completePurchase()">Complete Purchase</button>
   </div>
-  
-  <div id="cart">
-    <div class="cart-empty">Scan an item to begin</div>
+
+  <div class="card" id="pickup-section">
+    <h2>Pre-Delivery Pickup</h2>
+    <input type="text" id="order-number" placeholder="Enter order number">
+    <button class="btn btn-secondary" onclick="lookupOrder()">Find Order</button>
+    <div id="pickup-result"></div>
   </div>
-  
-  <div class="total-box">
-    <span>Total</span>
-    <span id="total">$0.00</span>
+</div>
+
+<div id="receipt-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:100;">
+  <div style="background:white;max-width:400px;margin:40px auto;padding:20px;border-radius:12px;max-height:80vh;overflow:auto;">
+    <div id="receipt-content"></div>
+    <div style="display:flex;gap:8px;margin-top:16px;">
+      <button class="btn" onclick="printReceipt()">Print</button>
+      <button class="btn btn-secondary" onclick="closeReceipt()">Close</button>
+    </div>
   </div>
-  
-  <button class="complete-btn" id="complete-btn" onclick="completePurchase()" disabled>Complete Purchase</button>
 </div>
 
 <script>
@@ -89,107 +109,91 @@ const SUPABASE_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
 const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' };
 
-let cart = [];
+let location_data = null;
 let customer = null;
+let cart = [];
+let lastReceipt = null;
 
-async function loadLocations() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/locations?select=id,name&order=name`, { headers });
-  const data = await res.json();
-  document.getElementById('location').innerHTML = '<option value="">Select location...</option>' + 
-    data.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+async function init() {
+  const params = new URLSearchParams(location.search);
+  const locId = params.get('location');
+  if (locId) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/locations?id=eq.${locId}`, { headers });
+    const data = await res.json();
+    if (data.length) {
+      location_data = data[0];
+      document.getElementById('loc-name').textContent = location_data.name;
+      document.getElementById('loc-address').textContent = location_data.address || '';
+      if (location_data.logo_url) document.getElementById('loc-logo').src = location_data.logo_url;
+    }
+  }
 }
 
 async function lookupCustomer() {
   const email = document.getElementById('customer-email').value.trim();
   if (!email) return;
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/customers?email=eq.${encodeURIComponent(email)}&select=id,name,email`, { headers });
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/customers?email=eq.${email}`, { headers });
   const data = await res.json();
   if (data.length) {
     customer = data[0];
-    document.getElementById('customer-display').innerHTML = `<span class="customer-name">✓ ${customer.name || customer.email}</span>`;
+    document.getElementById('customer-display').innerHTML = `<div class="customer-name">✓ ${customer.name}</div>`;
   } else {
-    document.getElementById('customer-display').innerHTML = '<span style="color:#888;">Guest checkout</span>';
-    customer = null;
+    document.getElementById('customer-display').innerHTML = '<div style="color:#c0392b;">Customer not found</div>';
   }
 }
 
 async function addItem() {
   const barcode = document.getElementById('barcode').value.trim();
-  const locId = document.getElementById('location').value;
   if (!barcode) return;
-  if (!locId) { alert('Please select a location first'); return; }
-  
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/products?barcode=eq.${encodeURIComponent(barcode)}&select=id,name,price`, { headers });
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/products?barcode=eq.${barcode}`, { headers });
   const data = await res.json();
-  if (!data.length) { alert('Product not found'); return; }
-  
-  const product = data[0];
-  const existing = cart.find(c => c.id === product.id);
-  if (existing) {
-    existing.qty++;
+  if (data.length) {
+    const product = data[0];
+    const existing = cart.find(i => i.id === product.id);
+    if (existing) existing.qty++;
+    else cart.push({ ...product, qty: 1 });
+    renderCart();
   } else {
-    cart.push({ ...product, qty: 1 });
+    alert('Product not found');
   }
   document.getElementById('barcode').value = '';
-  renderCart();
 }
 
 function renderCart() {
-  const el = document.getElementById('cart');
   if (!cart.length) {
-    el.innerHTML = '<div class="cart-empty">Scan an item to begin</div>';
-    document.getElementById('complete-btn').disabled = true;
-  } else {
-    el.innerHTML = cart.map((c, i) => `
-      <div class="cart-item">
-        <div>
-          <div class="cart-item-name">${c.name}</div>
-          <div style="font-size:0.85rem;color:#666;">$${Number(c.price).toFixed(2)} each</div>
-        </div>
-        <div class="cart-item-qty">
-          <button onclick="changeQty(${i},-1)">−</button>
-          <span>${c.qty}</span>
-          <button onclick="changeQty(${i},1)">+</button>
-        </div>
-        <div style="font-weight:600;">$${(c.price * c.qty).toFixed(2)}</div>
-      </div>
-    `).join('');
-    document.getElementById('complete-btn').disabled = false;
+    document.getElementById('cart').innerHTML = '<p class="empty">No items yet</p>';
+    document.getElementById('total').style.display = 'none';
+    return;
   }
-  const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
-  document.getElementById('total').textContent = '$' + total.toFixed(2);
-}
-
-function changeQty(i, delta) {
-  cart[i].qty = Math.max(0, cart[i].qty + delta);
-  if (cart[i].qty === 0) cart.splice(i, 1);
-  renderCart();
-}
-
-async function pickupOrder() {
-  const orderNum = document.getElementById('order-num').value.trim();
-  if (!orderNum) return;
-  alert('Pickup for order #' + orderNum + ' — feature coming soon');
+  document.getElementById('cart').innerHTML = cart.map(i => `
+    <div class="cart-item">
+      <span>${i.name} x${i.qty}</span>
+      <span>$${(i.price * i.qty).toFixed(2)}</span>
+    </div>
+  `).join('');
+  const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+  document.getElementById('total').textContent = 'Total: $' + total.toFixed(2);
+  document.getElementById('total').style.display = 'block';
 }
 
 async function completePurchase() {
-  if (!cart.length) return;
-  const locId = document.getElementById('location').value;
-  if (!locId) { alert('Please select a location'); return; }
+  if (!cart.length) { alert('Cart is empty'); return; }
+  if (!location_data) { alert('Select a location'); return; }
   
-  const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+  const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
   const order = {
-    location_id: locId,
+    location_id: location_data.id,
     customer_id: customer?.id || null,
+    items: JSON.stringify(cart),
     total: total,
+    payment_type: document.getElementById('payment-type').value,
     status: 'completed',
-    type: 'market',
-    items: JSON.stringify(cart)
+    type: 'location'
   };
   
   const res = await fetch(`${SUPABASE_URL}/rest/v1/orders`, { method: 'POST', headers, body: JSON.stringify(order) });
   if (res.ok) {
-    alert('Purchase complete! Total: $' + total.toFixed(2));
+    showReceipt(order);
     cart = [];
     customer = null;
     document.getElementById('customer-email').value = '';
@@ -200,11 +204,90 @@ async function completePurchase() {
   }
 }
 
-function startCamera() {
-  alert('Camera scanner coming soon');
+function showReceipt(order) {
+  lastReceipt = order;
+  const items = JSON.parse(order.items);
+  const byVendor = {};
+  items.forEach(i => {
+    const v = i.vendor_name || 'Producer';
+    if (!byVendor[v]) byVendor[v] = [];
+    byVendor[v].push(i);
+  });
+  
+  let html = `
+    <div class="receipt">
+      <div class="receipt-header">
+        <img src="icon.png" class="receipt-logo"><br>
+        <strong>Fresh Market Montana</strong><br>
+        <strong>${location_data.name}</strong><br>
+        ${location_data.address || ''}<br>
+        ${location_data.website || ''}
+      </div>
+      <div style="text-align:center;font-weight:700;margin-bottom:12px;">PICK UP RECEIPT</div>
+  `;
+  
+  Object.keys(byVendor).forEach(vendor => {
+    html += `<div class="vendor-group"><div class="vendor-name">${vendor}</div>`;
+    let subtotal = 0;
+    byVendor[vendor].forEach(i => {
+      const line = i.price * i.qty;
+      subtotal += line;
+      html += `<div class="receipt-line"><span>${i.name} x${i.qty}</span><span>$${line.toFixed(2)}</span></div>`;
+    });
+    html += `<div class="receipt-subtotal">Subtotal: $${subtotal.toFixed(2)}</div></div>`;
+  });
+  
+  html += `
+    <div class="receipt-total">TOTAL: $${order.total.toFixed(2)}</div>
+    <div style="text-align:center;margin-top:8px;">Payment: ${order.payment_type}</div>
+    <div class="receipt-footer">Thank you for stopping by ${location_data.name}</div>
+    </div>
+  `;
+  
+  document.getElementById('receipt-content').innerHTML = html;
+  document.getElementById('receipt-modal').style.display = 'block';
 }
 
-loadLocations();
+function printReceipt() {
+  const content = document.getElementById('receipt-content').innerHTML;
+  const win = window.open('', '_blank');
+  win.document.write('<html><head><title>Receipt</title></head><body>' + content + '</body></html>');
+  win.document.close();
+  win.print();
+}
+
+function closeReceipt() {
+  document.getElementById('receipt-modal').style.display = 'none';
+}
+
+async function lookupOrder() {
+  const num = document.getElementById('order-number').value.trim();
+  if (!num) return;
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${num}&type=eq.predelivery`, { headers });
+  const data = await res.json();
+  if (data.length) {
+    const order = data[0];
+    document.getElementById('pickup-result').innerHTML = `
+      <div class="card" style="margin-top:12px;">
+        <div>Order #${order.id}</div>
+        <div>Status: ${order.status}</div>
+        <div>Total: $${Number(order.total||0).toFixed(2)}</div>
+        <button class="btn" style="margin-top:12px;" onclick="markPickedUp(${order.id})">Mark Picked Up</button>
+      </div>
+    `;
+  } else {
+    document.getElementById('pickup-result').innerHTML = '<div style="color:#c0392b;margin-top:12px;">Order not found</div>';
+  }
+}
+
+async function markPickedUp(orderId) {
+  await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${orderId}`, { method: 'PATCH', headers, body: JSON.stringify({ status: 'picked_up' }) });
+  alert('Order marked as picked up');
+  document.getElementById('pickup-result').innerHTML = '';
+  document.getElementById('order-number').value = '';
+}
+
+init();
 </script>
 </body>
 </html>
