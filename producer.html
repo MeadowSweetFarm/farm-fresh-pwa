@@ -154,13 +154,51 @@ async function loadProducts() {
   const data = await api('products?vendor_id=eq.' + vendorId + '&select=*&order=name');
   products = data || [];
   if (!products.length) { document.getElementById('product-list').innerHTML = '<p class="empty">No products yet</p>'; return; }
-  let html = '<table><tr><th></th><th>Name</th><th>Price</th><th>Inventory</th><th>Barcode</th></tr>';
+  let html = '<table><tr><th></th><th>Name</th><th>Price</th><th>Inventory</th><th>Barcode</th><th></th></tr>';
   products.forEach(p => {
     const thumb = p.image_url ? `<img src="${p.image_url}" class="thumb">` : '<div class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:#999">Add</div>';
-    html += `<tr><td>${thumb}</td><td>${p.name}</td><td>$${Number(p.price||0).toFixed(2)}</td><td>${p.inventory||0}</td><td>${p.barcode||'-'}</td></tr>`;
+    html += `<tr>
+      <td>${thumb}</td>
+      <td>${p.name}</td>
+      <td>$${Number(p.price||0).toFixed(2)}</td>
+      <td>${p.inventory||0}</td>
+      <td>${p.barcode||'-'}</td>
+      <td><button class="btn" style="padding:4px 10px;font-size:0.8rem" onclick="editProduct(${p.id})">Edit</button></td>
+    </tr>`;
   });
   html += '</table>';
   document.getElementById('product-list').innerHTML = html;
+}
+
+function editProduct(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('product-list').innerHTML = `
+    <h3>Edit Product</h3>
+    <div style="display:flex;flex-direction:column;gap:12px;max-width:400px">
+      <div><label>Name</label><input id="edit-name" value="${p.name}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Price</label><input id="edit-price" type="number" step="0.01" value="${p.price||0}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Inventory</label><input id="edit-inv" type="number" value="${p.inventory||0}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Barcode</label><input id="edit-barcode" value="${p.barcode||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div><label>Category</label><input id="edit-cat" value="${p.category||''}" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="saveProduct(${id})">Save</button>
+        <button class="btn" style="background:#666" onclick="loadProducts()">Cancel</button>
+      </div>
+    </div>`;
+}
+
+async function saveProduct(id) {
+  const data = {
+    name: document.getElementById('edit-name').value,
+    price: parseFloat(document.getElementById('edit-price').value) || 0,
+    inventory: parseInt(document.getElementById('edit-inv').value) || 0,
+    barcode: document.getElementById('edit-barcode').value,
+    category: document.getElementById('edit-cat').value
+  };
+  await api('products?id=eq.' + id, { method: 'PATCH', body: JSON.stringify(data) });
+  showMsg('Product saved');
+  loadProducts();
 }
 
 async function loadInventory() {
@@ -168,13 +206,50 @@ async function loadInventory() {
   if (!vendorId) { document.getElementById('inventory-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
   const data = await api('products?vendor_id=eq.' + vendorId + '&select=id,name,inventory,image_url&order=name');
   if (!data || !data.length) { document.getElementById('inventory-list').innerHTML = '<p class="empty">No products</p>'; return; }
-  let html = '<table><tr><th></th><th>Product</th><th>On Hand</th></tr>';
+  
+  // Get location inventory
+  const locInv = await api('location_inventory?select=product_id,quantity,locations(name)');
+  const locMap = {};
+  (locInv || []).forEach(li => {
+    if (!locMap[li.product_id]) locMap[li.product_id] = [];
+    locMap[li.product_id].push({ name: li.locations?.name || 'Location', qty: li.quantity });
+  });
+  
+  // Get predelivery reserved
+  const preOrders = await api('predelivery_order_items?select=product_id,quantity,predelivery_orders(status)');
+  const preMap = {};
+  (preOrders || []).forEach(pi => {
+    if (pi.predelivery_orders?.status !== 'cancelled') {
+      preMap[pi.product_id] = (preMap[pi.product_id] || 0) + (pi.quantity || 0);
+    }
+  });
+  
+  let html = '<table><tr><th></th><th>Product</th><th>On Hand</th><th>At Locations</th><th>Pre-Delivery</th></tr>';
   data.forEach(p => {
     const thumb = p.image_url ? `<img src="${p.image_url}" class="thumb">` : '<div class="thumb"></div>';
-    html += `<tr><td>${thumb}</td><td>${p.name}</td><td>${p.inventory||0}</td></tr>`;
+    const locTotal = (locMap[p.id] || []).reduce((s, l) => s + l.qty, 0);
+    const preTotal = preMap[p.id] || 0;
+    html += `<tr>
+      <td>${thumb}</td>
+      <td>${p.name}</td>
+      <td>${p.inventory||0}</td>
+      <td style="cursor:pointer;color:#1B4D3E" onclick="showLocDetail(${p.id})">${locTotal}</td>
+      <td>${preTotal}</td>
+    </tr>`;
   });
   html += '</table>';
   document.getElementById('inventory-list').innerHTML = html;
+  
+  // Store for detail popup
+  window.locMap = locMap;
+}
+
+function showLocDetail(productId) {
+  const locs = window.locMap[productId] || [];
+  if (!locs.length) { alert('No location inventory'); return; }
+  let msg = 'Location Inventory:\n';
+  locs.forEach(l => msg += l.name + ': ' + l.qty + '\n');
+  alert(msg);
 }
 
 async function loadOrders() {
