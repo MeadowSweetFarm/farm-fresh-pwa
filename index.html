@@ -141,7 +141,7 @@ async function doSearch() {
   el.innerHTML = html || '<div style="color:#888;">No results found</div>';
 }
 
-async function doLogin() {
+async function doLogin() { alert('Login clicked');
   const email = document.getElementById('email').value.trim();
   const pass = document.getElementById('password').value;
   const role = document.getElementById('role').value;
