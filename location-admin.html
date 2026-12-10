@@ -49,7 +49,8 @@ async function api(path, opts = {}) {
 }
 
 async function load() {
-  prods = await api('vendors?select=*&order=name') || [];
+  const locId = localStorage.getItem('location_id') || 1;
+  prods = await api('producer_locations?location_id=eq.'+locId+'&select=*,vendors(name,email)') || [];
   if (!Array.isArray(prods)) prods = [];
   render();
 }
@@ -57,11 +58,36 @@ async function load() {
 function render() {
   let html = '';
   prods.forEach(p => {
-    html += `<div class="list-item"><div><strong>${p.name}</strong><div style="font-size:0.8rem;color:#666">${p.email||''}</div></div>
-      <button class="btn" onclick="edit(${p.id})">Edit</button></div>
-      <div id="edit-${p.id}" class="edit-form" style="display:none"></div>`;
+    const name = p.vendors?.name || 'Producer';
+    const email = p.vendors?.email || '';
+    html += `<div class="list-item" style="flex-direction:column;align-items:stretch;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div><strong>${name}</strong><div style="font-size:0.8rem;color:#666">${email}</div></div>
+        <span class="status ${p.status}">${p.status}</span>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;margin-top:8px;font-size:0.85rem;">
+        <label>Fee %:</label>
+        <input type="number" value="${p.fee_percent||0}" style="width:60px;padding:6px;" id="fee-${p.id}" onchange="updateFee(${p.id})">
+        <label style="display:flex;align-items:center;gap:4px;">
+          <input type="checkbox" ${p.predelivery_enabled?'checked':''} id="pre-${p.id}" onchange="updatePre(${p.id})">
+          Predelivery
+        </label>
+      </div>
+    </div>`;
   });
-  document.getElementById('list').innerHTML = html || '<p>No producers</p>';
+  document.getElementById('list').innerHTML = html || '<p>No producers connected</p>';
+}
+
+async function updateFee(id) {
+  const fee = document.getElementById('fee-'+id).value;
+  await api('producer_locations?id=eq.'+id, { method: 'PATCH', body: JSON.stringify({ fee_percent: parseFloat(fee)||0 }) });
+  showMsg('Fee updated');
+}
+
+async function updatePre(id) {
+  const enabled = document.getElementById('pre-'+id).checked;
+  await api('producer_locations?id=eq.'+id, { method: 'PATCH', body: JSON.stringify({ predelivery_enabled: enabled }) });
+  showMsg('Predelivery updated');
 }
 
 function edit(id) {
