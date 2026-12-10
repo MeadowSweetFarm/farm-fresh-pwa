@@ -53,6 +53,7 @@ input[type="number"] { width: 70px; padding: 8px; border: 1px solid #ddd; border
   <button onclick="showTab('production', this)">Add Production</button>
   <button onclick="showTab('markets', this)">Markets</button>
   <button onclick="showTab('disbursements', this)">Disbursements</button>
+  <button onclick="showTab('reports', this)">Reports</button>
 </div>
 <div class="container">
   <div id="msg" class="msg"></div>
@@ -112,6 +113,19 @@ input[type="number"] { width: 70px; padding: 8px; border: 1px solid #ddd; border
       <div id="disb-list">Loading...</div>
     </div>
   </div>
+  
+  <div id="reports" class="section">
+    <div class="card">
+      <h2>Reports</h2>
+      <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+        <input type="date" id="report-start" style="padding:8px;border:1px solid #ddd;border-radius:6px">
+        <input type="date" id="report-end" style="padding:8px;border:1px solid #ddd;border-radius:6px">
+        <button class="btn" onclick="runReport()">Generate</button>
+        <button class="btn" onclick="exportReport()">Export CSV</button>
+      </div>
+      <div id="report-results"></div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -139,12 +153,75 @@ function showTab(id, btn) {
   document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   btn.classList.add('active');
-  if (id === 'products') loadProducts();
+  if (id === 'products') let reportData = [];
+
+function loadReports() {
+  const today = new Date();
+  const start = new Date(today.getFullYear(), today.getMonth(), 1);
+  document.getElementById('report-start').value = start.toISOString().slice(0,10);
+  document.getElementById('report-end').value = today.toISOString().slice(0,10);
+  runReport();
+}
+
+async function runReport() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  if (!vendorId) { document.getElementById('report-results').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  
+  const start = document.getElementById('report-start').value;
+  const end = document.getElementById('report-end').value;
+  
+  // Get sales from cash_disbursements
+  const data = await api('cash_disbursements?vendor_id=eq.' + vendorId + '&created_at=gte.' + start + '&created_at=lte.' + end + 'T23:59:59&select=*,locations(name)&order=created_at.desc');
+  reportData = data || [];
+  
+  if (!reportData.length) { document.getElementById('report-results').innerHTML = '<p class="empty">No sales in date range</p>'; return; }
+  
+  const totalGross = reportData.reduce((s, d) => s + parseFloat(d.gross_amount || 0), 0);
+  const totalFee = reportData.reduce((s, d) => s + parseFloat(d.location_fee || 0), 0);
+  const totalNet = reportData.reduce((s, d) => s + parseFloat(d.net_amount || 0), 0);
+  
+  let html = '<div style="display:flex;gap:20px;margin-bottom:16px">';
+  html += '<div><div style="font-size:0.85rem;color:#666">Gross</div><div style="font-size:1.4rem;font-weight:700;color:#1B4D3E">$' + totalGross.toFixed(2) + '</div></div>';
+  html += '<div><div style="font-size:0.85rem;color:#666">Fees</div><div style="font-size:1.4rem;font-weight:700;color:#c0392b">$' + totalFee.toFixed(2) + '</div></div>';
+  html += '<div><div style="font-size:0.85rem;color:#666">Net</div><div style="font-size:1.4rem;font-weight:700;color:#1B4D3E">$' + totalNet.toFixed(2) + '</div></div>';
+  html += '</div>';
+  
+  html += '<table><tr><th>Date</th><th>Location</th><th>Gross</th><th>Fee</th><th>Net</th><th>Status</th></tr>';
+  reportData.forEach(d => {
+    html += `<tr>
+      <td>${new Date(d.created_at).toLocaleDateString()}</td>
+      <td>${d.locations?.name||'-'}</td>
+      <td>$${parseFloat(d.gross_amount).toFixed(2)}</td>
+      <td>$${parseFloat(d.location_fee).toFixed(2)}</td>
+      <td>$${parseFloat(d.net_amount).toFixed(2)}</td>
+      <td>${d.status}</td>
+    </tr>`;
+  });
+  html += '</table>';
+  document.getElementById('report-results').innerHTML = html;
+}
+
+function exportReport() {
+  if (!reportData.length) { showMsg('No data to export', 'err'); return; }
+  let csv = 'Date,Location,Gross,Fee,Net,Status\n';
+  reportData.forEach(d => {
+    csv += `${new Date(d.created_at).toLocaleDateString()},"${d.locations?.name||''}",${d.gross_amount},${d.location_fee},${d.net_amount},${d.status}\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'sales_report_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+}
+
+loadProducts();
   if (id === 'inventory') loadInventory();
   if (id === 'orders') loadOrders();
   if (id === 'production') loadProduction();
   if (id === 'markets') loadMarkets();
   if (id === 'disbursements') loadDisbursements();
+  if (id === 'reports') loadReports();
 }
 
 async function api(path, opts = {}) {
@@ -206,7 +283,69 @@ async function saveProduct(id) {
   };
   await api('products?id=eq.' + id, { method: 'PATCH', body: JSON.stringify(data) });
   showMsg('Product saved');
-  loadProducts();
+  let reportData = [];
+
+function loadReports() {
+  const today = new Date();
+  const start = new Date(today.getFullYear(), today.getMonth(), 1);
+  document.getElementById('report-start').value = start.toISOString().slice(0,10);
+  document.getElementById('report-end').value = today.toISOString().slice(0,10);
+  runReport();
+}
+
+async function runReport() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  if (!vendorId) { document.getElementById('report-results').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  
+  const start = document.getElementById('report-start').value;
+  const end = document.getElementById('report-end').value;
+  
+  // Get sales from cash_disbursements
+  const data = await api('cash_disbursements?vendor_id=eq.' + vendorId + '&created_at=gte.' + start + '&created_at=lte.' + end + 'T23:59:59&select=*,locations(name)&order=created_at.desc');
+  reportData = data || [];
+  
+  if (!reportData.length) { document.getElementById('report-results').innerHTML = '<p class="empty">No sales in date range</p>'; return; }
+  
+  const totalGross = reportData.reduce((s, d) => s + parseFloat(d.gross_amount || 0), 0);
+  const totalFee = reportData.reduce((s, d) => s + parseFloat(d.location_fee || 0), 0);
+  const totalNet = reportData.reduce((s, d) => s + parseFloat(d.net_amount || 0), 0);
+  
+  let html = '<div style="display:flex;gap:20px;margin-bottom:16px">';
+  html += '<div><div style="font-size:0.85rem;color:#666">Gross</div><div style="font-size:1.4rem;font-weight:700;color:#1B4D3E">$' + totalGross.toFixed(2) + '</div></div>';
+  html += '<div><div style="font-size:0.85rem;color:#666">Fees</div><div style="font-size:1.4rem;font-weight:700;color:#c0392b">$' + totalFee.toFixed(2) + '</div></div>';
+  html += '<div><div style="font-size:0.85rem;color:#666">Net</div><div style="font-size:1.4rem;font-weight:700;color:#1B4D3E">$' + totalNet.toFixed(2) + '</div></div>';
+  html += '</div>';
+  
+  html += '<table><tr><th>Date</th><th>Location</th><th>Gross</th><th>Fee</th><th>Net</th><th>Status</th></tr>';
+  reportData.forEach(d => {
+    html += `<tr>
+      <td>${new Date(d.created_at).toLocaleDateString()}</td>
+      <td>${d.locations?.name||'-'}</td>
+      <td>$${parseFloat(d.gross_amount).toFixed(2)}</td>
+      <td>$${parseFloat(d.location_fee).toFixed(2)}</td>
+      <td>$${parseFloat(d.net_amount).toFixed(2)}</td>
+      <td>${d.status}</td>
+    </tr>`;
+  });
+  html += '</table>';
+  document.getElementById('report-results').innerHTML = html;
+}
+
+function exportReport() {
+  if (!reportData.length) { showMsg('No data to export', 'err'); return; }
+  let csv = 'Date,Location,Gross,Fee,Net,Status\n';
+  reportData.forEach(d => {
+    csv += `${new Date(d.created_at).toLocaleDateString()},"${d.locations?.name||''}",${d.gross_amount},${d.location_fee},${d.net_amount},${d.status}\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'sales_report_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+}
+
+loadProducts();
 }
 
 async function loadInventory() {
@@ -522,8 +661,132 @@ async function importExcel(input) {
     }
   }
   showMsg('Imported ' + count + ' products');
-  loadProducts();
+  let reportData = [];
+
+function loadReports() {
+  const today = new Date();
+  const start = new Date(today.getFullYear(), today.getMonth(), 1);
+  document.getElementById('report-start').value = start.toISOString().slice(0,10);
+  document.getElementById('report-end').value = today.toISOString().slice(0,10);
+  runReport();
+}
+
+async function runReport() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  if (!vendorId) { document.getElementById('report-results').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  
+  const start = document.getElementById('report-start').value;
+  const end = document.getElementById('report-end').value;
+  
+  // Get sales from cash_disbursements
+  const data = await api('cash_disbursements?vendor_id=eq.' + vendorId + '&created_at=gte.' + start + '&created_at=lte.' + end + 'T23:59:59&select=*,locations(name)&order=created_at.desc');
+  reportData = data || [];
+  
+  if (!reportData.length) { document.getElementById('report-results').innerHTML = '<p class="empty">No sales in date range</p>'; return; }
+  
+  const totalGross = reportData.reduce((s, d) => s + parseFloat(d.gross_amount || 0), 0);
+  const totalFee = reportData.reduce((s, d) => s + parseFloat(d.location_fee || 0), 0);
+  const totalNet = reportData.reduce((s, d) => s + parseFloat(d.net_amount || 0), 0);
+  
+  let html = '<div style="display:flex;gap:20px;margin-bottom:16px">';
+  html += '<div><div style="font-size:0.85rem;color:#666">Gross</div><div style="font-size:1.4rem;font-weight:700;color:#1B4D3E">$' + totalGross.toFixed(2) + '</div></div>';
+  html += '<div><div style="font-size:0.85rem;color:#666">Fees</div><div style="font-size:1.4rem;font-weight:700;color:#c0392b">$' + totalFee.toFixed(2) + '</div></div>';
+  html += '<div><div style="font-size:0.85rem;color:#666">Net</div><div style="font-size:1.4rem;font-weight:700;color:#1B4D3E">$' + totalNet.toFixed(2) + '</div></div>';
+  html += '</div>';
+  
+  html += '<table><tr><th>Date</th><th>Location</th><th>Gross</th><th>Fee</th><th>Net</th><th>Status</th></tr>';
+  reportData.forEach(d => {
+    html += `<tr>
+      <td>${new Date(d.created_at).toLocaleDateString()}</td>
+      <td>${d.locations?.name||'-'}</td>
+      <td>$${parseFloat(d.gross_amount).toFixed(2)}</td>
+      <td>$${parseFloat(d.location_fee).toFixed(2)}</td>
+      <td>$${parseFloat(d.net_amount).toFixed(2)}</td>
+      <td>${d.status}</td>
+    </tr>`;
+  });
+  html += '</table>';
+  document.getElementById('report-results').innerHTML = html;
+}
+
+function exportReport() {
+  if (!reportData.length) { showMsg('No data to export', 'err'); return; }
+  let csv = 'Date,Location,Gross,Fee,Net,Status\n';
+  reportData.forEach(d => {
+    csv += `${new Date(d.created_at).toLocaleDateString()},"${d.locations?.name||''}",${d.gross_amount},${d.location_fee},${d.net_amount},${d.status}\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'sales_report_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+}
+
+loadProducts();
   input.value = '';
+}
+
+let reportData = [];
+
+function loadReports() {
+  const today = new Date();
+  const start = new Date(today.getFullYear(), today.getMonth(), 1);
+  document.getElementById('report-start').value = start.toISOString().slice(0,10);
+  document.getElementById('report-end').value = today.toISOString().slice(0,10);
+  runReport();
+}
+
+async function runReport() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  if (!vendorId) { document.getElementById('report-results').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  
+  const start = document.getElementById('report-start').value;
+  const end = document.getElementById('report-end').value;
+  
+  // Get sales from cash_disbursements
+  const data = await api('cash_disbursements?vendor_id=eq.' + vendorId + '&created_at=gte.' + start + '&created_at=lte.' + end + 'T23:59:59&select=*,locations(name)&order=created_at.desc');
+  reportData = data || [];
+  
+  if (!reportData.length) { document.getElementById('report-results').innerHTML = '<p class="empty">No sales in date range</p>'; return; }
+  
+  const totalGross = reportData.reduce((s, d) => s + parseFloat(d.gross_amount || 0), 0);
+  const totalFee = reportData.reduce((s, d) => s + parseFloat(d.location_fee || 0), 0);
+  const totalNet = reportData.reduce((s, d) => s + parseFloat(d.net_amount || 0), 0);
+  
+  let html = '<div style="display:flex;gap:20px;margin-bottom:16px">';
+  html += '<div><div style="font-size:0.85rem;color:#666">Gross</div><div style="font-size:1.4rem;font-weight:700;color:#1B4D3E">$' + totalGross.toFixed(2) + '</div></div>';
+  html += '<div><div style="font-size:0.85rem;color:#666">Fees</div><div style="font-size:1.4rem;font-weight:700;color:#c0392b">$' + totalFee.toFixed(2) + '</div></div>';
+  html += '<div><div style="font-size:0.85rem;color:#666">Net</div><div style="font-size:1.4rem;font-weight:700;color:#1B4D3E">$' + totalNet.toFixed(2) + '</div></div>';
+  html += '</div>';
+  
+  html += '<table><tr><th>Date</th><th>Location</th><th>Gross</th><th>Fee</th><th>Net</th><th>Status</th></tr>';
+  reportData.forEach(d => {
+    html += `<tr>
+      <td>${new Date(d.created_at).toLocaleDateString()}</td>
+      <td>${d.locations?.name||'-'}</td>
+      <td>$${parseFloat(d.gross_amount).toFixed(2)}</td>
+      <td>$${parseFloat(d.location_fee).toFixed(2)}</td>
+      <td>$${parseFloat(d.net_amount).toFixed(2)}</td>
+      <td>${d.status}</td>
+    </tr>`;
+  });
+  html += '</table>';
+  document.getElementById('report-results').innerHTML = html;
+}
+
+function exportReport() {
+  if (!reportData.length) { showMsg('No data to export', 'err'); return; }
+  let csv = 'Date,Location,Gross,Fee,Net,Status\n';
+  reportData.forEach(d => {
+    csv += `${new Date(d.created_at).toLocaleDateString()},"${d.locations?.name||''}",${d.gross_amount},${d.location_fee},${d.net_amount},${d.status}\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'sales_report_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
 }
 
 loadProducts();
