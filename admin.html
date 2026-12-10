@@ -100,7 +100,18 @@
   </div>
   <div id="products" class="section"><div class="card"><h2>Products</h2><table id="item-table"><thead><tr><th>Name</th><th>Price</th><th>Category</th></tr></thead><tbody></tbody></table></div></div>
   <div id="customers" class="section"><div class="card"><h2>Customers</h2><table id="cust-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th></tr></thead><tbody></tbody></table></div></div>
-  <div id="orders" class="section"><div class="card"><h2>Orders</h2><table id="order-table"><thead><tr><th>Date</th><th>Location</th><th>Total</th><th>Payment</th></tr></thead><tbody></tbody></table></div></div>
+  <div id="orders" class="section">
+    <div class="card"><h2>Orders</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px">
+        <div><label>From</label><input type="date" id="ord-from"></div>
+        <div><label>To</label><input type="date" id="ord-to"></div>
+        <div><label>Location</label><select id="ord-loc"><option value="">All</option></select></div>
+      </div>
+      <button class="btn" onclick="loadOrders()">Search</button>
+      <div id="order-list" style="margin-top:16px;max-height:400px;overflow-y:auto"></div>
+      <div id="order-detail" style="margin-top:16px"></div>
+    </div>
+  </div>
   <div id="reports" class="section">
     <div class="card"><h2>Sales Reports</h2>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
@@ -246,11 +257,45 @@ async function loadCustomers() {
 }
 
 async function loadOrders() {
-  const res = await fetch(SUPABASE_URL + '/rest/v1/sales?select=id,sale_date,total_amount,payment_method,location_id&order=sale_date.desc&limit=50', { headers });
+  const from = document.getElementById('ord-from')?.value || '';
+  const to = document.getElementById('ord-to')?.value || '';
+  const loc = document.getElementById('ord-loc')?.value || '';
+  
+  // Load locations for dropdown if empty
+  const locSel = document.getElementById('ord-loc');
+  if (locSel && locSel.options.length <= 1) {
+    const locs = await fetch(SUPABASE_URL + '/rest/v1/locations?select=id,name', { headers }).then(r => r.json());
+    if (Array.isArray(locs)) locSel.innerHTML = '<option value="">All</option>' + locs.map(l => '<option value="' + l.id + '">' + l.name + '</option>').join('');
+  }
+  
+  let url = SUPABASE_URL + '/rest/v1/sales?select=id,sale_date,total_amount,payment_method,location_id&order=sale_date.desc&limit=100';
+  if (from) url += '&sale_date=gte.' + from;
+  if (to) url += '&sale_date=lte.' + to + 'T23:59:59';
+  if (loc) url += '&location_id=eq.' + loc;
+  
+  const res = await fetch(url, { headers });
   const data = await res.json();
-  if (!Array.isArray(data)) { document.querySelector('#order-table tbody').innerHTML = '<tr><td colspan="4">No orders yet</td></tr>'; return; }
-  if (!data.length) { document.querySelector('#order-table tbody').innerHTML = '<tr><td colspan="4">No orders yet</td></tr>'; return; }
-  document.querySelector('#order-table tbody').innerHTML = data.map(o => '<tr><td>' + new Date(o.sale_date).toLocaleDateString() + '</td><td>' + (o.location_id||'-') + '</td><td>$' + Number(o.total_amount||0).toFixed(2) + '</td><td>' + (o.payment_method||'-') + '</td></tr>').join('');
+  const list = document.getElementById('order-list');
+  if (!Array.isArray(data) || !data.length) { list.innerHTML = '<p style="color:#666">No orders found</p>'; return; }
+  
+  // Get location names
+  const locIds = [...new Set(data.map(o => o.location_id).filter(Boolean))];
+  let locMap = {};
+  if (locIds.length) {
+    const locs = await fetch(SUPABASE_URL + '/rest/v1/locations?id=in.(' + locIds.join(',') + ')&select=id,name', { headers }).then(r => r.json());
+    if (Array.isArray(locs)) locs.forEach(l => locMap[l.id] = l.name);
+  }
+  
+  list.innerHTML = data.map(o => '<div style="padding:10px;border-bottom:1px solid #eee;cursor:pointer" onclick="viewOrder(' + o.id + ')"><b>' + new Date(o.sale_date).toLocaleDateString() + '</b> — ' + (locMap[o.location_id]||'Unknown') + ' — $' + Number(o.total_amount||0).toFixed(2) + ' — ' + (o.payment_method||'-') + '</div>').join('');
+}
+
+async function viewOrder(id) {
+  const detail = document.getElementById('order-detail');
+  detail.innerHTML = '<p>Loading...</p>';
+  const res = await fetch(SUPABASE_URL + '/rest/v1/sale_items?sale_id=eq.' + id + '&select=product_name,quantity,unit_price,line_total', { headers });
+  const items = await res.json();
+  if (!Array.isArray(items)) { detail.innerHTML = '<p>Error loading details</p>'; return; }
+  detail.innerHTML = '<h3>Order #' + id + '</h3><table><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>' + items.map(i => '<tr><td>' + (i.product_name||'-') + '</td><td>' + (i.quantity||0) + '</td><td>$' + Number(i.unit_price||0).toFixed(2) + '</td><td>$' + Number(i.line_total||0).toFixed(2) + '</td></tr>').join('') + '</tbody></table><button class="btn sm" onclick="document.getElementById(\'order-detail\').innerHTML=\'\'">Close</button>';
 }
 
 async function loadReportFilters() {
