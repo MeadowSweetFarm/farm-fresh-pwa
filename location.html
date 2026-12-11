@@ -49,11 +49,14 @@ async function api(path) {
 
 async function load() {
   if (!id) return;
-  const rows = await api('locations?id=eq.' + id + '&select=*');
+  const rows = await api('locations?id=eq.' + id + '&select=*,service_type');
   if (!Array.isArray(rows) || !rows[0]) return;
   const l = rows[0];
   document.getElementById('name').textContent = l.name;
   document.getElementById('address').innerHTML = l.address ? `<a href="https://maps.google.com/?q=${encodeURIComponent(l.address)}" target="_blank">📍 ${l.address}</a>` : '';
+  const typeLabel = { both: 'Checkout + Predelivery Pickup', pickup: 'Pickup / Checkout Only', predelivery: 'Predelivery Pickup Only' };
+  const st = typeLabel[l.service_type] || 'Checkout + Predelivery Pickup';
+  document.getElementById('address').innerHTML += '<div style="margin-top:6px;color:#1B4D3E;font-weight:600;">' + st + '</div>';
   document.getElementById('phone').innerHTML = l.phone ? `<a href="tel:${l.phone}">📞 ${l.phone}</a>` : '';
   document.getElementById('website').innerHTML = l.website ? `<a href="${l.website}" target="_blank">🌐 Website</a>` : '';
   document.getElementById('schedule').innerHTML = '<span style="color:#1B4D3E;cursor:pointer" onclick="toggleHours()">📅 Schedule</span>';
