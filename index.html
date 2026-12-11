@@ -127,10 +127,14 @@ async function doSearch() {
   let html = '';
   
   if (loc) {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/locations?select=id,name,address&or=(name.ilike.*' + loc + '*,address.ilike.*' + loc + '*)', { headers });
+    const res = await fetch(SUPABASE_URL + '/rest/v1/locations?select=id,name,address,service_type&or=(name.ilike.*' + loc + '*,address.ilike.*' + loc + '*)', { headers });
     const data = await res.json();
     if (Array.isArray(data) && data.length) {
-      html += '<b>Locations</b><br>' + data.map(l => '<div style="padding:6px 0;border-bottom:1px solid #eee;"><a href="location.html?id=' + l.id + '">' + l.name + '</a> — ' + (l.address || '') + '</div>').join('');
+      const typeLabel = { both: 'Checkout + Predelivery', pickup: 'Pickup Only', predelivery: 'Predelivery Pickup Only' };
+      html += '<b>Locations</b><br>' + data.map(l => {
+        const st = typeLabel[l.service_type] || 'Checkout + Predelivery';
+        return '<div style="padding:6px 0;border-bottom:1px solid #eee;"><a href="location.html?id=' + l.id + '">' + l.name + '</a> — ' + (l.address || '') + ' <span style="color:#1B4D3E;font-size:0.8rem;font-weight:600;">[' + st + ']</span></div>';
+      }).join('');
     }
   }
   if (prod) {
