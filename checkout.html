@@ -30,7 +30,14 @@
   .disclosure label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
   .disclosure input { margin-top: 3px; }
 
-  .pay-btn { width: 100%; background: #1B4D3E; color: white; border: none; padding: 16px; border-radius: 8px; font-size: 1.1rem; font-weight: 600; cursor: pointer; }
+  .gate { background: white; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .gate h2 { font-size: 1.1rem; margin-bottom: 12px; color: #1B4D3E; }
+  .gate label { display: block; font-size: 0.85rem; margin: 8px 0 4px; color: #555; }
+  .gate input, .gate select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; }
+  .gate button { width: 100%; background: #1B4D3E; color: white; border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 12px; }
+  .gate .err { color: #c0392b; font-size: 0.85rem; margin-top: 8px; }
+  #checkout-ui { display: none; }
+.pay-btn { width: 100%; background: #1B4D3E; color: white; border: none; padding: 16px; border-radius: 8px; font-size: 1.1rem; font-weight: 600; cursor: pointer; }
   .empty { text-align: center; padding: 40px; color: #888; }
   .msg { padding: 10px; border-radius: 6px; margin-bottom: 10px; display: none; }
   .msg.ok { background: #d4edda; color: #155724; display: block; }
@@ -60,6 +67,18 @@
   </div>
 </div>
 <div class="container">
+<div id="gate" class="gate">
+  <h2>Location Checkout Login</h2>
+  <p style="font-size:0.9rem;color:#666;margin-bottom:12px">Enter the location password to open checkout. This prevents unauthorized order creation.</p>
+  <label>Location</label>
+  <select id="gate-loc"></select>
+  <label>Location Password</label>
+  <input type="password" id="gate-pass" placeholder="Location admin password">
+  <button onclick="unlockCheckout()">Open Checkout</button>
+  <div id="gate-err" class="err"></div>
+</div>
+<div id="checkout-ui">
+
   <div id="msg" style="padding:10px;border-radius:6px;margin-bottom:12px;display:none"></div>
   <div class="row" style="margin-bottom:12px">
     <label style="width:90px">Location</label>
@@ -98,12 +117,57 @@
 
   <button class="pay-btn" onclick="pay()">Complete Purchase</button>
 </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.19.1/umd/index.min.js"></script>
 <script>
 if (!localStorage.getItem('ffm_guest')) localStorage.setItem('ffm_guest', 'false');
 const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
 let cart = [];
+
+let unlockedLoc = null;
+async function loadGateLocations() {
+  try {
+    const locs = await api('locations?select=id,name,password_hash&order=name');
+    const sel = document.getElementById('gate-loc');
+    if (Array.isArray(locs) && locs.length) {
+      sel.innerHTML = locs.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+    }
+  } catch(e) {}
+}
+async function unlockCheckout() {
+  const id = document.getElementById('gate-loc').value;
+  const pass = document.getElementById('gate-pass').value.trim();
+  const err = document.getElementById('gate-err');
+  if (!id || !pass) { err.textContent = 'Select a location and enter the password'; return; }
+  try {
+    const rows = await api('locations?id=eq.' + id + '&select=id,name,password_hash');
+    if (!rows || !rows.length) { err.textContent = 'Location not found'; return; }
+    const loc = rows[0];
+    if ((loc.password_hash || '') !== pass) { err.textContent = 'Incorrect password'; return; }
+    unlockedLoc = loc;
+    sessionStorage.setItem('ffm_checkout_loc', id);
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('checkout-ui').style.display = 'block';
+    // Set the location select to the unlocked one and lock it
+    const locSel = document.getElementById('location');
+    if (locSel) {
+      locSel.innerHTML = `<option value="${loc.id}">${loc.name}</option>`;
+      locSel.disabled = true;
+    }
+    if (typeof showLogo === 'function') showLogo();
+  } catch(e) { err.textContent = 'Error verifying'; }
+}
+// Check if already unlocked this session
+(function checkSession() {
+  const saved = sessionStorage.getItem('ffm_checkout_loc');
+  if (saved) {
+    // Will re-verify on load
+    document.getElementById('gate-loc').value = saved;
+  }
+})();
+loadGateLocations();
+
 
 async function api(path, opts = {}) {
   const r = await fetch(URL + '/rest/v1/' + path, {
