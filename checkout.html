@@ -141,7 +141,7 @@ async function unlockCheckout() {
   const err = document.getElementById('gate-err');
   if (!id || !pass) { err.textContent = 'Select a location and enter the password'; return; }
   try {
-    const rows = await api('locations?id=eq.' + id + '&select=id,name,password_hash');
+    const rows = await api('locations?id=eq.' + id + '&select=id,name,password_hash,service_type');
     if (!rows || !rows.length) { err.textContent = 'Location not found'; return; }
     const loc = rows[0];
     if ((loc.password_hash || '') !== pass) { err.textContent = 'Incorrect password'; return; }
@@ -154,6 +154,20 @@ async function unlockCheckout() {
     if (locSel) {
       locSel.innerHTML = `<option value="${loc.id}">${loc.name}</option>`;
       locSel.disabled = true;
+    }
+    // Apply service type
+    const mode = loc.service_type || 'both';
+    const scanRow = document.querySelector('.scan');
+    const pickupRow = document.getElementById('pickup') ? document.getElementById('pickup').closest('.scan') : null;
+    if (mode === 'pickup') {
+      if (pickupRow) pickupRow.style.display = 'none';
+      if (scanRow) scanRow.style.display = 'flex';
+    } else if (mode === 'predelivery') {
+      if (scanRow && scanRow !== pickupRow) scanRow.style.display = 'none';
+      if (pickupRow) pickupRow.style.display = 'flex';
+    } else {
+      if (scanRow) scanRow.style.display = 'flex';
+      if (pickupRow) pickupRow.style.display = 'flex';
     }
     if (typeof showLogo === 'function') showLogo();
   } catch(e) { err.textContent = 'Error verifying'; }
