@@ -84,6 +84,12 @@
       <label>Email</label><input id="loc-email" placeholder="Email">
       <label>Admin Name</label><input id="loc-admin" placeholder="Admin name">
       <label>Password</label><input id="loc-pass" placeholder="Password">
+      <label>Service Type</label>
+      <select id="loc-service">
+        <option value="both">Both (Checkout + Predelivery Pickup)</option>
+        <option value="pickup">Pickup / Checkout Only</option>
+        <option value="predelivery">Predelivery Pickup Only</option>
+      </select>
       <button class="btn" onclick="addLocation()">Add Location</button>
     </div>
   </div>
@@ -241,11 +247,11 @@ async function editLoc(id) {
     schedHtml += '<tr><td style="text-transform:capitalize">' + d + '</td><td><input id="el-'+d+'-open" value="' + open + '" placeholder="08:00" style="width:70px"></td><td><input id="el-'+d+'-close" value="' + close + '" placeholder="17:00" style="width:70px"></td></tr>';
   });
   schedHtml += '</table>';
-  document.getElementById('loc-edit').innerHTML = '<div class="edit-form"><h3>Edit ' + (l.name||'') + '</h3><label>Name</label><input id="el-name" value="' + (l.name||'') + '"><label>Address</label><input id="el-address" value="' + (l.address||'') + '"><label>Phone</label><input id="el-phone" value="' + (l.phone||'') + '"><label>Email</label><input id="el-email" value="' + (l.email||'') + '"><label>Admin Name</label><input id="el-admin" value="' + (l.admin_name||'') + '"><label>Website</label><input id="el-web" value="' + (l.website||'') + '"><label>Password</label><input id="el-pass" value="' + (l.password_hash||'') + '">' + schedHtml + '<button class="btn" onclick="saveLoc(' + id + ')">Save</button><button class="btn" style="background:#666;margin-left:8px" onclick="loadLocations()">Cancel</button></div>';
+  document.getElementById('loc-edit').innerHTML = '<div class="edit-form"><h3>Edit ' + (l.name||'') + '</h3><label>Name</label><input id="el-name" value="' + (l.name||'') + '"><label>Address</label><input id="el-address" value="' + (l.address||'') + '"><label>Phone</label><input id="el-phone" value="' + (l.phone||'') + '"><label>Email</label><input id="el-email" value="' + (l.email||'') + '"><label>Admin Name</label><input id="el-admin" value="' + (l.admin_name||'') + '"><label>Website</label><input id="el-web" value="' + (l.website||'') + '"><label>Password</label><input id="el-pass" value="' + (l.password_hash||'') + '"><label>Service Type</label><select id="el-service"><option value="both"' + ((l.service_type||'both')==='both'?' selected':'') + '>Both (Checkout + Predelivery Pickup)</option><option value="pickup"' + ((l.service_type||'')==='pickup'?' selected':'') + '>Pickup / Checkout Only</option><option value="predelivery"' + ((l.service_type||'')==='predelivery'?' selected':'') + '>Predelivery Pickup Only</option></select>' + schedHtml + '<button class="btn" onclick="saveLoc(' + id + ')">Save</button><button class="btn" style="background:#666;margin-left:8px" onclick="loadLocations()">Cancel</button></div>';
 }
 
 async function saveLoc(id) {
-  const body = { name: document.getElementById('el-name').value, address: document.getElementById('el-address').value, phone: document.getElementById('el-phone').value, email: document.getElementById('el-email').value, admin_name: document.getElementById('el-admin').value, website: document.getElementById('el-web').value, password_hash: document.getElementById('el-pass').value };
+  const body = { name: document.getElementById('el-name').value, address: document.getElementById('el-address').value, phone: document.getElementById('el-phone').value, email: document.getElementById('el-email').value, admin_name: document.getElementById('el-admin').value, website: document.getElementById('el-web').value, password_hash: document.getElementById('el-pass').value, service_type: document.getElementById('el-service').value };
   ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'].forEach(d => {
     body[d+'_open'] = document.getElementById('el-'+d+'-open')?.value || null;
     body[d+'_close'] = document.getElementById('el-'+d+'-close')?.value || null;
@@ -255,7 +261,7 @@ async function saveLoc(id) {
 }
 
 async function addLocation() {
-  const body = { name: document.getElementById('loc-name').value, address: document.getElementById('loc-address').value, phone: document.getElementById('loc-phone').value, email: document.getElementById('loc-email').value, admin_name: document.getElementById('loc-admin').value, password_hash: document.getElementById('loc-pass').value };
+  const body = { name: document.getElementById('loc-name').value, address: document.getElementById('loc-address').value, phone: document.getElementById('loc-phone').value, email: document.getElementById('loc-email').value, admin_name: document.getElementById('loc-admin').value, password_hash: document.getElementById('loc-pass').value, service_type: document.getElementById('loc-service').value };
   if (!body.name) { showMsg('Name required', 'err'); return; }
   await fetch(SUPABASE_URL + '/rest/v1/locations', { method: 'POST', headers, body: JSON.stringify(body) });
   showMsg('Location added', 'ok');
