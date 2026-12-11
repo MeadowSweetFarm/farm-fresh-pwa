@@ -52,8 +52,9 @@ function printOne(code) {
 }
 
 function printAll() {
-  alert('Print All Barcodes — opening print view.');
-  window.print();
+  const codes = products.map(p => encodeURIComponent(p.barcode || p.id)).join(',');
+  const names = products.map(p => encodeURIComponent(p.name || '')).join('|');
+  window.open('barcode-labels.html?codes=' + codes + '&names=' + names, '_blank');
 }
 
 load();
