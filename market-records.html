@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market Registration Records - Farm Fresh Montana</title>
+<link rel="icon" href="icon.png">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; }
+header { background: #1B4D3E; color: white; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
+header h1 { font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+.container { max-width: 1000px; margin: 0 auto; padding: 16px; }
+.card { background: white; border-radius: 8px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { padding: 8px; text-align: left; border-bottom: 1px solid #eee; vertical-align: top; }
+th { background: #f9f9f9; font-weight: 600; }
+.btn { background: #1B4D3E; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; }
+.btn:hover { background: #153d32; }
+.btn.secondary { background: #666; }
+input, select { padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
+.filters { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; margin-bottom: 16px; }
+.filters label { display: block; font-size: 0.8rem; margin-bottom: 4px; font-weight: 500; }
+.note { background: #fff8e1; border-left: 4px solid #f9a825; padding: 12px; margin-bottom: 16px; font-size: 0.9rem; }
+.msg { padding: 8px 12px; border-radius: 4px; margin-bottom: 12px; display: none; }
+.msg.ok { background: #d4edda; color: #155724; display: block; }
+.msg.err { background: #f8d7da; color: #721c24; display: block; }
+@media print {
+  header button, .filters, .note { display: none; }
+  .card { box-shadow: none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌿 Market Registration Records</h1>
+  <div>
+    <button class="btn secondary" onclick="window.history.back()">Back</button>
+    <button class="btn" onclick="window.print()">Print</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="note">
+    <strong>Montana MCA 50-50-121</strong> — Farmers market registration records must include the name, address, and telephone number of the seller, the types of products sold, and the date(s) sold. Records must be available upon request to the local health authority.
+  </div>
+
+  <div id="msg" class="msg"></div>
+
+  <div class="card">
+    <div class="filters">
+      <div>
+        <label>Location</label>
+        <select id="location" onchange="loadRecords()"></select>
+      </div>
+      <div>
+        <label>From</label>
+        <input type="date" id="from">
+      </div>
+      <div>
+        <label>To</label>
+        <input type="date" id="to">
+      </div>
+      <div>
+        <button class="btn" onclick="loadRecords()">Generate</button>
+        <button class="btn secondary" onclick="exportCSV()">Export CSV</button>
+      </div>
+    </div>
+    <div id="results">Select a location and date range, then click Generate.</div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
+
+const headers = {
+  apikey: SUPABASE_KEY,
+  Authorization: 'Bearer ' + SUPABASE_KEY,
+  'Content-Type': 'application/json'
+};
+
+async function api(path) {
+  const res = await fetch(SUPABASE_URL + '/rest/v1/' + path, { headers });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+function showMsg(text, type) {
+  const el = document.getElementById('msg');
+  el.textContent = text;
+  el.className = 'msg ' + type;
+  setTimeout(() => el.className = 'msg', 4000);
+}
+
+let records = [];
+
+async function loadLocations() {
+  try {
+    const locs = await api('locations?select=id,name&order=name');
+    const sel = document.getElementById('location');
+    sel.innerHTML = '<option value="">— Select location —</option>';
+    locs.forEach(l => {
+      const opt = document.createElement('option');
+      opt.value = l.id;
+      opt.textContent = l.name;
+      sel.appendChild(opt);
+    });
+    // Default dates: last 30 days
+    const to = new Date();
+    const from = new Date();
+    from.setDate(from.getDate() - 30);
+    document.getElementById('to').value = to.toISOString().slice(0,10);
+    document.getElementById('from').value = from.toISOString().slice(0,10);
+  } catch (e) {
+    showMsg('Could not load locations', 'err');
+  }
+}
+
+async function loadRecords() {
+  const locId = document.getElementById('location').value;
+  const from = document.getElementById('from').value;
+  const to = document.getElementById('to').value;
+  if (!locId) { showMsg('Select a location', 'err'); return; }
+
+  document.getElementById('results').innerHTML = 'Loading…';
+  try {
+    // Pull orders for this location in the date range
+    let path = 'orders?location_id=eq.' + locId + '&select=id,created_at,total,payment_type';
+    if (from) path += '&created_at=gte.' + from;
+    if (to) path += '&created_at=lte.' + to + 'T23:59:59';
+    path += '&order=created_at.desc';
+    const orders = await api(path);
+
+    if (!orders.length) {
+      document.getElementById('results').innerHTML = '<p>No sales found for this period.</p>';
+      records = [];
+      return;
+    }
+
+    // For each order, try to get line items (order_items or similar)
+    // Fallback: if no order_items table, show order-level summary
+    const sellerMap = {};
+
+    for (const o of orders) {
+      let items = [];
+      try {
+        items = await api('order_items?order_id=eq.' + o.id + '&select=product_id,quantity,products(name,vendor_id,vendors(name,address,phone))');
+      } catch (e) {
+        // table may not exist or different name — continue
+      }
+
+      if (items.length) {
+        items.forEach(it => {
+          const v = it.products?.vendors;
+          if (!v) return;
+          const key = v.name || 'Unknown';
+          if (!sellerMap[key]) {
+            sellerMap[key] = {
+              name: v.name || '—',
+              address: v.address || '—',
+              phone: v.phone || '—',
+              products: new Set(),
+              dates: new Set()
+            };
+          }
+          if (it.products?.name) sellerMap[key].products.add(it.products.name);
+          sellerMap[key].dates.add(new Date(o.created_at).toLocaleDateString());
+        });
+      } else {
+        // Fallback: mark as location-level if no line items
+        const key = 'Location Sales';
+        if (!sellerMap[key]) {
+          sellerMap[key] = { name: key, address: '—', phone: '—', products: new Set(['See order detail']), dates: new Set() };
+        }
+        sellerMap[key].dates.add(new Date(o.created_at).toLocaleDateString());
+      }
+    }
+
+    records = Object.values(sellerMap).map(s => ({
+      ...s,
+      products: [...s.products].join(', '),
+      dates: [...s.dates].sort().join('; ')
+    }));
+
+    renderTable();
+  } catch (e) {
+    console.error(e);
+    document.getElementById('results').innerHTML = '<p>Error loading records. Check console.</p>';
+    showMsg('Error generating report', 'err');
+  }
+}
+
+function renderTable() {
+  if (!records.length) {
+    document.getElementById('results').innerHTML = '<p>No seller records found.</p>';
+    return;
+  }
+  let html = '<table><thead><tr><th>Seller Name</th><th>Address</th><th>Phone</th><th>Products Sold</th><th>Date(s) Sold</th></tr></thead><tbody>';
+  records.forEach(r => {
+    html += `<tr><td>${esc(r.name)}</td><td>${esc(r.address)}</td><td>${esc(r.phone)}</td><td>${esc(r.products)}</td><td>${esc(r.dates)}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  document.getElementById('results').innerHTML = html;
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>');
+}
+
+function exportCSV() {
+  if (!records.length) { showMsg('Generate the report first', 'err'); return; }
+  const headers = ['Seller Name','Address','Phone','Products Sold','Date(s) Sold'];
+  const rows = records.map(r => [r.name, r.address, r.phone, r.products, r.dates]);
+  const csv = [headers, ...rows].map(row => row.map(c => '"' + String(c||'').replace(/"/g,'""') + '"').join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'market-registration-records.csv';
+  a.click();
+}
+
+loadLocations();
+</script>
+</body>
+</html>
