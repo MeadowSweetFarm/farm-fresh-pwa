@@ -87,6 +87,23 @@
       <button class="btn" onclick="addLocation()">Add Location</button>
     </div>
   </div>
+  
+    <div class="card">
+      <h2>Location Documents</h2>
+      <p style="font-size:0.85rem;color:#666;margin-bottom:8px">Upload completed registration or authorization documents for a location.</p>
+      <label>Location</label><select id="doc-loc"></select>
+      <label>Document Type</label>
+      <select id="doc-type-loc">
+        <option>Farmers Market Authorization</option>
+        <option>Site Permission / Lease</option>
+        <option>Insurance</option>
+        <option>Other</option>
+      </select>
+      <label>File</label><input type="file" id="doc-file-loc" accept=".pdf,.png,.jpg">
+      <button class="btn" onclick="uploadDoc('location')">Upload Document</button>
+      <div id="doc-list-loc" style="margin-top:10px;font-size:0.85rem"></div>
+    </div>
+
   <div id="producers" class="section">
     <div class="card"><h2>Producers</h2><table id="prod-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th></th></tr></thead><tbody></tbody></table></div>
     <div id="prod-edit"></div>
@@ -98,6 +115,23 @@
       <button class="btn" onclick="addProducer()">Add Producer</button>
     </div>
   </div>
+  
+    <div class="card">
+      <h2>Producer Documents</h2>
+      <p style="font-size:0.85rem;color:#666;margin-bottom:8px">Upload completed producer registration or Local Food Choice Act acknowledgment.</p>
+      <label>Producer</label><select id="doc-prod"></select>
+      <label>Document Type</label>
+      <select id="doc-type-prod">
+        <option>Vendor Registration</option>
+        <option>Local Food Choice Act Acknowledgment</option>
+        <option>Cottage Food Registration</option>
+        <option>Other</option>
+      </select>
+      <label>File</label><input type="file" id="doc-file-prod" accept=".pdf,.png,.jpg">
+      <button class="btn" onclick="uploadDoc('producer')">Upload Document</button>
+      <div id="doc-list-prod" style="margin-top:10px;font-size:0.85rem"></div>
+    </div>
+
   <div id="products" class="section"><div class="card"><h2>Products</h2><table id="item-table"><thead><tr><th>Name</th><th>Price</th><th>Category</th></tr></thead><tbody></tbody></table></div></div>
   <div id="customers" class="section"><div class="card"><h2>Customers</h2><table id="cust-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th></tr></thead><tbody></tbody></table></div></div>
   <div id="orders" class="section">
@@ -147,8 +181,8 @@ function showTab(tab, btn) {
   document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
   document.getElementById(tab).classList.add('active');
   if (btn) btn.classList.add('active');
-  if (tab === 'locations') loadLocations();
-  if (tab === 'producers') loadProducers();
+  if (tab === 'locations') { loadLocations(); loadDocs('location'); }
+  if (tab === 'producers') { loadProducers(); loadDocs('producer'); }
   if (tab === 'products') loadProducts();
   if (tab === 'customers') loadCustomers();
   if (tab === 'orders') loadOrders();
@@ -179,6 +213,14 @@ async function loadDashboard() {
 }
 
 async function loadLocations() {
+  // populate doc select
+  try {
+    const dres = await fetch(SUPABASE_URL + '/rest/v1/locations?select=id,name&order=name', { headers });
+    const drows = await dres.json();
+    const dsel = document.getElementById('doc-loc');
+    if (dsel && Array.isArray(drows)) dsel.innerHTML = drows.map(r => '<option value="' + r.id + '">' + (r.name||'') + '</option>').join('');
+  } catch(e) {}
+
   document.getElementById('loc-edit').innerHTML = '';
   const res = await fetch(SUPABASE_URL + '/rest/v1/locations?select=id,name,address,phone,email&order=name', { headers });
   const data = await res.json();
@@ -223,6 +265,14 @@ async function addLocation() {
 }
 
 async function loadProducers() {
+  // populate doc select
+  try {
+    const dres = await fetch(SUPABASE_URL + '/rest/v1/vendors?select=id,name&order=name', { headers });
+    const drows = await dres.json();
+    const dsel = document.getElementById('doc-prod');
+    if (dsel && Array.isArray(drows)) dsel.innerHTML = drows.map(r => '<option value="' + r.id + '">' + (r.name||'') + '</option>').join('');
+  } catch(e) {}
+
   document.getElementById('prod-edit').innerHTML = '';
   const res = await fetch(SUPABASE_URL + '/rest/v1/vendors?select=id,name,email,phone&order=name', { headers });
   const data = await res.json();
@@ -383,6 +433,41 @@ async function markReceived(id) {
 function logout() { localStorage.clear(); location.href = 'index.html'; }
 
 loadDashboard();
+
+async function uploadDoc(kind) {
+  const sel = kind === 'location' ? document.getElementById('doc-loc') : document.getElementById('doc-prod');
+  const type = kind === 'location' ? document.getElementById('doc-type-loc').value : document.getElementById('doc-type-prod').value;
+  const fileInput = kind === 'location' ? document.getElementById('doc-file-loc') : document.getElementById('doc-file-prod');
+  const file = fileInput.files[0];
+  if (!sel.value || !file) { showMsg('Select ' + kind + ' and a file', 'err'); return; }
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const body = {
+      entity_type: kind,
+      entity_id: parseInt(sel.value),
+      doc_type: type,
+      filename: file.name,
+      file_data: reader.result,
+      uploaded_at: new Date().toISOString()
+    };
+    const res = await fetch(SUPABASE_URL + '/rest/v1/documents', {
+      method: 'POST',
+      headers: { ...headers, 'Prefer': 'return=minimal' },
+      body: JSON.stringify(body)
+    });
+    if (res.ok) { showMsg('Document uploaded', 'ok'); fileInput.value = ''; loadDocs(kind); }
+    else { showMsg('Upload failed — create documents table first', 'err'); }
+  };
+  reader.readAsDataURL(file);
+}
+async function loadDocs(kind) {
+  const el = document.getElementById(kind === 'location' ? 'doc-list-loc' : 'doc-list-prod');
+  const res = await fetch(SUPABASE_URL + '/rest/v1/documents?entity_type=eq.' + kind + '&select=id,entity_id,doc_type,filename,uploaded_at&order=uploaded_at.desc', { headers });
+  const rows = await res.json();
+  if (!Array.isArray(rows) || rows.length === 0) { el.innerHTML = '<em>No documents yet</em>'; return; }
+  el.innerHTML = rows.slice(0, 10).map(r => '<div>' + r.doc_type + ' — ' + r.filename + ' <span style="color:#888">(' + (r.uploaded_at||'').slice(0,10) + ')</span></div>').join('');
+}
+
 </script>
 </body>
 </html>
