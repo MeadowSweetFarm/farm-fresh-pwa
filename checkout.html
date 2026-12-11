@@ -82,7 +82,7 @@
   <div id="msg" style="padding:10px;border-radius:6px;margin-bottom:12px;display:none"></div>
   <div class="row" style="margin-bottom:12px">
     <label style="width:90px">Location</label>
-    <select id="location" onchange="showLogo()" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:8px"></select>
+    <select id="location" onchange="loadTaxRate()" onchange="showLogo()" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:8px"></select>
   </div>
   <div id="loc-logo" style="text-align:center;margin-bottom:12px"></div>
   <div class="row" style="margin-bottom:12px;display:flex;align-items:center">
@@ -244,31 +244,48 @@ async function doPickup() {
   document.getElementById('pickup').value = '';
 }
 
+async function loadTaxRate() {
+  const locId = document.getElementById('location')?.value;
+  if (!locId) { locationTaxRate = 0; return; }
+  try {
+    const rows = await api('locations?id=eq.' + locId + '&select=tax_rate');
+    locationTaxRate = (Array.isArray(rows) && rows[0]?.tax_rate) ? Number(rows[0].tax_rate) : 0;
+  } catch(e) { locationTaxRate = 0; }
+  render();
+}
+
 async function addItem() {
   const code = document.getElementById('barcode').value.trim();
   if (!code) return;
-  const products = await api('products?barcode=eq.' + code + '&select=id,name,price,inventory');
+  const products = await api('products?barcode=eq.' + code + '&select=id,name,price,inventory,taxable,vendor_id');
   if (!Array.isArray(products) || products.length === 0) { show('Product not found', 'err'); return; }
   const p = products[0];
   const existing = cart.find(i => i.id === p.id);
   if (existing) existing.qty++;
-  else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+  else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1, taxable: p.taxable !== false, vendor_id: p.vendor_id });
   document.getElementById('barcode').value = '';
   render();
 }
 
+let locationTaxRate = 0;
+
 function render() {
   const el = document.getElementById('cart');
   if (cart.length === 0) { el.innerHTML = '<div class="empty">Scan an item to begin</div>'; document.getElementById('total').textContent = '$0.00'; return; }
-  let total = 0;
+  let subtotal = 0, tax = 0;
   el.innerHTML = cart.map((i, idx) => {
-    total += i.price * i.qty;
+    const line = i.price * i.qty;
+    subtotal += line;
+    if (i.taxable && locationTaxRate > 0) tax += line * (locationTaxRate / 100);
     return `<div class="cart-item">
-      <div class="info"><div class="name">${i.name}</div><div class="meta">$${Number(i.price).toFixed(2)} each</div></div>
+      <div class="info"><div class="name">${i.name}${i.taxable ? '' : ' <span style="font-size:0.75rem;color:#888">(non-taxable)</span>'}</div><div class="meta">$${Number(i.price).toFixed(2)} each</div></div>
       <div class="qty"><button onclick="qty(${idx},-1)">−</button><span>${i.qty}</span><button onclick="qty(${idx},1)">+</button></div>
     </div>`;
   }).join('');
-  document.getElementById('total').textContent = '$' + total.toFixed(2);
+  const total = subtotal + tax;
+  let totalHtml = '$' + total.toFixed(2);
+  if (tax > 0) totalHtml = '<span style="font-size:0.8rem;font-weight:400;color:#666">Sub: $' + subtotal.toFixed(2) + ' + Tax: $' + tax.toFixed(2) + '</span><br>$' + total.toFixed(2);
+  document.getElementById('total').innerHTML = totalHtml;
 }
 
 function qty(idx, n) {
@@ -304,7 +321,9 @@ async function checkCustomer() {
 
 async function pay() {
   if (cart.length === 0) { show('Cart is empty', 'err'); return; }
-  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const tax = cart.reduce((s, i) => s + (i.taxable && locationTaxRate > 0 ? i.price * i.qty * (locationTaxRate / 100) : 0), 0);
+  const total = subtotal + tax;
   const method = prompt('Payment method:\n1. Cash\n2. Card\n\nEnter 1 or 2:', '1');
   if (method === '2') { await payCard(total); return; }
   await payCash(total);
@@ -357,15 +376,16 @@ async function completeSale(total, method, sale) {
       } catch(e) {}
       
       const gross = byProducer[vid].sub;
+      const taxAmt = byProducer[vid].items.reduce((s, i) => s + (i.taxable && locationTaxRate > 0 ? i.price * i.qty * (locationTaxRate / 100) : 0), 0);
       const fee = gross * (feePercent / 100);
-      const net = gross - fee;
+      const net = gross - fee + taxAmt;  // producer receives tax to remit
       
       // Create cash disbursement record
       if (method === 'cash') {
         try {
           await api('cash_disbursements', { method: 'POST', body: JSON.stringify({
             sale_id: saleId, vendor_id: parseInt(vid), location_id: parseInt(locId),
-            gross_amount: gross, location_fee: fee, net_amount: net, status: 'open'
+            gross_amount: gross, location_fee: fee, net_amount: net, status: 'open', notes: taxAmt > 0 ? 'includes $' + taxAmt.toFixed(2) + ' tax to remit' : null
           })});
         } catch(e) { show('disbursement error: ' + e.message, 'err'); }
       }
