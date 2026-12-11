@@ -531,14 +531,9 @@ async function saveSettings() {
 
 function printBarcodes() {
   if (!products.length) { showMsg('No products', 'err'); return; }
-  let html = '<html><head><title>Barcodes</title><style>body{font-family:sans-serif}.item{display:inline-block;border:1px solid #ccc;padding:10px;margin:5px;text-align:center}</style></head><body>';
-  products.forEach(p => {
-    html += '<div class="item"><div>' + p.name + '</div><img src="https://barcode.tec-it.com/barcode.ashx?data=' + encodeURIComponent(p.barcode||p.id) + '&code=Code128&dpi=96"><div>' + (p.barcode||p.id) + '</div><div>$' + Number(p.price||0).toFixed(2) + '</div></div>';
-  });
-  html += '</body></html>';
-  const w = window.open('', '_blank');
-  w.document.write(html);
-  w.document.close();
+  const codes = products.map(p => encodeURIComponent(p.barcode || p.id)).join(',');
+  const names = products.map(p => encodeURIComponent(p.name || '')).join('|');
+  window.open('barcode-labels.html?codes=' + codes + '&names=' + names, '_blank');
 }
 
 function exportExcel() {
