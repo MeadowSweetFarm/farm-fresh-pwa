@@ -170,10 +170,11 @@ async function loadAccount() {
 }
 
 async function loadLocations() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/locations?select=id,name&order=name`, { headers });
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/locations?select=id,name,service_type&or=(service_type.eq.predelivery,service_type.eq.both)&order=name`, { headers });
   const data = await res.json();
+  const filtered = Array.isArray(data) ? data.filter(l => !l.service_type || l.service_type === 'predelivery' || l.service_type === 'both') : [];
   document.getElementById('order-location').innerHTML = '<option value="">Select location...</option>' + 
-    data.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+    filtered.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
 }
 
 async function loadCategories() {
