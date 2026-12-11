@@ -25,6 +25,11 @@
   .qty { display: flex; align-items: center; gap: 8px; }
   .qty button { width: 28px; height: 28px; border: 1px solid #ddd; background: #f5f5f5; border-radius: 6px; cursor: pointer; }
   .total { background: white; border-radius: 12px; padding: 16px; margin: 16px 0; display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 600; }
+  
+  .disclosure { background: #fff8e1; border: 1px solid #f9a825; border-radius: 8px; padding: 12px; margin: 16px 0; font-size: 0.9rem; }
+  .disclosure label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+  .disclosure input { margin-top: 3px; }
+
   .pay-btn { width: 100%; background: #1B4D3E; color: white; border: none; padding: 16px; border-radius: 8px; font-size: 1.1rem; font-weight: 600; cursor: pointer; }
   .empty { text-align: center; padding: 40px; color: #888; }
   .msg { padding: 10px; border-radius: 6px; margin-bottom: 10px; display: none; }
@@ -81,6 +86,16 @@
   <video id="cam" style="width:100%;display:none;border-radius:8px;margin-bottom:12px;"></video>
   <div id="cart"><div class="empty">Scan an item to begin</div></div>
   <div class="total"><span>Total</span><span id="total">$0.00</span></div>
+  
+  <div class="disclosure">
+    <strong>Informed Consumer Notice (Montana Local Food Choice Act)</strong>
+    <p style="margin:8px 0">Products sold here are sold directly by the producer. They have not been licensed, permitted, certified, packaged, labeled, or inspected under any official regulations. They are for home consumption or consumption at a traditional community social event in Montana only.</p>
+    <label>
+      <input type="checkbox" id="informed">
+      <span>I have read and agree to the Informed Consumer guideline. I understand these products are sold directly by the producer and have not been licensed or inspected.</span>
+    </label>
+  </div>
+
   <button class="pay-btn" onclick="pay()">Complete Purchase</button>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.19.1/umd/index.min.js"></script>
@@ -312,7 +327,11 @@ function printReceipt(total, method) {
   html += `<hr><div style="font-weight:bold">Total: $${total.toFixed(2)}</div>
     <div>Payment: ${method}</div>
     <hr><div style="font-size:0.85rem;color:#666">Location fee (10%): $${fee.toFixed(2)}<br>Producers: $${producer.toFixed(2)}</div>
-    <div style="text-align:center;margin-top:16px">Thank you for stopping by ${loc}</div>
+    <div style="text-align:center;margin-top:12px;font-size:0.8rem;border-top:1px solid #ccc;padding-top:8px">
+    Customer has agreed to the Informed Consumer guideline:<br>
+    Products are sold directly by the producer and have not been licensed, permitted, certified, packaged, labeled, or inspected under any official regulations.
+  </div>
+  <div style="text-align:center;margin-top:16px">Thank you for stopping by ${loc}</div>
     <div style="text-align:center;margin-top:16px"><button onclick="window.print()" style="padding:8px 16px;background:#2d5016;color:#fff;border:none;border-radius:4px;cursor:pointer">Print Receipt</button>
     <button onclick="document.getElementById('receipt-modal').remove()" style="padding:8px 16px;background:#666;color:#fff;border:none;border-radius:4px;cursor:pointer;margin-left:8px">Close</button></div>
     </div>`;
