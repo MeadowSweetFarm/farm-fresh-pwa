@@ -1,0 +1,13 @@
+{
+  "name": "Farm Fresh Montana",
+  "short_name": "Farm Fresh",
+  "description": "Local farm and ranch food marketplace",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1B4D3E",
+  "theme_color": "#1B4D3E",
+  "icons": [
+    { "src": "icon.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
