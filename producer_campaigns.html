@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campaigns - Farm Fresh Montana</title>
+<style>
+:root {
+  --green: #1B4D3E;
+  --burgundy: #6b2d3c;
+  --cream: #faf6f0;
+  --gold: #c9a227;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; background: var(--cream); color: #333; }
+header { background: var(--green); color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+header h1 { font-size: 1.2rem; }
+.logout { background: #c0392b; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; }
+main { max-width: 900px; margin: 0 auto; padding: 20px; }
+h2 { color: var(--green); margin-bottom: 15px; }
+.card { background: white; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+label { display: block; margin-bottom: 5px; font-weight: 600; color: #555; }
+input, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 15px; }
+.row { display: flex; gap: 15px; }
+.row > div { flex: 1; }
+.product-row { display: flex; gap: 10px; align-items: center; padding: 10px; border-bottom: 1px solid #eee; }
+.product-row input[type="checkbox"] { width: auto; }
+.product-row select { width: 120px; margin: 0; }
+.product-row input[type="number"] { width: 80px; margin: 0; }
+button.primary { background: var(--green); color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-size: 1rem; }
+button.primary:hover { background: #143d31; }
+.poster-preview { max-width: 400px; margin: 20px auto; border: 1px solid #ddd; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+.actions { text-align: center; margin-top: 15px; }
+.actions button { margin: 5px; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Farm Fresh Montana</h1>
+  <button class="logout" onclick="logout()">Logout</button>
+</header>
+<main>
+  <h2>Create Campaign</h2>
+  <div class="card">
+    <div class="row">
+      <div>
+        <label>Location</label>
+        <select id="location">
+          <option value="">Select location...</option>
+          <option value="plowgirl">Plow Girl Farm</option>
+        </select>
+      </div>
+      <div>
+        <label>Start Date</label>
+        <input type="date" id="startDate">
+      </div>
+      <div>
+        <label>End Date</label>
+        <input type="date" id="endDate">
+      </div>
+    </div>
+  </div>
+  
+  <h2>Select Products</h2>
+  <div class="card" id="productList">
+    <div class="product-row">
+      <input type="checkbox" id="p1">
+      <span style="flex:1">Hard Red Winter Wheat Flour (3 lb)</span>
+      <select id="d1">
+        <option value="percent">% Off</option>
+        <option value="fixed">$ Off</option>
+        <option value="sale">Sale Price</option>
+      </select>
+      <input type="number" id="v1" placeholder="10" step="0.01">
+    </div>
+    <div class="product-row">
+      <input type="checkbox" id="p2">
+      <span style="flex:1">Fresh Eggs (dozen)</span>
+      <select id="d2">
+        <option value="percent">% Off</option>
+        <option value="fixed">$ Off</option>
+        <option value="sale">Sale Price</option>
+      </select>
+      <input type="number" id="v2" placeholder="1" step="0.01">
+    </div>
+  </div>
+  
+  <button class="primary" onclick="generatePoster()">Generate Poster</button>
+  
+  <div id="preview" class="hidden">
+    <h2 style="margin-top:30px">Poster Preview</h2>
+    <canvas id="posterCanvas" width="800" height="1100" class="poster-preview"></canvas>
+    <div class="actions">
+      <button class="primary" onclick="downloadPoster()">Download PNG</button>
+      <button class="primary" onclick="printPoster()">Print</button>
+    </div>
+  </div>
+</main>
+
+<script>
+const GREEN = '#1B4D3E';
+const BURGUNDY = '#6b2d3c';
+const CREAM = '#faf6f0';
+
+function logout() {
+  window.location.href = 'index.html';
+}
+
+function generatePoster() {
+  const canvas = document.getElementById('posterCanvas');
+  const ctx = canvas.getContext('2d');
+  
+  // Background
+  ctx.fillStyle = CREAM;
+  ctx.fillRect(0, 0, 800, 1100);
+  
+  // Load logo and draw
+  const logo = new Image();
+  logo.src = 'plowgirl_logo_correct.png';
+  logo.onload = () => {
+    ctx.drawImage(logo, 300, 25, 200, 100);
+    drawRest(ctx);
+  };
+  logo.onerror = () => {
+    ctx.strokeStyle = GREEN;
+    ctx.strokeRect(300, 25, 200, 100);
+    ctx.fillStyle = '#888';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('[LOCATION LOGO]', 400, 75);
+    drawRest(ctx);
+  };
+  
+  document.getElementById('preview').classList.remove('hidden');
+}
+
+function drawRest(ctx) {
+  ctx.textAlign = 'center';
+  
+  // Location name - burgundy
+  ctx.fillStyle = BURGUNDY;
+  ctx.font = 'bold 22px sans-serif';
+  ctx.fillText('PLOW GIRL FARM', 400, 165);
+  
+  // Producer name - green
+  ctx.fillStyle = GREEN;
+  ctx.font = 'bold 28px sans-serif';
+  ctx.fillText('MeadowSweet Farm', 400, 210);
+  
+  ctx.fillStyle = '#555';
+  ctx.font = '15px sans-serif';
+  ctx.fillText('is offering this week at', 400, 245);
+  
+  ctx.fillStyle = BURGUNDY;
+  ctx.font = 'bold 22px sans-serif';
+  ctx.fillText('Plow Girl Farm', 400, 280);
+  
+  // Dates
+  ctx.fillStyle = '#555';
+  ctx.font = '15px sans-serif';
+  ctx.fillText('Special offering good from', 400, 330);
+  
+  const start = document.getElementById('startDate').value || 'December 12';
+  const end = document.getElementById('endDate').value || 'December 25';
+  ctx.fillStyle = GREEN;
+  ctx.font = 'bold 18px sans-serif';
+  ctx.fillText(start + ' – ' + end, 400, 360);
+  
+  // Products
+  let y = 400;
+  if (document.getElementById('p1').checked) {
+    drawProduct(ctx, y, 'Hard Red Winter Wheat Flour', '3 lb bag', 8.00, document.getElementById('d1').value, document.getElementById('v1').value || 10);
+    y += 105;
+  }
+  if (document.getElementById('p2').checked) {
+    drawProduct(ctx, y, 'Fresh Eggs', 'dozen', 6.00, document.getElementById('d2').value, document.getElementById('v2').value || 1);
+    y += 105;
+  }
+  
+  y += 20;
+  ctx.fillStyle = GREEN;
+  ctx.font = '15px sans-serif';
+  ctx.fillText('Available for pickup at Plow Girl Farm', 400, y);
+  ctx.fillText('or predelivery orders', 400, y + 25);
+  
+  ctx.fillStyle = '#555';
+  ctx.font = '13px sans-serif';
+  ctx.fillText('100 Riverside Rd, Kalispell, MT 59901', 400, y + 65);
+  ctx.fillStyle = GREEN;
+  ctx.fillText('www.plowgirlfarm.com', 400, y + 90);
+  
+  // QR placeholder
+  ctx.strokeStyle = '#ccc';
+  ctx.strokeRect(350, y + 110, 100, 100);
+  ctx.fillStyle = '#888';
+  ctx.font = '12px sans-serif';
+  ctx.fillText('[QR CODE]', 400, y + 165);
+  
+  ctx.fillStyle = '#555';
+  ctx.fillText('Scan to order or ask about this offer', 400, y + 240);
+  
+  // Footer
+  ctx.fillStyle = GREEN;
+  ctx.fillRect(0, 1060, 800, 40);
+  ctx.fillStyle = 'white';
+  ctx.font = '15px sans-serif';
+  ctx.fillText('www.farmfreshmt.com', 400, 1085);
+}
+
+function drawProduct(ctx, y, name, size, price, discountType, discountValue) {
+  ctx.fillStyle = 'white';
+  ctx.fillRect(40, y, 720, 90);
+  ctx.strokeStyle = '#ddd';
+  ctx.strokeRect(40, y, 720, 90);
+  
+  ctx.beginPath();
+  ctx.arc(90, y + 45, 35, 0, Math.PI * 2);
+  ctx.fillStyle = '#f0f0f0';
+  ctx.fill();
+  ctx.strokeStyle = GREEN;
+  ctx.stroke();
+  ctx.fillStyle = '#888';
+  ctx.font = '12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('[IMG]', 90, y + 50);
+  
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#333';
+  ctx.font = 'bold 18px sans-serif';
+  ctx.fillText(name, 145, y + 30);
+  ctx.fillStyle = '#666';
+  ctx.font = '13px sans-serif';
+  ctx.fillText('(' + size + ')', 145, y + 50);
+  ctx.fillStyle = '#999';
+  ctx.fillText('Was $' + price.toFixed(2), 145, y + 70);
+  
+  // Badge
+  let badgeColor = BURGUNDY;
+  let badgeText = discountValue + '%';
+  if (discountType === 'fixed') {
+    badgeColor = GREEN;
+    badgeText = '$' + discountValue;
+  } else if (discountType === 'sale') {
+    badgeColor = '#c9a227';
+    badgeText = '$' + discountValue;
+  }
+  
+  ctx.beginPath();
+  ctx.arc(710, y + 45, 35, 0, Math.PI * 2);
+  ctx.fillStyle = badgeColor;
+  ctx.fill();
+  ctx.fillStyle = 'white';
+  ctx.font = 'bold 16px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(badgeText, 710, y + 40);
+  ctx.font = '12px sans-serif';
+  ctx.fillText(discountType === 'sale' ? '' : 'Off', 710, y + 58);
+}
+
+function downloadPoster() {
+  const canvas = document.getElementById('posterCanvas');
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  a.download = 'campaign_poster.png';
+  a.click();
+}
+
+function printPoster() {
+  const canvas = document.getElementById('posterCanvas');
+  const win = window.open('');
+  win.document.write('<img src="' + canvas.toDataURL() + '" style="width:100%">');
+  win.print();
+}
+</script>
+</body>
+</html>
