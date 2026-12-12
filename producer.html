@@ -63,6 +63,7 @@ label { display: block; margin-bottom: 4px; font-weight: 500; font-size: 0.9rem;
   <button onclick="showTab('markets', this)">Markets</button>
   <button onclick="showTab('disbursements', this)">Disbursements</button>
   <button onclick="showTab('reports', this)">Reports</button>
+  <button onclick="showTab('payouts', this)">Payouts</button>
   <button onclick="showTab('settings', this)">Settings</button>
   <button onclick="location.href='marketing.html'">Marketing</button>
 </div>
@@ -160,6 +161,16 @@ label { display: block; margin-bottom: 4px; font-weight: 500; font-size: 0.9rem;
     </div>
   </div>
   
+  <div id="payouts" class="section">
+    <div class="card">
+      <h2>Payout Summary</h2>
+      <div id="payout-summary">Loading...</div>
+    </div>
+    <div class="card">
+      <h2>Pending Disbursements</h2>
+      <div id="payout-pending">Loading...</div>
+    </div>
+  </div>
   <div id="reports" class="section">
     <div class="card">
       <h2>Sales Report</h2>
