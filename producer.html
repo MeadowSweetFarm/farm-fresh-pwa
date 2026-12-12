@@ -77,6 +77,7 @@ label { display: block; margin-bottom: 4px; font-weight: 500; font-size: 0.9rem;
         <button class="btn" onclick="showAddProduct()">+ Add Product</button>
         <button class="btn" onclick="printBarcodes()">Print Barcodes</button>
         <button class="btn" onclick="printQRCodes()">Print QR Codes</button>
+        <button class="btn" onclick="showBulkPrice()" style="background:#e67e22">Bulk Price Change</button>
         <button class="btn" onclick="exportExcel()">Export Excel</button>
         <button class="btn" onclick="document.getElementById('import-file').click()">Import Excel</button>
         <input type="file" id="import-file" accept=".csv" style="display:none" onchange="importExcel(this)">
@@ -715,6 +716,53 @@ async function saveTransfer() {
   }
   showMsg('Transferred ' + transferred + ' products', 'ok');
   loadTransfer();
+}
+
+
+function showBulkPrice() {
+  if (!products.length) return alert('No products');
+  let html = '<div class="card"><h3>Bulk Price Change</h3>';
+  html += '<div style="margin-bottom:12px"><label>Adjust by:</label> ';
+  html += '<select id="bulk-type" style="padding:8px;margin:0 8px"><option value="percent">Percent</option><option value="fixed">Fixed Amount</option></select>';
+  html += '<input id="bulk-amount" type="number" step="0.01" placeholder="e.g. 10 or -5" style="padding:8px;width:100px"></div>';
+  html += '<table><tr><th>Product</th><th>Current</th><th>New</th></tr>';
+  products.forEach(p => {
+    html += `<tr><td>${p.name}</td><td>$${Number(p.price||0).toFixed(2)}</td><td id="new-price-${p.id}">-</td></tr>`;
+  });
+  html += '</table>';
+  html += '<button class="btn" onclick="previewBulk()" style="margin-top:12px">Preview</button> ';
+  html += '<button class="btn" onclick="applyBulk()" style="margin-top:12px;background:#27ae60">Apply Changes</button> ';
+  html += '<button class="btn" onclick="loadProducts()" style="margin-top:12px;background:#666">Cancel</button>';
+  html += '</div>';
+  document.getElementById('product-list').innerHTML = html;
+}
+
+function previewBulk() {
+  const type = document.getElementById('bulk-type').value;
+  const amount = parseFloat(document.getElementById('bulk-amount').value) || 0;
+  products.forEach(p => {
+    let newPrice = p.price || 0;
+    if (type === 'percent') newPrice = newPrice * (1 + amount / 100);
+    else newPrice = newPrice + amount;
+    newPrice = Math.max(0, newPrice);
+    document.getElementById('new-price-' + p.id).textContent = '$' + newPrice.toFixed(2);
+  });
+}
+
+async function applyBulk() {
+  const type = document.getElementById('bulk-type').value;
+  const amount = parseFloat(document.getElementById('bulk-amount').value) || 0;
+  if (!amount) return alert('Enter an amount');
+  if (!confirm('Apply price changes to all products?')) return;
+  for (const p of products) {
+    let newPrice = p.price || 0;
+    if (type === 'percent') newPrice = newPrice * (1 + amount / 100);
+    else newPrice = newPrice + amount;
+    newPrice = Math.max(0, Math.round(newPrice * 100) / 100);
+    await api('products?id=eq.' + p.id, { method: 'PATCH', body: JSON.stringify({ price: newPrice }) });
+  }
+  showMsg('Prices updated');
+  loadProducts();
 }
 
 </script>
