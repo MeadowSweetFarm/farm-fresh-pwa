@@ -70,6 +70,7 @@
     <button onclick="showTab('customers', this)">Customers</button>
     <button onclick="showTab('categories', this)">Categories</button>
     <button onclick="showTab('reports', this)">Reports</button>
+  <button onclick="showTab('audit', this)">Audit Log</button>
     <button onclick="showTab('disbursements', this)">Disbursements</button>
   </div>
   <div id="dash" class="panel active"></div>
@@ -78,6 +79,7 @@
   <div id="customers" class="panel"></div>
   <div id="categories" class="panel"></div>
   <div id="reports" class="panel"></div>
+  <div id="audit" class="panel"></div>
   <div id="disbursements" class="panel"></div>
 </div>
 <script>
@@ -123,6 +125,23 @@ async function checkLowStock() {
   if (products.length > 10) html += `<div style="padding:6px 0;color:#666">...and ${products.length - 10} more</div>`;
   html += '</div>';
   return html;
+}
+
+
+async function loadAudit() {
+  const logs = await api('audit_log?select=*&order=created_at.desc&limit=100');
+  let html = '<h2>Audit Log</h2>';
+  if (!logs || !logs.length) {
+    html += '<p class="empty">No audit entries yet</p>';
+  } else {
+    html += '<table style="width:100%;font-size:0.85rem"><tr><th>Date</th><th>Action</th><th>Table</th><th>User</th><th>Details</th></tr>';
+    logs.forEach(l => {
+      const date = new Date(l.created_at).toLocaleString();
+      html += `<tr><td>${date}</td><td>${l.action||'-'}</td><td>${l.table_name||'-'}</td><td>${l.user_email||'-'}</td><td style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${l.details||'-'}</td></tr>`;
+    });
+    html += '</table>';
+  }
+  document.getElementById('audit').innerHTML = html;
 }
 
 async function load() {
