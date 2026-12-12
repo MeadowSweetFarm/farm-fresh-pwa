@@ -365,6 +365,12 @@ async function completeSale(total, method, sale) {
             sale_id: saleId, product_id: i.id, vendor_id: parseInt(vid), 
             quantity: i.qty, unit_price: i.price, line_total: i.price * i.qty 
           })});
+          // Deduct from location inventory
+          const inv = await api('location_inventory?location_id=eq.' + locId + '&product_id=eq.' + i.id + '&select=id,inventory');
+          if (inv && inv.length) {
+            const newQty = Math.max(0, (inv[0].inventory || 0) - i.qty);
+            await api('location_inventory?id=eq.' + inv[0].id, { method: 'PATCH', body: JSON.stringify({ inventory: newQty }) });
+          }
         } catch(e) { show('sale_items error: ' + e.message, 'err'); }
       }
       
