@@ -104,6 +104,20 @@ label { display: block; margin-bottom: 4px; font-weight: 500; font-size: 0.9rem;
   <div id="orders" class="section">
     <div class="card">
       <h2>Pre-Delivery Orders</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center">
+        <select id="filter-location" style="padding:8px;border:1px solid #ddd;border-radius:6px"><option value="">All Locations</option></select>
+        <select id="filter-status" style="padding:8px;border:1px solid #ddd;border-radius:6px">
+          <option value="">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="Ready for Delivery">Ready</option>
+          <option value="Picked Up">Picked Up</option>
+        </select>
+        <input type="text" id="filter-customer" placeholder="Customer" style="padding:8px;border:1px solid #ddd;border-radius:6px;width:120px">
+        <input type="date" id="filter-date-from" style="padding:8px;border:1px solid #ddd;border-radius:6px" title="From date">
+        <input type="date" id="filter-date-to" style="padding:8px;border:1px solid #ddd;border-radius:6px" title="To date">
+        <button class="btn" onclick="loadOrders()">Filter</button>
+      </div>
       <div id="orders-list">Loading...</div>
     </div>
   </div>
@@ -286,13 +300,40 @@ async function loadInventory() {
 async function loadOrders() {
   const vendorId = localStorage.getItem('ffm_vendor_id');
   if (!vendorId) { document.getElementById('orders-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
-  const data = await api('predelivery_orders?vendor_id=eq.' + vendorId + '&select=*,locations(name)&order=created_at.desc&limit=50');
+  
+  // Load locations for filter
+  const locSel = document.getElementById('filter-location');
+  if (locSel && locSel.options.length <= 1) {
+    const locs = await api('locations?select=id,name&order=name');
+    if (locs) locs.forEach(l => locSel.innerHTML += '<option value="' + l.id + '">' + l.name + '</option>');
+  }
+  
+  // Build query
+  let query = 'predelivery_orders?vendor_id=eq.' + vendorId + '&select=*,locations(name)&order=created_at.desc&limit=100';
+  const filterLoc = document.getElementById('filter-location')?.value;
+  const filterStatus = document.getElementById('filter-status')?.value;
+  const filterCustomer = document.getElementById('filter-customer')?.value?.toLowerCase() || '';
+  const filterFrom = document.getElementById('filter-date-from')?.value;
+  const filterTo = document.getElementById('filter-date-to')?.value;
+  
+  if (filterLoc) query += '&location_id=eq.' + filterLoc;
+  if (filterStatus) query += '&status=ilike.*' + encodeURIComponent(filterStatus) + '*';
+  if (filterFrom) query += '&created_at=gte.' + filterFrom;
+  if (filterTo) query += '&created_at=lte.' + filterTo + 'T23:59:59';
+  
+  let data = await api(query);
   if (!data || !data.length) { document.getElementById('orders-list').innerHTML = '<p class="empty">No pre-delivery orders</p>'; return; }
   
+  // Client-side customer filter
+  if (filterCustomer) {
+    data = data.filter(o => (o.customer_name||'').toLowerCase().includes(filterCustomer) || (o.customer_email||'').toLowerCase().includes(filterCustomer));
+  }
+  if (!data.length) { document.getElementById('orders-list').innerHTML = '<p class="empty">No matching orders</p>'; return; }
+  
   // Group by status
-  const pending = data.filter(o => o.status === 'pending' || o.status === 'Pending');
-  const confirmed = data.filter(o => o.status === 'confirmed' || o.status === 'Confirmed' || o.status === 'Ready for Pickup');
-  const pickedUp = data.filter(o => o.status === 'Picked Up' || o.status === 'picked_up');
+  const pending = data.filter(o => (o.status||'').toLowerCase() === 'pending');
+  const confirmed = data.filter(o => ['confirmed','ready for pickup','ready for delivery'].includes((o.status||'').toLowerCase()));
+  const pickedUp = data.filter(o => (o.status||'').toLowerCase() === 'picked up');
   
   let html = '';
   
