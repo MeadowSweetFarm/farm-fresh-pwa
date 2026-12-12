@@ -320,6 +320,7 @@ async function checkCustomer() {
 }
 
 async function pay() {
+  if (!document.getElementById("informed").checked) { show("Please acknowledge the Informed Consumer Disclosure", "err"); return; }
   if (cart.length === 0) { show('Cart is empty', 'err'); return; }
   const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
   const tax = cart.reduce((s, i) => s + (i.taxable && locationTaxRate > 0 ? i.price * i.qty * (locationTaxRate / 100) : 0), 0);
