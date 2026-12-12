@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Marketing — Farm Fresh Montana</title>
 <style>
-  * { box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f5; margin: 0; color: #1a1a1a; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f5; color: #1a1a1a; }
   .header { background: #1B4D3E; color: white; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
   .header-left { display: flex; align-items: center; gap: 10px; }
   .header img { width: 40px; height: 40px; border-radius: 50%; background: #e8f0ec; }
-  .header h1 { font-size: 1.05rem; margin: 0; font-weight: 600; }
+  .header h1 { font-size: 1.05rem; font-weight: 600; }
   .logout { background: #c0392b; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; }
   .nav { background: white; padding: 0 12px; display: flex; gap: 0; overflow-x: auto; border-bottom: 1px solid #eee; }
   .nav button { background: transparent; border: none; padding: 14px 16px; font-size: 0.9rem; font-weight: 500; color: #666; cursor: pointer; white-space: nowrap; border-bottom: 3px solid transparent; }
   .nav button.active { color: #1B4D3E; border-bottom-color: #1B4D3E; font-weight: 600; }
   .container { max-width: 560px; margin: 0 auto; padding: 16px; }
-  h2 { font-size: 1.25rem; color: #1B4D3E; margin: 0 0 14px; }
+  h2 { font-size: 1.25rem; color: #1B4D3E; margin-bottom: 14px; }
   .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
   label { display: block; font-size: 0.85rem; font-weight: 600; margin: 10px 0 4px; color: #333; }
   input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; }
@@ -26,9 +26,6 @@
   .btn-outline { background: white; color: #1B4D3E; border: 1px solid #1B4D3E; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
   .row > * { flex: 1; min-width: 140px; }
-  .product-pick { border: 1px solid #eee; border-radius: 8px; padding: 8px; margin: 4px 0; display: flex; align-items: center; gap: 10px; }
-  .product-pick input { width: auto; }
-  .campaign { border-left: 4px solid #1B4D3E; }
   .status { font-size: 0.8rem; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: #e8f0ec; color: #1B4D3E; }
   .status.sent { background: #d4edda; color: #155724; }
   .status.draft { background: #fff3cd; color: #856404; }
@@ -36,6 +33,9 @@
   .msg.ok { background: #d4edda; color: #155724; display: block; }
   .msg.err { background: #f8d7da; color: #721c24; display: block; }
   .empty { text-align: center; color: #888; padding: 30px 0; }
+  .consent-info { background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px; padding: 12px; margin: 12px 0; font-size: 0.85rem; }
+  .consent-info a { color: #1B4D3E; }
+  .audience-count { background: #e8f0ec; padding: 10px; border-radius: 8px; margin: 10px 0; font-size: 0.9rem; }
 </style>
 </head>
 <body>
@@ -50,29 +50,27 @@
 <div class="nav">
   <button class="active" onclick="showTab('create', this)">Create Promotion</button>
   <button onclick="showTab('campaigns', this)">My Campaigns</button>
+  <button onclick="showTab('audience', this)">Audience</button>
 </div>
 
 <div class="container">
   <div id="msg" class="msg"></div>
 
-  <div id="create" class="section active">
+  <div id="create" class="section">
     <h2>Create Promotion</h2>
     <div class="card">
       <label>Location</label>
       <select id="location"></select>
 
-      <label>Where does this offer apply?</label>
+      <label>Promotion Type</label>
       <select id="promo-type">
         <option value="both">Both (location and pre-delivery)</option>
-        <option value="location_only">Location only (walk-in / checkout)</option>
+        <option value="location_only">Location only</option>
         <option value="predelivery_only">Pre-delivery only</option>
       </select>
 
-      <label>Select Products</label>
-      <div id="product-list"><p class="empty">Select a location first</p></div>
-
       <label>Headline</label>
-      <input id="headline" placeholder="This week’s special">
+      <input id="headline" placeholder="This week's special">
 
       <label>Message</label>
       <textarea id="message" placeholder="Tell customers about the offer..."></textarea>
@@ -88,42 +86,60 @@
         </div>
         <div>
           <label>Discount Value</label>
-          <input id="discount-value" type="number" step="0.01" value="0">
+          <input type="number" id="discount-value" placeholder="0" min="0">
         </div>
       </div>
 
-      <label>End Date (optional)</label>
-      <input id="end-date" type="date">
-
-      <label>Audience</label>
-      <select id="audience">
-        <option value="previous_customers">Customers who bought from me</option>
-        <option value="location_customers">Customers at this location</option>
-        <option value="all">All customers</option>
-      </select>
-
-      <label>Channels</label>
-      <div style="font-size:0.9rem; margin:6px 0;">
-        <label style="font-weight:normal;"><input type="checkbox" id="ch-email" checked> Email</label><br>
-        <label style="font-weight:normal;"><input type="checkbox" id="ch-sms"> SMS / Text</label><br>
-        <label style="font-weight:normal;"><input type="checkbox" id="ch-social"> Farm Fresh social share</label><br>
-        <label style="font-weight:normal;"><input type="checkbox" id="ch-own"> My own social share pack</label>
+      <div class="row">
+        <div>
+          <label>Start Date</label>
+          <input type="date" id="start-date">
+        </div>
+        <div>
+          <label>End Date</label>
+          <input type="date" id="end-date">
+        </div>
       </div>
 
-      <button class="btn" onclick="createCampaign()">Create Promotion</button>
+      <label>Audience</label>
+      <select id="audience" onchange="updateAudienceCount()">
+        <option value="sms_consent">SMS opted-in customers only</option>
+        <option value="previous_customers">Customers who bought from me</option>
+        <option value="location_customers">Customers at this location</option>
+      </select>
+      <div id="audience-count" class="audience-count">Loading audience...</div>
+
+      <label>Channels</label>
+      <label style="font-weight:normal;"><input type="checkbox" id="ch-email" checked> Email</label>
+      <label style="font-weight:normal;"><input type="checkbox" id="ch-sms"> SMS / Text (consent required)</label>
+
+      <div class="consent-info">
+        <strong>SMS Compliance:</strong> Only customers who have opted in will receive SMS. Messages include opt-out instructions (STOP). 
+        <a href="privacy.html" target="_blank">Privacy Policy</a> · <a href="terms.html" target="_blank">Terms</a>
+      </div>
+
+      <button class="btn" onclick="createPromotion()">Create Promotion</button>
     </div>
   </div>
 
-  <div id="campaigns" class="section">
+  <div id="campaigns" class="section" style="display:none">
     <h2>My Campaigns</h2>
     <div id="campaign-list"><p class="empty">Loading...</p></div>
+  </div>
+
+  <div id="audience" class="section" style="display:none">
+    <h2>SMS Audience</h2>
+    <div class="card">
+      <p style="margin-bottom:12px">Customers who have opted in to receive SMS messages:</p>
+      <div id="sms-audience"><p class="empty">Loading...</p></div>
+    </div>
   </div>
 </div>
 
 <script>
 const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
-const producerId = localStorage.getItem('producer_id') || localStorage.getItem('vendor_id');
+const producerId = localStorage.getItem('ffm_vendor_id');
 
 async function api(path, opts = {}) {
   const r = await fetch(URL + '/rest/v1/' + path, {
@@ -136,19 +152,16 @@ async function api(path, opts = {}) {
       ...(opts.headers || {})
     }
   });
-  if (!r.ok) {
-    const err = await r.text();
-    throw new Error(err || r.statusText);
-  }
   return r.json();
 }
 
 function showTab(id, btn) {
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+  document.getElementById(id).style.display = 'block';
   document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  if (btn) btn.classList.add('active');
+  btn.classList.add('active');
   if (id === 'campaigns') loadCampaigns();
+  if (id === 'audience') loadSmsAudience();
 }
 
 function showMsg(text, ok = true) {
@@ -159,128 +172,125 @@ function showMsg(text, ok = true) {
 }
 
 async function loadLocations() {
+  const locs = await api('locations?select=id,name&order=name');
+  const sel = document.getElementById('location');
+  if (locs && locs.length) {
+    sel.innerHTML = '<option value="">Select location</option>' + locs.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+  }
+  updateAudienceCount();
+}
+
+async function updateAudienceCount() {
+  const box = document.getElementById('audience-count');
+  const type = document.getElementById('audience').value;
+  let count = 0;
   try {
-    const locs = await api('locations?select=id,name&order=name');
-    const sel = document.getElementById('location');
-    sel.innerHTML = '<option value="">Select location</option>' +
-      (locs || []).map(l => `<option value="${l.id}">${l.name}</option>`).join('');
-    sel.onchange = loadProducts;
+    if (type === 'sms_consent') {
+      const data = await api('customers?sms_consent=eq.true&select=id');
+      count = data ? data.length : 0;
+      box.innerHTML = `<strong>${count}</strong> customers have opted in to SMS`;
+    } else if (type === 'previous_customers' && producerId) {
+      const orders = await api('sales?vendor_id=eq.' + producerId + '&select=customer_email');
+      const emails = new Set((orders || []).map(o => o.customer_email).filter(Boolean));
+      count = emails.size;
+      box.innerHTML = `<strong>${count}</strong> customers have purchased from you`;
+    } else {
+      const data = await api('customers?select=id');
+      count = data ? data.length : 0;
+      box.innerHTML = `<strong>${count}</strong> total customers`;
+    }
   } catch (e) {
-    showMsg('Could not load locations', false);
+    box.innerHTML = 'Could not load audience count';
   }
 }
 
-async function loadProducts() {
-  const locId = document.getElementById('location').value;
-  const box = document.getElementById('product-list');
-  if (!locId || !producerId) {
-    box.innerHTML = '<p class="empty">Select a location</p>';
-    return;
-  }
+async function loadSmsAudience() {
+  const box = document.getElementById('sms-audience');
   try {
-    // Products with inventory at this location for this producer
-    const items = await api(`location_inventory?location_id=eq.${locId}&select=*,products(id,name,price,image_url)&products.producer_id=eq.${producerId}`);
-    if (!items || !items.length) {
-      box.innerHTML = '<p class="empty">No products with inventory at this location</p>';
+    const data = await api('customers?sms_consent=eq.true&select=name,email,phone&order=name');
+    if (!data || !data.length) {
+      box.innerHTML = '<p class="empty">No customers have opted in to SMS yet</p>';
       return;
     }
-    box.innerHTML = items.map(i => {
-      const p = i.products || {};
-      const avail = (i.quantity || 0) - (i.reserved || 0);
-      return `<div class="product-pick">
-        <input type="checkbox" value="${p.id}" data-name="${p.name || ''}">
-        <div>
-          <strong>${p.name || 'Product'}</strong><br>
-          <span style="font-size:0.85rem;color:#666;">$${Number(p.price||0).toFixed(2)} · Available: ${avail}</span>
-        </div>
-      </div>`;
-    }).join('');
+    let html = '<table style="width:100%;font-size:0.9rem"><tr><th>Name</th><th>Email</th><th>Phone</th></tr>';
+    data.forEach(c => {
+      html += `<tr><td>${c.name||'-'}</td><td>${c.email||'-'}</td><td>${c.phone||'-'}</td></tr>`;
+    });
+    html += '</table>';
+    box.innerHTML = html;
   } catch (e) {
-    box.innerHTML = '<p class="empty">Could not load products</p>';
+    box.innerHTML = '<p class="empty">Could not load (sms_consent column may not exist)</p>';
   }
 }
 
-async function createCampaign() {
+async function createPromotion() {
+  if (!producerId) { showMsg('Please log in as a producer', false); return; }
   const locId = document.getElementById('location').value;
-  if (!locId) return showMsg('Select a location', false);
-  if (!producerId) return showMsg('Producer not identified. Log in again.', false);
+  if (!locId) { showMsg('Select a location', false); return; }
+  const headline = document.getElementById('headline').value.trim();
+  if (!headline) { showMsg('Enter a headline', false); return; }
 
-  const checked = [...document.querySelectorAll('#product-list input:checked')];
-  if (!checked.length) return showMsg('Select at least one product', false);
-
-  const productIds = checked.map(c => c.value);
   const channels = [];
   if (document.getElementById('ch-email').checked) channels.push('email');
   if (document.getElementById('ch-sms').checked) channels.push('sms');
-  if (document.getElementById('ch-social').checked) channels.push('farmfresh_social');
-  if (document.getElementById('ch-own').checked) channels.push('producer_social');
+  if (!channels.length) { showMsg('Select at least one channel', false); return; }
 
   const payload = {
-    producer_id: producerId,
-    location_id: locId,
-    product_ids: productIds,
-    headline: document.getElementById('headline').value || 'Special Offer',
-    message: document.getElementById('message').value,
+    producer_id: parseInt(producerId),
+    location_id: parseInt(locId),
+    headline: headline,
+    message: document.getElementById('message').value.trim(),
     discount_type: document.getElementById('discount-type').value,
     discount_value: parseFloat(document.getElementById('discount-value').value) || 0,
+    start_date: document.getElementById('start-date').value || null,
     end_date: document.getElementById('end-date').value || null,
     audience_type: document.getElementById('audience').value,
-    channels,
+    channels: channels,
     promotion_type: document.getElementById('promo-type').value,
     status: 'draft'
   };
 
   try {
-    const res = await api('marketing_campaigns', { method: 'POST', body: JSON.stringify(payload) });
+    await api('marketing_campaigns', { method: 'POST', body: JSON.stringify(payload) });
     showMsg('Promotion created');
     document.getElementById('headline').value = '';
     document.getElementById('message').value = '';
     loadCampaigns();
     showTab('campaigns', document.querySelectorAll('.nav button')[1]);
   } catch (e) {
-    showMsg('Error creating promotion: ' + e.message, false);
+    showMsg('Error: ' + e.message, false);
   }
 }
 
 async function loadCampaigns() {
   const box = document.getElementById('campaign-list');
-  if (!producerId) {
-    box.innerHTML = '<p class="empty">Log in as a producer to see campaigns</p>';
-    return;
-  }
+  if (!producerId) { box.innerHTML = '<p class="empty">Log in as a producer</p>'; return; }
   try {
-    const camps = await api(`marketing_campaigns?producer_id=eq.${producerId}&select=*,locations(name)&order=created_at.desc`);
-    if (!camps || !camps.length) {
-      box.innerHTML = '<p class="empty">No promotions yet</p>';
-      return;
-    }
+    const camps = await api('marketing_campaigns?producer_id=eq.' + producerId + '&select=*&order=created_at.desc');
+    if (!camps || !camps.length) { box.innerHTML = '<p class="empty">No promotions yet</p>'; return; }
+    const locs = await api('locations?select=id,name');
+    const locMap = {};
+    if (locs) locs.forEach(l => locMap[l.id] = l.name);
     box.innerHTML = camps.map(c => {
       const typeLabel = { location_only: 'Location only', predelivery_only: 'Pre-delivery only', both: 'Both' }[c.promotion_type] || c.promotion_type;
-      return `<div class="card campaign">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      return `<div class="card" style="border-left:4px solid #1B4D3E">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
           <div>
             <strong>${c.headline || 'Promotion'}</strong><br>
-            <span style="font-size:0.85rem;color:#666;">${c.locations?.name || 'Location'} · ${typeLabel}</span>
+            <span style="font-size:0.85rem;color:#666">${locMap[c.location_id] || 'Location'} · ${typeLabel}</span>
           </div>
           <span class="status ${c.status}">${c.status}</span>
         </div>
-        <div style="font-size:0.85rem;margin-top:8px;color:#444;">${c.message || ''}</div>
-        <div style="margin-top:10px;font-size:0.8rem;color:#888;">
+        <div style="font-size:0.85rem;margin-top:8px;color:#444">${c.message || ''}</div>
+        <div style="margin-top:10px;font-size:0.8rem;color:#888">
           Channels: ${(c.channels || []).join(', ') || 'none'}<br>
           Created: ${new Date(c.created_at).toLocaleDateString()}
-        </div>
-        <div style="margin-top:10px;">
-          <button class="btn-sm btn-outline" onclick="previewPoster('${c.id}')">Preview Poster</button>
         </div>
       </div>`;
     }).join('');
   } catch (e) {
-    box.innerHTML = '<p class="empty">Could not load campaigns (table may not exist yet)</p>';
+    box.innerHTML = '<p class="empty">Could not load campaigns</p>';
   }
-}
-
-function previewPoster(id) {
-  alert('Poster preview for campaign ' + id + ' will open here once the poster generator is connected.');
 }
 
 loadLocations();
