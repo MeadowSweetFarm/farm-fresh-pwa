@@ -257,11 +257,11 @@ async function saveSchedule() {
 }
 
 async function loadInventory() {
-  const data = await api('location_inventory?location_id=eq.' + locId + '&select=quantity,products(name,price)');
+  const data = await api('location_inventory?location_id=eq.' + locId + '&select=inventory,products(name,price)');
   if (!data || !data.length) { document.getElementById('inventory-list').innerHTML = '<p>No inventory</p>'; return; }
   let html = '<table><tr><th>Product</th><th>Qty</th><th>Price</th></tr>';
   data.forEach(i => {
-    html += '<tr><td>' + (i.products?.name||'-') + '</td><td>' + (i.quantity||0) + '</td><td>$' + Number(i.products?.price||0).toFixed(2) + '</td></tr>';
+    html += '<tr><td>' + (i.products?.name||'-') + '</td><td>' + (i.inventory||0) + '</td><td>$' + Number(i.products?.price||0).toFixed(2) + '</td></tr>';
   });
   html += '</table>';
   document.getElementById('inventory-list').innerHTML = html;
