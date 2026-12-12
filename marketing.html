@@ -113,7 +113,7 @@
       </div>
       <div style="background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:10px;margin:10px 0;font-size:0.85rem">
         <strong>SMS Compliance:</strong> Only customers who opted in receive SMS. Messages include STOP to opt out.
-        <a href="privacy.html" target="_blank" style="color:#1B4D3E">Privacy</a> · <a href="terms.html" target="_blank" style="color:#1B4D3E">Terms</a>
+        <a href='/privacy' style='color:#1B4D3E' target='_blank'>Privacy</a> · <a href='/terms' style='color:#1B4D3E' target='_blank'>Terms</a>
       </div>
 
       <button class="btn" onclick="createCampaign()">Create Promotion</button>
@@ -203,7 +203,7 @@ async function loadProducts() {
   }
   try {
     // Products with inventory at this location for this producer
-    const items = await api(`location_inventory?location_id=eq.${locId}&select=*,products(id,name,price,image_url)&products.producer_id=eq.${producerId}`);
+    const items = await api(`location_inventory?location_id=eq.${locId}&select=*,products(id,name,price,image_url)&products.vendor_id=eq.${producerId}`);
     if (!items || !items.length) {
       box.innerHTML = '<p class="empty">No products with inventory at this location</p>';
       return;
@@ -240,7 +240,7 @@ async function createCampaign() {
   if (document.getElementById('ch-own').checked) channels.push('producer_social');
 
   const payload = {
-    producer_id: producerId,
+    vendor_id: parseInt(producerId),
     location_id: locId,
     product_ids: productIds,
     headline: document.getElementById('headline').value || 'Special Offer',
@@ -273,7 +273,7 @@ async function loadCampaigns() {
     return;
   }
   try {
-    const camps = await api(`marketing_campaigns?producer_id=eq.${producerId}&select=*,locations(name)&order=created_at.desc`);
+    const camps = await api(`marketing_campaigns?vendor_id=eq.${producerId}&select=*,locations(name)&order=created_at.desc`);
     if (!camps || !camps.length) {
       box.innerHTML = '<p class="empty">No promotions yet</p>';
       return;
