@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Active Promotions — Farm Fresh Montana</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f5; margin: 0; color: #1a1a1a; }
+  .header { background: #1B4D3E; color: white; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .header-left { display: flex; align-items: center; gap: 10px; }
+  .header img { width: 40px; height: 40px; border-radius: 50%; background: #e8f0ec; }
+  .header h1 { font-size: 1.05rem; margin: 0; font-weight: 600; }
+  .logout { background: #c0392b; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+  .container { max-width: 560px; margin: 0 auto; padding: 16px; }
+  h2 { font-size: 1.25rem; color: #1B4D3E; margin: 0 0 14px; }
+  .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .btn { background: #1B4D3E; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+  .btn-sm { padding: 7px 12px; font-size: 0.85rem; border-radius: 6px; margin-right: 6px; }
+  .btn-outline { background: white; color: #1B4D3E; border: 1px solid #1B4D3E; }
+  .status { font-size: 0.8rem; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: #e8f0ec; color: #1B4D3E; }
+  .posted { background: #d4edda; color: #155724; }
+  .empty { text-align: center; color: #888; padding: 40px 0; }
+  .msg { padding: 10px; border-radius: 8px; margin-bottom: 12px; display: none; }
+  .msg.ok { background: #d4edda; color: #155724; display: block; }
+  .poster-preview { background: #fafafa; border: 1px dashed #ccc; border-radius: 8px; padding: 20px; margin-top: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-left">
+    <img src="icon.png" alt="Logo">
+    <h1>Farm Fresh Montana</h1>
+  </div>
+  <button class="logout" onclick="location.href='index.html'">Logout</button>
+</div>
+
+<div class="container">
+  <div id="msg" class="msg"></div>
+  <h2>Active Promotions</h2>
+  <p style="font-size:0.9rem;color:#555;margin-top:-8px;">Promotions created by producers for this location. Print the poster and post it for walk-in customers.</p>
+  <div id="list"><p class="empty">Loading...</p></div>
+</div>
+
+<script>
+const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
+const locationId = localStorage.getItem('location_id');
+
+async function api(path, opts = {}) {
+  const r = await fetch(URL + '/rest/v1/' + path, {
+    ...opts,
+    headers: {
+      'apikey': KEY,
+      'Authorization': 'Bearer ' + KEY,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=representation',
+      ...(opts.headers || {})
+    }
+  });
+  if (!r.ok) throw new Error(await r.text() || r.statusText);
+  return r.json();
+}
+
+function showMsg(text, ok = true) {
+  const m = document.getElementById('msg');
+  m.textContent = text;
+  m.className = 'msg ' + (ok ? 'ok' : 'err');
+  setTimeout(() => m.className = 'msg', 3500);
+}
+
+async function load() {
+  const box = document.getElementById('list');
+  if (!locationId) {
+    box.innerHTML = '<p class="empty">No location selected. Log in as a location manager.</p>';
+    return;
+  }
+  try {
+    const camps = await api(`marketing_campaigns?location_id=eq.${locationId}&status=neq.cancelled&select=*,producers(name),locations(name)&order=created_at.desc`);
+    if (!camps || !camps.length) {
+      box.innerHTML = '<p class="empty">No active promotions for this location</p>';
+      return;
+    }
+    box.innerHTML = camps.map(c => {
+      const typeLabel = { location_only: 'Location only', predelivery_only: 'Pre-delivery only', both: 'Both' }[c.promotion_type] || c.promotion_type;
+      const posted = c.posted_at_location ? '<span class="status posted">Posted</span>' : '';
+      return `<div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <strong>${c.headline || 'Promotion'}</strong><br>
+            <span style="font-size:0.85rem;color:#666;">${c.producers?.name || 'Producer'} · ${typeLabel}</span>
+          </div>
+          <div>${posted} <span class="status">${c.status}</span></div>
+        </div>
+        <div style="font-size:0.9rem;margin:8px 0;color:#333;">${c.message || ''}</div>
+        <div style="font-size:0.8rem;color:#888;margin-bottom:10px;">
+          Valid through: ${c.end_date ? new Date(c.end_date).toLocaleDateString() : 'No end date'}
+        </div>
+        <div>
+          <button class="btn-sm btn-outline" onclick="previewPoster('${c.id}')">Preview Poster</button>
+          <button class="btn-sm" onclick="downloadPoster('${c.id}')">Download PDF</button>
+          ${!c.posted_at_location ? `<button class="btn-sm" style="background:#2d6a4f;" onclick="markPosted('${c.id}')">Mark as Posted</button>` : ''}
+        </div>
+        <div id="preview-${c.id}" class="poster-preview" style="display:none;"></div>
+      </div>`;
+    }).join('');
+  } catch (e) {
+    box.innerHTML = '<p class="empty">Could not load promotions (table may not exist yet)</p>';
+  }
+}
+
+function previewPoster(id) {
+  const el = document.getElementById('preview-' + id);
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  if (el.style.display === 'block') {
+    el.innerHTML = `<div style="font-size:0.9rem;color:#555;">
+      <strong>Poster Preview</strong><br><br>
+      Farm Fresh Montana<br>
+      Location Name<br><br>
+      <em>Promotion headline and products will appear here</em><br><br>
+      Valid dates · Producer name<br>
+      QR code area
+    </div>`;
+  }
+}
+
+function downloadPoster(id) {
+  alert('Poster PDF for campaign ' + id + ' will download once the generator is connected.');
+}
+
+async function markPosted(id) {
+  try {
+    await api(`marketing_campaigns?id=eq.${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ posted_at_location: new Date().toISOString() })
+    });
+    showMsg('Marked as posted');
+    load();
+  } catch (e) {
+    showMsg('Could not update', false);
+  }
+}
+
+load();
+</script>
+</body>
+</html>

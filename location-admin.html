@@ -4,310 +4,149 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Location Admin - Farm Fresh Montana</title>
-<link rel="icon" href="icon.png">
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; }
-header { background: #1B4D3E; color: white; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
-header h1 { font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
-nav { background: white; padding: 8px 16px; border-bottom: 1px solid #ddd; display: flex; gap: 4px; flex-wrap: wrap; }
-nav button { background: none; border: none; padding: 8px 12px; cursor: pointer; font-size: 0.9rem; border-bottom: 2px solid transparent; }
-nav button.active { border-bottom-color: #1B4D3E; color: #1B4D3E; font-weight: 600; }
-.container { max-width: 900px; margin: 0 auto; padding: 16px; }
-.card { background: white; border-radius: 8px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-.section { display: none; }
-.section.active { display: block; }
-table { width: 100%; border-collapse: collapse; }
-th, td { padding: 8px; text-align: left; border-bottom: 1px solid #eee; }
-th { background: #f9f9f9; font-weight: 600; }
-.btn { background: #1B4D3E; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; }
-.btn:hover { background: #153d32; }
-.btn.sm { padding: 4px 8px; font-size: 0.85rem; }
-input, select { padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
-.msg { padding: 8px 12px; border-radius: 4px; margin-bottom: 12px; display: none; }
-.msg.ok { background: #d4edda; color: #155724; display: block; }
-.msg.err { background: #f8d7da; color: #721c24; display: block; }
-.logout { background: #c0392b; }
-.form-group { margin-bottom: 12px; }
-.form-group label { display: block; margin-bottom: 4px; font-weight: 500; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f6f3; color: #2c2c2c; }
+  .header { background: #1B4D3E; color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .header a { color: white; text-decoration: none; margin-right: 12px; }
+  .header button { background: #c0392b; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+  .container { max-width: 500px; margin: 0 auto; padding: 16px; }
+  .card { background: white; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #fafafa; border-radius: 8px; margin-bottom: 8px; }
+  .btn { padding: 8px 14px; background: #1B4D3E; color: white; border: none; border-radius: 6px; cursor: pointer; }
+  input { width: 100%; padding: 10px; margin-bottom: 8px; border: 1px solid #ddd; border-radius: 6px; }
+  .edit-form { background: #f5f5f5; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+  .msg { padding: 10px; border-radius: 6px; margin-bottom: 12px; display: none; }
+  .msg.ok { background: #d4edda; color: #155724; display: block; }
+  h2 { color: #1B4D3E; margin-bottom: 12px; }
 </style>
 </head>
 <body>
-<header>
-  <h1>🌿 <span id="loc-name">Location Admin</span></h1>
-  <button class="btn logout" onclick="logout()">Logout</button>
-</header>
-<nav>
-  <button class="active" onclick="showTab('schedule', this)">Schedule</button>
-  <button onclick="showTab('producers', this)">Producers</button>
-  <button onclick="showTab('request', this)">Request Producers</button>
-  <button onclick="showTab('inventory', this)">Inventory</button>
-  <button onclick="showTab('orders', this)">Orders</button>
-  <button onclick="showTab('payouts', this)">Payouts</button>
-  <button onclick="window.location.href='market-records.html'">Market Records</button>
-  <button onclick="showTab('settings', this)">Settings</button>
-</nav>
-<div id="msg" class="msg"></div>
+<div class="header">
+  <div><a href="products.html">← Products</a></div>
+  <button onclick="logout()">Logout</button>
+</div>
 <div class="container">
-  <div id="schedule" class="section active">
-    <div class="card">
-      <h2>Weekly Schedule</h2>
-      <p style="color:#666;margin-bottom:12px">Set your opening and closing times. Leave blank for closed days.</p>
-      <div id="schedule-form">Loading...</div>
-      <button class="btn" style="margin-top:12px" onclick="saveSchedule()">Save Schedule</button>
-    </div>
+  <div id="msg" class="msg"></div>
+  <h2>Producers</h2>
+  <div id="list"></div>
+  <h2 style="margin-top:24px">Active Promotions</h2>
+  <div class="card">
+    <p style="font-size:0.9rem;margin-bottom:10px;">Promotions from producers for this location. Print posters for walk-in customers.</p>
+    <a href="location-promotions.html" class="btn" style="display:inline-block;text-decoration:none;">View Promotions</a>
   </div>
-  <div id="producers" class="section">
-    <div class="card">
-      <h2>Producers at This Location</h2>
-      <div id="producers-list">Loading...</div>
-    </div>
+  <h2 style="margin-top:24px">Reports</h2>
+  <div class="card">
+    <input type="date" id="rfrom" style="margin-bottom:8px"><input type="date" id="rto" style="margin-bottom:8px">
+    <button class="btn" onclick="genReport()">Sales Report</button>
+    <button class="btn" onclick="genInv()" style="margin-top:8px">Inventory Report</button>
   </div>
-  
-  <div id="request" class="section">
-    <div class="card">
-      <h2>Request Producers</h2>
-      <p style="color:#666;margin-bottom:12px">Search for producers and send them a request to join your location.</p>
-      <div style="display:flex;gap:8px;margin-bottom:16px">
-        <input id="prod-search" placeholder="Search by name..." style="flex:1">
-        <button class="btn" onclick="searchProducers()">Search</button>
-      </div>
-      <div id="request-list"></div>
-    </div>
-  </div>
-  
-  <div id="inventory" class="section">
-    <div class="card">
-      <h2>Location Inventory</h2>
-      <div id="inventory-list">Loading...</div>
-    </div>
-  </div>
-  <div id="orders" class="section">
-    <div class="card">
-      <h2>Recent Orders</h2>
-      <div id="orders-list">Loading...</div>
-    </div>
-  </div>
-  <div id="payouts" class="section">
-    <div class="card">
-      <h2>Producer Payouts</h2>
-      <div id="payout-metrics" style="display:flex;gap:16px;margin-bottom:16px"></div>
-      <div id="payouts-list">Loading...</div>
-    </div>
-  </div>
-  
-  <div id="settings" class="section">
-    <div class="card">
-      <h2>Location Settings</h2>
-      <div id="settings-form">Loading...</div>
-    </div>
-  </div>
+  <div id="report-out"></div>
 </div>
 <script>
-const SUPABASE_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
-const headers = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
+const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
+let prods = [];
 
 async function api(path, opts = {}) {
-  const res = await fetch(SUPABASE_URL + '/rest/v1/' + path, { headers, ...opts });
-  if (opts.method && opts.method !== 'GET') return res.ok;
-  return res.json();
+  const r = await fetch(URL + '/rest/v1/' + path, { ...opts, headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...(opts.headers||{}) } });
+  return r.json();
 }
 
-function showMsg(text, type) {
-  const el = document.getElementById('msg');
-  el.textContent = text;
-  el.className = 'msg ' + type;
-  setTimeout(() => el.className = 'msg', 3000);
+async function load() {
+  const locId = localStorage.getItem('location_id') || 1;
+  prods = await api('producer_locations?location_id=eq.'+locId+'&select=*,vendors(name,email)') || [];
+  if (!Array.isArray(prods)) prods = [];
+  render();
 }
 
-function showTab(id, btn) {
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  btn.classList.add('active');
-  if (id === 'schedule') loadSchedule();
-  if (id === 'producers') loadProducers();
-  if (id === 'request') document.getElementById('request-list').innerHTML = '<p style="color:#666">Search for producers above</p>';
-  if (id === 'inventory') loadInventory();
-  if (id === 'orders') loadOrders();
-  if (id === 'payouts') loadPayouts();
-  if (id === 'settings') loadSettings();
-}
-
-function logout() {
-  localStorage.removeItem('ffm_location_id');
-  window.location.href = 'login.html';
-}
-
-const locId = localStorage.getItem('ffm_location_id');
-if (!locId) window.location.href = 'login.html';
-
-async function loadProducers() {
-  const data = await api('location_vendors?location_id=eq.' + locId + '&select=vendor_id,fee_percent,vendors(name,email,phone)');
-  if (!data || !data.length) { document.getElementById('producers-list').innerHTML = '<p>No producers assigned</p>'; return; }
-  let html = '<table><tr><th>Producer</th><th>Email</th><th>Phone</th><th>Fee %</th></tr>';
-  data.forEach(p => {
-    html += '<tr><td>' + (p.vendors?.name||'-') + '</td><td>' + (p.vendors?.email||'-') + '</td><td>' + (p.vendors?.phone||'-') + '</td><td>' + (p.fee_percent||0) + '%</td></tr>';
+function render() {
+  let html = '';
+  prods.forEach(p => {
+    const name = p.vendors?.name || 'Producer';
+    const email = p.vendors?.email || '';
+    html += `<div class="list-item" style="flex-direction:column;align-items:stretch;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div><strong>${name}</strong><div style="font-size:0.8rem;color:#666">${email}</div></div>
+        <span class="status ${p.status}">${p.status}</span>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;margin-top:8px;font-size:0.85rem;">
+        <label>Fee %:</label>
+        <input type="number" value="${p.fee_percent||0}" style="width:60px;padding:6px;" id="fee-${p.id}" onchange="updateFee(${p.id})">
+        <label style="display:flex;align-items:center;gap:4px;">
+          <input type="checkbox" ${p.predelivery_enabled?'checked':''} id="pre-${p.id}" onchange="updatePre(${p.id})">
+          Predelivery
+        </label>
+      </div>
+    </div>`;
   });
-  html += '</table>';
-  document.getElementById('producers-list').innerHTML = html;
+  document.getElementById('list').innerHTML = html || '<p>No producers connected</p>';
 }
 
-async function searchProducers() {
-  const q = document.getElementById('prod-search').value.trim();
-  if (!q) { showMsg('Enter a search term', 'err'); return; }
-  
-  // Get producers already at this location
-  const existing = await api('location_vendors?location_id=eq.' + locId + '&select=vendor_id');
-  const existingIds = Array.isArray(existing) ? existing.map(e => e.vendor_id) : [];
-  
-  // Search producers
-  const data = await api('vendors?name=ilike.*' + encodeURIComponent(q) + '*&select=id,name,email,phone,contacted_status');
-  if (!data || !data.length) { document.getElementById('request-list').innerHTML = '<p>No producers found</p>'; return; }
-  
-  let html = '<table><tr><th>Producer</th><th>Email</th><th>Phone</th><th></th></tr>';
-  data.forEach(p => {
-    const isAssigned = existingIds.includes(p.id);
-    const btn = isAssigned ? '<span style="color:#666">Already assigned</span>' : '<button class="btn sm" onclick="requestProducer(' + p.id + ',\'' + (p.name||'').replace(/'/g, '') + '\')">Request</button>';
-    html += '<tr><td>' + (p.name||'-') + '</td><td>' + (p.email||'-') + '</td><td>' + (p.phone||'-') + '</td><td>' + btn + '</td></tr>';
-  });
-  html += '</table>';
-  document.getElementById('request-list').innerHTML = html;
+async function updateFee(id) {
+  const fee = document.getElementById('fee-'+id).value;
+  await api('producer_locations?id=eq.'+id, { method: 'PATCH', body: JSON.stringify({ fee_percent: parseFloat(fee)||0 }) });
+  showMsg('Fee updated');
 }
 
-async function requestProducer(vendorId, name) {
-  // Create request
-  const ok = await api('vendor_location_requests', { method: 'POST', body: JSON.stringify({ vendor_id: vendorId, location_id: parseInt(locId), status: 'pending', requested_by: 'location' }) });
-  if (ok) {
-    showMsg('Request sent to ' + name, 'ok');
-    searchProducers();
-  } else {
-    showMsg('Error sending request', 'err');
+async function updatePre(id) {
+  const enabled = document.getElementById('pre-'+id).checked;
+  await api('producer_locations?id=eq.'+id, { method: 'PATCH', body: JSON.stringify({ predelivery_enabled: enabled }) });
+  showMsg('Predelivery updated');
+}
+
+function edit(id) {
+  const p = prods.find(x => x.id === id);
+  const el = document.getElementById('edit-'+id);
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  if (el.style.display === 'block') {
+    el.innerHTML = `<input id="n-${id}" value="${p.name||''}" placeholder="Name">
+      <input id="e-${id}" value="${p.email||''}" placeholder="Email">
+      <input id="p-${id}" value="${p.phone||''}" placeholder="Phone">
+      <input id="a-${id}" value="${p.address||''}" placeholder="Address">
+      <input id="w-${id}" value="${p.website||''}" placeholder="Website">
+      <input id="pw-${id}" value="${p.password_hash||''}" placeholder="Password">
+      <button class="btn" onclick="save(${id})">Save</button>`;
   }
 }
 
-const days = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
-
-async function loadPayouts() {
-  const data = await api('cash_disbursements?location_id=eq.' + locId + '&select=*,vendors(name)&order=created_at.desc');
-  if (!data || !data.length) { document.getElementById('payouts-list').innerHTML = '<p>No payouts</p>'; document.getElementById('payout-metrics').innerHTML = ''; return; }
-  
-  const open = data.filter(x => x.status === 'open');
-  const paid = data.filter(x => x.status === 'received');
-  const totalOpen = open.reduce((s, x) => s + (parseFloat(x.net_amount) || 0), 0);
-  const totalPaid = paid.reduce((s, x) => s + (parseFloat(x.net_amount) || 0), 0);
-  const totalFees = data.reduce((s, x) => s + (parseFloat(x.location_fee) || 0), 0);
-  
-  const totalGross = data.reduce((s, x) => s + (parseFloat(x.gross_amount) || 0), 0);
-  document.getElementById('payout-metrics').innerHTML = '<div class="metric" style="background:#e8f5e9;padding:12px;border-radius:8px;border:2px solid #1B4D3E"><div style="font-size:1.5rem;font-weight:700;color:#1B4D3E">$' + totalFees.toFixed(2) + '</div><div style="color:#1B4D3E;font-weight:600">Your Location Fees</div></div><div class="metric" style="background:#fff3cd;padding:12px;border-radius:8px"><div style="font-size:1.5rem;font-weight:700">$' + totalOpen.toFixed(2) + '</div><div style="color:#666">Owed to Producers</div></div><div class="metric" style="background:#d4edda;padding:12px;border-radius:8px"><div style="font-size:1.5rem;font-weight:700">$' + totalPaid.toFixed(2) + '</div><div style="color:#666">Paid to Producers</div></div><div class="metric" style="background:#f5f5f5;padding:12px;border-radius:8px"><div style="font-size:1.5rem;font-weight:700">$' + totalGross.toFixed(2) + '</div><div style="color:#666">Total Sales</div></div>';
-  
-  let html = '<h3 style="margin-top:16px">Open Payouts</h3>';
-  if (open.length) {
-    html += '<table><tr><th>Date</th><th>Producer</th><th>Sale Total</th><th>Your Fee</th><th>Producer Gets</th><th></th></tr>';
-    open.forEach(x => {
-      html += '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>' + (x.vendors?.name||'-') + '</td><td>$' + Number(x.gross_amount||0).toFixed(2) + '</td><td>$' + Number(x.location_fee||0).toFixed(2) + '</td><td>$' + Number(x.net_amount||0).toFixed(2) + '</td><td><button class="btn sm" onclick="markPaid(' + x.id + ')">Mark Paid</button></td></tr>';
-    });
-    html += '</table>';
-  } else { html += '<p>None</p>'; }
-  
-  html += '<h3 style="margin-top:16px">Paid History</h3>';
-  if (paid.length) {
-    html += '<table><tr><th>Date</th><th>Producer</th><th>Sale Total</th><th>Your Fee</th><th>Producer Got</th></tr>';
-    paid.forEach(x => {
-      html += '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>' + (x.vendors?.name||'-') + '</td><td>$' + Number(x.gross_amount||0).toFixed(2) + '</td><td>$' + Number(x.location_fee||0).toFixed(2) + '</td><td>$' + Number(x.net_amount||0).toFixed(2) + '</td></tr>';
-    });
-    html += '</table>';
-  } else { html += '<p>None</p>'; }
-  
-  document.getElementById('payouts-list').innerHTML = html;
-}
-
-async function markPaid(id) {
-  const ok = await api('cash_disbursements?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'received', received_at: new Date().toISOString() }) });
-  if (ok) { showMsg('Marked as paid', 'ok'); loadPayouts(); }
-  else showMsg('Error', 'err');
-}
-
-async function loadSchedule() {
-  const data = await api('locations?id=eq.' + locId + '&select=*');
-  if (!data || !data[0]) return;
-  const l = data[0];
-  document.getElementById('loc-name').textContent = l.name || 'Location Admin';
-  
-  let html = '<table><tr><th>Day</th><th>Open</th><th>Close</th></tr>';
-  days.forEach(d => {
-    const open = l[d+'_open'] || '';
-    const close = l[d+'_close'] || '';
-    html += '<tr><td style="text-transform:capitalize">' + d + '</td><td><input id="'+d+'-open" value="' + open + '" placeholder="08:00" style="width:80px"></td><td><input id="'+d+'-close" value="' + close + '" placeholder="17:00" style="width:80px"></td></tr>';
-  });
-  html += '</table>';
-  document.getElementById('schedule-form').innerHTML = html;
-}
-
-async function saveSchedule() {
-  const body = {};
-  days.forEach(d => {
-    body[d+'_open'] = document.getElementById(d+'-open')?.value || null;
-    body[d+'_close'] = document.getElementById(d+'-close')?.value || null;
-  });
-  const ok = await api('locations?id=eq.' + locId, { method: 'PATCH', body: JSON.stringify(body) });
-  if (ok) showMsg('Schedule saved', 'ok');
-  else showMsg('Error saving', 'err');
-}
-
-async function loadInventory() {
-  const data = await api('location_inventory?location_id=eq.' + locId + '&select=quantity,products(name,price)');
-  if (!data || !data.length) { document.getElementById('inventory-list').innerHTML = '<p>No inventory</p>'; return; }
-  let html = '<table><tr><th>Product</th><th>Qty</th><th>Price</th></tr>';
-  data.forEach(i => {
-    html += '<tr><td>' + (i.products?.name||'-') + '</td><td>' + (i.quantity||0) + '</td><td>$' + Number(i.products?.price||0).toFixed(2) + '</td></tr>';
-  });
-  html += '</table>';
-  document.getElementById('inventory-list').innerHTML = html;
-}
-
-async function loadOrders() {
-  const data = await api('orders?location_id=eq.' + locId + '&select=*&order=created_at.desc&limit=20');
-  if (!data || !data.length) { document.getElementById('orders-list').innerHTML = '<p>No orders</p>'; return; }
-  let html = '<table><tr><th>Date</th><th>Total</th><th>Payment</th></tr>';
-  data.forEach(o => {
-    html += '<tr><td>' + new Date(o.created_at).toLocaleDateString() + '</td><td>$' + Number(o.total||0).toFixed(2) + '</td><td>' + (o.payment_type||'-') + '</td></tr>';
-  });
-  html += '</table>';
-  document.getElementById('orders-list').innerHTML = html;
-}
-
-async function loadSettings() {
-  const data = await api('locations?id=eq.' + locId + '&select=*');
-  if (!data || !data[0]) return;
-  const l = data[0];
-  document.getElementById('settings-form').innerHTML = `
-    <div class="form-group"><label>Name</label><input id="set-name" value="${l.name||''}" style="width:100%"></div>
-    <div class="form-group"><label>Address</label><input id="set-address" value="${l.address||''}" style="width:100%"></div>
-    <div class="form-group"><label>Phone</label><input id="set-phone" value="${l.phone||''}" style="width:100%"></div>
-    <div class="form-group"><label>Email</label><input id="set-email" value="${l.email||''}" style="width:100%"></div>
-    <div class="form-group"><label>Website</label><input id="set-web" value="${l.website||''}" style="width:100%"></div>
-    <div class="form-group"><label>Fee %</label><input id="set-fee" type="number" value="${l.fee_percent||0}" style="width:100px"></div>
-    <button class="btn" onclick="saveSettings()">Save</button>
-  `;
-}
-
-async function saveSettings() {
+async function save(id) {
   const body = {
-    name: document.getElementById('set-name').value,
-    address: document.getElementById('set-address').value,
-    phone: document.getElementById('set-phone').value,
-    email: document.getElementById('set-email').value,
-    website: document.getElementById('set-web').value,
-    fee_percent: parseFloat(document.getElementById('set-fee').value) || 0
+    name: document.getElementById('n-'+id).value,
+    email: document.getElementById('e-'+id).value,
+    phone: document.getElementById('p-'+id).value,
+    address: document.getElementById('a-'+id).value,
+    website: document.getElementById('w-'+id).value,
+    password_hash: document.getElementById('pw-'+id).value
   };
-  const ok = await api('locations?id=eq.' + locId, { method: 'PATCH', body: JSON.stringify(body) });
-  if (ok) showMsg('Settings saved', 'ok');
-  else showMsg('Error saving', 'err');
+  await api('vendors?id=eq.'+id, { method: 'PATCH', body: JSON.stringify(body) });
+  showMsg('Saved');
+  load();
 }
 
-loadSchedule();
+async function genReport() {
+  const from = document.getElementById('rfrom').value;
+  const to = document.getElementById('rto').value;
+  let q = 'sales?select=id,sale_date,total_amount,payment_method&order=sale_date.desc&limit=50';
+  if (from) q += '&sale_date=gte.' + from;
+  if (to) q += '&sale_date=lte.' + to + 'T23:59:59';
+  const sales = await api(q) || [];
+  let total = 0;
+  let html = '<div class="card"><h3>Sales</h3>';
+  if (Array.isArray(sales)) sales.forEach(s => { const t = Number(s.total_amount||0); total += t; html += `<div style="padding:6px 0;border-bottom:1px solid #eee">${(s.sale_date||'').slice(0,10)} · $${t.toFixed(2)} · ${s.payment_method||''}</div>`; });
+  html += `<div style="font-weight:bold;margin-top:8px">Total: $${total.toFixed(2)}</div></div>`;
+  document.getElementById('report-out').innerHTML = html;
+}
+async function genInv() {
+  const products = await api('products?select=name,category,inventory&order=category,name') || [];
+  let html = '<div class="card"><h3>Inventory</h3>';
+  if (Array.isArray(products)) products.forEach(p => { html += `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span>${p.name}</span><span>${p.inventory||0}</span></div>`; });
+  html += '</div>';
+  document.getElementById('report-out').innerHTML = html;
+}
+function showMsg(text) { const m = document.getElementById('msg'); m.textContent = text; m.className = 'msg ok'; setTimeout(() => m.className = 'msg', 2000); }
+function logout() { localStorage.clear(); location.href = 'index.html'; }
+load();
 </script>
 </body>
 </html>
