@@ -199,7 +199,7 @@ async function doLogin() {
     if (data[0].password_hash !== pass) { alert('Wrong password'); return; }
     localStorage.setItem('ffm_customer_id', data[0].id);
     localStorage.setItem('customer', JSON.stringify(data[0]));
-    location.href = 'account.html';
+    location.href = 'customer.html';
     return;
   }
   
