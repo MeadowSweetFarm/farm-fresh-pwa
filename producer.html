@@ -344,7 +344,7 @@ async function loadOrders() {
   if (pending.length) {
     html += '<h3>Pending Review (' + pending.length + ')</h3><table><tr><th>Order #</th><th>Customer</th><th>Location</th><th>Requested</th><th>Actions</th></tr>';
     pending.forEach(o => {
-      html += '<tr><td>' + (o.order_number||o.id) + '</td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (locNames[o.location_id]||'-') + '</td><td>' + (o.requested_pickup_date||'-') + '</td><td><button class="btn sm" onclick="confirmOrder(' + o.id + ')">Confirm</button> <button class="btn sm" style="background:#666" onclick="viewOrder(' + o.id + ')">View</button></td></tr>';
+      html += '<tr><td><a href="#" onclick="viewOrder(' + o.id + ');return false" style="color:#1B4D3E;font-weight:600">' + (o.order_number||o.id) + '</a></td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (locNames[o.location_id]||'-') + '</td><td>' + (o.requested_pickup_date||'-') + '</td><td><button class="btn sm" onclick="confirmOrder(' + o.id + ')">Confirm</button> <button class="btn sm" style="background:#666" onclick="viewOrder(' + o.id + ')">View</button></td></tr>';
     });
     html += '</table>';
   }
@@ -352,7 +352,7 @@ async function loadOrders() {
   if (confirmed.length) {
     html += '<h3>Ready for Pickup (' + confirmed.length + ')</h3><table><tr><th>Order #</th><th>Customer</th><th>Location</th><th>Pickup Date</th><th>Actions</th></tr>';
     confirmed.forEach(o => {
-      html += '<tr><td>' + (o.order_number||o.id) + '</td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (locNames[o.location_id]||'-') + '</td><td>' + (o.confirmed_pickup_date||o.requested_pickup_date||'-') + '</td><td><button class="btn sm green" onclick="markPickedUp(' + o.id + ')">Picked Up</button></td></tr>';
+      html += '<tr><td><a href="#" onclick="viewOrder(' + o.id + ');return false" style="color:#1B4D3E;font-weight:600">' + (o.order_number||o.id) + '</a></td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (locNames[o.location_id]||'-') + '</td><td>' + (o.confirmed_pickup_date||o.requested_pickup_date||'-') + '</td><td><button class="btn sm green" onclick="markPickedUp(' + o.id + ')">Picked Up</button></td></tr>';
     });
     html += '</table>';
   }
@@ -360,7 +360,7 @@ async function loadOrders() {
   if (pickedUp.length) {
     html += '<h3>History (' + pickedUp.length + ')</h3><table><tr><th>Order #</th><th>Customer</th><th>Location</th><th>Picked Up</th></tr>';
     pickedUp.forEach(o => {
-      html += '<tr><td>' + (o.order_number||o.id) + '</td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (locNames[o.location_id]||'-') + '</td><td>' + new Date(o.created_at).toLocaleDateString() + '</td></tr>';
+      html += '<tr><td><a href="#" onclick="viewOrder(' + o.id + ');return false" style="color:#1B4D3E;font-weight:600">' + (o.order_number||o.id) + '</a></td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (locNames[o.location_id]||'-') + '</td><td>' + new Date(o.created_at).toLocaleDateString() + '</td></tr>';
     });
     html += '</table>';
   }
@@ -388,7 +388,26 @@ async function viewOrder(id) {
   const data = await api('predelivery_orders?id=eq.' + id + '&select=*');
   if (!data || !data.length) return;
   const o = data[0];
-  alert('Order: ' + (o.order_number||o.id) + '\nCustomer: ' + (o.customer_name||o.customer_email) + '\nEmail: ' + (o.customer_email||'-') + '\nRequested: ' + (o.requested_pickup_date||'-') + '\nStatus: ' + (o.status||'-'));
+  const items = await api('predelivery_order_items?order_id=eq.' + id + '&select=*,products(name)');
+  const locs = await api('locations?id=eq.' + o.location_id + '&select=name');
+  const locName = locs && locs[0] ? locs[0].name : '-';
+  let details = 'Order: ' + (o.order_number||o.id) + '\n';
+  details += 'Customer: ' + (o.customer_name||'-') + '\n';
+  details += 'Email: ' + (o.customer_email||'-') + '\n';
+  details += 'Phone: ' + (o.customer_phone||'-') + '\n';
+  details += 'Location: ' + locName + '\n';
+  details += 'Requested: ' + (o.requested_pickup_date||'-') + '\n';
+  details += 'Confirmed: ' + (o.confirmed_pickup_date||'-') + '\n';
+  details += 'Status: ' + (o.status||'-') + '\n';
+  details += 'Total: $' + (o.total||0).toFixed(2) + '\n\n';
+  if (items && items.length) {
+    details += 'Items:\n';
+    items.forEach(i => {
+      details += '  ' + (i.products?.name||'Item') + ' x' + (i.quantity||1) + ' @ $' + (i.unit_price||0).toFixed(2) + '\n';
+    });
+  }
+  if (o.notes) details += '\nNotes: ' + o.notes;
+  alert(details);
 }
 
 async function loadProduction() {
