@@ -304,6 +304,9 @@ async function loadCampaigns() {
 }
 
 function previewPoster(id) {
+  window.location.href = "producer_campaigns.html?campaign=" + id;
+  return;
+  // Original function below (disabled)
   alert('Poster preview for campaign ' + id + ' will open here once the poster generator is connected.');
 }
 
