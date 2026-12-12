@@ -125,7 +125,7 @@ function showTab(id, btn) {
 
 async function loadOpenOrders() {
   if (!customer) { document.getElementById('open-orders').innerHTML = '<p class="empty">Please log in to view orders.</p>'; return; }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?customer_id=eq.${customer.id}&status=neq.completed&status=neq.picked_up&type=eq.predelivery&order=created_at.desc`, { headers });
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/predelivery_orders?customer_email=eq.${encodeURIComponent(customer.email)}&status=not.in.(Picked Up,completed)&order=created_at.desc`, { headers });
   const data = await res.json();
   if (!data.length) { document.getElementById('open-orders').innerHTML = '<p class="empty">No open pre-delivery orders.</p>'; return; }
   document.getElementById('open-orders').innerHTML = data.map(o => `
@@ -144,14 +144,14 @@ async function loadOpenOrders() {
 
 async function loadHistory() {
   if (!customer) { document.getElementById('order-history').innerHTML = '<p class="empty">Please log in.</p>'; return; }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?customer_id=eq.${customer.id}&or=(status.eq.completed,status.eq.picked_up)&order=created_at.desc`, { headers });
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/predelivery_orders?customer_email=eq.${encodeURIComponent(customer.email)}&status=eq.Picked Up&order=created_at.desc`, { headers });
   const data = await res.json();
   if (!data.length) { document.getElementById('order-history').innerHTML = '<p class="empty">No order history.</p>'; return; }
   document.getElementById('order-history').innerHTML = data.map(o => `
     <div class="card">
       <div class="order-header">
         <div>
-          <div class="order-id">${o.type === 'predelivery' ? 'Pre-Delivery' : 'Market'} · #${o.id.slice(0,8).toUpperCase()}</div>
+          <div class="order-id">Pre-Delivery · #${o.order_number || o.id}</div>
           <div class="order-meta">${new Date(o.created_at).toLocaleDateString()} · $${Number(o.total||0).toFixed(2)}</div>
         </div>
         <span class="status ${o.status}">${o.status}</span>
