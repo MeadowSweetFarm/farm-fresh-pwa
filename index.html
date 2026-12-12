@@ -105,17 +105,17 @@
         <option value="admin">System Admin</option>
       </select>
     </div>
-    <div class="forgot"><a href="reset.html">Forgot password?</a></div>
+    <div class="forgot"><a href='/reset'>Forgot password?</a></div>
     <button class="login-btn" onclick="doLogin()">Log In</button>
-    <p style="text-align:center;margin:12px 0 0;font-size:0.9rem;">Don't have an account? <a href="login.html?signup=customer" style="color:#1B4D3E;font-weight:600;">Create customer account</a></p>
-    <p style="text-align:center;margin:16px 0 0;"><a href="checkout.html" style="color:#1B4D3E;font-weight:600;font-size:0.95rem;">🛒 Location Checkout</a></p>
+    <p style="text-align:center;margin:12px 0 0;font-size:0.9rem;">Don't have an account? <a href='/login?signup=customer' style='color:#1B4D3E;font-weight:600;'>Create customer account</a></p>
+    <p style="text-align:center;margin:16px 0 0;"><a href='/checkout' style='color:#1B4D3E;font-weight:600;font-size:0.95rem;'>🛒 Location Checkout</a></p>
   </div>
 </div>
 
 <div class="footer">
   <a href="docs/farmers-market-registration.pdf" target="_blank">Farmers Market Registration</a> · 
   <a href="docs/producer-guide.pdf" target="_blank">Producer Guide</a><br>
-  <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="mailto:info@farmfreshmt.com">Contact</a>
+  <a href='/privacy'>Privacy</a> · <a href='/terms'>Terms</a> · <a href="mailto:info@farmfreshmt.com">Contact</a>
 </div>
 
 <script>
@@ -161,9 +161,8 @@ async function doLogin() {
   const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
   
   if (role === 'admin') {
-    
     if (email === 'admin@farmfreshmt.com' && pass === '1234') {
-      
+      localStorage.setItem('ffm_user', JSON.stringify({ role: 'admin', email: email }));
       location.href = 'admin.html';
       return;
     }
