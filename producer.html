@@ -3,1073 +3,578 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Producer — Farm Fresh Montana</title>
+<title>Producer - Farm Fresh Montana</title>
 <style>
-  * { box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f5; margin: 0; color: #1a1a1a; }
-  .header { background: #1B4D3E; color: white; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
-  .header-left { display: flex; align-items: center; gap: 10px; }
-  .header img { width: 40px; height: 40px; border-radius: 50%; background: #e8f0ec; }
-  .header h1 { font-size: 1.05rem; margin: 0; font-weight: 600; }
-  .logout { background: #c0392b; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-  .nav { background: white; padding: 0 12px; display: flex; gap: 0; overflow-x: auto; border-bottom: 1px solid #eee; }
-  .nav button { background: transparent; border: none; padding: 14px 16px; font-size: 0.9rem; font-weight: 500; color: #666; cursor: pointer; white-space: nowrap; border-bottom: 3px solid transparent; }
-  .nav button.active { color: #1B4D3E; border-bottom-color: #1B4D3E; font-weight: 600; }
-  .container { max-width: 520px; margin: 0 auto; padding: 16px; }
-  .section { display: none; }
-  .section.active { display: block; }
-  h2 { font-size: 1.3rem; color: #1B4D3E; margin: 0 0 16px; }
-  .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
-  .product-card { display: flex; align-items: center; gap: 14px; padding: 14px; }
-  .product-card img { width: 72px; height: 72px; border-radius: 8px; object-fit: cover; background: #f5f5f5; }
-  .product-info { flex: 1; }
-  .product-name { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
-  .product-meta { font-size: 0.9rem; color: #1B4D3E; }
-  .arrow { color: #ccc; font-size: 1.2rem; }
-  .inv-card { border: 1px solid #e0e0e0; }
-  .inv-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-  .inv-icon { width: 48px; height: 48px; background: #e8f0ec; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
-  .inv-stats { display: flex; justify-content: space-between; border-top: 1px solid #eee; padding-top: 12px; }
-  .inv-stat { text-align: center; flex: 1; }
-  .inv-stat-label { font-size: 0.75rem; color: #888; display: flex; align-items: center; justify-content: center; gap: 4px; }
-  .inv-stat-value { font-size: 1.4rem; font-weight: 700; color: #1B4D3E; }
-  .order-section { margin-bottom: 20px; }
-  .order-section h3 { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; color: #1B4D3E; margin: 0 0 12px; }
-  .order-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .order-id { font-weight: 700; }
-  .order-status { color: #1B4D3E; font-weight: 600; font-size: 0.9rem; }
-  .order-meta { font-size: 0.85rem; color: #666; margin-bottom: 4px; }
-  .order-items { margin-top: 12px; }
-  .order-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; font-size: 0.9rem; }
-  .order-item:last-child { border-bottom: none; }
-  .qty-input { width: 60px; padding: 6px; border: 1px solid #ddd; border-radius: 6px; text-align: center; }
-  .btn { background: #1B4D3E; color: white; border: none; padding: 14px 20px; border-radius: 10px; font-weight: 600; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
-  .btn-sm { padding: 8px 14px; font-size: 0.85rem; border-radius: 6px; width: auto; }
-  .date-input { padding: 6px 10px; border: 1px solid #ddd; border-radius: 6px; }
-  .empty { text-align: center; color: #888; padding: 40px 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f3f0; color: #2c2c2c; }
+.header { background: #1B4D3E; color: white; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; }
+.header-left { display: flex; align-items: center; gap: 12px; }
+.header img { height: 36px; border-radius: 50%; }
+.header span { font-weight: 600; font-size: 1.1rem; }
+.header button { background: #c0392b; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 500; }
+.nav { display: flex; gap: 0; padding: 0 20px; background: white; border-bottom: 1px solid #e5e5e5; overflow-x: auto; }
+.nav button { background: none; border: none; padding: 14px 18px; cursor: pointer; font-size: 0.95rem; color: #666; border-bottom: 3px solid transparent; white-space: nowrap; }
+.nav button:hover { color: #1B4D3E; }
+.nav button.active { color: #1B4D3E; border-bottom-color: #1B4D3E; font-weight: 600; }
+.container { max-width: 900px; margin: 0 auto; padding: 24px 20px; }
+.section { display: none; }
+.section.active { display: block; }
+.card { background: white; border-radius: 12px; padding: 24px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+h2 { color: #1B4D3E; margin-bottom: 16px; font-size: 1.4rem; }
+h3 { color: #1B4D3E; margin: 16px 0 12px; font-size: 1.1rem; }
+.btn { background: #1B4D3E; color: white; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 500; }
+.btn:hover { background: #143d32; }
+.btn.sm { padding: 6px 12px; font-size: 0.8rem; }
+.btn.green { background: #27ae60; }
+.btn-row { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid #eee; }
+th { background: #f8f8f8; font-weight: 600; color: #555; }
+tr:hover { background: #fafafa; }
+.empty { color: #888; text-align: center; padding: 32px; }
+.msg { padding: 14px 16px; border-radius: 8px; margin-bottom: 16px; display: none; }
+.msg.ok { background: #d4edda; color: #155724; display: block; }
+.msg.err { background: #f8d7da; color: #721c24; display: block; }
+.thumb { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; background: #f0f0f0; }
+input, select { padding: 8px; border: 1px solid #ddd; border-radius: 6px; }
+label { display: block; margin-bottom: 4px; font-weight: 500; font-size: 0.9rem; }
+.form-group { margin-bottom: 12px; }
+.metrics { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.metric { background: #f8f8f8; padding: 16px; border-radius: 8px; text-align: center; min-width: 100px; }
+.metric-num { font-size: 1.5rem; font-weight: 700; color: #1B4D3E; }
+.metric-label { font-size: 0.85rem; color: #666; }
 </style>
 </head>
 <body>
 <div class="header">
   <div class="header-left">
-    <img src="icon.png" alt="Logo">
-    <h1>Farm Fresh Montana</h1>
+    <img src="icon.png" alt="FFM">
+    <span>Farm Fresh Montana</span>
   </div>
-  <button class="logout" onclick="location.href='index.html'">Logout</button>
+  <button onclick="logout()">Logout</button>
 </div>
-
 <div class="nav">
   <button class="active" onclick="showTab('products', this)">Products</button>
   <button onclick="showTab('inventory', this)">Inventory</button>
+  <button onclick="showTab('transfer', this)">Transfer to Location</button>
   <button onclick="showTab('orders', this)">Pre-Delivery Orders</button>
   <button onclick="showTab('production', this)">Add Production</button>
+  <button onclick="showTab('requests', this)">Request Location</button>
   <button onclick="showTab('markets', this)">Markets</button>
-  <button onclick="location.href='marketing.html'">Marketing</button>
+  <button onclick="showTab('disbursements', this)">Disbursements</button>
+  <button onclick="showTab('reports', this)">Reports</button>
+  <button onclick="showTab('settings', this)">Settings</button>
 </div>
-
 <div class="container">
+  <div id="msg" class="msg"></div>
+  
   <div id="products" class="section active">
-    <h2>Existing Products</h2>
-    <div id="product-list"><p class="empty">Loading...</p></div>
-    <div style="display:flex;gap:8px;margin-bottom:12px;">
-      <button class="btn" onclick="printBarcodes()">🖨️ Print Barcodes</button>
-      <button class="btn" style="background:#2d6a4f;" onclick="exportExcel()">📥 Export Excel</button>
-      <button class="btn" style="background:#2d6a4f;" onclick="document.getElementById('import-file').click()">📤 Import Excel</button>
+    <div class="card">
+      <h2>My Products</h2>
+      <div id="product-list">Loading...</div>
+      <div class="btn-row">
+        <button class="btn" onclick="showAddProduct()">+ Add Product</button>
+        <button class="btn" onclick="printBarcodes()">Print Barcodes</button>
+        <button class="btn" onclick="exportExcel()">Export Excel</button>
+        <button class="btn" onclick="document.getElementById('import-file').click()">Import Excel</button>
+        <input type="file" id="import-file" accept=".csv" style="display:none" onchange="importExcel(this)">
+      </div>
     </div>
-    <input type="file" id="import-file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importExcel(this)">
   </div>
-
+  
   <div id="inventory" class="section">
-    <h2>Your Inventory</h2>
-    <p style="color:#666;margin-bottom:16px;">View and manage your product inventory.</p>
-    <div id="inv-list"><p class="empty">Loading...</p></div>
+    <div class="card">
+      <h2>Inventory</h2>
+      <div id="inventory-list">Loading...</div>
+    </div>
   </div>
-
+  
+  <div id="transfer" class="section">
+    <div class="card">
+      <h2>Transfer to Location</h2>
+      <div style="display:flex;gap:12px;margin-bottom:16px;align-items:end">
+        <div><label>Select Location</label><select id="transfer-location" style="min-width:200px;padding:8px"><option value="">Select...</option></select></div>
+        <button class="btn" onclick="loadTransfer()">Load Products</button>
+      </div>
+      <div id="transfer-form"></div>
+    </div>
+  </div>
+  
   <div id="orders" class="section">
-    <div id="order-list"><p class="empty">Loading...</p></div>
+    <div class="card">
+      <h2>Pre-Delivery Orders</h2>
+      <div id="orders-list">Loading...</div>
+    </div>
   </div>
-
+  
   <div id="production" class="section">
-    <h2>Add Production</h2>
     <div class="card">
-      <label style="font-weight:600;display:block;margin-bottom:6px;">Product</label>
-      <select id="prod-product" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:12px;"><option value="">Select product...</option></select>
-      <label style="font-weight:600;display:block;margin-bottom:6px;">Quantity Produced</label>
-      <input type="number" id="prod-qty" placeholder="0" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:12px;">
-      <button class="btn" onclick="addProduction()">Save to Inventory</button>
+      <h2>Add Production</h2>
+      <div id="production-form">Loading...</div>
     </div>
   </div>
-
-  <div id="markets" class="section">
-    <h2>Find Markets</h2>
+  
+  <div id="requests" class="section">
     <div class="card">
-      <input type="text" id="market-search" placeholder="Search by name or city..." style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:12px;" oninput="searchMarkets()">
-      <div id="market-results"></div>
+      <h2>Find Markets</h2>
+      <p style="color:#666;margin-bottom:16px">Search for markets and request to join.</p>
+      <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+        <input id="loc-search" placeholder="Search by name..." style="padding:8px;border:1px solid #ddd;border-radius:6px" oninput="filterLocations()">
+        <input id="loc-town" placeholder="Town or ZIP" style="padding:8px;border:1px solid #ddd;border-radius:6px" oninput="filterLocations()">
+      </div>
+      <div id="locations-list">Loading...</div>
+      <h3 style="margin-top:24px">My Requests</h3>
+      <div id="requests-list">Loading...</div>
     </div>
-    <h2 style="margin-top:24px;">My Markets</h2>
-    <div id="my-markets"><p class="empty">Loading...</p></div>
+  </div>
+  
+  <div id="markets" class="section">
+    <div class="card">
+      <h2>My Markets</h2>
+      <div id="markets-list">Loading...</div>
+    </div>
+  </div>
+  
+  <div id="disbursements" class="section">
+    <div class="card">
+      <h2>Disbursements</h2>
+      <div id="disb-metrics" class="metrics"></div>
+      <div id="disb-list">Loading...</div>
+    </div>
+  </div>
+  
+  <div id="reports" class="section">
+    <div class="card">
+      <h2>Sales Report</h2>
+      <div style="display:flex;gap:12px;margin-bottom:16px">
+        <div><label>From</label><input type="date" id="rpt-from"></div>
+        <div><label>To</label><input type="date" id="rpt-to"></div>
+        <div><button class="btn" onclick="runReport()" style="margin-top:22px">Generate</button></div>
+      </div>
+      <div id="report-results"></div>
+    </div>
+  </div>
+  
+  <div id="settings" class="section">
+    <div class="card">
+      <h2>Settings</h2>
+      <div id="settings-form">Loading...</div>
+    </div>
   </div>
 </div>
 
 <script>
 const SUPABASE_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
-const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' };
+const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation' };
 
-let producer = JSON.parse(localStorage.getItem('producer') || 'null');
 let products = [];
+
+function logout() {
+  localStorage.removeItem('ffm_vendor_id');
+  location.href = 'index.html';
+}
+
+function showMsg(text, type) {
+  const m = document.getElementById('msg');
+  m.className = 'msg ' + (type || 'ok');
+  m.textContent = text;
+  setTimeout(() => m.className = 'msg', 3000);
+}
 
 function showTab(id, btn) {
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   btn.classList.add('active');
-  if (id === 'products') async function exportExcel() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=name,category,price,inventory,barcode,description&order=name`, { headers });
-  const data = await res.json();
-  if (!data.length) { alert('No products to export'); return; }
-  
-  // Create CSV
-  const cols = ['name', 'category', 'price', 'inventory', 'barcode', 'description'];
-  let csv = cols.join(',') + '\n';
-  data.forEach(row => {
-    csv += cols.map(c => '"' + (row[c] || '').toString().replace(/"/g, '""') + '"').join(',') + '\n';
-  });
-  
-  const blob = new Blob([csv], { type: 'text/csv' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'products_' + new Date().toISOString().slice(0,10) + '.csv';
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-async function importExcel(input) {
-  const file = input.files[0];
-  if (!file) return;
-  
-  const reader = new FileReader();
-  reader.onload = async function(e) {
-    const text = e.target.result;
-    const lines = text.split('\n').filter(l => l.trim());
-    if (lines.length < 2) { alert('No data found'); return; }
-    
-    const headers_row = lines[0].split(',').map(h => h.replace(/"/g, '').trim().toLowerCase());
-    let imported = 0;
-    
-    for (let i = 1; i < lines.length; i++) {
-      const values = lines[i].match(/(".*?"|[^,]+)/g) || [];
-      const row = {};
-      headers_row.forEach((h, idx) => {
-        row[h] = (values[idx] || '').replace(/"/g, '').trim();
-      });
-      
-      if (!row.name) continue;
-      
-      const product = {
-        name: row.name,
-        category: row.category || null,
-        price: parseFloat(row.price) || 0,
-        inventory: parseInt(row.inventory) || 0,
-        barcode: row.barcode || null,
-        description: row.description || null
-      };
-      
-      // Auto-generate barcode if missing
-      if (!product.barcode) {
-        product.barcode = 'FF' + Date.now().toString().slice(-8) + Math.random().toString(36).slice(2,6).toUpperCase();
-      }
-      
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/products`, { method: 'POST', headers, body: JSON.stringify(product) });
-      if (res.ok) imported++;
-    }
-    
-    alert('Imported ' + imported + ' products');
-    async function searchMarkets() {
-  const q = document.getElementById('market-search').value.trim();
-  let url = `${SUPABASE_URL}/rest/v1/locations?select=id,name,address,city&order=name&limit=20`;
-  if (q) url += `&or=(name.ilike.*${q}*,city.ilike.*${q}*)`;
-  const res = await fetch(url, { headers });
-  const data = await res.json();
-  document.getElementById('market-results').innerHTML = data.length ? data.map(m => `
-    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
-      <div>
-        <div style="font-weight:600;">${m.name}</div>
-        <div style="font-size:0.85rem;color:#666;">${m.city || ''} ${m.address || ''}</div>
-      </div>
-      <button class="btn btn-sm" onclick="requestJoin('${m.id}', '${m.name.replace(/'/g,"\\'")}')">Request to Join</button>
-    </div>
-  `).join('') : '<p class="empty">No markets found.</p>';
-}
-
-async function requestJoin(locationId, locationName) {
-  if (!producer) { alert('Please log in as producer'); return; }
-  const fee = prompt('What % fee will this location charge? (e.g. 10 for 10%)', '10');
-  if (fee === null) return;
-  
-  const request = {
-    vendor_id: producer.id,
-    location_id: locationId,
-    status: 'pending',
-    fee_percent: parseFloat(fee) || 0,
-    requested_by: 'producer'
-  };
-  
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations`, { method: 'POST', headers, body: JSON.stringify(request) });
-  if (res.ok) {
-    sendJoinEmail(locationId, locationName, fee);
-    alert('Request sent to ' + locationName + '! They will receive an email to confirm.');
-    loadMyMarkets();
-  } else {
-    alert('Error sending request. You may already have a pending request.');
-  }
-}
-
-
-
-}
-
-
-async function sendJoinEmail(locationId, locationName, fee) {
-  try {
-    await fetch(`${SUPABASE_URL}/functions/v1/send-email`, {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Bearer ' + SUPABASE_KEY,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        type: 'join_request',
-        location_id: locationId,
-        producer_name: producer.name || 'A producer',
-        fee: fee
-      })
-    });
-  } catch(e) { console.log('Email error:', e); }
-}
-
-async function loadMyMarkets() {
-  if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
-  const data = await res.json();
-  if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
-  document.getElementById('my-markets').innerHTML = `
-    <div class="card">
-      <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
-        <thead>
-          <tr style="border-bottom:2px solid #1B4D3E;text-align:left;">
-            <th style="padding:8px;">Location</th>
-            <th style="padding:8px;">Fee %</th>
-            <th style="padding:8px;">Predelivery</th>
-            <th style="padding:8px;">Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${data.map(m => `
-            <tr style="border-bottom:1px solid #eee;">
-              <td style="padding:8px;font-weight:600;">${m.locations?.name || 'Market'}</td>
-              <td style="padding:8px;">${m.fee_percent || 0}%</td>
-              <td style="padding:8px;">${m.predelivery_enabled ? '✓ Yes' : 'No'}</td>
-              <td style="padding:8px;"><span class="status ${m.status}">${m.status}</span></td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    </div>
-  `;
-}
-
-loadProducts();
-    input.value = '';
-  };
-  reader.readAsText(file);
-}
-
-async function searchMarkets() {
-  const q = document.getElementById('market-search').value.trim();
-  let url = `${SUPABASE_URL}/rest/v1/locations?select=id,name,address,city&order=name&limit=20`;
-  if (q) url += `&or=(name.ilike.*${q}*,city.ilike.*${q}*)`;
-  const res = await fetch(url, { headers });
-  const data = await res.json();
-  document.getElementById('market-results').innerHTML = data.length ? data.map(m => `
-    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
-      <div>
-        <div style="font-weight:600;">${m.name}</div>
-        <div style="font-size:0.85rem;color:#666;">${m.city || ''} ${m.address || ''}</div>
-      </div>
-      <button class="btn btn-sm" onclick="requestJoin('${m.id}', '${m.name.replace(/'/g,"\\'")}')">Request to Join</button>
-    </div>
-  `).join('') : '<p class="empty">No markets found.</p>';
-}
-
-async function requestJoin(locationId, locationName) {
-  if (!producer) { alert('Please log in as producer'); return; }
-  const fee = prompt('What % fee will this location charge? (e.g. 10 for 10%)', '10');
-  if (fee === null) return;
-  
-  const request = {
-    vendor_id: producer.id,
-    location_id: locationId,
-    status: 'pending',
-    fee_percent: parseFloat(fee) || 0,
-    requested_by: 'producer'
-  };
-  
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations`, { method: 'POST', headers, body: JSON.stringify(request) });
-  if (res.ok) {
-    sendJoinEmail(locationId, locationName, fee);
-    alert('Request sent to ' + locationName + '! They will receive an email to confirm.');
-    loadMyMarkets();
-  } else {
-    alert('Error sending request. You may already have a pending request.');
-  }
-}
-
-
-
-}
-
-
-async function sendJoinEmail(locationId, locationName, fee) {
-  try {
-    await fetch(`${SUPABASE_URL}/functions/v1/send-email`, {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Bearer ' + SUPABASE_KEY,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        type: 'join_request',
-        location_id: locationId,
-        producer_name: producer.name || 'A producer',
-        fee: fee
-      })
-    });
-  } catch(e) { console.log('Email error:', e); }
-}
-
-async function loadMyMarkets() {
-  if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
-  const data = await res.json();
-  if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
-  document.getElementById('my-markets').innerHTML = `
-    <div class="card">
-      <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
-        <thead>
-          <tr style="border-bottom:2px solid #1B4D3E;text-align:left;">
-            <th style="padding:8px;">Location</th>
-            <th style="padding:8px;">Fee %</th>
-            <th style="padding:8px;">Predelivery</th>
-            <th style="padding:8px;">Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${data.map(m => `
-            <tr style="border-bottom:1px solid #eee;">
-              <td style="padding:8px;font-weight:600;">${m.locations?.name || 'Market'}</td>
-              <td style="padding:8px;">${m.fee_percent || 0}%</td>
-              <td style="padding:8px;">${m.predelivery_enabled ? '✓ Yes' : 'No'}</td>
-              <td style="padding:8px;"><span class="status ${m.status}">${m.status}</span></td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    </div>
-  `;
-}
-
-loadProducts();
+  if (id === 'products') loadProducts();
   if (id === 'inventory') loadInventory();
+  if (id === 'transfer') loadTransferLocations();
   if (id === 'orders') loadOrders();
-  if (id === 'production') loadProductSelect();
-  if (id === 'markets') { searchMarkets(); loadMyMarkets(); }
+  if (id === 'production') loadProduction();
+  if (id === 'requests') loadRequests();
+  if (id === 'markets') loadMarkets();
+  if (id === 'disbursements') loadDisbursements();
+  if (id === 'reports') initReport();
+  if (id === 'settings') loadSettings();
+}
+
+async function api(path, opts = {}) {
+  const r = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
+    headers,
+    ...opts,
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  });
+  if (r.status === 204) return [];
+  return r.json();
 }
 
 async function loadProducts() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=id,name,price,inventory,image_url,barcode&order=name`, { headers });
-  products = await res.json();
-  if (!products.length) { document.getElementById('product-list').innerHTML = '<p class="empty">No products yet.</p>'; return; }
-  document.getElementById('product-list').innerHTML = products.map(p => `
-    <div class="card product-card" onclick="editProduct('${p.id}')">
-      <img src="${p.image_url || 'https://via.placeholder.com/72?text=📦'}" alt="">
-      <div class="product-info">
-        <div class="product-name">${p.name}</div>
-        <div class="product-meta">Price: $${Number(p.price||0).toFixed(2)}</div>
-        <div class="product-meta">Inventory: ${p.inventory || 0} units</div>
-      </div>
-      <span class="arrow">›</span>
-    </div>
-  `).join('');
-}
-
-async function loadInventory() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=id,name,inventory,image_url&order=name`, { headers });
-  const data = await res.json();
-  if (!data.length) { document.getElementById('inv-list').innerHTML = '<p class="empty">No products.</p>'; return; }
-  document.getElementById('inv-list').innerHTML = data.map(p => `
-    <div class="card inv-card">
-      <div class="inv-header">
-        <div class="inv-icon">🌾</div>
-        <div class="product-name">${p.name}</div>
-      </div>
-      <div class="inv-stats">
-        <div class="inv-stat">
-          <div class="inv-stat-label">🏠 On Hand:</div>
-          <div class="inv-stat-value">${p.inventory || 0}</div>
-        </div>
-        <div class="inv-stat">
-          <div class="inv-stat-label">📍 At Locations:</div>
-          <div class="inv-stat-value">0</div>
-        </div>
-        <div class="inv-stat">
-          <div class="inv-stat-label">🚚 Pre-Delivery:</div>
-          <div class="inv-stat-value">0</div>
-        </div>
-      </div>
-    </div>
-  `).join('');
-}
-
-async function loadOrders() {
-  // Check for expired orders first
-  await checkExpiredOrders();
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?type=eq.predelivery&status=neq.picked_up&status=neq.cancelled&order=created_at.desc`, { headers });
-  const data = await res.json();
-  if (!data.length) { document.getElementById('order-list').innerHTML = '<p class="empty">No open pre-delivery orders.</p>'; return; }
-  
-  const pending = data.filter(o => o.status === 'pending');
-  const confirmed = data.filter(o => o.status === 'confirmed' || o.status === 'ready');
-  
-  let html = '';
-  if (pending.length) {
-    html += `<div class="order-section"><h3>⏱ Pending <span style="font-weight:400;color:#888;font-size:0.85rem;">${pending.length} order${pending.length>1?'s':''}</span></h3>`;
-    html += pending.map(o => renderOrder(o)).join('');
-    html += '</div>';
-  }
-  if (confirmed.length) {
-    html += `<div class="order-section"><h3>✓ Confirmed <span style="font-weight:400;color:#888;font-size:0.85rem;">${confirmed.length} order${confirmed.length>1?'s':''}</span></h3>`;
-    html += confirmed.map(o => renderOrder(o)).join('');
-    html += '</div>';
-  }
-  document.getElementById('order-list').innerHTML = html || '<p class="empty">No orders.</p>';
-}
-
-function renderOrder(o) {
-  const items = o.items ? JSON.parse(o.items) : [];
-  return `
-    <div class="card">
-      <div class="order-header">
-        <span class="order-id">Order #${o.id.slice(0,6).toUpperCase()}</span>
-        <span class="order-status">${o.status}</span>
-      </div>
-      <div class="order-meta">📅 Date: <input type="date" class="date-input" value="${o.pickup_date || ''}" onchange="updateDate('${o.id}', this.value)"></div>
-      <div class="order-items">
-        <div style="font-weight:600;margin-bottom:8px;">Items (${items.length})</div>
-        ${items.map(i => `
-          <div class="order-item">
-            <span>${i.name}</span>
-            <span style="color:#888;">On hand: ${products.find(p=>p.id===i.id)?.inventory || '?'}</span>
-            <input type="number" class="qty-input" value="${i.qty}" onchange="updateQty('${o.id}', '${i.id}', this.value)">
-          </div>
-        `).join('')}
-      </div>
-      <div style="margin-top:12px;display:flex;gap:8px;">
-        <button class="btn btn-sm" onclick="confirmOrder('${o.id}')">Confirm</button>
-        <button class="btn btn-sm" style="background:#888;" onclick="saveOrder('${o.id}')">Save Changes</button>
-      </div>
-    </div>
-  `;
-}
-
-async function checkExpiredOrders() {
-  const now = new Date().toISOString();
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?status=eq.pending_payment&confirmation_deadline=lt.${now}&select=id`, { headers });
-  const expired = await res.json();
-  for (const order of expired) {
-    await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${order.id}`, { 
-      method: 'PATCH', 
-      headers, 
-      body: JSON.stringify({ status: 'cancelled' }) 
-    });
-  }
-}
-
-async function updateDate(orderId, date) {
-  await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${orderId}`, { method: 'PATCH', headers, body: JSON.stringify({ pickup_date: date }) });
-}
-
-async function updateQty(orderId, itemId, qty) {
-  console.log('Update qty', orderId, itemId, qty);
-}
-
-async function confirmOrder(orderId) {
-  const deadline = new Date(Date.now() + 24*60*60*1000).toISOString();
-  await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${orderId}`, { 
-    method: 'PATCH', 
-    headers, 
-    body: JSON.stringify({ status: 'pending_payment', confirmation_deadline: deadline }) 
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  if (!vendorId) { document.getElementById('product-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  const data = await api('products?vendor_id=eq.' + vendorId + '&select=*&order=name');
+  products = data || [];
+  if (!products.length) { document.getElementById('product-list').innerHTML = '<p class="empty">No products yet</p>'; return; }
+  let html = '<table><tr><th></th><th>Name</th><th>Price</th><th>Inventory</th><th>Barcode</th><th></th></tr>';
+  products.forEach(p => {
+    const thumb = p.image_url ? '<img src="' + p.image_url + '" class="thumb">' : '<div class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:#999">Add</div>';
+    html += '<tr><td>' + thumb + '</td><td>' + p.name + '</td><td>$' + Number(p.price||0).toFixed(2) + '</td><td>' + (p.inventory||0) + '</td><td>' + (p.barcode||'-') + '</td><td><button class="btn sm" onclick="editProduct(' + p.id + ')">Edit</button></td></tr>';
   });
-  // Send confirmation email to customer
-  const orderRes = await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${orderId}&select=*,customers(email,name)`, { headers });
-  const orderData = await orderRes.json();
-  if (orderData.length && orderData[0].customers) {
-    const customer = orderData[0].customers;
-    await sendConfirmationEmail(customer.email, customer.name, orderId, deadline);
-  }
-  alert('Order confirmed! Customer has 24 hours to pay.');
-  loadOrders();
-}
-
-async function sendConfirmationEmail(email, name, orderId, deadline) {
-  const deadlineDate = new Date(deadline).toLocaleString();
-  const confirmUrl = `https://farmfreshmt.com/customer.html?confirm=${orderId}`;
-  console.log('Email sent to:', email, 'Confirm URL:', confirmUrl, 'Deadline:', deadlineDate);
-  // Email sending via Resend API would go here
-}
-
-async function saveOrder(orderId) {
-  alert('Changes saved');
-}
-
-async function loadProductSelect() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=id,name&order=name`, { headers });
-  const data = await res.json();
-  document.getElementById('prod-product').innerHTML = '<option value="">Select product...</option>' + 
-    data.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
-}
-
-async function addProduction() {
-  const id = document.getElementById('prod-product').value;
-  const qty = parseInt(document.getElementById('prod-qty').value) || 0;
-  if (!id || !qty) { alert('Select product and enter quantity'); return; }
-  const product = products.find(p => p.id === id);
-  const newInv = (product?.inventory || 0) + qty;
-  await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${id}`, { method: 'PATCH', headers, body: JSON.stringify({ inventory: newInv }) });
-  alert('Added ' + qty + ' to inventory');
-  document.getElementById('prod-qty').value = '';
-  async function exportExcel() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=name,category,price,inventory,barcode,description&order=name`, { headers });
-  const data = await res.json();
-  if (!data.length) { alert('No products to export'); return; }
-  
-  // Create CSV
-  const cols = ['name', 'category', 'price', 'inventory', 'barcode', 'description'];
-  let csv = cols.join(',') + '\n';
-  data.forEach(row => {
-    csv += cols.map(c => '"' + (row[c] || '').toString().replace(/"/g, '""') + '"').join(',') + '\n';
-  });
-  
-  const blob = new Blob([csv], { type: 'text/csv' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'products_' + new Date().toISOString().slice(0,10) + '.csv';
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-async function importExcel(input) {
-  const file = input.files[0];
-  if (!file) return;
-  
-  const reader = new FileReader();
-  reader.onload = async function(e) {
-    const text = e.target.result;
-    const lines = text.split('\n').filter(l => l.trim());
-    if (lines.length < 2) { alert('No data found'); return; }
-    
-    const headers_row = lines[0].split(',').map(h => h.replace(/"/g, '').trim().toLowerCase());
-    let imported = 0;
-    
-    for (let i = 1; i < lines.length; i++) {
-      const values = lines[i].match(/(".*?"|[^,]+)/g) || [];
-      const row = {};
-      headers_row.forEach((h, idx) => {
-        row[h] = (values[idx] || '').replace(/"/g, '').trim();
-      });
-      
-      if (!row.name) continue;
-      
-      const product = {
-        name: row.name,
-        category: row.category || null,
-        price: parseFloat(row.price) || 0,
-        inventory: parseInt(row.inventory) || 0,
-        barcode: row.barcode || null,
-        description: row.description || null
-      };
-      
-      // Auto-generate barcode if missing
-      if (!product.barcode) {
-        product.barcode = 'FF' + Date.now().toString().slice(-8) + Math.random().toString(36).slice(2,6).toUpperCase();
-      }
-      
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/products`, { method: 'POST', headers, body: JSON.stringify(product) });
-      if (res.ok) imported++;
-    }
-    
-    alert('Imported ' + imported + ' products');
-    async function searchMarkets() {
-  const q = document.getElementById('market-search').value.trim();
-  let url = `${SUPABASE_URL}/rest/v1/locations?select=id,name,address,city&order=name&limit=20`;
-  if (q) url += `&or=(name.ilike.*${q}*,city.ilike.*${q}*)`;
-  const res = await fetch(url, { headers });
-  const data = await res.json();
-  document.getElementById('market-results').innerHTML = data.length ? data.map(m => `
-    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
-      <div>
-        <div style="font-weight:600;">${m.name}</div>
-        <div style="font-size:0.85rem;color:#666;">${m.city || ''} ${m.address || ''}</div>
-      </div>
-      <button class="btn btn-sm" onclick="requestJoin('${m.id}', '${m.name.replace(/'/g,"\\'")}')">Request to Join</button>
-    </div>
-  `).join('') : '<p class="empty">No markets found.</p>';
-}
-
-async function requestJoin(locationId, locationName) {
-  if (!producer) { alert('Please log in as producer'); return; }
-  const fee = prompt('What % fee will this location charge? (e.g. 10 for 10%)', '10');
-  if (fee === null) return;
-  
-  const request = {
-    vendor_id: producer.id,
-    location_id: locationId,
-    status: 'pending',
-    fee_percent: parseFloat(fee) || 0,
-    requested_by: 'producer'
-  };
-  
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations`, { method: 'POST', headers, body: JSON.stringify(request) });
-  if (res.ok) {
-    sendJoinEmail(locationId, locationName, fee);
-    alert('Request sent to ' + locationName + '! They will receive an email to confirm.');
-    loadMyMarkets();
-  } else {
-    alert('Error sending request. You may already have a pending request.');
-  }
-}
-
-
-
-}
-
-
-async function sendJoinEmail(locationId, locationName, fee) {
-  try {
-    await fetch(`${SUPABASE_URL}/functions/v1/send-email`, {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Bearer ' + SUPABASE_KEY,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        type: 'join_request',
-        location_id: locationId,
-        producer_name: producer.name || 'A producer',
-        fee: fee
-      })
-    });
-  } catch(e) { console.log('Email error:', e); }
-}
-
-async function loadMyMarkets() {
-  if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
-  const data = await res.json();
-  if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
-  document.getElementById('my-markets').innerHTML = `
-    <div class="card">
-      <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
-        <thead>
-          <tr style="border-bottom:2px solid #1B4D3E;text-align:left;">
-            <th style="padding:8px;">Location</th>
-            <th style="padding:8px;">Fee %</th>
-            <th style="padding:8px;">Predelivery</th>
-            <th style="padding:8px;">Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${data.map(m => `
-            <tr style="border-bottom:1px solid #eee;">
-              <td style="padding:8px;font-weight:600;">${m.locations?.name || 'Market'}</td>
-              <td style="padding:8px;">${m.fee_percent || 0}%</td>
-              <td style="padding:8px;">${m.predelivery_enabled ? '✓ Yes' : 'No'}</td>
-              <td style="padding:8px;"><span class="status ${m.status}">${m.status}</span></td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    </div>
-  `;
-}
-
-loadProducts();
-    input.value = '';
-  };
-  reader.readAsText(file);
-}
-
-async function searchMarkets() {
-  const q = document.getElementById('market-search').value.trim();
-  let url = `${SUPABASE_URL}/rest/v1/locations?select=id,name,address,city&order=name&limit=20`;
-  if (q) url += `&or=(name.ilike.*${q}*,city.ilike.*${q}*)`;
-  const res = await fetch(url, { headers });
-  const data = await res.json();
-  document.getElementById('market-results').innerHTML = data.length ? data.map(m => `
-    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
-      <div>
-        <div style="font-weight:600;">${m.name}</div>
-        <div style="font-size:0.85rem;color:#666;">${m.city || ''} ${m.address || ''}</div>
-      </div>
-      <button class="btn btn-sm" onclick="requestJoin('${m.id}', '${m.name.replace(/'/g,"\\'")}')">Request to Join</button>
-    </div>
-  `).join('') : '<p class="empty">No markets found.</p>';
-}
-
-async function requestJoin(locationId, locationName) {
-  if (!producer) { alert('Please log in as producer'); return; }
-  const fee = prompt('What % fee will this location charge? (e.g. 10 for 10%)', '10');
-  if (fee === null) return;
-  
-  const request = {
-    vendor_id: producer.id,
-    location_id: locationId,
-    status: 'pending',
-    fee_percent: parseFloat(fee) || 0,
-    requested_by: 'producer'
-  };
-  
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations`, { method: 'POST', headers, body: JSON.stringify(request) });
-  if (res.ok) {
-    sendJoinEmail(locationId, locationName, fee);
-    alert('Request sent to ' + locationName + '! They will receive an email to confirm.');
-    loadMyMarkets();
-  } else {
-    alert('Error sending request. You may already have a pending request.');
-  }
-}
-
-
-
-}
-
-
-async function sendJoinEmail(locationId, locationName, fee) {
-  try {
-    await fetch(`${SUPABASE_URL}/functions/v1/send-email`, {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Bearer ' + SUPABASE_KEY,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        type: 'join_request',
-        location_id: locationId,
-        producer_name: producer.name || 'A producer',
-        fee: fee
-      })
-    });
-  } catch(e) { console.log('Email error:', e); }
-}
-
-async function loadMyMarkets() {
-  if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
-  const data = await res.json();
-  if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
-  document.getElementById('my-markets').innerHTML = `
-    <div class="card">
-      <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
-        <thead>
-          <tr style="border-bottom:2px solid #1B4D3E;text-align:left;">
-            <th style="padding:8px;">Location</th>
-            <th style="padding:8px;">Fee %</th>
-            <th style="padding:8px;">Predelivery</th>
-            <th style="padding:8px;">Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${data.map(m => `
-            <tr style="border-bottom:1px solid #eee;">
-              <td style="padding:8px;font-weight:600;">${m.locations?.name || 'Market'}</td>
-              <td style="padding:8px;">${m.fee_percent || 0}%</td>
-              <td style="padding:8px;">${m.predelivery_enabled ? '✓ Yes' : 'No'}</td>
-              <td style="padding:8px;"><span class="status ${m.status}">${m.status}</span></td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    </div>
-  `;
-}
-
-loadProducts();
+  html += '</table>';
+  document.getElementById('product-list').innerHTML = html;
 }
 
 function editProduct(id) {
-  location.href = 'products.html?edit=' + id;
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  const imgPreview = p.image_url ? '<img src="' + p.image_url + '" style="width:80px;height:80px;object-fit:cover;border-radius:8px;margin-bottom:8px">' : '<div style="width:80px;height:80px;background:#eee;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#999;margin-bottom:8px">No Image</div>';
+  document.getElementById('product-list').innerHTML = '<h3>Edit Product</h3><div style="max-width:400px">' + imgPreview + '<div class="form-group"><label>Product Image</label><input type="file" id="edit-image" accept="image/*" style="width:100%"></div><div class="form-group"><label>Name</label><input id="edit-name" value="' + p.name + '" style="width:100%"></div><div class="form-group"><label>Price</label><input id="edit-price" type="number" step="0.01" value="' + (p.price||0) + '" style="width:100%"></div><div class="form-group"><label>Inventory</label><input id="edit-inv" type="number" value="' + (p.inventory||0) + '" style="width:100%"></div><div class="form-group"><label>Barcode</label><input id="edit-barcode" value="' + (p.barcode||'') + '" style="width:100%"></div><div class="form-group"><label>Category</label><input id="edit-cat" value="' + (p.category||'') + '" style="width:100%"></div><div class="form-group"><input type="checkbox" id="edit-taxable" ' + (p.taxable !== false ? 'checked' : '') + '> <label style="display:inline">Taxable</label></div><button class="btn" onclick="saveProduct(' + id + ')">Save</button> <button class="btn" style="background:#666" onclick="loadProducts()">Cancel</button></div>';
+}
+
+async function saveProduct(id) {
+  const data = {
+    name: document.getElementById('edit-name').value,
+    price: parseFloat(document.getElementById('edit-price').value) || 0,
+    inventory: parseInt(document.getElementById('edit-inv').value) || 0,
+    barcode: document.getElementById('edit-barcode').value,
+    taxable: document.getElementById('edit-taxable')?.checked !== false,
+    category: document.getElementById('edit-cat').value
+  };
+  await api('products?id=eq.' + id, { method: 'PATCH', body: data });
+  showMsg('Product saved');
+  loadProducts();
+}
+
+function showAddProduct() {
+  document.getElementById('product-list').innerHTML = '<h3>Add Product</h3><div style="max-width:400px"><div class="form-group"><label>Name</label><input id="add-name" style="width:100%"></div><div class="form-group"><label>Price</label><input id="add-price" type="number" step="0.01" style="width:100%"></div><div class="form-group"><label>Inventory</label><input id="add-inv" type="number" value="0" style="width:100%"></div><div class="form-group"><label>Barcode</label><input id="add-barcode" style="width:100%" placeholder="Leave blank to auto-generate"></div><div class="form-group"><label>Category</label><input id="add-cat" style="width:100%"></div><div class="form-group"><input type="checkbox" id="add-taxable" checked> <label style="display:inline">Taxable</label></div><button class="btn" onclick="addProduct()">Add</button> <button class="btn" style="background:#666" onclick="loadProducts()">Cancel</button></div>';
+}
+
+async function addProduct() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  const barcode = document.getElementById('add-barcode').value || 'FFM' + Date.now();
+  const data = {
+    vendor_id: parseInt(vendorId),
+    name: document.getElementById('add-name').value,
+    price: parseFloat(document.getElementById('add-price').value) || 0,
+    inventory: parseInt(document.getElementById('add-inv').value) || 0,
+    barcode: barcode,
+    taxable: document.getElementById('add-taxable')?.checked !== false,
+    category: document.getElementById('add-cat').value
+  };
+  await api('products', { method: 'POST', body: data });
+  showMsg('Product added');
+  loadProducts();
+}
+
+async function loadInventory() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  if (!vendorId) { document.getElementById('inventory-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  const data = await api('products?vendor_id=eq.' + vendorId + '&select=id,name,inventory,price&order=name');
+  if (!data || !data.length) { document.getElementById('inventory-list').innerHTML = '<p class="empty">No products</p>'; return; }
+  let total = 0;
+  let html = '<table><tr><th>Product</th><th>On Hand</th><th>Value</th></tr>';
+  data.forEach(p => {
+    const val = (p.inventory||0) * (p.price||0);
+    total += val;
+    html += '<tr><td>' + p.name + '</td><td>' + (p.inventory||0) + '</td><td>$' + val.toFixed(2) + '</td></tr>';
+  });
+  html += '</table><p style="margin-top:16px;font-weight:600">Total Inventory Value: $' + total.toFixed(2) + '</p>';
+  document.getElementById('inventory-list').innerHTML = html;
+}
+
+async function loadOrders() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  if (!vendorId) { document.getElementById('orders-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  const data = await api('predelivery_orders?vendor_id=eq.' + vendorId + '&select=*,locations(name)&order=created_at.desc&limit=50');
+  if (!data || !data.length) { document.getElementById('orders-list').innerHTML = '<p class="empty">No pre-delivery orders</p>'; return; }
+  
+  // Group by status
+  const pending = data.filter(o => o.status === 'pending' || o.status === 'Pending');
+  const confirmed = data.filter(o => o.status === 'confirmed' || o.status === 'Confirmed' || o.status === 'Ready for Pickup');
+  const pickedUp = data.filter(o => o.status === 'Picked Up' || o.status === 'picked_up');
+  
+  let html = '';
+  
+  if (pending.length) {
+    html += '<h3>Pending Review (' + pending.length + ')</h3><table><tr><th>Order #</th><th>Customer</th><th>Location</th><th>Requested</th><th>Actions</th></tr>';
+    pending.forEach(o => {
+      html += '<tr><td>' + (o.order_number||o.id) + '</td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (o.locations?.name||'-') + '</td><td>' + (o.requested_pickup_date||'-') + '</td><td><button class="btn sm" onclick="confirmOrder(' + o.id + ')">Confirm</button> <button class="btn sm" style="background:#666" onclick="viewOrder(' + o.id + ')">View</button></td></tr>';
+    });
+    html += '</table>';
+  }
+  
+  if (confirmed.length) {
+    html += '<h3>Ready for Pickup (' + confirmed.length + ')</h3><table><tr><th>Order #</th><th>Customer</th><th>Location</th><th>Pickup Date</th><th>Actions</th></tr>';
+    confirmed.forEach(o => {
+      html += '<tr><td>' + (o.order_number||o.id) + '</td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (o.locations?.name||'-') + '</td><td>' + (o.confirmed_pickup_date||o.requested_pickup_date||'-') + '</td><td><button class="btn sm green" onclick="markPickedUp(' + o.id + ')">Picked Up</button></td></tr>';
+    });
+    html += '</table>';
+  }
+  
+  if (pickedUp.length) {
+    html += '<h3>History (' + pickedUp.length + ')</h3><table><tr><th>Order #</th><th>Customer</th><th>Location</th><th>Picked Up</th></tr>';
+    pickedUp.forEach(o => {
+      html += '<tr><td>' + (o.order_number||o.id) + '</td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (o.locations?.name||'-') + '</td><td>' + new Date(o.created_at).toLocaleDateString() + '</td></tr>';
+    });
+    html += '</table>';
+  }
+  
+  if (!html) html = '<p class="empty">No orders</p>';
+  document.getElementById('orders-list').innerHTML = html;
+}
+
+async function confirmOrder(id) {
+  const newDate = prompt('Confirm pickup date (YYYY-MM-DD):', new Date().toISOString().slice(0,10));
+  if (!newDate) return;
+  await api('predelivery_orders?id=eq.' + id, { method: 'PATCH', body: { status: 'confirmed', confirmed_pickup_date: newDate, vendor_reviewed_at: new Date().toISOString() } });
+  showMsg('Order confirmed - customer will be notified');
+  loadOrders();
+}
+
+async function markPickedUp(id) {
+  if (!confirm('Mark this order as picked up?')) return;
+  await api('predelivery_orders?id=eq.' + id, { method: 'PATCH', body: { status: 'Picked Up' } });
+  showMsg('Order marked as picked up');
+  loadOrders();
+}
+
+async function viewOrder(id) {
+  const data = await api('predelivery_orders?id=eq.' + id + '&select=*');
+  if (!data || !data.length) return;
+  const o = data[0];
+  alert('Order: ' + (o.order_number||o.id) + '\nCustomer: ' + (o.customer_name||o.customer_email) + '\nEmail: ' + (o.customer_email||'-') + '\nRequested: ' + (o.requested_pickup_date||'-') + '\nStatus: ' + (o.status||'-'));
+}
+
+async function loadProduction() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  if (!vendorId) { document.getElementById('production-form').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  const data = await api('products?vendor_id=eq.' + vendorId + '&select=id,name,inventory&order=name');
+  if (!data || !data.length) { document.getElementById('production-form').innerHTML = '<p class="empty">No products</p>'; return; }
+  let html = '<table><tr><th>Product</th><th>Current</th><th>Add</th></tr>';
+  data.forEach(p => {
+    html += '<tr><td>' + p.name + '</td><td>' + (p.inventory||0) + '</td><td><input type="number" id="prod-' + p.id + '" value="0" style="width:70px"></td></tr>';
+  });
+  html += '</table><button class="btn" style="margin-top:16px" onclick="saveProduction()">Save Production</button>';
+  document.getElementById('production-form').innerHTML = html;
+}
+
+async function saveProduction() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  const data = await api('products?vendor_id=eq.' + vendorId + '&select=id,inventory');
+  for (const p of data) {
+    const add = parseInt(document.getElementById('prod-' + p.id)?.value) || 0;
+    if (add > 0) {
+      await api('products?id=eq.' + p.id, { method: 'PATCH', body: { inventory: (p.inventory||0) + add } });
+    }
+  }
+  showMsg('Production saved');
+  loadProduction();
+}
+
+let allLocations = [];
+
+async function loadRequests() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  if (!vendorId) { document.getElementById('locations-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  
+  // Load all locations
+  const locs = await api('locations?select=id,name,address,phone,email&order=name');
+  allLocations = locs || [];
+  renderLocations(allLocations);
+  
+  // Load existing requests
+  const data = await api('vendor_location_requests?vendor_id=eq.' + vendorId + '&select=*,locations(name)&order=created_at.desc');
+  if (!data || !data.length) { document.getElementById('requests-list').innerHTML = '<p class="empty">No requests yet</p>'; }
+  else {
+    let html = '<table><tr><th>Date</th><th>Location</th><th>Status</th></tr>';
+    data.forEach(r => {
+      const statusColor = r.status === 'approved' ? '#27ae60' : r.status === 'denied' ? '#c0392b' : '#f39c12';
+      html += '<tr><td>' + new Date(r.created_at).toLocaleDateString() + '</td><td>' + (r.locations?.name||'-') + '</td><td style="color:' + statusColor + ';font-weight:600">' + (r.status||'pending') + '</td></tr>';
+    });
+    html += '</table>';
+    document.getElementById('requests-list').innerHTML = html;
+  }
+}
+
+function renderLocations(locs) {
+  if (!locs.length) { document.getElementById('locations-list').innerHTML = '<p class="empty">No locations found</p>'; return; }
+  let html = '<table><tr><th>Market</th><th>Address</th><th>Phone</th><th></th></tr>';
+  locs.forEach(l => {
+    html += '<tr><td>' + (l.name||'-') + '</td><td>' + (l.address||'-') + '</td><td>' + (l.phone||'-') + '</td><td><button class="btn sm" onclick="requestLocation(' + l.id + ')">Request to Join</button></td></tr>';
+  });
+  html += '</table>';
+  document.getElementById('locations-list').innerHTML = html;
+}
+
+function filterLocations() {
+  const search = document.getElementById('loc-search').value.toLowerCase();
+  const town = document.getElementById('loc-town').value.toLowerCase();
+  const filtered = allLocations.filter(l => {
+    const matchName = !search || (l.name||'').toLowerCase().includes(search);
+    const matchTown = !town || (l.address||'').toLowerCase().includes(town);
+    return matchName && matchTown;
+  });
+  renderLocations(filtered);
+}
+
+async function requestLocation(locId) {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  const loc = allLocations.find(l => l.id === locId);
+  if (!loc) return;
+  if (!confirm('Request to join ' + loc.name + '?')) return;
+  
+  // Check existing
+  const existing = await api('vendor_location_requests?vendor_id=eq.' + vendorId + '&location_id=eq.' + locId);
+  if (existing && existing.length) { showMsg('Already requested', 'err'); return; }
+  
+  await api('vendor_location_requests', { method: 'POST', body: { vendor_id: parseInt(vendorId), location_id: locId, status: 'pending' } });
+  showMsg('Request sent to ' + loc.name);
+  loadRequests();
+}
+
+async function submitRequest_old() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  const locationId = document.getElementById('req-location').value;
+  const message = document.getElementById('req-message').value;
+  
+  if (!locationId) { showMsg('Please select a location', 'err'); return; }
+  
+  // Check if already requested
+  const existing = await api('vendor_location_requests?vendor_id=eq.' + vendorId + '&location_id=eq.' + locationId + '&status=eq.pending');
+  if (existing && existing.length) { showMsg('You already have a pending request for this location', 'err'); return; }
+  
+  await api('vendor_location_requests', { method: 'POST', body: { vendor_id: parseInt(vendorId), location_id: parseInt(locationId), message: message, status: 'pending' } });
+  showMsg('Request sent');
+  document.getElementById('req-message').value = '';
+  loadRequests();
+}
+
+async function loadMarkets() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  if (!vendorId) { document.getElementById('markets-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  const data = await api('location_vendors?vendor_id=eq.' + vendorId + '&select=location_id,locations(name,address)');
+  if (!data || !data.length) { document.getElementById('markets-list').innerHTML = '<p class="empty">Not assigned to any markets</p>'; return; }
+  let html = '<table><tr><th>Market</th><th>Address</th></tr>';
+  data.forEach(m => {
+    html += '<tr><td>' + (m.locations?.name||'-') + '</td><td>' + (m.locations?.address||'-') + '</td></tr>';
+  });
+  html += '</table>';
+  document.getElementById('markets-list').innerHTML = html;
+}
+
+async function loadDisbursements() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  if (!vendorId) { document.getElementById('disb-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  const data = await api('cash_disbursements?vendor_id=eq.' + vendorId + '&select=*&order=created_at.desc');
+  if (!data || !data.length) { document.getElementById('disb-list').innerHTML = '<p class="empty">No disbursements</p>'; return; }
+  const open = data.filter(x => x.status === 'open');
+  const closed = data.filter(x => x.status === 'received');
+  const totalOpen = open.reduce((s, x) => s + (parseFloat(x.net_amount) || 0), 0);
+  const totalReceived = closed.reduce((s, x) => s + (parseFloat(x.net_amount) || 0), 0);
+  document.getElementById('disb-metrics').innerHTML = '<div class="metric"><div class="metric-num">$' + totalOpen.toFixed(2) + '</div><div class="metric-label">Open</div></div><div class="metric"><div class="metric-num">$' + totalReceived.toFixed(2) + '</div><div class="metric-label">Received</div></div>';
+  let html = '<h3>Awaiting Pickup</h3>';
+  if (open.length) {
+    html += '<table><tr><th>Date</th><th>Gross</th><th>Fee</th><th>Net</th></tr>';
+    open.forEach(x => { html += '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>$' + Number(x.gross_amount||0).toFixed(2) + '</td><td>$' + Number(x.location_fee||0).toFixed(2) + '</td><td>$' + Number(x.net_amount||0).toFixed(2) + '</td></tr>'; });
+    html += '</table>';
+  } else { html += '<p class="empty">None</p>'; }
+  html += '<h3>History</h3>';
+  if (closed.length) {
+    html += '<table><tr><th>Date</th><th>Net</th><th>Received</th></tr>';
+    closed.forEach(x => { html += '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>$' + Number(x.net_amount||0).toFixed(2) + '</td><td>' + (x.received_at ? new Date(x.received_at).toLocaleDateString() : '-') + '</td></tr>'; });
+    html += '</table>';
+  } else { html += '<p class="empty">None</p>'; }
+  document.getElementById('disb-list').innerHTML = html;
+}
+
+function initReport() {
+  const today = new Date();
+  const start = new Date(today.getFullYear(), today.getMonth(), 1);
+  document.getElementById('rpt-from').value = start.toISOString().slice(0,10);
+  document.getElementById('rpt-to').value = today.toISOString().slice(0,10);
+}
+
+async function runReport() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  const from = document.getElementById('rpt-from').value;
+  const to = document.getElementById('rpt-to').value;
+  let url = 'sale_items?vendor_id=eq.' + vendorId + '&select=product_id,quantity,line_total,sales(sale_date)';
+  const data = await api(url);
+  if (!data || !data.length) { document.getElementById('report-results').innerHTML = '<p class="empty">No sales</p>'; return; }
+  const total = data.reduce((s, x) => s + (parseFloat(x.line_total) || 0), 0);
+  document.getElementById('report-results').innerHTML = '<p style="font-size:1.2rem;font-weight:600">Total Sales: $' + total.toFixed(2) + '</p><p>' + data.length + ' items sold</p>';
+}
+
+async function loadSettings() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  if (!vendorId) { document.getElementById('settings-form').innerHTML = '<p class="empty">Please log in</p>'; return; }
+  const data = await api('vendors?id=eq.' + vendorId + '&select=*');
+  if (!data || !data.length) { document.getElementById('settings-form').innerHTML = '<p class="empty">Not found</p>'; return; }
+  const v = data[0];
+  document.getElementById('settings-form').innerHTML = '<div style="max-width:500px"><div class="form-group"><label>Company Name</label><input id="set-name" value="' + (v.name||'') + '" style="width:100%"></div><div class="form-group"><label>Contact Name</label><input id="set-contact" value="' + (v.contact_name||'') + '" style="width:100%"></div><div class="form-group"><label>Email</label><input id="set-email" type="email" value="' + (v.email||'') + '" style="width:100%"></div><div class="form-group"><label>Phone</label><input id="set-phone" value="' + (v.phone||'') + '" style="width:100%"></div><div class="form-group"><label>Address</label><input id="set-address" value="' + (v.address||'') + '" style="width:100%"></div><div class="form-group"><label>Website</label><input id="set-website" value="' + (v.website||'') + '" style="width:100%"></div><div class="form-group"><label>Password</label><input id="set-password" type="password" placeholder="Leave blank to keep" style="width:100%"></div><div class="form-group"><input type="checkbox" id="set-predelivery" ' + (v.allow_predelivery ? 'checked' : '') + '> <label style="display:inline">Allow Pre-Delivery</label></div><button class="btn" onclick="saveSettings()">Save</button></div>';
+}
+
+async function saveSettings() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  const data = {
+    name: document.getElementById('set-name').value,
+    contact_name: document.getElementById('set-contact').value,
+    email: document.getElementById('set-email').value,
+    phone: document.getElementById('set-phone').value,
+    address: document.getElementById('set-address').value,
+    website: document.getElementById('set-website').value,
+    allow_predelivery: document.getElementById('set-predelivery').checked
+  };
+  const pw = document.getElementById('set-password').value;
+  if (pw) data.password_hash = pw;
+  await api('vendors?id=eq.' + vendorId, { method: 'PATCH', body: data });
+  showMsg('Settings saved');
 }
 
 function printBarcodes() {
-  alert('Print barcodes feature');
+  if (!products.length) { showMsg('No products', 'err'); return; }
+  const codes = products.map(p => encodeURIComponent(p.barcode || p.id)).join(',');
+  const names = products.map(p => encodeURIComponent(p.name || '')).join('|');
+  window.open('barcode-labels.html?codes=' + codes + '&names=' + names, '_blank');
 }
 
-async function exportExcel() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=name,category,price,inventory,barcode,description&order=name`, { headers });
-  const data = await res.json();
-  if (!data.length) { alert('No products to export'); return; }
-  
-  // Create CSV
-  const cols = ['name', 'category', 'price', 'inventory', 'barcode', 'description'];
-  let csv = cols.join(',') + '\n';
-  data.forEach(row => {
-    csv += cols.map(c => '"' + (row[c] || '').toString().replace(/"/g, '""') + '"').join(',') + '\n';
-  });
-  
+function exportExcel() {
+  if (!products.length) { showMsg('No products', 'err'); return; }
+  let csv = 'Name,Price,Inventory,Barcode,Category\n';
+  products.forEach(p => { csv += '"' + p.name + '",' + (p.price||0) + ',' + (p.inventory||0) + ',"' + (p.barcode||'') + '","' + (p.category||'') + '"\n'; });
   const blob = new Blob([csv], { type: 'text/csv' });
-  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url;
-  a.download = 'products_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.href = URL.createObjectURL(blob);
+  a.download = 'products.csv';
   a.click();
-  URL.revokeObjectURL(url);
 }
 
 async function importExcel(input) {
   const file = input.files[0];
   if (!file) return;
-  
-  const reader = new FileReader();
-  reader.onload = async function(e) {
-    const text = e.target.result;
-    const lines = text.split('\n').filter(l => l.trim());
-    if (lines.length < 2) { alert('No data found'); return; }
-    
-    const headers_row = lines[0].split(',').map(h => h.replace(/"/g, '').trim().toLowerCase());
-    let imported = 0;
-    
-    for (let i = 1; i < lines.length; i++) {
-      const values = lines[i].match(/(".*?"|[^,]+)/g) || [];
-      const row = {};
-      headers_row.forEach((h, idx) => {
-        row[h] = (values[idx] || '').replace(/"/g, '').trim();
-      });
-      
-      if (!row.name) continue;
-      
-      const product = {
-        name: row.name,
-        category: row.category || null,
-        price: parseFloat(row.price) || 0,
-        inventory: parseInt(row.inventory) || 0,
-        barcode: row.barcode || null,
-        description: row.description || null
-      };
-      
-      // Auto-generate barcode if missing
-      if (!product.barcode) {
-        product.barcode = 'FF' + Date.now().toString().slice(-8) + Math.random().toString(36).slice(2,6).toUpperCase();
-      }
-      
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/products`, { method: 'POST', headers, body: JSON.stringify(product) });
-      if (res.ok) imported++;
-    }
-    
-    alert('Imported ' + imported + ' products');
-    async function searchMarkets() {
-  const q = document.getElementById('market-search').value.trim();
-  let url = `${SUPABASE_URL}/rest/v1/locations?select=id,name,address,city&order=name&limit=20`;
-  if (q) url += `&or=(name.ilike.*${q}*,city.ilike.*${q}*)`;
-  const res = await fetch(url, { headers });
-  const data = await res.json();
-  document.getElementById('market-results').innerHTML = data.length ? data.map(m => `
-    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
-      <div>
-        <div style="font-weight:600;">${m.name}</div>
-        <div style="font-size:0.85rem;color:#666;">${m.city || ''} ${m.address || ''}</div>
-      </div>
-      <button class="btn btn-sm" onclick="requestJoin('${m.id}', '${m.name.replace(/'/g,"\\'")}')">Request to Join</button>
-    </div>
-  `).join('') : '<p class="empty">No markets found.</p>';
-}
-
-async function requestJoin(locationId, locationName) {
-  if (!producer) { alert('Please log in as producer'); return; }
-  const fee = prompt('What % fee will this location charge? (e.g. 10 for 10%)', '10');
-  if (fee === null) return;
-  
-  const request = {
-    vendor_id: producer.id,
-    location_id: locationId,
-    status: 'pending',
-    fee_percent: parseFloat(fee) || 0,
-    requested_by: 'producer'
-  };
-  
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations`, { method: 'POST', headers, body: JSON.stringify(request) });
-  if (res.ok) {
-    sendJoinEmail(locationId, locationName, fee);
-    alert('Request sent to ' + locationName + '! They will receive an email to confirm.');
-    loadMyMarkets();
-  } else {
-    alert('Error sending request. You may already have a pending request.');
+  const text = await file.text();
+  const lines = text.split('\n').slice(1);
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  let count = 0;
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    const parts = line.split(',');
+    const name = parts[0]?.replace(/"/g, '').trim();
+    if (!name) continue;
+    const data = {
+      vendor_id: parseInt(vendorId),
+      name: name,
+      price: parseFloat(parts[1]) || 0,
+      inventory: parseInt(parts[2]) || 0,
+      barcode: parts[3]?.replace(/"/g, '').trim() || 'FFM' + Date.now() + count,
+      category: parts[4]?.replace(/"/g, '').trim() || ''
+    };
+    await api('products', { method: 'POST', body: data });
+    count++;
   }
-}
-
-
-
-}
-
-
-async function sendJoinEmail(locationId, locationName, fee) {
-  try {
-    await fetch(`${SUPABASE_URL}/functions/v1/send-email`, {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Bearer ' + SUPABASE_KEY,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        type: 'join_request',
-        location_id: locationId,
-        producer_name: producer.name || 'A producer',
-        fee: fee
-      })
-    });
-  } catch(e) { console.log('Email error:', e); }
-}
-
-async function loadMyMarkets() {
-  if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
-  const data = await res.json();
-  if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
-  document.getElementById('my-markets').innerHTML = `
-    <div class="card">
-      <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
-        <thead>
-          <tr style="border-bottom:2px solid #1B4D3E;text-align:left;">
-            <th style="padding:8px;">Location</th>
-            <th style="padding:8px;">Fee %</th>
-            <th style="padding:8px;">Predelivery</th>
-            <th style="padding:8px;">Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${data.map(m => `
-            <tr style="border-bottom:1px solid #eee;">
-              <td style="padding:8px;font-weight:600;">${m.locations?.name || 'Market'}</td>
-              <td style="padding:8px;">${m.fee_percent || 0}%</td>
-              <td style="padding:8px;">${m.predelivery_enabled ? '✓ Yes' : 'No'}</td>
-              <td style="padding:8px;"><span class="status ${m.status}">${m.status}</span></td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    </div>
-  `;
-}
-
-loadProducts();
-    input.value = '';
-  };
-  reader.readAsText(file);
-}
-
-async function searchMarkets() {
-  const q = document.getElementById('market-search').value.trim();
-  let url = `${SUPABASE_URL}/rest/v1/locations?select=id,name,address,city&order=name&limit=20`;
-  if (q) url += `&or=(name.ilike.*${q}*,city.ilike.*${q}*)`;
-  const res = await fetch(url, { headers });
-  const data = await res.json();
-  document.getElementById('market-results').innerHTML = data.length ? data.map(m => `
-    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
-      <div>
-        <div style="font-weight:600;">${m.name}</div>
-        <div style="font-size:0.85rem;color:#666;">${m.city || ''} ${m.address || ''}</div>
-      </div>
-      <button class="btn btn-sm" onclick="requestJoin('${m.id}', '${m.name.replace(/'/g,"\\'")}')">Request to Join</button>
-    </div>
-  `).join('') : '<p class="empty">No markets found.</p>';
-}
-
-async function requestJoin(locationId, locationName) {
-  if (!producer) { alert('Please log in as producer'); return; }
-  const fee = prompt('What % fee will this location charge? (e.g. 10 for 10%)', '10');
-  if (fee === null) return;
-  
-  const request = {
-    vendor_id: producer.id,
-    location_id: locationId,
-    status: 'pending',
-    fee_percent: parseFloat(fee) || 0,
-    requested_by: 'producer'
-  };
-  
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations`, { method: 'POST', headers, body: JSON.stringify(request) });
-  if (res.ok) {
-    sendJoinEmail(locationId, locationName, fee);
-    alert('Request sent to ' + locationName + '! They will receive an email to confirm.');
-    loadMyMarkets();
-  } else {
-    alert('Error sending request. You may already have a pending request.');
-  }
-}
-
-
-
-}
-
-
-async function sendJoinEmail(locationId, locationName, fee) {
-  try {
-    await fetch(`${SUPABASE_URL}/functions/v1/send-email`, {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Bearer ' + SUPABASE_KEY,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        type: 'join_request',
-        location_id: locationId,
-        producer_name: producer.name || 'A producer',
-        fee: fee
-      })
-    });
-  } catch(e) { console.log('Email error:', e); }
-}
-
-async function loadMyMarkets() {
-  if (!producer) { document.getElementById('my-markets').innerHTML = '<p class="empty">Please log in.</p>'; return; }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/producer_locations?vendor_id=eq.${producer.id}&select=*,locations(name,city)`, { headers });
-  const data = await res.json();
-  if (!data.length) { document.getElementById('my-markets').innerHTML = '<p class="empty">Not joined to any markets yet.</p>'; return; }
-  document.getElementById('my-markets').innerHTML = `
-    <div class="card">
-      <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
-        <thead>
-          <tr style="border-bottom:2px solid #1B4D3E;text-align:left;">
-            <th style="padding:8px;">Location</th>
-            <th style="padding:8px;">Fee %</th>
-            <th style="padding:8px;">Predelivery</th>
-            <th style="padding:8px;">Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${data.map(m => `
-            <tr style="border-bottom:1px solid #eee;">
-              <td style="padding:8px;font-weight:600;">${m.locations?.name || 'Market'}</td>
-              <td style="padding:8px;">${m.fee_percent || 0}%</td>
-              <td style="padding:8px;">${m.predelivery_enabled ? '✓ Yes' : 'No'}</td>
-              <td style="padding:8px;"><span class="status ${m.status}">${m.status}</span></td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    </div>
-  `;
+  showMsg('Imported ' + count + ' products');
+  loadProducts();
+  input.value = '';
 }
 
 loadProducts();
