@@ -241,8 +241,16 @@ async function submitOrder() {
   const date = document.getElementById('order-date').value;
   if (!locId || !date || !cart.length) return;
   const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
-  const order = { customer_id: customer.id, location_id: locId, type: 'predelivery', status: 'pending', total, pickup_date: date, items: JSON.stringify(cart) };
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/orders`, { method: 'POST', headers, body: JSON.stringify(order) });
+  const order = { 
+    customer_email: customer.email, 
+    customer_name: customer.name,
+    location_id: parseInt(locId), 
+    status: 'pending', 
+    total, 
+    requested_pickup_date: date,
+    order_number: 'PRE-' + Date.now().toString(36).toUpperCase()
+  };
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/predelivery_orders`, { method: 'POST', headers, body: JSON.stringify(order) });
   if (res.ok) {
     alert('Order submitted!');
     cart = [];
