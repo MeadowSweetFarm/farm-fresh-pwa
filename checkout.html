@@ -386,6 +386,15 @@ async function completeSale(total, method, sale) {
       const fee = gross * (feePercent / 100);
       const net = gross - fee + taxAmt;  // producer receives tax to remit
       
+      // Log to market registration (MCA 50-50-121)
+      try {
+        const products = byProducer[vid].items.map(i => i.name).join(', ');
+        await api('market_registration_log', { method: 'POST', body: JSON.stringify({
+          sale_id: saleId, vendor_id: parseInt(vid), location_id: parseInt(locId),
+          sale_date: new Date().toISOString().split('T')[0], products: products
+        })});
+      } catch(e) { console.log('registration log error:', e.message); }
+      
       // Create cash disbursement record
       if (method === 'cash') {
         try {
