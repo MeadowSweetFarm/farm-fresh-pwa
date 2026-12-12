@@ -379,7 +379,7 @@ async function confirmOrder(id) {
 
 async function markPickedUp(id) {
   if (!confirm('Mark this order as picked up?')) return;
-  await api('predelivery_orders?id=eq.' + id, { method: 'PATCH', body: { status: 'Picked Up' } });
+  await api('predelivery_orders?id=eq.' + id, { method: 'PATCH', body: { status: 'Picked Up', picked_up_at: new Date().toISOString() } });
   showMsg('Order marked as picked up');
   loadOrders();
 }
@@ -399,6 +399,8 @@ async function viewOrder(id) {
   details += 'Requested: ' + (o.requested_pickup_date||'-') + '\n';
   details += 'Confirmed: ' + (o.confirmed_pickup_date||'-') + '\n';
   details += 'Status: ' + (o.status||'-') + '\n';
+  if (o.status === 'Picked Up' && o.picked_up_at) details += 'Picked Up: ' + new Date(o.picked_up_at).toLocaleDateString() + '\n';
+  else if (o.status === 'Picked Up') details += 'Picked Up: ' + new Date(o.created_at).toLocaleDateString() + ' (approx)\n';
   details += 'Total: $' + (o.total||0).toFixed(2) + '\n\n';
   if (items && items.length) {
     details += 'Items:\n';
