@@ -309,7 +309,7 @@ async function loadOrders() {
   }
   
   // Build query
-  let query = 'predelivery_orders?vendor_id=eq.' + vendorId + '&select=*,locations(name)&order=created_at.desc&limit=100';
+  let query = 'predelivery_orders?vendor_id=eq.' + vendorId + '&select=*&order=created_at.desc&limit=100';
   const filterLoc = document.getElementById('filter-location')?.value;
   const filterStatus = document.getElementById('filter-status')?.value;
   const filterCustomer = document.getElementById('filter-customer')?.value?.toLowerCase() || '';
@@ -322,6 +322,10 @@ async function loadOrders() {
   if (filterTo) query += '&created_at=lte.' + filterTo + 'T23:59:59';
   
   let data = await api(query);
+  // Get location names
+  const locs = await api('locations?select=id,name');
+  const locNames = {};
+  if (locs) locs.forEach(l => locNames[l.id] = l.name);
   if (!data || !data.length) { document.getElementById('orders-list').innerHTML = '<p class="empty">No pre-delivery orders</p>'; return; }
   
   // Client-side customer filter
@@ -340,7 +344,7 @@ async function loadOrders() {
   if (pending.length) {
     html += '<h3>Pending Review (' + pending.length + ')</h3><table><tr><th>Order #</th><th>Customer</th><th>Location</th><th>Requested</th><th>Actions</th></tr>';
     pending.forEach(o => {
-      html += '<tr><td>' + (o.order_number||o.id) + '</td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (o.locations?.name||'-') + '</td><td>' + (o.requested_pickup_date||'-') + '</td><td><button class="btn sm" onclick="confirmOrder(' + o.id + ')">Confirm</button> <button class="btn sm" style="background:#666" onclick="viewOrder(' + o.id + ')">View</button></td></tr>';
+      html += '<tr><td>' + (o.order_number||o.id) + '</td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (locNames[o.location_id]||'-') + '</td><td>' + (o.requested_pickup_date||'-') + '</td><td><button class="btn sm" onclick="confirmOrder(' + o.id + ')">Confirm</button> <button class="btn sm" style="background:#666" onclick="viewOrder(' + o.id + ')">View</button></td></tr>';
     });
     html += '</table>';
   }
@@ -348,7 +352,7 @@ async function loadOrders() {
   if (confirmed.length) {
     html += '<h3>Ready for Pickup (' + confirmed.length + ')</h3><table><tr><th>Order #</th><th>Customer</th><th>Location</th><th>Pickup Date</th><th>Actions</th></tr>';
     confirmed.forEach(o => {
-      html += '<tr><td>' + (o.order_number||o.id) + '</td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (o.locations?.name||'-') + '</td><td>' + (o.confirmed_pickup_date||o.requested_pickup_date||'-') + '</td><td><button class="btn sm green" onclick="markPickedUp(' + o.id + ')">Picked Up</button></td></tr>';
+      html += '<tr><td>' + (o.order_number||o.id) + '</td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (locNames[o.location_id]||'-') + '</td><td>' + (o.confirmed_pickup_date||o.requested_pickup_date||'-') + '</td><td><button class="btn sm green" onclick="markPickedUp(' + o.id + ')">Picked Up</button></td></tr>';
     });
     html += '</table>';
   }
@@ -356,7 +360,7 @@ async function loadOrders() {
   if (pickedUp.length) {
     html += '<h3>History (' + pickedUp.length + ')</h3><table><tr><th>Order #</th><th>Customer</th><th>Location</th><th>Picked Up</th></tr>';
     pickedUp.forEach(o => {
-      html += '<tr><td>' + (o.order_number||o.id) + '</td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (o.locations?.name||'-') + '</td><td>' + new Date(o.created_at).toLocaleDateString() + '</td></tr>';
+      html += '<tr><td>' + (o.order_number||o.id) + '</td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (locNames[o.location_id]||'-') + '</td><td>' + new Date(o.created_at).toLocaleDateString() + '</td></tr>';
     });
     html += '</table>';
   }
