@@ -579,6 +579,56 @@ async function importExcel(input) {
 }
 
 loadProducts();
+
+async function loadTransferLocations() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  if (!vendorId) return;
+  const locs = await api('locations?select=id,name&order=name');
+  const sel = document.getElementById('transfer-location');
+  if (sel && locs && locs.length) {
+    sel.innerHTML = '<option value="">Select...</option>' + locs.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+  }
+}
+
+async function loadTransfer() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  const locId = document.getElementById('transfer-location')?.value;
+  if (!vendorId || !locId) { showMsg('Select a location first', 'err'); return; }
+  const products = await api('products?vendor_id=eq.' + vendorId + '&select=id,name,inventory&order=name');
+  if (!products || !products.length) { document.getElementById('transfer-form').innerHTML = '<p>No products</p>'; return; }
+  let html = '<table style="width:100%;margin-top:16px"><tr><th>Product</th><th>On Hand</th><th>Transfer Qty</th></tr>';
+  products.forEach(p => {
+    html += `<tr><td>${p.name}</td><td>${p.inventory||0}</td><td><input type="number" id="tr-${p.id}" min="0" max="${p.inventory||0}" value="0" style="width:80px"></td></tr>`;
+  });
+  html += '</table><button class="btn" style="margin-top:12px" onclick="saveTransfer()">Transfer to Location</button>';
+  document.getElementById('transfer-form').innerHTML = html;
+}
+
+async function saveTransfer() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  const locId = document.getElementById('transfer-location')?.value;
+  if (!vendorId || !locId) return;
+  const products = await api('products?vendor_id=eq.' + vendorId + '&select=id,inventory');
+  let transferred = 0;
+  for (const p of products) {
+    const qty = parseInt(document.getElementById('tr-' + p.id)?.value) || 0;
+    if (qty > 0 && qty <= (p.inventory || 0)) {
+      // Reduce vendor inventory
+      await api('products?id=eq.' + p.id, { method: 'PATCH', body: { inventory: (p.inventory || 0) - qty } });
+      // Add to location inventory
+      const existing = await api('location_inventory?location_id=eq.' + locId + '&product_id=eq.' + p.id);
+      if (existing && existing.length) {
+        await api('location_inventory?id=eq.' + existing[0].id, { method: 'PATCH', body: { inventory: (existing[0].inventory || 0) + qty } });
+      } else {
+        await api('location_inventory', { method: 'POST', body: { location_id: parseInt(locId), product_id: p.id, inventory: qty } });
+      }
+      transferred++;
+    }
+  }
+  showMsg('Transferred ' + transferred + ' products', 'ok');
+  loadTransfer();
+}
+
 </script>
 </body>
 </html>
