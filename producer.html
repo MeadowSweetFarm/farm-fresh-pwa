@@ -596,11 +596,15 @@ async function loadTransfer() {
   if (!vendorId || !locId) { showMsg('Select a location first', 'err'); return; }
   const products = await api('products?vendor_id=eq.' + vendorId + '&select=id,name,inventory&order=name');
   if (!products || !products.length) { document.getElementById('transfer-form').innerHTML = '<p>No products</p>'; return; }
-  let html = '<table style="width:100%;margin-top:16px"><tr><th>Product</th><th>On Hand</th><th>Transfer Qty</th></tr>';
+  const locInv = await api('location_inventory?location_id=eq.' + locId + '&select=product_id,inventory');
+  const locMap = {};
+  if (locInv) locInv.forEach(li => { locMap[li.product_id] = li.inventory || 0; });
+  let html = '<table style="width:100%;margin-top:16px"><tr><th>Product</th><th>On Hand</th><th>At Location</th><th>Transfer Qty</th></tr>';
   products.forEach(p => {
-    html += `<tr><td>${p.name}</td><td>${p.inventory||0}</td><td><input type="number" id="tr-${p.id}" min="0" max="${p.inventory||0}" value="0" style="width:80px"></td></tr>`;
+    const atLoc = locMap[p.id] || 0;
+    html += `<tr><td>${p.name}</td><td style="text-align:center">${p.inventory||0}</td><td style="text-align:center">${atLoc}</td><td><input type="number" id="tr-${p.id}" min="0" max="${p.inventory||0}" value="0" style="width:70px;text-align:center"></td></tr>`;
   });
-  html += '</table><button class="btn" style="margin-top:12px" onclick="saveTransfer()">Transfer to Location</button>';
+  html += '</table><button class="btn" style="margin-top:12px;width:100%" onclick="saveTransfer()">Transfer to Location</button>';
   document.getElementById('transfer-form').innerHTML = html;
 }
 
