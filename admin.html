@@ -64,13 +64,13 @@
 <div class="container">
   <div id="msg" class="msg"></div>
   <div class="menu">
-    <button onclick="showTab('dash')" class="active">Dashboard</button>
-    <button onclick="showTab('locations')">Locations</button>
-    <button onclick="showTab('producers')">Producers</button>
-    <button onclick="showTab('customers')">Customers</button>
-    <button onclick="showTab('categories')">Categories</button>
-    <button onclick="showTab('reports')">Reports</button>
-    <button onclick="showTab('disbursements')">Disbursements</button>
+    <button onclick="showTab('dash', this)" class="active">Dashboard</button>
+    <button onclick="showTab('locations', this)">Locations</button>
+    <button onclick="showTab('producers', this)">Producers</button>
+    <button onclick="showTab('customers', this)">Customers</button>
+    <button onclick="showTab('categories', this)">Categories</button>
+    <button onclick="showTab('reports', this)">Reports</button>
+    <button onclick="showTab('disbursements', this)">Disbursements</button>
   </div>
   <div id="dash" class="panel active"></div>
   <div id="locations" class="panel"></div>
@@ -414,11 +414,11 @@ function exportRegCSV() {
   a.download = 'sales_report.csv';
   a.click();
 }
-function showTab(tab) { 
+function showTab(tab, btn) { 
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active')); 
   document.getElementById(tab).classList.add('active'); 
   document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active')); 
-  event.target.classList.add('active');
+  if (btn) btn.classList.add('active');
   if (tab === 'disbursements') renderDisbursements();
 }
 
