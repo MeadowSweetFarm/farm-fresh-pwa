@@ -132,7 +132,7 @@ async function loadOpenOrders() {
     <div class="card">
       <div class="order-header">
         <div>
-          <div class="order-id">Order #${o.id.slice(0,8).toUpperCase()}</div>
+          <div class="order-id">Order #${o.order_number || o.id}</div>
           <div class="order-meta">${new Date(o.created_at).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'})} · $${Number(o.total||0).toFixed(2)}</div>
         </div>
         <span class="status ${o.status}">${o.status === 'ready' ? '✓' : '⏱'} ${o.status || 'pending'}</span>
@@ -262,7 +262,7 @@ async function submitOrder() {
 }
 
 async function markPickedUp(orderId) {
-  await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${orderId}`, { method: 'PATCH', headers, body: JSON.stringify({ status: 'picked_up' }) });
+  await fetch(`${SUPABASE_URL}/rest/v1/predelivery_orders?id=eq.${orderId}`, { method: 'PATCH', headers, body: JSON.stringify({ status: 'Picked Up' }) });
   loadOpenOrders();
 }
 
