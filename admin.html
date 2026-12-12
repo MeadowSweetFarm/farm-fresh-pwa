@@ -205,7 +205,7 @@ async function delCat(id) { if (!confirm('Delete?')) return; await api('categori
 function editLoc(id) {
   const l = data.locs.find(x=>x.id===id); const el = document.getElementById('edit-loc-'+id);
   el.style.display = el.style.display==='none'?'block':'none';
-  if (el.style.display==='block') el.innerHTML = `<input id="eln-${id}" value="${l.name||''}" placeholder="Name"><input id="ela-${id}" value="${l.address||''}" placeholder="Address"><input id="elp-${id}" value="${l.phone||''}" placeholder="Phone"><input id="ele-${id}" value="${l.email||''}" placeholder="Email"><input id="elw-${id}" value="${l.website||''}" placeholder="Website"><input id="elpw-${id}" value="${l.password_hash||''}" placeholder="Password"><input id="elst-${id}" value="${l.stripe_account||''}" placeholder="Stripe Account ID"><div style="margin:8px 0"><label style="font-size:0.85rem;color:#666">Logo</label><input type="file" id="ellogo-${id}" accept="image/*" style="margin-top:4px">${l.logo_url?'<img src="'+l.logo_url+'" style="width:60px;height:60px;object-fit:cover;border-radius:6px;margin-top:8px">':''}</div><button class="btn" onclick="saveLoc(${id})">Save</button>`;
+  if (el.style.display==='block') { el.innerHTML = `<input id="eln-${id}" value="${l.name||''}" placeholder="Name"><input id="ela-${id}" value="${l.address||''}" placeholder="Address"><input id="elp-${id}" value="${l.phone||''}" placeholder="Phone"><input id="ele-${id}" value="${l.email||''}" placeholder="Email"><input id="elw-${id}" value="${l.website||''}" placeholder="Website"><input id="elpw-${id}" value="${l.password_hash||''}" placeholder="Password"><input id="elst-${id}" value="${l.stripe_account||''}" placeholder="Stripe Account ID"><div style="margin:8px 0"><label style="font-size:0.85rem;color:#666">Logo</label><input type="file" id="ellogo-${id}" accept="image/*" style="margin-top:4px">${l.logo_url?'<img src="'+l.logo_url+'" style="width:60px;height:60px;object-fit:cover;border-radius:6px;margin-top:8px">':''}</div><button class="btn" onclick="saveLoc(${id})">Save</button>`;
 }
 async function saveLoc(id) {
   const body = {name:document.getElementById('eln-'+id).value,address:document.getElementById('ela-'+id).value,phone:document.getElementById('elp-'+id).value,email:document.getElementById('ele-'+id).value,website:document.getElementById('elw-'+id).value,password_hash:document.getElementById('elpw-'+id).value,stripe_account:document.getElementById('elst-'+id).value};
@@ -220,7 +220,7 @@ async function saveLoc(id) {
 function editProd(id) {
   const p = data.prods.find(x=>x.id===id); const el = document.getElementById('edit-prod-'+id);
   el.style.display = el.style.display==='none'?'block':'none';
-  if (el.style.display==='block') el.innerHTML = `
+  if (el.style.display==='block') { el.innerHTML = `
     <input id="epn-${id}" value="${p.name||''}" placeholder="Name">
     <input id="epe-${id}" value="${p.email||''}" placeholder="Email">
     <input id="epp-${id}" value="${p.phone||''}" placeholder="Phone">
@@ -242,7 +242,20 @@ function editProd(id) {
     <div class="check-row"><input type="checkbox" id="epdis-${id}" ${p.informed_consumer_disclosure?'checked':''}><label>Informed Consumer Disclosure Acknowledged</label></div>
     <input type="date" id="epdd-${id}" value="${p.disclosure_date||''}" placeholder="Disclosure Date">
     <textarea id="epcn-${id}" placeholder="Compliance Notes" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin-bottom:8px;min-height:60px">${p.compliance_notes||''}</textarea>
-    <button class="btn" onclick="saveProd(${id})">Save</button>`;
+    <hr style="margin:12px 0;border:none;border-top:1px solid #ddd">
+    <div style="font-size:0.85rem;color:#1B4D3E;font-weight:600;margin-bottom:8px">Documents</div>
+    <div style="display:flex;gap:8px;margin-bottom:8px">
+      <select id="epdt-${id}" style="flex:1">
+        <option value="license">License PDF</option>
+        <option value="insurance">Insurance Certificate</option>
+        <option value="other">Other</option>
+      </select>
+      <input type="date" id="epde-${id}" style="flex:1" placeholder="Expiration">
+    </div>
+    <input type="file" id="epdf-${id}" accept=".pdf,.jpg,.png" style="margin-bottom:8px">
+    <button class="btn sm" onclick="uploadDoc(${id})" style="margin-bottom:8px">Upload Document</button>
+    <div id="epdocs-${id}" style="font-size:0.85rem;color:#666"></div>
+        <button class="btn" onclick="saveProd(${id})">Save</button>`; loadDocs(id); }
 }
 async function saveProd(id) {
   const body = {
@@ -265,8 +278,30 @@ async function saveProd(id) {
   else { showMsg('Saved','ok'); load(); }
 }
 
-function editCust(id) { const c = data.custs.find(x=>x.id===id); const el = document.getElementById('edit-cust-'+id); el.style.display = el.style.display==='none'?'block':'none'; if (el.style.display==='block') el.innerHTML = `<input id="ecn-${id}" value="${c.name||''}" placeholder="Name"><input id="ece-${id}" value="${c.email||''}" placeholder="Email"><input id="ecp-${id}" value="${c.phone||''}" placeholder="Phone"><button class="btn" onclick="saveCust(${id})">Save</button>`; }
+function editCust(id) { const c = data.custs.find(x=>x.id===id); const el = document.getElementById('edit-cust-'+id); el.style.display = el.style.display==='none'?'block':'none'; if (el.style.display==='block') { el.innerHTML = `<input id="ecn-${id}" value="${c.name||''}" placeholder="Name"><input id="ece-${id}" value="${c.email||''}" placeholder="Email"><input id="ecp-${id}" value="${c.phone||''}" placeholder="Phone"><button class="btn" onclick="saveCust(${id})">Save</button>`; }
 async function saveCust(id) { await api('customers?id=eq.'+id,{method:'PATCH',body:JSON.stringify({name:document.getElementById('ecn-'+id).value,email:document.getElementById('ece-'+id).value,phone:document.getElementById('ecp-'+id).value})}); showMsg('Saved','ok'); load(); }
+async function uploadDoc(id) {
+  const file = document.getElementById("epdf-"+id).files[0];
+  if (!file) return showMsg("Select a file","err");
+  const docType = document.getElementById("epdt-"+id).value;
+  const expDate = document.getElementById("epde-"+id).value || null;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const base64 = reader.result.split(",")[1];
+    const body = { vendor_id: id, doc_type: docType, file_name: file.name, file_data: base64, expiration_date: expDate };
+    const res = await api("producer_documents", { method: "POST", body: JSON.stringify(body) });
+    if (res && res.message) showMsg("Error: "+res.message, "err");
+    else { showMsg("Document uploaded","ok"); loadDocs(id); }
+  };
+  reader.readAsDataURL(file);
+}
+async function loadDocs(id) {
+  const docs = await api("producer_documents?vendor_id=eq."+id+"&select=id,doc_type,file_name,expiration_date");
+  const el = document.getElementById("epdocs-"+id);
+  if (!docs || !docs.length) { el.innerHTML = "No documents"; return; }
+  el.innerHTML = docs.map(d => `<div>${d.doc_type}: ${d.file_name} ${d.expiration_date ? "(exp: "+d.expiration_date+")" : ""}</div>`).join("");
+}
+
 function showQR(id) {
   const c = data.custs.find(x=>x.id===id);
   const qrData = 'FFM-CUST-' + id;
