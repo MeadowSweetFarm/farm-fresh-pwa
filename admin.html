@@ -92,6 +92,24 @@ async function api(path, opts = {}) {
   return r.json();
 }
 
+
+async function checkExpiringDocs() {
+  const today = new Date();
+  const in30 = new Date(today.getTime() + 30*24*60*60*1000);
+  const docs = await api('producer_documents?select=*,vendors(name)&expiration_date=lte.' + in30.toISOString().split('T')[0] + '&order=expiration_date');
+  if (!docs || !docs.length) return '';
+  let html = '<div class="card" style="background:#fff3cd;border-left:4px solid #856404"><h3 style="color:#856404;margin:0 0 10px">⚠️ Expiring Documents</h3>';
+  docs.forEach(d => {
+    const exp = new Date(d.expiration_date);
+    const days = Math.ceil((exp - today) / (1000*60*60*24));
+    const status = days < 0 ? 'EXPIRED' : days + ' days';
+    const color = days < 0 ? '#c0392b' : days < 7 ? '#e67e22' : '#856404';
+    html += `<div style="padding:6px 0;border-bottom:1px solid #eee"><strong>${d.vendors?.name || 'Unknown'}</strong> — ${d.doc_type}: ${d.file_name} <span style="color:${color};font-weight:600">(${status})</span></div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
 async function load() {
   data.locs = await api('locations?select=*&order=name') || [];
   data.prods = await api('vendors?select=*&order=name') || [];
@@ -108,7 +126,8 @@ async function load() {
 }
 
 function renderDash() {
-  document.getElementById('dash').innerHTML = `
+  const alerts = await checkExpiringDocs();
+  document.getElementById('dash').innerHTML = alerts + `
     <div class="metrics">
       <div class="metric"><div class="icon">📍</div><div><div class="num">${data.locs.length}</div><div class="label">Locations</div></div></div>
       <div class="metric"><div class="icon">👤</div><div><div class="num">${data.prods.length}</div><div class="label">Producers</div></div></div>
