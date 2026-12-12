@@ -383,23 +383,8 @@ function exportRegCSV() {
   a.download = 'market_registration_report.csv';
   a.click();
 }
-  if (from) q += '&sale_date=gte.' + from;
-  if (to) q += '&sale_date=lte.' + to + 'T23:59:59';
-  if (type) q += '&payment_method=eq.' + type;
-  let sales = await api(q);
-  if (!Array.isArray(sales)) sales = [];
-  let total = 0;
-  let html = '<div class="card"><h3>Payouts</h3><table style="width:100%;font-size:0.85rem"><tr><th>Date</th><th>Type</th><th>Amount</th><th>Producer</th><th>Location</th></tr>';
-  sales.forEach(s => {
-    const t = Number(s.total_amount||0);
-    const fee = t * 0.10;
-    const prod = t - fee;
-    total += t;
-    html += `<tr><td>${(s.sale_date||'').slice(0,10)}</td><td>${s.payment_method||''}</td><td>$${t.toFixed(2)}</td><td>$${prod.toFixed(2)}</td><td>$${fee.toFixed(2)}</td></tr>`;
-  });
-  html += `</table><hr><div style="font-weight:bold;margin-top:8px">Total Payouts: $${total.toFixed(2)}</div></div>`;
-  document.getElementById('report-out').innerHTML = html;
-}
+
+function exportExcel() {
   const table = document.querySelector('#report-out table');
   if (!table) { showMsg('Generate report first', 'err'); return; }
   let csv = 'Date,Total,Fee,Producer\n';
@@ -414,6 +399,7 @@ function exportRegCSV() {
   a.download = 'sales_report.csv';
   a.click();
 }
+
 function showTab(tab, btn) { 
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active')); 
   document.getElementById(tab).classList.add('active'); 
