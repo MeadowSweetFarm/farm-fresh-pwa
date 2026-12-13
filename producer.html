@@ -468,6 +468,8 @@ async function saveProduction() {
       await api('products?id=eq.' + p.id, { method: 'PATCH', body: { inventory: (p.inventory||0) + add } });
     }
   }
+  // Audit log
+  try { await api('audit_log', { method: 'POST', body: { action: 'production_added', table_name: 'products', user_email: localStorage.getItem('ffm_vendor_email') || 'producer', details: 'Production added' } }); } catch(e) {}
   showMsg('Production saved');
   loadProduction();
 }
@@ -746,6 +748,8 @@ async function saveTransfer() {
       transferred++;
     }
   }
+  // Audit log
+  try { await api('audit_log', { method: 'POST', body: { action: 'inventory_transfer', table_name: 'location_inventory', user_email: localStorage.getItem('ffm_vendor_email') || 'producer', details: 'Transferred ' + transferred + ' products to location ' + locId } }); } catch(e) {}
   showMsg('Transferred ' + transferred + ' products', 'ok');
   loadTransfer();
 }
