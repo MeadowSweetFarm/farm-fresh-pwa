@@ -330,7 +330,7 @@ async function generateFlyer() {
   if (!loc || !loc[0]) { showMsg('Location not found', 'err'); return; }
   const l = loc[0];
   const hours = await api('location_hours?location_id=eq.' + locId + '&select=*');
-  const products = await api('location_inventory?location_id=eq.' + locId + '&select=product_id,quantity,products(name,price,vendors(name))&quantity=gt.0&limit=8');
+  const products = await api('location_inventory?location_id=eq.' + locId + '&select=product_id,quantity,productsselect=product_id,inventory,products(name,price,vendors(name))&quantity=gt.0inventory=gt.0&limit=8');
   
   let hoursHtml = '';
   const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
