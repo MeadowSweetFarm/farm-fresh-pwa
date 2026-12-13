@@ -103,6 +103,7 @@ async function checkExpiringDocs() {
   const docs = await api('producer_documents?select=*,vendors(name)&expiration_date=lte.' + in30.toISOString().split('T')[0] + '&order=expiration_date');
   if (!docs || !docs.length) return '';
   let html = '<div class="card" style="background:#fff3cd;border-left:4px solid #856404"><h3 style="color:#856404;margin:0 0 10px">⚠️ Expiring Documents</h3>';
+async function logAudit(action, table, details) { try { await api("audit_log", { method: "POST", body: JSON.stringify({ action, table_name: table, user_email: user?.email || "admin", details }) }); } catch(e) {} }
   docs.forEach(d => {
     const exp = new Date(d.expiration_date);
     const days = Math.ceil((exp - today) / (1000*60*60*24));
@@ -253,9 +254,9 @@ function renderReports() {
     <div id="report-out"></div>`;
 }
 
-async function addLoc() { const n = document.getElementById('ln').value; if (!n) return showMsg('Name required','err'); await api('locations',{method:'POST',body:JSON.stringify({name:n,address:document.getElementById('la').value,phone:document.getElementById('lp').value,email:document.getElementById('le').value})}); showMsg('Added','ok'); load(); }
-async function addProd() { const n = document.getElementById('pn').value; if (!n) return showMsg('Name required','err'); await api('vendors',{method:'POST',body:JSON.stringify({name:n,email:document.getElementById('pe').value,phone:document.getElementById('pp').value,address:document.getElementById('pa').value,website:document.getElementById('pw').value})}); showMsg('Added','ok'); load(); }
-async function addCat() { const n = document.getElementById('cn').value; if (!n) return showMsg('Name required','err'); await api('categories',{method:'POST',body:JSON.stringify({name:n})}); showMsg('Added','ok'); load(); }
+async function addLoc() { const n = document.getElementById('ln').value; if (!n) return showMsg('Name required','err'); await api('locations',{method:'POST',body:JSON.stringify({name:n,address:document.getElementById('la').value,phone:document.getElementById('lp').value,email:document.getElementById('le').value})}); showMsg('Added','ok'); logAudit("create","locations",n); load(); }
+async function addProd() { const n = document.getElementById('pn').value; if (!n) return showMsg('Name required','err'); await api('vendors',{method:'POST',body:JSON.stringify({name:n,email:document.getElementById('pe').value,phone:document.getElementById('pp').value,address:document.getElementById('pa').value,website:document.getElementById('pw').value})}); showMsg('Added','ok'); logAudit("create","vendors",n); load(); }
+async function addCat() { const n = document.getElementById('cn').value; if (!n) return showMsg('Name required','err'); await api('categories',{method:'POST',body:JSON.stringify({name:n})}); showMsg('Added','ok'); logAudit("create","categories",n); load(); }
 async function delCat(id) { if (!confirm('Delete?')) return; await api('categories?id=eq.'+id,{method:'DELETE'}); showMsg('Deleted','ok'); load(); }
 
 function editLoc(id) {
