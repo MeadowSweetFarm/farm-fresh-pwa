@@ -45,6 +45,7 @@ input, select { padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
   <button onclick="showTab('orders', this)">Orders</button>
   <button onclick="showTab('payouts', this)">Payouts</button>
   <button onclick="window.location.href='market-records.html'">Market Records</button>
+  <button onclick="showTab('marketing', this)">Marketing</button>
   <button onclick="showTab('settings', this)">Settings</button>
 </nav>
 <div id="msg" class="msg"></div>
@@ -96,6 +97,20 @@ input, select { padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
     </div>
   </div>
   
+  <div id="marketing" class="section">
+    <h2>Marketing</h2>
+    <div class="card">
+      <h3>Printable Flyer</h3>
+      <p style="margin-bottom:12px;color:#666">Generate a flyer for your location to print or share.</p>
+      <button class="btn" onclick="generateFlyer()">Generate Flyer</button>
+      <div id="flyer-preview" style="margin-top:16px;display:none"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Active Promotions</h3>
+      <div id="location-promos">Loading...</div>
+    </div>
+  </div>
+
   <div id="settings" class="section">
     <div class="card">
       <h2>Location Settings</h2>
@@ -309,5 +324,59 @@ async function saveSettings() {
 
 loadSchedule();
 </script>
+
+async function generateFlyer() {
+  const loc = await api('locations?id=eq.' + locId + '&select=*');
+  if (!loc || !loc[0]) { showMsg('Location not found', 'err'); return; }
+  const l = loc[0];
+  const hours = await api('location_hours?location_id=eq.' + locId + '&select=*');
+  const products = await api('location_inventory?location_id=eq.' + locId + '&select=product_id,quantity,products(name,price,vendors(name))&quantity=gt.0&limit=8');
+  
+  let hoursHtml = '';
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  if (hours && hours.length) {
+    hours.forEach(h => {
+      if (h.is_open) hoursHtml += days[h.day_of_week] + ': ' + (h.open_time||'?') + ' - ' + (h.close_time||'?') + '<br>';
+    });
+  } else hoursHtml = 'See location for hours';
+  
+  let prodHtml = '';
+  if (products && products.length) {
+    products.forEach(p => {
+      const name = p.products?.name || 'Product';
+      const price = p.products?.price || 0;
+      const vendor = p.products?.vendors?.name || '';
+      prodHtml += '<div style="padding:4px 0;border-bottom:1px solid #eee">' + name + ' - $' + Number(price).toFixed(2) + (vendor ? ' (' + vendor + ')' : '') + '</div>';
+    });
+  }
+  
+  const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=' + encodeURIComponent('https://farmfreshmt.com/location.html?id=' + locId);
+  
+  const flyer = '<div id="flyer-content" style="background:white;border:2px solid #1B4D3E;border-radius:12px;padding:20px;max-width:400px">' +
+    '<div style="text-align:center;margin-bottom:16px">' +
+    '<img src="icon.png" style="width:60px;height:60px;border-radius:50%">' +
+    '<h2 style="color:#1B4D3E;margin:8px 0">' + l.name + '</h2>' +
+    '<p style="color:#666;font-size:0.9rem">Farm Fresh Montana</p>' +
+    '</div>' +
+    '<div style="margin-bottom:12px"><strong>Address:</strong><br>' + (l.address||'-') + '</div>' +
+    '<div style="margin-bottom:12px"><strong>Hours:</strong><br>' + hoursHtml + '</div>' +
+    '<div style="margin-bottom:12px"><strong>Featured Products:</strong>' + prodHtml + '</div>' +
+    '<div style="text-align:center;margin-top:16px">' +
+    '<img src="' + qrUrl + '" style="width:100px;height:100px">' +
+    '<p style="font-size:0.8rem;color:#666">Scan to visit</p>' +
+    '</div></div>' +
+    '<button class="btn" style="margin-top:12px" onclick="printFlyer()">Print Flyer</button>';
+  
+  document.getElementById('flyer-preview').innerHTML = flyer;
+  document.getElementById('flyer-preview').style.display = 'block';
+}
+
+function printFlyer() {
+  const content = document.getElementById('flyer-content').outerHTML;
+  const win = window.open('', '_blank');
+  win.document.write('<html><head><title>Flyer</title></head><body style="font-family:sans-serif;padding:20px">' + content + '</body></html>');
+  win.document.close();
+  win.print();
+}
 </body>
 </html>
