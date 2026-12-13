@@ -157,10 +157,10 @@ async function load() {
   if (!Array.isArray(data.custs)) data.custs = [];
   if (!Array.isArray(data.cats)) data.cats = [];
   if (!Array.isArray(data.products)) data.products = [];
-  renderDash(); renderLocations(); renderProducers(); renderCustomers(); renderCategories(); renderReports();
+  await renderDash(); renderLocations(); renderProducers(); renderCustomers(); renderCategories(); renderReports();
 }
 
-function renderDash() {
+async function renderDash() {
   const alerts = await checkExpiringDocs();
   const lowStock = await checkLowStock();
   document.getElementById('dash').innerHTML = alerts + lowStock + `
