@@ -498,6 +498,7 @@ function showTab(tab, btn) {
   document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active')); 
   if (btn) btn.classList.add('active');
   if (tab === 'disbursements') renderDisbursements();
+  if (tab === 'audit') loadAudit();
 }
 
 function renderDisbursements() {
