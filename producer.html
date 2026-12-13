@@ -70,6 +70,7 @@ label { display: block; margin-bottom: 4px; font-weight: 500; font-size: 0.9rem;
 </div>
 <div class="container">
   <div id="msg" class="msg"></div>
+  <div id="low-stock-alerts" style="display:none;background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:12px;margin-bottom:16px;"></div>
   
   <div id="products" class="section active">
     <div class="card">
@@ -251,6 +252,25 @@ async function loadProducts() {
   });
   html += '</table>';
   document.getElementById('product-list').innerHTML = html;
+  checkLowStock();
+}
+
+async function checkLowStock() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  if (!vendorId) return;
+  const data = await api('products?vendor_id=eq.' + vendorId + '&select=id,name,inventory&inventory=lt.10&order=inventory');
+  const alerts = document.getElementById('low-stock-alerts');
+  if (!data || !data.length) { alerts.style.display = 'none'; return; }
+  let html = '<strong style="color:#856404">Low Stock Alert (' + data.length + ' items)</strong><ul style="margin:8px 0 0 20px">';
+  data.slice(0, 5).forEach(p => {
+    const color = p.inventory === 0 ? '#c0392b' : p.inventory < 5 ? '#e67e22' : '#856404';
+    html += '<li style="color:' + color + '">' + p.name + ' - ' + p.inventory + ' units</li>';
+  });
+  if (data.length > 5) html += '<li>...and ' + (data.length - 5) + ' more</li>';
+  html += '</ul>';
+  alerts.innerHTML = html;
+  alerts.style.display = 'block';
+
 }
 
 function editProduct(id) {
@@ -747,6 +767,25 @@ function showBulkPrice() {
   html += '<button class="btn" onclick="loadProducts()" style="margin-top:12px;background:#666">Cancel</button>';
   html += '</div>';
   document.getElementById('product-list').innerHTML = html;
+  checkLowStock();
+}
+
+async function checkLowStock() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  if (!vendorId) return;
+  const data = await api('products?vendor_id=eq.' + vendorId + '&select=id,name,inventory&inventory=lt.10&order=inventory');
+  const alerts = document.getElementById('low-stock-alerts');
+  if (!data || !data.length) { alerts.style.display = 'none'; return; }
+  let html = '<strong style="color:#856404">Low Stock Alert (' + data.length + ' items)</strong><ul style="margin:8px 0 0 20px">';
+  data.slice(0, 5).forEach(p => {
+    const color = p.inventory === 0 ? '#c0392b' : p.inventory < 5 ? '#e67e22' : '#856404';
+    html += '<li style="color:' + color + '">' + p.name + ' - ' + p.inventory + ' units</li>';
+  });
+  if (data.length > 5) html += '<li>...and ' + (data.length - 5) + ' more</li>';
+  html += '</ul>';
+  alerts.innerHTML = html;
+  alerts.style.display = 'block';
+
 }
 
 function previewBulk() {
