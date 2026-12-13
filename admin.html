@@ -256,7 +256,7 @@ function renderReports() {
 
 async function addLoc() { const n = document.getElementById('ln').value; if (!n) return showMsg('Name required','err'); await api('locations',{method:'POST',body:JSON.stringify({name:n,address:document.getElementById('la').value,phone:document.getElementById('lp').value,email:document.getElementById('le').value})}); showMsg('Added','ok'); logAudit("create","locations",n); load(); }
 async function addProd() { const n = document.getElementById('pn').value; if (!n) return showMsg('Name required','err'); await api('vendors',{method:'POST',body:JSON.stringify({name:n,email:document.getElementById('pe').value,phone:document.getElementById('pp').value,address:document.getElementById('pa').value,website:document.getElementById('pw').value})}); showMsg('Added','ok'); logAudit("create","vendors",n); load(); }
-async function addCat() { const n = document.getElementById('cn').value; if (!n) return showMsg('Name required','err'); const maxId = Math.max(0, ...data.cats.map(c => c.id || 0)); await api('categories',{method:'POST',body:JSON.stringify({id: maxId + 1, name:n})}); showMsg('Added','ok'); logAudit("create","categories",n); await load(); document.getElementById('cn').value = ""; }
+async function addCat() { const n = document.getElementById('cn').value; if (!n) return showMsg('Name required','err'); document.getElementById('cn').value = ""; const maxId = Math.max(0, ...data.cats.map(c => c.id || 0)); await api('categories',{method:'POST',body:JSON.stringify({id: maxId + 1, name:n})}); showMsg('Added','ok'); logAudit("create","categories",n); load(); }
 async function delCat(id) { if (!confirm('Delete?')) return; await api('categories?id=eq.'+id,{method:'DELETE'}); showMsg('Deleted','ok'); load(); }
 
 function editLoc(id) {
