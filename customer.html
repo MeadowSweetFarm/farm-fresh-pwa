@@ -241,11 +241,40 @@ async function loadProducts() {
 }
 
 async function loadSpecials() {
-  document.getElementById('specials-list').innerHTML = '<p>No specials this week</p>';
+  const products = await api('products?select=id,name,price,image_url,vendor_id&limit=10');
+  if (!products || !products.length) {
+    document.getElementById('specials-list').innerHTML = '<p>No specials this week</p>';
+    return;
+  }
+  const vendors = await api('vendors?select=id,name');
+  const vendorMap = {};
+  (vendors || []).forEach(v => vendorMap[v.id] = v.name);
+  let html = '';
+  products.slice(0, 5).forEach(p => {
+    const img = p.image_url ? '<img class="product-img" src="' + p.image_url + '">' : '<div class="product-img" style="background:#e8f5e9;display:flex;align-items:center;justify-content:center;font-size:24px">🌿</div>';
+    html += '<div class="product-card">' + img + '<div class="product-info"><div class="producer">' + (vendorMap[p.vendor_id]||'Producer') + '</div><div class="product-name">' + p.name + '</div><div class="price">$' + Number(p.price).toFixed(2) + '</div><button class="btn btn-primary" style="width:auto;margin-top:8px" onclick="addToCart(' + p.id + ')">Add to Cart</button></div></div>';
+  });
+  document.getElementById('specials-list').innerHTML = html || '<p>No specials this week</p>';
 }
 
 async function loadRebuy() {
-  document.getElementById('rebuy-list').innerHTML = '<p>No previous purchases</p>';
+  if (!currentUser) { document.getElementById('rebuy-list').innerHTML = '<p>Please log in</p>'; return; }
+  const orders = await api('orders?customer_id=eq.' + currentUser.id + '&select=id&order=created_at.desc&limit=5');
+  if (!orders || !orders.length) { document.getElementById('rebuy-list').innerHTML = '<p>No previous purchases</p>'; return; }
+  const orderIds = orders.map(o => o.id).join(',');
+  const items = await api('order_items?order_id=in.(' + orderIds + ')&select=product_id,quantity,products(id,name,price,image_url)');
+  if (!items || !items.length) { document.getElementById('rebuy-list').innerHTML = '<p>No previous purchases</p>'; return; }
+  const seen = {};
+  let html = '';
+  items.forEach(item => {
+    if (item.products && !seen[item.product_id]) {
+      seen[item.product_id] = true;
+      const p = item.products;
+      const img = p.image_url ? '<img class="product-img" src="' + p.image_url + '">' : '<div class="product-img" style="background:#e8f5e9;display:flex;align-items:center;justify-content:center;font-size:24px">🌿</div>';
+      html += '<div class="product-card">' + img + '<div class="product-info"><div class="product-name">' + p.name + '</div><div class="price">$' + Number(p.price).toFixed(2) + '</div><button class="btn btn-primary" style="width:auto;margin-top:8px" onclick="addToCart(' + p.id + ')">Buy Again</button></div></div>';
+    }
+  });
+  document.getElementById('rebuy-list').innerHTML = html || '<p>No previous purchases</p>';
 }
 
 let preorderCart = [];
@@ -490,7 +519,10 @@ async function saveAccount() {
 }
 
 function showQR() {
-  alert('QR Code: Customer ID ' + (currentUser?.id || 'N/A'));
+  if (!currentUser) { alert('Please log in'); return; }
+  const data = 'FFM-CUSTOMER-' + currentUser.id;
+  const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(data);
+  document.getElementById('account').innerHTML = '<div class="card" style="text-align:center"><h3>My QR Code</h3><img src="' + qrUrl + '" style="margin:16px 0"><p style="color:#666">Scan at market entrance</p><button class="btn btn-secondary" onclick="loadAccount()">Back</button></div>';
 }
 
 loadLocations();
