@@ -520,6 +520,17 @@ function filterLocations() {
   renderLocations(filtered);
 }
 
+
+async function sendEmail(to, subject, html) {
+  try {
+    await fetch('/.netlify/functions/send-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ to, subject, html })
+    });
+  } catch(e) { console.error('Email error:', e); }
+}
+
 async function requestLocation(locId) {
   const vendorId = localStorage.getItem('ffm_vendor_id');
   const loc = allLocations.find(l => l.id === locId);
@@ -531,6 +542,13 @@ async function requestLocation(locId) {
   if (existing && existing.length) { showMsg('Already requested', 'err'); return; }
   
   await api('vendor_location_requests', { method: 'POST', body: { vendor_id: parseInt(vendorId), location_id: locId, status: 'pending' } });
+  
+  // Send email to location
+  const vendor = await api('vendors?id=eq.' + vendorId + '&select=name');
+  if (loc.email) {
+    sendEmail(loc.email, 'Producer Request - ' + (vendor[0]?.name||'Producer'), '<p>' + (vendor[0]?.name||'A producer') + ' has requested to join ' + loc.name + '.</p><p>Log in to review and approve.</p>');
+  }
+  
   showMsg('Request sent to ' + loc.name);
   loadRequests();
 }
