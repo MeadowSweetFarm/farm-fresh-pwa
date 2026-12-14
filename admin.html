@@ -73,6 +73,7 @@
     <button onclick="showTab('reports', this)">Reports</button>
   <button onclick="showTab('audit', this)">Audit Log</button>
     <button onclick="showTab('disbursements', this)">Disbursements</button>
+    <button onclick="showTab('orders', this)">Orders</button>
     <button onclick="location.href='marketing.html'">Marketing</button>
     <button onclick="location.href='test-comms.html'">Test Comms</button>
   </div>
@@ -84,6 +85,7 @@
   <div id="reports" class="panel"></div>
   <div id="audit" class="panel"></div>
   <div id="disbursements" class="panel"></div>
+  <div id="orders" class="panel"></div>
 </div>
 <script>
 const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
@@ -155,6 +157,7 @@ async function load() {
   data.cats = await api('categories?select=*&order=name') || [];
   data.products = await api('products?select=id,name&order=name') || [];
   data.disb = await api('cash_disbursements?select=*,vendors(name),locations(name)&order=created_at.desc') || [];
+  data.orders = await api('orders?select=*,locations(name),customers(name)&order=created_at.desc&limit=50') || [];
   if (!Array.isArray(data.locs)) data.locs = [];
   if (!Array.isArray(data.prods)) data.prods = [];
   if (!Array.isArray(data.custs)) data.custs = [];
@@ -329,8 +332,9 @@ function renderProducers() {
     <button class="btn" onclick="addProd()">+ Add Producer</button></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px"><h2 style="margin:0">Producers</h2><span style="color:#888;font-size:0.85rem">${data.prods.length} producers</span></div>`;
   data.prods.forEach(p => {
-    html += `<div class="list-item"><div class="info"><strong>${p.name}</strong><span>${p.email||''}</span></div>
-      <div class="actions"><button class="btn sm sec" onclick="editProd(${p.id})">Edit</button></div></div>
+    const status = p.suspended ? '<span style="color:#c0392b;font-size:0.75rem">SUSPENDED</span>' : '';
+    html += `<div class="list-item"><div class="info"><strong>${p.name}</strong> ${status}<span>${p.email||''}</span></div>
+      <div class="actions"><button class="btn sm sec" onclick="editProd(${p.id})">Edit</button><button class="btn sm" onclick="toggleSuspend('vendors',${p.id},${p.suspended||false})" style="background:${p.suspended?'#27ae60':'#c0392b'}">${p.suspended?'Activate':'Suspend'}</button></div></div>
       <div id="edit-prod-${p.id}" class="edit-form" style="display:none"></div>`;
   });
   document.getElementById('producers').innerHTML = html;
@@ -339,8 +343,9 @@ function renderProducers() {
 function renderCustomers() {
   let html = `<h2>Customers</h2><input id="csearch" placeholder="Search customers" oninput="filterCust()">`;
   data.custs.forEach(c => {
-    html += `<div class="list-item cust-item" data-name="${(c.name||'').toLowerCase()}"><div class="info"><strong>${c.name}</strong><span>${c.email||''}</span><span style="display:block;font-size:0.75rem;color:#888">${c.address||''}</span></div>
-      <div class="actions"><button class="btn sm" onclick="editCust(${c.id})">Edit</button><button class="btn sm sec" onclick="showQR(${c.id})">QR</button></div></div>
+    const status = c.suspended ? '<span style="color:#c0392b;font-size:0.75rem">SUSPENDED</span>' : '';
+    html += `<div class="list-item cust-item" data-name="${(c.name||'').toLowerCase()}"><div class="info"><strong>${c.name}</strong> ${status}<span>${c.email||''}</span><span style="display:block;font-size:0.75rem;color:#888">${c.address||''}</span></div>
+      <div class="actions"><button class="btn sm" onclick="editCust(${c.id})">Edit</button><button class="btn sm sec" onclick="showQR(${c.id})">QR</button><button class="btn sm" onclick="toggleSuspend('customers',${c.id},${c.suspended||false})" style="background:${c.suspended?'#27ae60':'#c0392b'}">${c.suspended?'Activate':'Suspend'}</button></div></div>
       <div id="edit-cust-${c.id}" class="edit-form" style="display:none"></div>`;
   });
   document.getElementById('customers').innerHTML = html || '<p>No customers</p>';
@@ -625,6 +630,7 @@ function showTab(tab, btn) {
   document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active')); 
   if (btn) btn.classList.add('active');
   if (tab === 'disbursements') renderDisbursements();
+  if (tab === 'orders') renderOrders();
   if (tab === 'audit') loadAudit();
 }
 
@@ -690,9 +696,31 @@ async function markReceived(id) {
   await api('cash_disbursements?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'received', received_at: new Date().toISOString() }) });
   showMsg('Marked as received', 'ok');
   data.disb = await api('cash_disbursements?select=*,vendors(name),locations(name)&order=created_at.desc') || [];
+  data.orders = await api('orders?select=*,locations(name),customers(name)&order=created_at.desc&limit=50') || [];
   renderDisbursements();
 }
 function showMsg(text, type) { const m = document.getElementById('msg'); m.textContent = text; m.className = 'msg '+type; setTimeout(()=>m.className='msg', 2000); }
+function renderOrders() {
+  let html = '<h2>Recent Orders</h2>';
+  if (!data.orders || data.orders.length === 0) {
+    html += '<p>No orders found</p>';
+  } else {
+    data.orders.forEach(o => {
+      const loc = o.locations?.name || 'Unknown';
+      const cust = o.customers?.name || 'Guest';
+      const date = new Date(o.created_at).toLocaleDateString();
+      html += `<div class="list-item"><div class="info"><strong>Order #${o.id}</strong><span>${loc} - ${cust}</span><span style="display:block;font-size:0.75rem;color:#888">${date} | $${(o.total||0).toFixed(2)} | ${o.status||'pending'}</span></div></div>`;
+    });
+  }
+  document.getElementById('orders').innerHTML = html;
+}
+async function toggleSuspend(table, id, current) {
+  if (!confirm(current ? 'Activate this account?' : 'Suspend this account?')) return;
+  await api(table + '?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ suspended: !current }) });
+  logAudit(current ? 'activate' : 'suspend', table, id);
+  showMsg(current ? 'Activated' : 'Suspended', 'ok');
+  load();
+}
 function logout() { localStorage.clear(); location.href = 'index.html'; }
 load();
 </script>
