@@ -325,7 +325,15 @@ async function completePurchase() {
 }
 
 async function loadHistory() {
-  document.getElementById('order-list').innerHTML = '<p>No orders yet</p>';
+  if (!currentUser) { document.getElementById('order-list').innerHTML = '<p>Please log in</p>'; return; }
+  const orders = await api('orders?customer_id=eq.' + currentUser.id + '&select=id,total,status,created_at,payment_type&order=created_at.desc');
+  if (!orders || !orders.length) { document.getElementById('order-list').innerHTML = '<p>No orders yet</p>'; return; }
+  let html = '';
+  orders.forEach(o => {
+    const date = new Date(o.created_at).toLocaleDateString();
+    html += '<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between"><strong>Order #' + o.id + '</strong><span>' + date + '</span></div><div style="color:#666;margin-top:4px">' + o.status + ' • $' + Number(o.total).toFixed(2) + ' • ' + (o.payment_type||'cash') + '</div></div>';
+  });
+  document.getElementById('order-list').innerHTML = html;
 }
 
 function loadAccount() {
