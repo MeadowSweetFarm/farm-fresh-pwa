@@ -354,17 +354,17 @@ async function generateFlyer() {
   const flyer = '<div id="flyer-content" style="background:white;border:2px solid #1B4D3E;border-radius:12px;padding:20px;max-width:400px">' +
     '<div style="text-align:center;margin-bottom:16px">' +
     '<img src="icon.png" style="width:60px;height:60px;border-radius:50%">' +
-    '<h2 style="color:#1B4D3E;margin:8px 0">' + l.name + '</h2>' +
-    '<p style="color:#666;font-size:0.9rem">Farm Fresh Montana</p>' +
-    '</div>' +
-    '<div style="margin-bottom:12px"><strong>Address:</strong><br>' + (l.address||'-') + '</div>' +
-    '<div style="margin-bottom:12px"><strong>Hours:</strong><br>' + hoursHtml + '</div>' +
-    '<div style="margin-bottom:12px"><strong>Featured Products:</strong>' + prodHtml + '</div>' +
+    '<h2 style="color:#1B4D3E;margin:8px 0">' + (l.name||'') + '<\/h2>' +
+    '<p style="color:#666;font-size:0.9rem">Farm Fresh Montana<\/p>' +
+    '<\/div>' +
+    '<div style="margin-bottom:12px"><strong>Address:<\/strong><br>' + (l.address||'-') + '<\/div>' +
+    '<div style="margin-bottom:12px"><strong>Hours:<\/strong><br>' + hoursHtml + '<\/div>' +
+    '<div style="margin-bottom:12px"><strong>Featured Products:<\/strong>' + prodHtml + '<\/div>' +
     '<div style="text-align:center;margin-top:16px">' +
     '<img src="' + qrUrl + '" style="width:100px;height:100px">' +
-    '<p style="font-size:0.8rem;color:#666">Scan to visit</p>' +
-    '</div></div>' +
-    '<button class="btn" style="margin-top:12px" onclick="printFlyer()">Print Flyer</button>';
+    '<p style="font-size:0.8rem;color:#666">Scan to visit<\/p>' +
+    '<\/div><\/div>' +
+    '<button class="btn" style="margin-top:12px" onclick="printFlyer()">Print Flyer<\/button>';
   
   document.getElementById('flyer-preview').innerHTML = flyer;
   document.getElementById('flyer-preview').style.display = 'block';
