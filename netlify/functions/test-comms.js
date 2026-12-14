@@ -8,7 +8,7 @@ exports.handler = async (event) => {
   const resendKey = process.env.RESEND_API_KEY || '';
   const twilioSid = process.env.TWILIO_ACCOUNT_SID;
   const twilioToken = process.env.TWILIO_AUTH_TOKEN;
-  const twilioFrom = process.env.TWILIO_PHONE_NUMBER;
+  const twilioFrom = process.env.TWILIO_PHONE;
 
   const results = [];
 
