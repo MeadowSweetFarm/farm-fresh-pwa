@@ -162,10 +162,73 @@ async function load() {
   await renderDash(); renderLocations(); renderProducers(); renderCustomers(); renderCategories(); renderReports();
 }
 
+
+async function runSystemCheck() {
+  const results = document.getElementById('system-check-results');
+  results.innerHTML = '<p>Running checks...</p>';
+  let html = '<div class="card" style="margin-bottom:16px"><h3>System Check Results</h3>';
+  
+  // Check database connection
+  try {
+    const locs = await api('locations?select=id&limit=1');
+    html += '<div style="padding:8px 0;border-bottom:1px solid #eee">✅ Database connection OK</div>';
+  } catch(e) {
+    html += '<div style="padding:8px 0;border-bottom:1px solid #eee;color:#c62828">❌ Database connection failed: ' + e.message + '</div>';
+  }
+  
+  // Check locations
+  if (data.locs.length > 0) {
+    html += '<div style="padding:8px 0;border-bottom:1px solid #eee">✅ Locations: ' + data.locs.length + ' found</div>';
+  } else {
+    html += '<div style="padding:8px 0;border-bottom:1px solid #eee;color:#c62828">❌ No locations found</div>';
+  }
+  
+  // Check producers
+  if (data.prods.length > 0) {
+    html += '<div style="padding:8px 0;border-bottom:1px solid #eee">✅ Producers: ' + data.prods.length + ' found</div>';
+  } else {
+    html += '<div style="padding:8px 0;border-bottom:1px solid #eee;color:#c62828">❌ No producers found</div>';
+  }
+  
+  // Check products
+  if (data.products.length > 0) {
+    html += '<div style="padding:8px 0;border-bottom:1px solid #eee">✅ Products: ' + data.products.length + ' found</div>';
+  } else {
+    html += '<div style="padding:8px 0;border-bottom:1px solid #eee;color:#c62828">❌ No products found</div>';
+  }
+  
+  // Check customers
+  if (data.custs.length > 0) {
+    html += '<div style="padding:8px 0;border-bottom:1px solid #eee">✅ Customers: ' + data.custs.length + ' found</div>';
+  } else {
+    html += '<div style="padding:8px 0;border-bottom:1px solid #eee;color:#ff9800">⚠️ No customers found</div>';
+  }
+  
+  // Check products with images
+  const withImages = data.products.filter(p => p.image_url).length;
+  if (withImages > 0) {
+    html += '<div style="padding:8px 0;border-bottom:1px solid #eee">✅ Products with images: ' + withImages + '</div>';
+  } else {
+    html += '<div style="padding:8px 0;border-bottom:1px solid #eee;color:#ff9800">⚠️ No products have images</div>';
+  }
+  
+  // Check categories
+  if (data.cats && data.cats.length > 0) {
+    html += '<div style="padding:8px 0;border-bottom:1px solid #eee">✅ Categories: ' + data.cats.length + ' found</div>';
+  } else {
+    html += '<div style="padding:8px 0;border-bottom:1px solid #eee;color:#ff9800">⚠️ No categories found</div>';
+  }
+  
+  html += '</div>';
+  results.innerHTML = html;
+}
+
 async function renderDash() {
   const alerts = await checkExpiringDocs();
   const lowStock = await checkLowStock();
   document.getElementById('dash').innerHTML = alerts + lowStock + `
+    <button class="btn" onclick="runSystemCheck()" style="margin-bottom:16px">🔍 Run System Check</button>
+    <div id="system-check-results"></div>
     <div class="metrics">
       <div class="metric"><div class="icon">📍</div><div><div class="num">${data.locs.length}</div><div class="label">Locations</div></div></div>
       <div class="metric"><div class="icon">👤</div><div><div class="num">${data.prods.length}</div><div class="label">Producers</div></div></div>
