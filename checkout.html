@@ -379,8 +379,10 @@ async function completeSale(total, method, sale) {
       // Get fee percent for this producer at this location
       let feePercent = 10; // default
       try {
-        const pl = await api('producer_locations?vendor_id=eq.' + vid + '&location_id=eq.' + locId + '&select=fee_percent');
-        if (Array.isArray(pl) && pl.length > 0 && pl[0].fee_percent) feePercent = pl[0].fee_percent;
+        const pl = await api('location_vendors?vendor_id=eq.' + vid + '&location_id=eq.' + locId + '&select=fee_percent,predelivery_fee_percent');
+        if (Array.isArray(pl) && pl.length > 0) {
+          feePercent = pl[0].fee_percent || 10;
+        }
       } catch(e) {}
       
       const gross = byProducer[vid].sub;
