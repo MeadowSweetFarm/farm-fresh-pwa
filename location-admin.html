@@ -160,13 +160,15 @@ const locId = localStorage.getItem('ffm_location_id');
 if (!locId) window.location.href = 'login.html';
 
 async function loadProducers() {
-  const data = await api('location_vendors?location_id=eq.' + locId + '&select=vendor_id,fee_percent,vendors(name,email,phone)');
-  if (!data || !data.length) { document.getElementById('producers-list').innerHTML = '<p>No producers assigned<\/p>'; return; }
-  let html = '<table><tr><th>Producer<\/th><th>Email<\/th><th>Phone<\/th><th>Fee %<\/th><\/tr>';
-  data.forEach(p => {
-    html += '<tr><td>' + (p.vendors?.name||'-') + '<\/td><td>' + (p.vendors?.email||'-') + '<\/td><td>' + (p.vendors?.phone||'-') + '<\/td><td>' + (p.fee_percent||0) + '%<\/td><\/tr>';
-  });
-  html += '<\/table>';
+  const data = await api('location_vendors?location_id=eq.' + locId + '&select=vendor_id,fee_percent');
+  if (!data || !data.length) { document.getElementById('producers-list').innerHTML = '<p>No producers assigned</p>'; return; }
+  let html = '<table><tr><th>Producer</th><th>Email</th><th>Phone</th><th>Fee %</th></tr>';
+  for (const p of data) {
+    const vendor = await api('vendors?id=eq.' + p.vendor_id + '&select=name,email,phone');
+    const v = vendor && vendor[0] ? vendor[0] : {};
+    html += '<tr><td>' + (v.name||'-') + '</td><td>' + (v.email||'-') + '</td><td>' + (v.phone||'-') + '</td><td>' + (p.fee_percent||0) + '%</td></tr>';
+  }
+  html += '</table>';
   document.getElementById('producers-list').innerHTML = html;
 }
 
