@@ -170,6 +170,25 @@ async function loadProducers() {
   document.getElementById('producers-list').innerHTML = html;
 }
 
+async function searchToAdd() {
+  const q = document.getElementById('add-prod-search').value.trim();
+  if (!q) { showMsg('Enter a search term', 'err'); return; }
+  const data = await api('vendors?name=ilike.*' + encodeURIComponent(q) + '*&select=id,name,email');
+  if (!data || !data.length) { document.getElementById('add-prod-list').innerHTML = '<p>No producers found</p>'; return; }
+  let html = '<table><tr><th>Producer</th><th>Email</th><th></th></tr>';
+  data.forEach(p => {
+    html += '<tr><td>' + (p.name||'-') + '</td><td>' + (p.email||'-') + '</td><td><button class="btn sm" onclick="assignProducer(' + p.id + ')">Add</button></td></tr>';
+  });
+  html += '</table>';
+  document.getElementById('add-prod-list').innerHTML = html;
+}
+
+async function assignProducer(vendorId) {
+  const ok = await api('location_vendors', { method: 'POST', body: JSON.stringify({ location_id: parseInt(locId), vendor_id: vendorId, fee_percent: 0 }) });
+  if (ok) { showMsg('Producer added', 'ok'); document.getElementById('add-prod-list').innerHTML = ''; loadProducers(); }
+  else showMsg('Error adding producer', 'err');
+}
+
 async function searchProducers() {
   const q = document.getElementById('prod-search').value.trim();
   if (!q) { showMsg('Enter a search term', 'err'); return; }
