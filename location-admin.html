@@ -200,6 +200,17 @@ async function assignProducer(vendorId) {
   else showMsg('Error adding producer', 'err');
 }
 
+
+async function sendEmail(to, subject, html) {
+  try {
+    await fetch('/.netlify/functions/send-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ to, subject, html })
+    });
+  } catch(e) { console.error('Email error:', e); }
+}
+
 async function loadIncoming() {
   const data = await api('vendor_location_requests?location_id=eq.' + locId + '&status=eq.pending&select=*&order=created_at.desc');
   if (!data || !data.length) { document.getElementById('incoming-list').innerHTML = '<p>No pending requests</p>'; return; }
@@ -216,13 +227,26 @@ async function loadIncoming() {
 async function approveRequest(reqId, vendorId) {
   await api('vendor_location_requests?id=eq.' + reqId, { method: 'PATCH', body: JSON.stringify({ status: 'approved' }) });
   await api('location_vendors', { method: 'POST', body: JSON.stringify({ location_id: parseInt(locId), vendor_id: vendorId, fee_percent: 0 }) });
+  const vendor = await api('vendors?id=eq.' + vendorId + '&select=email,name');
+  const loc = await api('locations?id=eq.' + locId + '&select=name');
+  if (vendor && vendor[0] && vendor[0].email) {
+    sendEmail(vendor[0].email, 'Request Approved - ' + (loc[0]?.name||'Location'), '<p>Your request to join ' + (loc[0]?.name||'the location') + ' has been approved.</p>');
+  }
   showMsg('Request approved', 'ok');
   loadIncoming();
   loadProducers();
 }
 
 async function denyRequest(reqId) {
+  const req = await api('vendor_location_requests?id=eq.' + reqId + '&select=vendor_id');
   await api('vendor_location_requests?id=eq.' + reqId, { method: 'PATCH', body: JSON.stringify({ status: 'denied' }) });
+  if (req && req[0]) {
+    const vendor = await api('vendors?id=eq.' + req[0].vendor_id + '&select=email');
+    const loc = await api('locations?id=eq.' + locId + '&select=name');
+    if (vendor && vendor[0] && vendor[0].email) {
+      sendEmail(vendor[0].email, 'Request Update - ' + (loc[0]?.name||'Location'), '<p>Your request to join ' + (loc[0]?.name||'the location') + ' was not approved at this time.</p>');
+    }
+  }
   showMsg('Request denied', 'ok');
   loadIncoming();
 }
