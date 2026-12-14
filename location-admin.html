@@ -41,6 +41,7 @@ input, select { padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
   <button class="active" onclick="showTab('schedule', this)">Schedule</button>
   <button onclick="showTab('producers', this)">Producers</button>
   <button onclick="showTab('request', this)">Request Producers</button>
+  <button onclick="showTab('incoming', this)">Incoming Requests</button>
   <button onclick="showTab('inventory', this)">Inventory</button>
   <button onclick="showTab('orders', this)">Orders</button>
   <button onclick="showTab('payouts', this)">Payouts</button>
@@ -65,6 +66,13 @@ input, select { padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
     </div>
   </div>
   
+  <div id="incoming" class="section">
+    <div class="card">
+      <h3>Incoming Requests</h3>
+      <p style="color:#666;margin-bottom:12px">Producers requesting to join your location.</p>
+      <div id="incoming-list">Loading...</div>
+    </div>
+  </div>
   <div id="request" class="section">
     <div class="card">
       <h2>Request Producers</h2>
@@ -144,7 +152,8 @@ function showTab(id, btn) {
   btn.classList.add('active');
   if (id === 'schedule') loadSchedule();
   if (id === 'producers') loadProducers();
-  if (id === 'request') document.getElementById('request-list').innerHTML = '<p style="color:#666">Search for producers above<\/p>';
+  if (id === 'request') document.getElementById('request-list').innerHTML = '<p style="color:#666">Search for producers above</p>';
+  if (id === 'incoming') loadIncoming();
   if (id === 'inventory') loadInventory();
   if (id === 'orders') loadOrders();
   if (id === 'payouts') loadPayouts();
@@ -189,6 +198,32 @@ async function assignProducer(vendorId) {
   const ok = await api('location_vendors', { method: 'POST', body: JSON.stringify({ location_id: parseInt(locId), vendor_id: vendorId, fee_percent: 0 }) });
   if (ok) { showMsg('Producer added', 'ok'); document.getElementById('add-prod-list').innerHTML = ''; loadProducers(); }
   else showMsg('Error adding producer', 'err');
+}
+
+async function loadIncoming() {
+  const data = await api('vendor_location_requests?location_id=eq.' + locId + '&status=eq.pending&select=*,vendors(name,email)&order=created_at.desc');
+  if (!data || !data.length) { document.getElementById('incoming-list').innerHTML = '<p>No pending requests</p>'; return; }
+  let html = '<table><tr><th>Date</th><th>Producer</th><th>Email</th><th></th></tr>';
+  for (const r of data) {
+    const v = r.vendors || {};
+    html += '<tr><td>' + new Date(r.created_at).toLocaleDateString() + '</td><td>' + (v.name||'-') + '</td><td>' + (v.email||'-') + '</td><td><button class="btn sm" onclick="approveRequest(' + r.id + ',' + r.vendor_id + ')">Approve</button> <button class="btn sm" style="background:#666" onclick="denyRequest(' + r.id + ')">Deny</button></td></tr>';
+  }
+  html += '</table>';
+  document.getElementById('incoming-list').innerHTML = html;
+}
+
+async function approveRequest(reqId, vendorId) {
+  await api('vendor_location_requests?id=eq.' + reqId, { method: 'PATCH', body: JSON.stringify({ status: 'approved' }) });
+  await api('location_vendors', { method: 'POST', body: JSON.stringify({ location_id: parseInt(locId), vendor_id: vendorId, fee_percent: 0 }) });
+  showMsg('Request approved', 'ok');
+  loadIncoming();
+  loadProducers();
+}
+
+async function denyRequest(reqId) {
+  await api('vendor_location_requests?id=eq.' + reqId, { method: 'PATCH', body: JSON.stringify({ status: 'denied' }) });
+  showMsg('Request denied', 'ok');
+  loadIncoming();
 }
 
 async function searchProducers() {
