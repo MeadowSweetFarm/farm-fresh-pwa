@@ -360,7 +360,7 @@ async function loadInventory() {
   for (const i of data) {
     const prod = await api('products?id=eq.' + i.product_id + '&select=name,price');
     const p = prod && prod[0] ? prod[0] : {};
-    html += '<tr><td>' + (p.name||'-') + '</td><td>' + (i.quantity||0) + '</td><td>$' + Number(p.price||0).toFixed(2) + '</td></tr>';
+    html += '<tr><td>' + (p.name||'-') + '</td><td>' + (i.inventory||0) + '</td><td>$' + Number(p.price||0).toFixed(2) + '</td></tr>';
   }
   html += '</table>';
   document.getElementById('inventory-list').innerHTML = html;
