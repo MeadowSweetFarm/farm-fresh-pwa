@@ -140,13 +140,13 @@ function drawRest(ctx) {
   
   // Location name - burgundy
   ctx.fillStyle = BURGUNDY;
-  ctx.font = 'bold 22px sans-serif';
-  ctx.fillText('PLOW GIRL FARM', 400, 165);
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText('PLOW GIRL FARM', 400, 310);
   
-  // Producer name - green
+  // Producer name - green, LARGE and BOLD
   ctx.fillStyle = GREEN;
-  ctx.font = 'bold 28px sans-serif';
-  ctx.fillText('MeadowSweet Farm', 400, 210);
+  ctx.font = 'bold 36px sans-serif';
+  ctx.fillText('MeadowSweet Farm', 400, 365);
   
   ctx.fillStyle = '#555';
   ctx.font = '15px sans-serif';
@@ -233,7 +233,16 @@ function drawProduct(ctx, y, name, size, price, discountType, discountValue) {
   ctx.font = '13px sans-serif';
   ctx.fillText('(' + size + ')', 145, y + 50);
   ctx.fillStyle = '#999';
+  ctx.font = '13px sans-serif';
   ctx.fillText('Was $' + price.toFixed(2), 145, y + 70);
+  // Calculate promo price
+  let promoPrice = price;
+  if (discountType === 'percent') promoPrice = price * (1 - discountValue/100);
+  else if (discountType === 'fixed') promoPrice = price - discountValue;
+  else if (discountType === 'sale') promoPrice = discountValue;
+  ctx.fillStyle = GREEN;
+  ctx.font = 'bold 14px sans-serif';
+  ctx.fillText('NOW $' + promoPrice.toFixed(2), 250, y + 70);
   
   // Badge
   let badgeColor = BURGUNDY;
