@@ -323,9 +323,12 @@ async function submitPreorder() {
   const items = Object.entries(preQtys).filter(([id, qty]) => qty > 0);
   const order = {
     customer_id: currentUser?.id || null,
+    customer_name: currentUser?.name || '',
+    customer_email: currentUser?.email || '',
+    customer_phone: currentUser?.phone || '',
     vendor_id: selectedProducer.id,
     location_id: parseInt(locId),
-    requested_date: date,
+    requested_pickup_date: date,
     total: window.preorderTotal || 0,
     status: 'pending',
     created_at: new Date().toISOString()
