@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test Communications - Farm Fresh Montana</title>
+<style>
+body { font-family: -apple-system, sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; }
+h1 { color: #1B5E20; }
+.card { background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 20px; margin: 16px 0; }
+button { background: #1B5E20; color: #fff; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; margin: 4px; }
+button:hover { background: #145218; }
+.result { margin-top: 16px; padding: 12px; border-radius: 8px; }
+.ok { background: #e8f5e9; color: #1B5E20; }
+.err { background: #ffebee; color: #c62828; }
+input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ddd; border-radius: 6px; }
+</style>
+</head>
+<body>
+<h1>Test Communications</h1>
+
+<div class="card">
+  <h3>Email Tests</h3>
+  <input id="email" value="tfordkc@gmail.com" placeholder="Email">
+  <button onclick="testEmail('welcome')">Welcome Email</button>
+  <button onclick="testEmail('receipt')">Order Receipt</button>
+  <button onclick="testEmail('preorder_confirm')">Preorder Confirm</button>
+  <button onclick="testEmail('preorder_ready')">Order Ready</button>
+  <button onclick="testEmail('password_reset')">Password Reset</button>
+  <button onclick="testEmail('producer_request')">Producer Request</button>
+  <button onclick="testEmail('weekly_summary')">Weekly Summary</button>
+</div>
+
+<div class="card">
+  <h3>SMS Tests</h3>
+  <input id="phone" value="+19737232472" placeholder="Phone">
+  <button onclick="testSMS('order_confirm')">Order Confirm</button>
+  <button onclick="testSMS('order_ready')">Order Ready</button>
+  <button onclick="testSMS('promo')">Promo</button>
+</div>
+
+<div id="result"></div>
+
+<script>
+async function testEmail(template) {
+  const email = document.getElementById('email').value;
+  showResult('Sending ' + template + ' email...');
+  try {
+    const res = await fetch('/.netlify/functions/test-comms', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'email', to: email, template })
+    });
+    const data = await res.json();
+    showResult(JSON.stringify(data, null, 2), data.results?.[0]?.status === 'sent');
+  } catch(e) {
+    showResult('Error: ' + e.message, false);
+  }
+}
+
+async function testSMS(template) {
+  const phone = document.getElementById('phone').value;
+  showResult('Sending ' + template + ' SMS...');
+  try {
+    const res = await fetch('/.netlify/functions/test-comms', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'sms', phone, template })
+    });
+    const data = await res.json();
+    showResult(JSON.stringify(data, null, 2), data.results?.[0]?.status === 'sent');
+  } catch(e) {
+    showResult('Error: ' + e.message, false);
+  }
+}
+
+function showResult(msg, ok = true) {
+  document.getElementById('result').innerHTML = '<div class="result ' + (ok ? 'ok' : 'err') + '"><pre>' + msg + '</pre></div>';
+}
+</script>
+</body>
+</html>
