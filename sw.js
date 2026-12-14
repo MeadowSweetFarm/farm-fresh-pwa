@@ -2,7 +2,7 @@
 // Caches static assets for faster loading
 // Zero risk - fails silently if broken
 
-const CACHE_NAME = 'ffm-v3';
+const CACHE_NAME = 'ffm-v4';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
