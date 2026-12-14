@@ -248,17 +248,106 @@ async function loadRebuy() {
   document.getElementById('rebuy-list').innerHTML = '<p>No previous purchases</p>';
 }
 
+let preorderCart = [];
+let selectedProducer = null;
+
 async function loadProducers() {
-  const vendors = await api('vendors?select=id,name');
-  let html = '';
-  vendors.forEach(v => {
-    html += '<div class="product-card"><div class="producer">' + v.name + '</div><button class="btn btn-secondary" style="width:auto;margin-top:8px" onclick="viewProducerSpecials(' + v.id + ')">View Specials</button></div>';
+  const vendors = await api('vendors?allow_predelivery=eq.true&select=id,name');
+  if (!vendors || !vendors.length) {
+    const all = await api('vendors?select=id,name');
+    vendors = all || [];
+  }
+  let html = '<p style="color:#666;margin-bottom:12px">Select a producer to place a pre-delivery order:</p>';
+  (vendors || []).forEach(v => {
+    html += '<div class="product-card"><div class="producer">' + v.name + '</div><button class="btn btn-primary" style="width:auto;margin-top:8px" onclick="selectProducer(' + v.id + ',\'' + v.name.replace(/'/g, '') + '\')">Order from Producer</button></div>';
   });
-  document.getElementById('producer-list').innerHTML = html || '<p>No producers</p>';
+  document.getElementById('producer-list').innerHTML = html || '<p>No producers available</p>';
 }
 
-function viewProducerSpecials(id) {
-  alert('Producer specials coming soon');
+async function selectProducer(id, name) {
+  selectedProducer = { id, name };
+  preorderCart = [];
+  const products = await api('products?vendor_id=eq.' + id + '&select=id,name,price,image_url');
+  let html = '<button class="btn btn-secondary" style="width:auto;margin-bottom:12px" onclick="loadProducers()">← Back</button>';
+  html += '<h3 style="margin-bottom:12px">' + name + '</h3>';
+  if (!products || !products.length) {
+    html += '<p>No products available</p>';
+  } else {
+    products.forEach(p => {
+      const img = p.image_url ? '<img class="product-img" src="' + p.image_url + '">' : '<div class="product-img" style="background:#e8f5e9;display:flex;align-items:center;justify-content:center;font-size:24px">🌿</div>';
+      html += '<div class="product-card">' + img + '<div class="product-info"><div class="product-name">' + p.name + '</div><div class="price">$' + Number(p.price).toFixed(2) + '</div><div style="margin-top:8px;display:flex;align-items:center;gap:8px"><button class="qty-btn" onclick="changePreQty(' + p.id + ',-1)">−</button><span id="preqty-' + p.id + '" style="min-width:24px;text-align:center">0</span><button class="qty-btn" onclick="changePreQty(' + p.id + ',1)">+</button></div></div></div>';
+    });
+    html += '<button class="btn btn-primary" style="margin-top:16px" onclick="showPreorderCheckout()">Continue to Checkout</button>';
+  }
+  document.getElementById('producer-list').innerHTML = html;
+  window.preorderProducts = products || [];
+}
+
+let preQtys = {};
+function changePreQty(id, delta) {
+  preQtys[id] = Math.max(0, (preQtys[id] || 0) + delta);
+  document.getElementById('preqty-' + id).textContent = preQtys[id];
+}
+
+async function showPreorderCheckout() {
+  const items = Object.entries(preQtys).filter(([id, qty]) => qty > 0);
+  if (!items.length) { alert('Select at least one product'); return; }
+  const locs = await api('locations?select=id,name');
+  let html = '<button class="btn btn-secondary" style="width:auto;margin-bottom:12px" onclick="selectProducer(' + selectedProducer.id + ',\'' + selectedProducer.name.replace(/'/g, '') + '\')">← Back</button>';
+  html += '<h3 style="margin-bottom:12px">Pre-Delivery Checkout</h3>';
+  html += '<div class="form-group"><label>Pickup Location</label><select id="pre-location" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px"><option value="">Select location</option>';
+  (locs || []).forEach(l => { html += '<option value="' + l.id + '">' + l.name + '</option>'; });
+  html += '</select></div>';
+  html += '<div class="form-group"><label>Requested Pickup Date</label><input type="date" id="pre-date" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px"></div>';
+  html += '<div style="margin:16px 0"><strong>Items:</strong></div>';
+  let total = 0;
+  items.forEach(([id, qty]) => {
+    const p = window.preorderProducts.find(x => x.id == id);
+    if (p) {
+      const lineTotal = qty * p.price;
+      total += lineTotal;
+      html += '<div style="display:flex;justify-content:space-between;padding:4px 0">' + p.name + ' x' + qty + '<span>$' + lineTotal.toFixed(2) + '</span></div>';
+    }
+  });
+  html += '<div style="font-weight:600;margin-top:8px">Total: $' + total.toFixed(2) + '</div>';
+  html += '<button class="btn btn-primary" style="margin-top:16px" onclick="submitPreorder()">Submit Order</button>';
+  document.getElementById('producer-list').innerHTML = html;
+  window.preorderTotal = total;
+}
+
+async function submitPreorder() {
+  const locId = document.getElementById('pre-location').value;
+  const date = document.getElementById('pre-date').value;
+  if (!locId) { alert('Select a pickup location'); return; }
+  if (!date) { alert('Select a pickup date'); return; }
+  const items = Object.entries(preQtys).filter(([id, qty]) => qty > 0);
+  const order = {
+    customer_id: currentUser?.id || null,
+    vendor_id: selectedProducer.id,
+    location_id: parseInt(locId),
+    requested_date: date,
+    total: window.preorderTotal || 0,
+    status: 'pending',
+    created_at: new Date().toISOString()
+  };
+  try {
+    const res = await api('predelivery_orders', { method: 'POST', body: order });
+    if (res && res[0]) {
+      const orderId = res[0].id;
+      for (const [pid, qty] of items) {
+        const p = window.preorderProducts.find(x => x.id == pid);
+        await api('predelivery_order_items', { method: 'POST', body: { order_id: orderId, product_id: parseInt(pid), quantity: qty, price: p?.price || 0 } });
+      }
+      alert('Pre-delivery order #' + orderId + ' submitted! The producer will confirm.');
+      preQtys = {};
+      showSection('home');
+    } else {
+      alert('Order submitted. Producer will confirm.');
+      showSection('home');
+    }
+  } catch(e) {
+    alert('Error: ' + e.message);
+  }
 }
 
 let qtys = {};
