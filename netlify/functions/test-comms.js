@@ -5,7 +5,7 @@ exports.handler = async (event) => {
 
   const body = JSON.parse(event.body);
   const { type, to, phone, template } = body;
-  const resendKey = process.env.RESEND_API_KEY;
+  const resendKey = process.env.RESEND_API_KEY || '';
   const twilioSid = process.env.TWILIO_ACCOUNT_SID;
   const twilioToken = process.env.TWILIO_AUTH_TOKEN;
   const twilioFrom = process.env.TWILIO_PHONE_NUMBER;
@@ -31,7 +31,7 @@ exports.handler = async (event) => {
   try {
     if (type === 'email' || type === 'all') {
       if (!resendKey) {
-        results.push({ type: 'email', status: 'error', message: 'RESEND_API_KEY not set', keyPrefix: 'none' });
+        results.push({ type: 'email', status: 'error', message: 'RESEND_API_KEY not set' });
       } else {
         const tmpl = emails[template] || emails.welcome;
         const res = await fetch('https://api.resend.com/emails', {
@@ -49,7 +49,8 @@ exports.handler = async (event) => {
           type: 'email', 
           status: res.ok ? 'sent' : 'error', 
           statusCode: res.status,
-          keyPrefix: resendKey.substring(0, 8) + '...',
+          keyPrefix: resendKey.substring(0, 10),
+          fullError: data.message || data.error || JSON.stringify(data),
           data 
         });
       }
@@ -57,7 +58,7 @@ exports.handler = async (event) => {
 
     if (type === 'sms' || type === 'all') {
       if (!twilioSid || !twilioToken || !twilioFrom) {
-        results.push({ type: 'sms', status: 'error', message: 'Twilio not configured', sidPrefix: twilioSid ? twilioSid.substring(0,6)+'...' : 'none' });
+        results.push({ type: 'sms', status: 'error', message: 'Twilio not configured' });
       } else {
         const msg = smsMessages[template] || smsMessages.order_confirm;
         const auth = Buffer.from(twilioSid + ':' + twilioToken).toString('base64');
@@ -67,7 +68,7 @@ exports.handler = async (event) => {
           body: 'To=' + encodeURIComponent(phone || '+19737232472') + '&From=' + encodeURIComponent(twilioFrom) + '&Body=' + encodeURIComponent('[TEST] ' + msg)
         });
         const data = await res.json();
-        results.push({ type: 'sms', status: res.ok ? 'sent' : 'error', statusCode: res.status, data });
+        results.push({ type: 'sms', status: res.ok ? 'sent' : 'error', statusCode: res.status, fullError: data.message || JSON.stringify(data), data });
       }
     }
 
