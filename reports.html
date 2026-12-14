@@ -11,7 +11,11 @@
   .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
   table { width: 100%; border-collapse: collapse; }
   th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
-  button { background: #1B4D3E; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+  button { background: #1B4D3E; color: white; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; margin-right: 8px; }
+  button:hover { background: #2E7D4F; }
+  .status { padding: 12px; border-radius: 8px; margin-top: 12px; display: none; }
+  .status.success { background: #d4edda; color: #155724; display: block; }
+  .status.error { background: #f8d7da; color: #721c24; display: block; }
 </style>
 </head>
 <body>
@@ -19,7 +23,7 @@
 <div class="container">
   <div class="card">
     <h2>Cash Drawer</h2>
-    <p>Today’s cash: $<span id="cash">0.00</span></p>
+    <p>Today's cash: $<span id="cash">0.00</span></p>
     <p>Card: $<span id="card">0.00</span></p>
   </div>
   <div class="card">
@@ -36,7 +40,116 @@
     <h2>Low Stock Alerts</h2>
     <div id="lowstock">Hard Red Winter Wheat — 4 remaining</div>
   </div>
-  <button onclick="alert('Weekly summary email sent to location managers and producers.')">Send Weekly Summary</button>
+  <div class="card">
+    <h2>Weekly Summary</h2>
+    <p>Send weekly sales and inventory summary to all location managers and producers.</p>
+    <button onclick="sendWeeklySummary()">Send Weekly Summary</button>
+    <button onclick="previewSummary()">Preview</button>
+    <div id="status" class="status"></div>
+    <div id="preview" style="display:none;margin-top:16px;background:#f5f5f0;padding:16px;border-radius:8px;"></div>
+  </div>
 </div>
+<script>
+const API = 'https://hypkxnzjljqlryxsixyp.supabase.co/rest/v1';
+const KEY = localStorage.getItem('ffm_anon_key') || '';
+
+async function api(path) {
+  const res = await fetch(API + '/' + path, {
+    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY }
+  });
+  return res.json();
+}
+
+async function sendEmail(to, subject, body) {
+  const res = await fetch('/.netlify/functions/send-email', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ to, subject, html: body })
+  });
+  return res.ok;
+}
+
+function getWeekRange() {
+  const now = new Date();
+  const end = new Date(now);
+  const start = new Date(now);
+  start.setDate(start.getDate() - 7);
+  return {
+    start: start.toISOString().split('T')[0],
+    end: end.toISOString().split('T')[0]
+  };
+}
+
+async function generateSummary() {
+  const week = getWeekRange();
+  const locations = await api('locations?select=id,name,email,admin_email');
+  const producers = await api('vendors?select=id,name,email');
+  const orders = await api('orders?created_at=gte.' + week.start + '&select=*,location_id,total');
+  
+  let html = '<h2>Weekly Summary</h2>';
+  html += '<p>Period: ' + week.start + ' to ' + week.end + '</p>';
+  
+  // Sales by location
+  html += '<h3>Sales by Location</h3><table border="1" cellpadding="8"><tr><th>Location</th><th>Orders</th><th>Total</th></tr>';
+  const locSales = {};
+  (orders || []).forEach(o => {
+    if (!locSales[o.location_id]) locSales[o.location_id] = { count: 0, total: 0 };
+    locSales[o.location_id].count++;
+    locSales[o.location_id].total += o.total || 0;
+  });
+  (locations || []).forEach(l => {
+    const s = locSales[l.id] || { count: 0, total: 0 };
+    html += '<tr><td>' + l.name + '</td><td>' + s.count + '</td><td>$' + s.total.toFixed(2) + '</td></tr>';
+  });
+  html += '</table>';
+  
+  return { html, locations, producers, week };
+}
+
+async function previewSummary() {
+  document.getElementById('status').className = 'status';
+  document.getElementById('status').textContent = 'Generating preview...';
+  document.getElementById('status').className = 'status success';
+  
+  const summary = await generateSummary();
+  document.getElementById('preview').innerHTML = summary.html;
+  document.getElementById('preview').style.display = 'block';
+  document.getElementById('status').textContent = 'Preview generated';
+}
+
+async function sendWeeklySummary() {
+  const status = document.getElementById('status');
+  status.className = 'status success';
+  status.textContent = 'Sending weekly summaries...';
+  
+  try {
+    const summary = await generateSummary();
+    let sent = 0;
+    
+    // Send to location managers
+    for (const loc of (summary.locations || [])) {
+      const email = loc.admin_email || loc.email;
+      if (email) {
+        const ok = await sendEmail(email, 'Weekly Summary - ' + loc.name, summary.html);
+        if (ok) sent++;
+      }
+    }
+    
+    // Send to producers
+    for (const prod of (summary.producers || [])) {
+      if (prod.email) {
+        const ok = await sendEmail(prod.email, 'Weekly Summary - Farm Fresh Montana', summary.html);
+        if (ok) sent++;
+      }
+    }
+    
+    status.textContent = 'Sent ' + sent + ' weekly summary emails';
+    status.className = 'status success';
+  } catch (e) {
+    status.textContent = 'Error: ' + e.message;
+    status.className = 'status error';
+  }
+}
+</script>
 </body>
 </html>
