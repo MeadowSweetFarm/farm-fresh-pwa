@@ -589,14 +589,24 @@ async function submitRequest_old() {
 async function loadMarkets() {
   const vendorId = localStorage.getItem('ffm_vendor_id');
   if (!vendorId) { document.getElementById('markets-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
-  const data = await api('location_vendors?vendor_id=eq.' + vendorId + '&select=location_id,locations(name,address)');
+  const data = await api('location_vendors?vendor_id=eq.' + vendorId + '&select=id,location_id,fee_percent,predelivery_fee_percent,locations(name,address)');
   if (!data || !data.length) { document.getElementById('markets-list').innerHTML = '<p class="empty">Not assigned to any markets</p>'; return; }
-  let html = '<table><tr><th>Market</th><th>Address</th></tr>';
+  let html = '<table><tr><th>Market</th><th>Address</th><th>Pickup Fee %</th><th>Predelivery Fee %</th><th></th></tr>';
   data.forEach(m => {
-    html += '<tr><td>' + (m.locations?.name||'-') + '</td><td>' + (m.locations?.address||'-') + '</td></tr>';
+    html += '<tr><td>' + (m.locations?.name||'-') + '</td><td>' + (m.locations?.address||'-') + '</td>';
+    html += '<td><input id="fee-' + m.id + '" type="number" value="' + (m.fee_percent||0) + '" style="width:60px"></td>';
+    html += '<td><input id="prefee-' + m.id + '" type="number" value="' + (m.predelivery_fee_percent||10) + '" style="width:60px"></td>';
+    html += '<td><button class="btn sm" onclick="saveFees(' + m.id + ')">Save</button></td></tr>';
   });
   html += '</table>';
   document.getElementById('markets-list').innerHTML = html;
+}
+
+async function saveFees(id) {
+  const fee = parseFloat(document.getElementById('fee-' + id).value) || 0;
+  const prefee = parseFloat(document.getElementById('prefee-' + id).value) || 10;
+  await api('location_vendors?id=eq.' + id, { method: 'PATCH', body: { fee_percent: fee, predelivery_fee_percent: prefee } });
+  showMsg('Fees updated');
 }
 
 async function loadDisbursements() {
