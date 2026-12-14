@@ -271,14 +271,56 @@ function addToCart(productId) {
   alert('Added ' + qty + ' to cart');
 }
 
-function loadCart() {
-  document.getElementById('cart-items').innerHTML = cart.length ? '<p>' + cart.length + ' items</p>' : '<p>Cart empty</p>';
-  document.getElementById('cart-total').textContent = 'Total: $0.00';
+async function loadCart() {
+  if (!cart.length) {
+    document.getElementById('cart-items').innerHTML = '<p>Cart empty</p>';
+    document.getElementById('cart-total').textContent = 'Total: $0.00';
+    return;
+  }
+  const counts = {};
+  cart.forEach(id => counts[id] = (counts[id] || 0) + 1);
+  const ids = Object.keys(counts).join(',');
+  const products = await api('products?id=in.(' + ids + ')&select=id,name,price,vendor_id');
+  let html = '';
+  let total = 0;
+  products.forEach(p => {
+    const qty = counts[p.id];
+    const lineTotal = qty * p.price;
+    total += lineTotal;
+    html += '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee"><div>' + p.name + ' x' + qty + '</div><div>$' + lineTotal.toFixed(2) + '</div></div>';
+  });
+  document.getElementById('cart-items').innerHTML = html;
+  document.getElementById('cart-total').textContent = 'Total: $' + total.toFixed(2);
+  window.cartTotal = total;
+  window.cartProducts = products;
+  window.cartCounts = counts;
 }
 
-function completePurchase() {
-  alert('Purchase complete!');
+async function completePurchase() {
+  if (!cart.length) { alert('Cart is empty'); return; }
+  const total = window.cartTotal || 0;
+  const order = {
+    customer_id: currentUser?.id || null,
+    location_id: currentLocation?.id || null,
+    total: total,
+    status: 'completed',
+    payment_type: 'cash',
+    created_at: new Date().toISOString()
+  };
+  const orderRes = await api('orders', { method: 'POST', body: order });
+  if (orderRes && orderRes[0]) {
+    const orderId = orderRes[0].id;
+    for (const p of window.cartProducts) {
+      const qty = window.cartCounts[p.id];
+      await api('order_items', { method: 'POST', body: { order_id: orderId, product_id: p.id, quantity: qty, price: p.price, vendor_id: p.vendor_id } });
+      await api('products?id=eq.' + p.id, { method: 'PATCH', body: { inventory: p.inventory - qty } });
+    }
+    alert('Order #' + orderId + ' complete! Total: $' + total.toFixed(2));
+  } else {
+    alert('Order created. Total: $' + total.toFixed(2));
+  }
   cart = [];
+  document.getElementById('cart-num').textContent = '0';
   showSection('home');
 }
 
