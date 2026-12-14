@@ -44,7 +44,7 @@ input:focus,select:focus{outline:none;border-color:#1B5E20}
 <body>
 <div class="header">
   <h1><span class="logo-icon">🌿</span> Farm Fresh Montana</h1>
-  <button id="logout-btn" class="btn" style="width:auto;padding:8px 16px;background:#c62828;display:none" onclick="logout()">Logout</button>
+  <span id="cart-count" style="margin-right:12px;cursor:pointer" onclick="showSection('checkout')">🛒 <span id="cart-num">0</span></span><button id="home-btn" class="btn" style="width:auto;padding:8px 12px;background:#fff;color:#1B5E20;margin-right:8px;display:none" onclick="showSection('home')">Home</button><button id="logout-btn" class="btn" style="width:auto;padding:8px 16px;background:#c62828;display:none" onclick="logout()">Logout</button>
 </div>
 
 <div class="container">
@@ -195,7 +195,7 @@ async function login() {
   currentLocation = locId;
   localStorage.setItem('ffm_customer', JSON.stringify(currentUser));
   localStorage.setItem('ffm_location', locId);
-  document.getElementById('logout-btn').style.display = 'block';
+  document.getElementById('logout-btn').style.display = 'block'; document.getElementById('home-btn').style.display = 'inline-block';
   showSection('home');
 }
 
@@ -224,7 +224,7 @@ async function loadHome() {
 
 async function loadProducts() {
   const inv = await api('location_inventory?location_id=eq.' + currentLocation + '&select=product_id,inventory');
-  const products = await api('products?select=id,name,price,vendor_id');
+  const products = await api('products?select=id,name,price,vendor_id,image_url');
   const vendors = await api('vendors?select=id,name');
   const vendorMap = {};
   vendors.forEach(v => vendorMap[v.id] = v.name);
@@ -232,7 +232,7 @@ async function loadProducts() {
   inv.forEach(i => {
     const p = products.find(x => x.id === i.product_id);
     if (p && i.inventory > 0) {
-      html += '<div class="product-card"><div class="producer">' + (vendorMap[p.vendor_id]||'Producer') + '</div><div class="product-name">' + p.name + '</div><div class="price">$' + Number(p.price).toFixed(2) + '</div><button class="btn btn-primary" style="width:auto;margin-top:8px" onclick="addToCart(' + p.id + ')">Add</button></div>';
+      html += '<div class="product-card">' + (p.image_url ? '<img src="' + p.image_url + '" style="width:80px;height:80px;object-fit:cover;border-radius:8px;float:right">' : '') + '<div class="producer">' + (vendorMap[p.vendor_id]||'Producer') + '</div><div class="product-name">' + p.name + '</div><div class="price">$' + Number(p.price).toFixed(2) + '</div><div style="margin-top:8px"><button class="qty-btn" onclick="changeQty(' + p.id + ',-1)">-</button> <span id="qty-' + p.id + '">1</span> <button class="qty-btn" onclick="changeQty(' + p.id + ',1)">+</button> <button class="btn btn-primary" style="width:auto;margin-left:12px" onclick="addToCart(' + p.id + ')">Add</button></div></div>';
     }
   });
   document.getElementById('product-list').innerHTML = html || '<p>No products available</p>';
@@ -259,9 +259,16 @@ function viewProducerSpecials(id) {
   alert('Producer specials coming soon');
 }
 
+let qtys = {};
+function changeQty(id, delta) {
+  qtys[id] = Math.max(1, (qtys[id] || 1) + delta);
+  document.getElementById('qty-' + id).textContent = qtys[id];
+}
 function addToCart(productId) {
-  cart.push(productId);
-  alert('Added to cart');
+  const qty = qtys[productId] || 1;
+  for (let i = 0; i < qty; i++) cart.push(productId);
+  document.getElementById('cart-num').textContent = cart.length;
+  alert('Added ' + qty + ' to cart');
 }
 
 function loadCart() {
@@ -301,7 +308,7 @@ const saved = localStorage.getItem('ffm_customer');
 if (saved) {
   currentUser = JSON.parse(saved);
   currentLocation = localStorage.getItem('ffm_location');
-  document.getElementById('logout-btn').style.display = 'block';
+  document.getElementById('logout-btn').style.display = 'block'; document.getElementById('home-btn').style.display = 'inline-block';
   showSection('home');
 }
 </script>
