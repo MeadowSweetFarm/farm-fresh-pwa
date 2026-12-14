@@ -64,11 +64,12 @@ exports.handler = async (event) => {
             from: 'Farm Fresh Montana <info@farmfreshmt.com>',
             to: [to || 'tfordkc@gmail.com'],
             subject: '[TEST] ' + template.subject,
-            html: template.html
+            html: template.html,
+            reply_to: "info@farmfreshmt.com"
           })
         });
         const data = await res.json();
-        results.push({ type: 'email', status: res.ok ? 'sent' : 'error', data });
+        results.push({ type: 'email', status: res.ok ? 'sent' : 'error', data, statusCode: res.status });
       }
     }
 
