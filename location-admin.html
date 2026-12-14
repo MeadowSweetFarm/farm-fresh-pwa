@@ -201,11 +201,12 @@ async function assignProducer(vendorId) {
 }
 
 async function loadIncoming() {
-  const data = await api('vendor_location_requests?location_id=eq.' + locId + '&status=eq.pending&select=*,vendors(name,email)&order=created_at.desc');
+  const data = await api('vendor_location_requests?location_id=eq.' + locId + '&status=eq.pending&select=*&order=created_at.desc');
   if (!data || !data.length) { document.getElementById('incoming-list').innerHTML = '<p>No pending requests</p>'; return; }
   let html = '<table><tr><th>Date</th><th>Producer</th><th>Email</th><th></th></tr>';
   for (const r of data) {
-    const v = r.vendors || {};
+    const vendor = await api('vendors?id=eq.' + r.vendor_id + '&select=name,email');
+    const v = vendor && vendor[0] ? vendor[0] : {};
     html += '<tr><td>' + new Date(r.created_at).toLocaleDateString() + '</td><td>' + (v.name||'-') + '</td><td>' + (v.email||'-') + '</td><td><button class="btn sm" onclick="approveRequest(' + r.id + ',' + r.vendor_id + ')">Approve</button> <button class="btn sm" style="background:#666" onclick="denyRequest(' + r.id + ')">Deny</button></td></tr>';
   }
   html += '</table>';
