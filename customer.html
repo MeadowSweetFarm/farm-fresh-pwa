@@ -113,7 +113,8 @@ input:focus,select:focus{outline:none;border-color:#1B5E20}
     <h2 style="margin-bottom:16px">Checkout</h2>
     <div id="cart-items"></div>
     <div id="cart-total" style="font-size:20px;font-weight:600;margin:16px 0"></div>
-    <button class="btn btn-primary" onclick="completePurchase()">Pay Now</button>
+    <button class="btn btn-primary" onclick="payWithCard()" style="margin-bottom:8px">Pay with Card</button>
+    <button class="btn btn-secondary" onclick="completePurchase()">Pay with Cash</button>
   </div>
 
   <!-- Order History -->
@@ -301,6 +302,36 @@ async function loadCart() {
   window.cartTotal = total;
   window.cartProducts = products;
   window.cartCounts = counts;
+}
+
+async function payWithCard() {
+  if (!cart.length) { alert('Cart is empty'); return; }
+  const total = window.cartTotal || 0;
+  const locId = typeof currentLocation === 'object' ? currentLocation?.id : currentLocation;
+  const locName = typeof currentLocation === 'object' ? currentLocation?.name : 'Market';
+  try {
+    const res = await fetch('/.netlify/functions/create-checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        total: total,
+        locationId: locId,
+        locationName: locName,
+        customerEmail: currentUser?.email || '',
+        successUrl: window.location.origin + '/customer.html?paid=1',
+        cancelUrl: window.location.origin + '/customer.html?canceled=1'
+      })
+    });
+    const data = await res.json();
+    if (data.url) {
+      localStorage.setItem('pending_cart', JSON.stringify(cart));
+      window.location.href = data.url;
+    } else {
+      alert('Payment error: ' + (data.error || 'Unknown'));
+    }
+  } catch(e) {
+    alert('Payment error: ' + e.message);
+  }
 }
 
 async function completePurchase() {
