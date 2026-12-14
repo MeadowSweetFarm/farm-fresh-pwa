@@ -102,7 +102,7 @@ input, select { padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
     <div class="card">
       <h3>Printable Flyer</h3>
       <p style="margin-bottom:12px;color:#666">Generate a flyer for your location to print or share.</p>
-      <button class="btn" onclick="generateFlyer()">Generate Flyer</button>
+      
       <div id="flyer-preview" style="margin-top:16px;display:none"></div>
     </div>
     <div class="card" style="margin-top:16px">
@@ -324,14 +324,6 @@ async function saveSettings() {
 
 loadSchedule();
 
-<script>
-function printFlyer() {
-  const content = document.getElementById('flyer-content').outerHTML;
-  const win = window.open('', '_blank');
-  win.document.write('<html><head><title>Flyer<\/title><\/head><body style="font-family:sans-serif;padding:20px">' + content + '<\/body><\/html>');
-  win.document.close();
-  win.print();
-}
-<\/script>
+</script>
 </body>
 </html>
