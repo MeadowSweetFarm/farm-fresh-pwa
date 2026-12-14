@@ -125,7 +125,8 @@ const headers = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_
 
 async function api(path, opts = {}) {
   const res = await fetch(SUPABASE_URL + '/rest/v1/' + path, { headers, ...opts });
-  if (opts.method && opts.method !== 'GET') return res.ok;
+  if (!res.ok) { console.error('API error:', path, res.status, await res.text()); return null; }
+  if (opts.method && opts.method !== 'GET') return true;
   return res.json();
 }
 
