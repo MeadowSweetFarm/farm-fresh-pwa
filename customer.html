@@ -109,6 +109,7 @@ input:focus,select:focus{outline:none;border-color:#1B5E20}
 
   <!-- Checkout -->
   <div id="checkout" class="section">
+    <div id="checkout-header" style="display:flex;align-items:center;gap:12px;margin-bottom:16px"></div>
     <h2 style="margin-bottom:16px">Checkout</h2>
     <div id="cart-items"></div>
     <div id="cart-total" style="font-size:20px;font-weight:600;margin:16px 0"></div>
@@ -176,7 +177,7 @@ function showSection(id) {
 }
 
 async function loadLocations() {
-  const locs = await api('locations?select=id,name&order=name');
+  const locs = await api('locations?select=id,name,logo_url&order=name');
   const sel = document.getElementById('location-select');
   locs.forEach(l => sel.innerHTML += '<option value="' + l.id + '">' + l.name + '</option>');
   const recent = localStorage.getItem('ffm_recent_location');
@@ -272,6 +273,12 @@ function addToCart(productId) {
 }
 
 async function loadCart() {
+  const header = document.getElementById('checkout-header');
+  if (currentLocation && currentLocation.logo_url) {
+    header.innerHTML = '<img src="' + currentLocation.logo_url + '" style="width:60px;height:60px;object-fit:cover;border-radius:8px"><div><strong>' + (currentLocation.name||'') + '</strong></div>';
+  } else if (currentLocation) {
+    header.innerHTML = '<div><strong>' + (currentLocation.name||'Market') + '</strong></div>';
+  }
   if (!cart.length) {
     document.getElementById('cart-items').innerHTML = '<p>Cart empty</p>';
     document.getElementById('cart-total').textContent = 'Total: $0.00';
