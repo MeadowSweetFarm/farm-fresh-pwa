@@ -306,25 +306,35 @@ async function loadCart() {
 async function completePurchase() {
   if (!cart.length) { alert('Cart is empty'); return; }
   const total = window.cartTotal || 0;
+  const locId = typeof currentLocation === 'object' ? currentLocation?.id : currentLocation;
   const order = {
     customer_id: currentUser?.id || null,
-    location_id: currentLocation?.id || null,
+    location_id: locId || null,
     total: total,
     status: 'completed',
     payment_type: 'cash',
     created_at: new Date().toISOString()
   };
-  const orderRes = await api('orders', { method: 'POST', body: order });
-  if (orderRes && orderRes[0]) {
-    const orderId = orderRes[0].id;
-    for (const p of window.cartProducts) {
-      const qty = window.cartCounts[p.id];
-      await api('order_items', { method: 'POST', body: { order_id: orderId, product_id: p.id, quantity: qty, price: p.price, vendor_id: p.vendor_id } });
-      await api('products?id=eq.' + p.id, { method: 'PATCH', body: { inventory: p.inventory - qty } });
+  try {
+    const orderRes = await api('orders', { method: 'POST', body: order });
+    if (orderRes && orderRes[0]) {
+      const orderId = orderRes[0].id;
+      for (const p of (window.cartProducts || [])) {
+        const qty = window.cartCounts[p.id] || 1;
+        try {
+          await api('order_items', { method: 'POST', body: { order_id: orderId, product_id: p.id, quantity: qty, price: p.price, vendor_id: p.vendor_id } });
+        } catch(e) { console.log('order_items error', e); }
+        try {
+          await api('products?id=eq.' + p.id, { method: 'PATCH', body: { inventory: (p.inventory || 0) - qty } });
+        } catch(e) { console.log('inventory error', e); }
+      }
+      alert('Order #' + orderId + ' complete! Total: $' + total.toFixed(2));
+    } else {
+      alert('Order error: ' + JSON.stringify(orderRes));
     }
-    alert('Order #' + orderId + ' complete! Total: $' + total.toFixed(2));
-  } else {
-    alert('Order created. Total: $' + total.toFixed(2));
+  } catch(e) {
+    alert('Checkout error: ' + e.message);
+    return;
   }
   cart = [];
   document.getElementById('cart-num').textContent = '0';
