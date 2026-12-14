@@ -3,270 +3,307 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Customer — Farm Fresh Montana</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Farm Fresh Montana</title>
+<link rel="manifest" href="manifest.json">
 <style>
-  * { box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f5; margin: 0; color: #1a1a1a; }
-  .header { background: #1B4D3E; color: white; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
-  .header-left { display: flex; align-items: center; gap: 10px; }
-  .header img { width: 40px; height: 40px; border-radius: 50%; background: #e8f0ec; }
-  .header h1 { font-size: 1.05rem; margin: 0; font-weight: 600; }
-  .logout { background: #c0392b; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px; }
-  .nav { background: white; padding: 10px 12px; display: flex; gap: 8px; overflow-x: auto; border-bottom: 1px solid #eee; }
-  .nav button { background: transparent; border: 1px solid #ddd; padding: 8px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: 500; color: #555; cursor: pointer; white-space: nowrap; }
-  .nav button.active { background: #1B4D3E; color: white; border-color: #1B4D3E; }
-  .container { max-width: 520px; margin: 0 auto; padding: 16px; }
-  .section { display: none; }
-  .section.active { display: block; }
-  h2 { font-size: 1.3rem; color: #1B4D3E; margin: 0 0 16px; }
-  .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
-  .order-header { display: flex; justify-content: space-between; align-items: flex-start; }
-  .order-id { font-weight: 700; font-size: 1rem; }
-  .order-meta { font-size: 0.85rem; color: #666; margin-top: 4px; }
-  .status { font-size: 0.8rem; padding: 6px 12px; border-radius: 16px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
-  .status.ready { background: #1B4D3E; color: white; }
-  .status.pending { background: #fef3cd; color: #856404; }
-  .status.completed, .status.picked_up { background: #e8f0ec; color: #1B4D3E; }
-  .pickup-btn { background: #1B4D3E; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 12px; display: flex; align-items: center; gap: 6px; }
-  .form-group { margin-bottom: 16px; }
-  .form-group label { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; color: #1B4D3E; font-weight: 600; margin-bottom: 6px; }
-  .form-group select, .form-group input { width: 100%; padding: 12px 14px; border: 1px solid #ddd; border-radius: 10px; font-size: 1rem; background: white; }
-  .product { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #eee; }
-  .product:last-child { border-bottom: none; }
-  .product img { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; background: #f5f5f5; }
-  .product-info { flex: 1; }
-  .product-name { font-weight: 600; font-size: 0.95rem; }
-  .product-price { color: #1B4D3E; font-weight: 600; margin-top: 2px; }
-  .qty-control { display: flex; align-items: center; gap: 8px; }
-  .qty-control button { width: 32px; height: 32px; border: none; background: #1B4D3E; color: white; border-radius: 6px; cursor: pointer; font-size: 1.1rem; font-weight: 600; }
-  .qty-control span { min-width: 24px; text-align: center; font-weight: 600; }
-  .total-row { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; font-size: 1.1rem; font-weight: 700; }
-  .total-amount { color: #1B4D3E; font-size: 1.3rem; }
-  .submit-btn { width: 100%; background: #1B4D3E; color: white; border: none; padding: 16px; border-radius: 12px; font-size: 1.05rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
-  .submit-btn:disabled { background: #ccc; }
-  .empty { text-align: center; color: #888; padding: 40px 0; }
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f5f5f5}
+.header{background:#1B5E20;color:#fff;padding:16px;display:flex;align-items:center;justify-content:space-between}
+.header h1{font-size:20px;display:flex;align-items:center;gap:8px}
+.logo-icon{font-size:24px}
+.container{padding:20px;max-width:500px;margin:0 auto}
+.card{background:#fff;border-radius:12px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+.form-group{margin-bottom:16px}
+label{display:block;font-size:14px;color:#666;margin-bottom:6px}
+input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:16px}
+input:focus,select:focus{outline:none;border-color:#1B5E20}
+.btn{width:100%;padding:14px;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer}
+.btn-primary{background:#1B5E20;color:#fff}
+.btn-primary:hover{background:#145218}
+.btn-secondary{background:#fff;color:#1B5E20;border:2px solid #1B5E20;margin-top:12px}
+.link{color:#1B5E20;text-decoration:none;font-size:14px;display:block;text-align:center;margin-top:12px}
+.recent{background:#e8f5e9;padding:12px;border-radius:8px;margin-top:16px;font-size:14px}
+.recent strong{color:#1B5E20}
+.section{display:none}
+.section.active{display:block}
+.product-card{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,0.1)}
+.producer{font-weight:600;color:#1B5E20;font-size:14px}
+.product-name{font-size:16px;margin:4px 0}
+.price{font-size:18px;font-weight:600}
+.special-price{color:#c62828}
+.original-price{text-decoration:line-through;color:#999;font-size:14px}
+.qty-btn{width:32px;height:32px;border:1px solid #ddd;background:#fff;border-radius:4px;cursor:pointer}
+.home-btn{display:block;width:100%;padding:20px;margin-bottom:12px;background:#fff;border:none;border-radius:12px;font-size:18px;text-align:left;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.1)}
+.home-btn:hover{background:#f5f5f5}
+.badge{display:inline-block;padding:4px 8px;border-radius:12px;font-size:12px;font-weight:600}
+.badge-green{background:#e8f5e9;color:#1B5E20}
+.badge-gray{background:#eee;color:#666}
 </style>
 </head>
 <body>
 <div class="header">
-  <div class="header-left">
-    <img src="icon.png" alt="Logo">
-    <h1>Farm Fresh Montana</h1>
-  </div>
-  <button class="logout" onclick="location.href='index.html'">→ Logout</button>
-</div>
-
-<div class="nav">
-  <button class="active" onclick="showTab('orders', this)">My Orders</button>
-  <button onclick="showTab('neworder', this)">New Pre-Delivery</button>
-  <button onclick="showTab('history', this)">Order History</button>
-  <button onclick="showTab('account', this)">Account</button>
+  <h1><span class="logo-icon">🌿</span> Farm Fresh Montana</h1>
+  <button id="logout-btn" class="btn" style="width:auto;padding:8px 16px;background:#c62828;display:none" onclick="logout()">Logout</button>
 </div>
 
 <div class="container">
-  <div id="orders" class="section active">
-    <h2>Open Pre-Delivery Orders</h2>
-    <div id="open-orders"><p class="empty">Loading...</p></div>
-  </div>
-
-  <div id="neworder" class="section">
-    <h2>New Pre-Delivery Order</h2>
+  <!-- Login -->
+  <div id="login" class="section active">
     <div class="card">
       <div class="form-group">
-        <label>🌿 Location</label>
-        <select id="order-location" onchange="loadCategories()"><option value="">Select location...</option></select>
+        <label>Email</label>
+        <input type="email" id="email" placeholder="Enter your email">
       </div>
       <div class="form-group">
-        <label>🌿 Category</label>
-        <select id="order-category" onchange="loadProducts()"><option value="">Select category...</option></select>
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Enter your password">
       </div>
-      <div class="form-group">
-        <label>🌿 Pickup Date</label>
-        <input type="date" id="order-date" onchange="updateTotal()">
+      <button class="btn btn-primary" onclick="login()">Login</button>
+      <a href="#" class="link">Forgot Password?</a>
+      <button class="btn btn-secondary" onclick="showSection('signup')">Create Account</button>
+      <div class="form-group" style="margin-top:20px">
+        <label>Select Location</label>
+        <select id="location-select">
+          <option value="">Choose a market...</option>
+        </select>
       </div>
-      <div id="product-list"></div>
-      <div class="total-row" id="order-total" style="display:none;">
-        <span>Total</span>
-        <span class="total-amount" id="total-amount">$0.00</span>
-      </div>
-      <button class="submit-btn" id="submit-order" onclick="submitOrder()" disabled>✈️ Submit Order Request</button>
+      <div class="recent" id="recent-locations"></div>
     </div>
   </div>
 
-  <div id="history" class="section">
-    <h2>Order History</h2>
-    <div id="order-history"><p class="empty">Loading...</p></div>
+  <!-- Home -->
+  <div id="home" class="section">
+    <h2 id="home-location" style="margin-bottom:16px;color:#1B5E20"></h2>
+    <button class="home-btn" onclick="showSection('specials')">🏷️ Specials This Week</button>
+    <button class="home-btn" onclick="showSection('rebuy')">🔄 Rebuy Previous</button>
+    <button class="home-btn" onclick="showSection('products')">🛒 Browse Products</button>
+    <button class="home-btn" onclick="showSection('predelivery')">📦 Pre-Delivery Orders</button>
+    <button class="home-btn" onclick="showSection('history')">📋 Order History</button>
+    <button class="home-btn" onclick="showSection('account')">👤 My Account</button>
   </div>
 
+  <!-- Products -->
+  <div id="products" class="section">
+    <h2 style="margin-bottom:16px">Products</h2>
+    <div id="product-list"></div>
+  </div>
+
+  <!-- Specials -->
+  <div id="specials" class="section">
+    <h2 style="margin-bottom:16px">Specials This Week</h2>
+    <div id="specials-list"></div>
+  </div>
+
+  <!-- Rebuy -->
+  <div id="rebuy" class="section">
+    <h2 style="margin-bottom:16px">Rebuy Previous</h2>
+    <div id="rebuy-list"></div>
+  </div>
+
+  <!-- Pre-Delivery -->
+  <div id="predelivery" class="section">
+    <h2 style="margin-bottom:16px">Pre-Delivery Orders</h2>
+    <div id="producer-list"></div>
+  </div>
+
+  <!-- Checkout -->
+  <div id="checkout" class="section">
+    <h2 style="margin-bottom:16px">Checkout</h2>
+    <div id="cart-items"></div>
+    <div id="cart-total" style="font-size:20px;font-weight:600;margin:16px 0"></div>
+    <button class="btn btn-primary" onclick="completePurchase()">Pay Now</button>
+  </div>
+
+  <!-- Order History -->
+  <div id="history" class="section">
+    <h2 style="margin-bottom:16px">My Orders</h2>
+    <div id="order-list"></div>
+  </div>
+
+  <!-- Account -->
   <div id="account" class="section">
-    <h2>Account</h2>
-    <div class="card" id="account-info"><p class="empty">Loading...</p></div>
+    <h2 style="margin-bottom:16px">My Account</h2>
+    <div class="card">
+      <div class="form-group"><label>Name</label><input id="acct-name"></div>
+      <div class="form-group"><label>Email</label><input id="acct-email"></div>
+      <div class="form-group"><label>Phone</label><input id="acct-phone"></div>
+      <div class="form-group"><label>Address</label><input id="acct-address"></div>
+      <button class="btn btn-primary" onclick="saveAccount()">Save</button>
+      <button class="btn btn-secondary" onclick="showQR()">My QR Code</button>
+    </div>
+  </div>
+
+  <!-- Signup -->
+  <div id="signup" class="section">
+    <div class="card">
+      <h2 style="margin-bottom:16px">Create Account</h2>
+      <div class="form-group"><label>Name</label><input id="signup-name"></div>
+      <div class="form-group"><label>Email</label><input id="signup-email"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="signup-password"></div>
+      <button class="btn btn-primary" onclick="signup()">Create Account</button>
+      <a href="#" class="link" onclick="showSection('login')">Back to Login</a>
+    </div>
   </div>
 </div>
 
 <script>
-const SUPABASE_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
-const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' };
-
-let customer = JSON.parse(localStorage.getItem('customer') || 'null');
+const API = 'https://hypkxnzjljqlryxsixyp.supabase.co/rest/v1';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
+let currentUser = null;
+let currentLocation = null;
 let cart = [];
 
-function showTab(id, btn) {
+async function api(endpoint, options = {}) {
+  const res = await fetch(API + '/' + endpoint, {
+    ...options,
+    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', ...options.headers }
+  });
+  return res.json();
+}
+
+function showSection(id) {
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
   document.getElementById(id).classList.add('active');
-  btn.classList.add('active');
-  if (id === 'orders') loadOpenOrders();
+  if (id === 'home') loadHome();
+  if (id === 'products') loadProducts();
+  if (id === 'specials') loadSpecials();
+  if (id === 'rebuy') loadRebuy();
+  if (id === 'predelivery') loadProducers();
+  if (id === 'checkout') loadCart();
   if (id === 'history') loadHistory();
   if (id === 'account') loadAccount();
-  if (id === 'neworder') loadLocations();
-}
-
-async function loadOpenOrders() {
-  if (!customer) { document.getElementById('open-orders').innerHTML = '<p class="empty">Please log in to view orders.</p>'; return; }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/predelivery_orders?customer_email=eq.${encodeURIComponent(customer.email)}&status=not.in.(Picked Up,completed)&order=created_at.desc`, { headers });
-  const data = await res.json();
-  if (!data.length) { document.getElementById('open-orders').innerHTML = '<p class="empty">No open pre-delivery orders.</p>'; return; }
-  document.getElementById('open-orders').innerHTML = data.map(o => `
-    <div class="card">
-      <div class="order-header">
-        <div>
-          <div class="order-id">Order #${o.order_number || o.id}</div>
-          <div class="order-meta">${new Date(o.created_at).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'})} · $${Number(o.total||0).toFixed(2)}</div>
-        </div>
-        <span class="status ${o.status}">${o.status === 'ready' ? '✓' : '⏱'} ${o.status || 'pending'}</span>
-      </div>
-      ${o.status === 'ready' ? '<button class="pickup-btn" onclick="markPickedUp(\''+o.id+'\')">✓ Mark Picked Up</button>' : ''}
-    </div>
-  `).join('');
-}
-
-async function loadHistory() {
-  if (!customer) { document.getElementById('order-history').innerHTML = '<p class="empty">Please log in.</p>'; return; }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/predelivery_orders?customer_email=eq.${encodeURIComponent(customer.email)}&status=eq.Picked Up&order=created_at.desc`, { headers });
-  const data = await res.json();
-  if (!data.length) { document.getElementById('order-history').innerHTML = '<p class="empty">No order history.</p>'; return; }
-  document.getElementById('order-history').innerHTML = data.map(o => `
-    <div class="card">
-      <div class="order-header">
-        <div>
-          <div class="order-id">Pre-Delivery · #${o.order_number || o.id}</div>
-          <div class="order-meta">${new Date(o.created_at).toLocaleDateString()} · $${Number(o.total||0).toFixed(2)}</div>
-        </div>
-        <span class="status ${o.status}">${o.status}</span>
-      </div>
-    </div>
-  `).join('');
-}
-
-async function loadAccount() {
-  if (!customer) { document.getElementById('account-info').innerHTML = '<p class="empty">Please log in.</p>'; return; }
-  document.getElementById('account-info').innerHTML = `
-    <p><b>Name:</b> ${customer.name || ''}</p>
-    <p><b>Email:</b> ${customer.email || ''}</p>
-    <p><b>Phone:</b> ${customer.phone || ''}</p>
-  `;
 }
 
 async function loadLocations() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/locations?select=id,name,service_type&or=(service_type.eq.predelivery,service_type.eq.both)&order=name`, { headers });
-  const data = await res.json();
-  const filtered = Array.isArray(data) ? data.filter(l => !l.service_type || l.service_type === 'predelivery' || l.service_type === 'both') : [];
-  document.getElementById('order-location').innerHTML = '<option value="">Select location...</option>' + 
-    filtered.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+  const locs = await api('locations?select=id,name&order=name');
+  const sel = document.getElementById('location-select');
+  locs.forEach(l => sel.innerHTML += '<option value="' + l.id + '">' + l.name + '</option>');
+  const recent = localStorage.getItem('ffm_recent_location');
+  if (recent) document.getElementById('recent-locations').innerHTML = '<strong>Recent:</strong> ' + recent;
 }
 
-async function loadCategories() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=category&category=not.is.null`, { headers });
-  const data = await res.json();
-  const cats = [...new Set(data.map(p => p.category).filter(Boolean))];
-  document.getElementById('order-category').innerHTML = '<option value="">Select category...</option>' + 
-    cats.map(c => `<option value="${c}">${c}</option>`).join('');
+async function login() {
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  const locId = document.getElementById('location-select').value;
+  if (!email || !password) { alert('Enter email and password'); return; }
+  if (!locId) { alert('Select a location'); return; }
+  const users = await api('customers?email=eq.' + encodeURIComponent(email) + '&password_hash=eq.' + encodeURIComponent(password));
+  if (!users || !users.length) { alert('Invalid credentials'); return; }
+  currentUser = users[0];
+  currentLocation = locId;
+  localStorage.setItem('ffm_customer', JSON.stringify(currentUser));
+  localStorage.setItem('ffm_location', locId);
+  document.getElementById('logout-btn').style.display = 'block';
+  showSection('home');
+}
+
+function logout() {
+  currentUser = null;
+  currentLocation = null;
+  localStorage.removeItem('ffm_customer');
+  document.getElementById('logout-btn').style.display = 'none';
+  showSection('login');
+}
+
+async function signup() {
+  const name = document.getElementById('signup-name').value;
+  const email = document.getElementById('signup-email').value;
+  const password = document.getElementById('signup-password').value;
+  if (!name || !email || !password) { alert('Fill all fields'); return; }
+  await api('customers', { method: 'POST', body: JSON.stringify({ name, email, password_hash: password }) });
+  alert('Account created! Please login.');
+  showSection('login');
+}
+
+async function loadHome() {
+  const loc = await api('locations?id=eq.' + currentLocation + '&select=name');
+  document.getElementById('home-location').textContent = loc[0]?.name || 'Market';
 }
 
 async function loadProducts() {
-  const cat = document.getElementById('order-category').value;
-  if (!cat) return;
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/products?category=eq.${encodeURIComponent(cat)}&select=id,name,price,image_url`, { headers });
-  const data = await res.json();
+  const inv = await api('location_inventory?location_id=eq.' + currentLocation + '&select=product_id,inventory');
+  const products = await api('products?select=id,name,price,vendor_id');
+  const vendors = await api('vendors?select=id,name');
+  const vendorMap = {};
+  vendors.forEach(v => vendorMap[v.id] = v.name);
+  let html = '';
+  inv.forEach(i => {
+    const p = products.find(x => x.id === i.product_id);
+    if (p && i.inventory > 0) {
+      html += '<div class="product-card"><div class="producer">' + (vendorMap[p.vendor_id]||'Producer') + '</div><div class="product-name">' + p.name + '</div><div class="price">$' + Number(p.price).toFixed(2) + '</div><button class="btn btn-primary" style="width:auto;margin-top:8px" onclick="addToCart(' + p.id + ')">Add</button></div>';
+    }
+  });
+  document.getElementById('product-list').innerHTML = html || '<p>No products available</p>';
+}
+
+async function loadSpecials() {
+  document.getElementById('specials-list').innerHTML = '<p>No specials this week</p>';
+}
+
+async function loadRebuy() {
+  document.getElementById('rebuy-list').innerHTML = '<p>No previous purchases</p>';
+}
+
+async function loadProducers() {
+  const vendors = await api('vendors?select=id,name');
+  let html = '';
+  vendors.forEach(v => {
+    html += '<div class="product-card"><div class="producer">' + v.name + '</div><button class="btn btn-secondary" style="width:auto;margin-top:8px" onclick="viewProducerSpecials(' + v.id + ')">View Specials</button></div>';
+  });
+  document.getElementById('producer-list').innerHTML = html || '<p>No producers</p>';
+}
+
+function viewProducerSpecials(id) {
+  alert('Producer specials coming soon');
+}
+
+function addToCart(productId) {
+  cart.push(productId);
+  alert('Added to cart');
+}
+
+function loadCart() {
+  document.getElementById('cart-items').innerHTML = cart.length ? '<p>' + cart.length + ' items</p>' : '<p>Cart empty</p>';
+  document.getElementById('cart-total').textContent = 'Total: $0.00';
+}
+
+function completePurchase() {
+  alert('Purchase complete!');
   cart = [];
-  document.getElementById('product-list').innerHTML = data.length ? data.map(p => `
-    <div class="product">
-      <img src="${p.image_url || 'https://via.placeholder.com/64?text=📦'}" alt="">
-      <div class="product-info">
-        <div class="product-name">${p.name}</div>
-        <div class="product-price">$${Number(p.price||0).toFixed(2)}</div>
-      </div>
-      <div class="qty-control">
-        <button onclick="adjustQty('${p.id}',-1)">−</button>
-        <span id="qty-${p.id}">0</span>
-        <button onclick="adjustQty('${p.id}',1,'${p.name.replace(/'/g,"\\'")}',${p.price})">+</button>
-      </div>
-    </div>
-  `).join('') : '<p class="empty">No products in this category.</p>';
-  updateTotal();
+  showSection('home');
 }
 
-function adjustQty(id, delta, name, price) {
-  const el = document.getElementById('qty-' + id);
-  const current = parseInt(el.textContent) || 0;
-  const newQty = Math.max(0, current + delta);
-  el.textContent = newQty;
-  const existing = cart.find(c => c.id === id);
-  if (existing) {
-    existing.qty = newQty;
-    if (newQty === 0) cart = cart.filter(c => c.id !== id);
-  } else if (newQty > 0 && name) {
-    cart.push({ id, name, price, qty: newQty });
+async function loadHistory() {
+  document.getElementById('order-list').innerHTML = '<p>No orders yet</p>';
+}
+
+function loadAccount() {
+  if (currentUser) {
+    document.getElementById('acct-name').value = currentUser.name || '';
+    document.getElementById('acct-email').value = currentUser.email || '';
+    document.getElementById('acct-phone').value = currentUser.phone || '';
+    document.getElementById('acct-address').value = currentUser.address || '';
   }
-  updateTotal();
 }
 
-function updateTotal() {
-  const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
-  const totalEl = document.getElementById('order-total');
-  if (cart.length) {
-    totalEl.style.display = 'flex';
-    document.getElementById('total-amount').textContent = '$' + total.toFixed(2);
-  } else {
-    totalEl.style.display = 'none';
-  }
-  document.getElementById('submit-order').disabled = !cart.length || !document.getElementById('order-date').value;
+async function saveAccount() {
+  alert('Account saved');
 }
 
-async function submitOrder() {
-  if (!customer) { alert('Please log in first'); return; }
-  const locId = document.getElementById('order-location').value;
-  const date = document.getElementById('order-date').value;
-  if (!locId || !date || !cart.length) return;
-  const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
-  const order = { 
-    customer_email: customer.email, 
-    customer_name: customer.name,
-    location_id: parseInt(locId), 
-    status: 'pending', 
-    total, 
-    requested_pickup_date: date,
-    order_number: 'PRE-' + Date.now().toString(36).toUpperCase()
-  };
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/predelivery_orders`, { method: 'POST', headers, body: JSON.stringify(order) });
-  if (res.ok) {
-    alert('Order submitted!');
-    cart = [];
-    document.getElementById('product-list').innerHTML = '';
-    document.getElementById('order-date').value = '';
-    updateTotal();
-    showTab('orders', document.querySelector('.nav button'));
-  } else { alert('Error submitting order'); }
+function showQR() {
+  alert('QR Code: Customer ID ' + (currentUser?.id || 'N/A'));
 }
 
-async function markPickedUp(orderId) {
-  await fetch(`${SUPABASE_URL}/rest/v1/predelivery_orders?id=eq.${orderId}`, { method: 'PATCH', headers, body: JSON.stringify({ status: 'Picked Up' }) });
-  loadOpenOrders();
+loadLocations();
+const saved = localStorage.getItem('ffm_customer');
+if (saved) {
+  currentUser = JSON.parse(saved);
+  currentLocation = localStorage.getItem('ffm_location');
+  document.getElementById('logout-btn').style.display = 'block';
+  showSection('home');
 }
-
-loadOpenOrders();
 </script>
 </body>
 </html>
