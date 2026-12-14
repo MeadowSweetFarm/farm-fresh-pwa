@@ -282,6 +282,7 @@ async function runSystemCheck() {
   }
   
   html += '<div style="padding:12px 0;margin-top:8px;font-weight:600">Check completed at ' + new Date().toLocaleString() + '</div>';
+  html += '<div style="margin-top:16px;padding-top:16px;border-top:1px solid #eee"><a href="test-comms.html" style="display:inline-block;background:#1B5E20;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none">Test Email, SMS & Stripe</a></div>';
   html += '</div>';
   results.innerHTML = html;
 }
