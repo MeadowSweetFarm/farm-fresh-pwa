@@ -6,7 +6,7 @@
 <title>Admin - Farm Fresh Montana</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { overflow-y: auto; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f6f3; color: #2c2c2c; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f6f3; color: #2c2c2c; }
   .header { background: #1B4D3E; color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
   .brand { display: flex; align-items: center; gap: 10px; }
   .brand .logo { width: 36px; height: 36px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
@@ -49,8 +49,7 @@
   .activity-item .text strong { display: block; font-size: 0.9rem; }
   .activity-item .text span { font-size: 0.75rem; color: #888; }
 </style>
-<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js")</script>
-<!-- build:1797297282.7868254 --></head>
+</head>
 <body>
 <div class="header">
   <div class="brand">
@@ -64,19 +63,14 @@
 </div>
 <div class="container">
   <div id="msg" class="msg"></div>
-  <div class="menu"><p style="grid-column:span 2;text-align:center;color:#888;font-size:0.8rem;margin-bottom:8px">↓ Scroll down for content ↓</p>
-    <button onclick="showTab('dash', this)" class="active">Dashboard</button>
-    <button onclick="showTab('locations', this)">Locations</button>
-    <button onclick="showTab('producers', this)">Producers</button>
-    <button onclick="showTab('customers', this)">Customers</button>
-    <button onclick="showTab('categories', this)">Categories</button>
-    <button onclick="showTab('reports', this)">Reports</button>
-  <button onclick="showTab('audit', this)">Audit Log</button>
-    <button onclick="showTab('disbursements', this)">Disbursements</button>
-    <button onclick="showTab('orders', this)">Orders</button>
-    <button onclick="location.href='marketing.html'">Marketing</button>
-    <button onclick="showTab('promotions', this)">Promotions</button>
-    <button onclick="location.href='test-comms.html'">Test Comms</button>
+  <div class="menu">
+    <button onclick="showTab('dash')" class="active">Dashboard</button>
+    <button onclick="showTab('locations')">Locations</button>
+    <button onclick="showTab('producers')">Producers</button>
+    <button onclick="showTab('customers')">Customers</button>
+    <button onclick="showTab('categories')">Categories</button>
+    <button onclick="showTab('reports')">Reports</button>
+    <button onclick="showTab('disbursements')">Disbursements</button>
   </div>
   <div id="dash" class="panel active"></div>
   <div id="locations" class="panel"></div>
@@ -84,10 +78,7 @@
   <div id="customers" class="panel"></div>
   <div id="categories" class="panel"></div>
   <div id="reports" class="panel"></div>
-  <div id="audit" class="panel"></div>
   <div id="disbursements" class="panel"></div>
-  <div id="orders" class="panel"></div>
-  <div id="promotions" class="panel"></div>
 </div>
 <script>
 const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
@@ -101,57 +92,6 @@ async function api(path, opts = {}) {
   return r.json();
 }
 
-
-async function checkExpiringDocs() {
-  const today = new Date();
-  const in30 = new Date(today.getTime() + 30*24*60*60*1000);
-  const docs = await api('producer_documents?select=*,vendors(name)&expiration_date=lte.' + in30.toISOString().split('T')[0] + '&order=expiration_date');
-  if (!docs || !docs.length) return '';
-  let html = '<div class="card" style="background:#fff3cd;border-left:4px solid #856404"><h3 style="color:#856404;margin:0 0 10px">⚠️ Expiring Documents</h3>';
-async function logAudit(action, table, details) { try { await api("audit_log", { method: "POST", body: JSON.stringify({ action, table_name: table, user_email: user?.email || "admin", details }) }); } catch(e) {} }
-  docs.forEach(d => {
-    const exp = new Date(d.expiration_date);
-    const days = Math.ceil((exp - today) / (1000*60*60*24));
-    const status = days < 0 ? 'EXPIRED' : days + ' days';
-    const color = days < 0 ? '#c0392b' : days < 7 ? '#e67e22' : '#856404';
-    html += `<div style="padding:6px 0;border-bottom:1px solid #eee"><strong>${d.vendors?.name || 'Unknown'}</strong> — ${d.doc_type}: ${d.file_name} <span style="color:${color};font-weight:600">(${status})</span></div>`;
-  });
-  html += '</div>';
-  return html;
-}
-
-
-async function checkLowStock() {
-  const products = await api('products?select=id,name,inventory,vendors(name)&inventory=lt.10&order=inventory');
-  if (!products || !products.length) return '';
-  let html = '<div class="card" style="background:#f8d7da;border-left:4px solid #721c24"><h3 style="color:#721c24;margin:0 0 10px">📦 Low Stock Alert</h3>';
-  products.slice(0, 10).forEach(p => {
-    const qty = p.inventory || 0;
-    const color = qty === 0 ? '#c0392b' : qty < 5 ? '#e67e22' : '#721c24';
-    html += `<div style="padding:6px 0;border-bottom:1px solid #eee"><strong>${p.name}</strong> — ${p.vendors?.name || 'Unknown'} <span style="color:${color};font-weight:600">(${qty} left)</span></div>`;
-  });
-  if (products.length > 10) html += `<div style="padding:6px 0;color:#666">...and ${products.length - 10} more</div>`;
-  html += '</div>';
-  return html;
-}
-
-
-async function loadAudit() {
-  const logs = await api('audit_log?select=*&order=created_at.desc&limit=100');
-  let html = '<h2>Audit Log</h2>';
-  if (!logs || !logs.length) {
-    html += '<p class="empty">No audit entries yet</p>';
-  } else {
-    html += '<table style="width:100%;font-size:0.85rem"><tr><th>Date</th><th>Action</th><th>Table</th><th>User</th><th>Details</th></tr>';
-    logs.forEach(l => {
-      const date = new Date(l.created_at).toLocaleString();
-      html += `<tr><td>${date}</td><td>${l.action||'-'}</td><td>${l.table_name||'-'}</td><td>${l.user_email||'-'}</td><td style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${l.details||'-'}</td></tr>`;
-    });
-    html += '</table>';
-  }
-  document.getElementById('audit').innerHTML = html;
-}
-
 async function load() {
   data.locs = await api('locations?select=*&order=name') || [];
   data.prods = await api('vendors?select=*&order=name') || [];
@@ -159,145 +99,16 @@ async function load() {
   data.cats = await api('categories?select=*&order=name') || [];
   data.products = await api('products?select=id,name&order=name') || [];
   data.disb = await api('cash_disbursements?select=*,vendors(name),locations(name)&order=created_at.desc') || [];
-  data.orders = await api('orders?select=*,locations(name),customers(name)&order=created_at.desc&limit=50') || [];
   if (!Array.isArray(data.locs)) data.locs = [];
   if (!Array.isArray(data.prods)) data.prods = [];
   if (!Array.isArray(data.custs)) data.custs = [];
   if (!Array.isArray(data.cats)) data.cats = [];
   if (!Array.isArray(data.products)) data.products = [];
-  await renderDash(); renderLocations(); renderProducers(); renderCustomers(); renderCategories(); renderReports();
+  renderDash(); renderLocations(); renderProducers(); renderCustomers(); renderCategories(); renderReports();
 }
 
-
-async function runSystemCheck() {
-  const results = document.getElementById('system-check-results');
-  results.innerHTML = '<p>Running checks...</p>';
-  let html = '<div class="card" style="margin-bottom:16px"><h3>System Check Results</h3>';
-  
-  // Check database connection
-  try {
-    const locs = await api('locations?select=id&limit=1');
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee">✅ Database connection OK</div>';
-  } catch(e) {
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee;color:#c62828">❌ Database connection failed: ' + e.message + '</div>';
-  }
-  
-  // Check locations
-  if (data.locs.length > 0) {
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee">✅ Locations: ' + data.locs.length + ' found</div>';
-  } else {
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee;color:#c62828">❌ No locations found</div>';
-  }
-  
-  // Check producers
-  if (data.prods.length > 0) {
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee">✅ Producers: ' + data.prods.length + ' found</div>';
-  } else {
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee;color:#c62828">❌ No producers found</div>';
-  }
-  
-  // Check products
-  if (data.products.length > 0) {
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee">✅ Products: ' + data.products.length + ' found</div>';
-  } else {
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee;color:#c62828">❌ No products found</div>';
-  }
-  
-  // Check customers
-  if (data.custs.length > 0) {
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee">✅ Customers: ' + data.custs.length + ' found</div>';
-  } else {
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee;color:#ff9800">⚠️ No customers found</div>';
-  }
-  
-  // Check products with images
-  const withImages = data.products.filter(p => p.image_url).length;
-  if (withImages > 0) {
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee">✅ Products with images: ' + withImages + '</div>';
-  } else {
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee;color:#ff9800">⚠️ No products have images</div>';
-  }
-  
-  // Check categories
-  if (data.cats && data.cats.length > 0) {
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee">✅ Categories: ' + data.cats.length + ' found</div>';
-  } else {
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee;color:#ff9800">⚠️ No categories found</div>';
-  }
-  
-  // Check barcode generation
-  try {
-    const testBarcode = 'TEST' + Date.now();
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee">✅ Barcode generator: Ready (test: ' + testBarcode + ')</div>';
-  } catch(e) {
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee;color:#c62828">❌ Barcode generator failed</div>';
-  }
-  
-  // Check Stripe configuration
-  const stripeKey = localStorage.getItem('stripe_key') || 'not configured';
-  if (stripeKey !== 'not configured') {
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee">✅ Stripe: Configured</div>';
-  } else {
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee;color:#ff9800">⚠️ Stripe: Not configured (add STRIPE_SECRET_KEY to env)</div>';
-  }
-  
-  // Check email service
-  html += '<div style="padding:8px 0;border-bottom:1px solid #eee;color:#ff9800">⚠️ Email (Resend): Requires manual test - check RESEND_API_KEY</div>';
-  
-  // Check SMS service
-  html += '<div style="padding:8px 0;border-bottom:1px solid #eee;color:#ff9800">✅ SMS (Twilio): Active</div>';
-  
-  // Check inventory
-  try {
-    const inv = await api('location_inventory?select=id&limit=1');
-    if (inv && inv.length > 0) {
-      html += '<div style="padding:8px 0;border-bottom:1px solid #eee">✅ Location inventory: Has records</div>';
-    } else {
-      html += '<div style="padding:8px 0;border-bottom:1px solid #eee;color:#ff9800">⚠️ Location inventory: No records</div>';
-    }
-  } catch(e) {
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee;color:#c62828">❌ Location inventory check failed</div>';
-  }
-  
-  // Check orders table
-  try {
-    const orders = await api('orders?select=id&limit=1');
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee">✅ Orders table: Accessible</div>';
-  } catch(e) {
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee;color:#c62828">❌ Orders table: Not accessible</div>';
-  }
-  
-  // Check predelivery orders
-  try {
-    const preorders = await api('predelivery_orders?select=id&limit=1');
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee">✅ Predelivery orders: Accessible</div>';
-  } catch(e) {
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee;color:#ff9800">⚠️ Predelivery orders: Not accessible</div>';
-  }
-  
-  // Check QR code service
-  html += '<div style="padding:8px 0;border-bottom:1px solid #eee">✅ QR Code service: Available (api.qrserver.com)</div>';
-  
-  // Check storage
-  try {
-    const storage = await api('storage?select=id&limit=1');
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee">✅ Storage: Accessible</div>';
-  } catch(e) {
-    html += '<div style="padding:8px 0;border-bottom:1px solid #eee;color:#ff9800">⚠️ Storage: Check configuration</div>';
-  }
-  
-  html += '<div style="padding:12px 0;margin-top:8px;font-weight:600">Check completed at ' + new Date().toLocaleString() + '</div>';
-  html += '<div style="margin-top:16px;padding-top:16px;border-top:1px solid #eee"><a href="test-comms.html" style="display:inline-block;background:#1B5E20;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none">Test Email, SMS & Stripe</a></div>';
-  html += '</div>';
-  results.innerHTML = html;
-}
-
-async function renderDash() {
-  const alerts = await checkExpiringDocs();
-  const lowStock = await checkLowStock();
-  document.getElementById('dash').innerHTML = alerts + lowStock + `
-    <button class="btn" onclick="runSystemCheck()" style="margin-bottom:16px">🔍 Run System Check</button>
-    <div id="system-check-results"></div>
+function renderDash() {
+  document.getElementById('dash').innerHTML = `
     <div class="metrics">
       <div class="metric"><div class="icon">📍</div><div><div class="num">${data.locs.length}</div><div class="label">Locations</div></div></div>
       <div class="metric"><div class="icon">👤</div><div><div class="num">${data.prods.length}</div><div class="label">Producers</div></div></div>
@@ -334,9 +145,8 @@ function renderProducers() {
     <button class="btn" onclick="addProd()">+ Add Producer</button></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px"><h2 style="margin:0">Producers</h2><span style="color:#888;font-size:0.85rem">${data.prods.length} producers</span></div>`;
   data.prods.forEach(p => {
-    const status = p.suspended ? '<span style="color:#c0392b;font-size:0.75rem">SUSPENDED</span>' : '';
-    html += `<div class="list-item"><div class="info"><strong>${p.name}</strong> ${status}<span>${p.email||''}</span></div>
-      <div class="actions"><button class="btn sm sec" onclick="editProd(${p.id})">Edit</button><button class="btn sm" onclick="toggleSuspend('vendors',${p.id},${p.suspended||false})" style="background:${p.suspended?'#27ae60':'#c0392b'}">${p.suspended?'Activate':'Suspend'}</button></div></div>
+    html += `<div class="list-item"><div class="info"><strong>${p.name}</strong><span>${p.email||''}</span></div>
+      <div class="actions"><button class="btn sm sec" onclick="editProd(${p.id})">Edit</button></div></div>
       <div id="edit-prod-${p.id}" class="edit-form" style="display:none"></div>`;
   });
   document.getElementById('producers').innerHTML = html;
@@ -345,9 +155,8 @@ function renderProducers() {
 function renderCustomers() {
   let html = `<h2>Customers</h2><input id="csearch" placeholder="Search customers" oninput="filterCust()">`;
   data.custs.forEach(c => {
-    const status = c.suspended ? '<span style="color:#c0392b;font-size:0.75rem">SUSPENDED</span>' : '';
-    html += `<div class="list-item cust-item" data-name="${(c.name||'').toLowerCase()}"><div class="info"><strong>${c.name}</strong> ${status}<span>${c.email||''}</span><span style="display:block;font-size:0.75rem;color:#888">${c.address||''}</span></div>
-      <div class="actions"><button class="btn sm" onclick="editCust(${c.id})">Edit</button><button class="btn sm sec" onclick="showQR(${c.id})">QR</button><button class="btn sm" onclick="toggleSuspend('customers',${c.id},${c.suspended||false})" style="background:${c.suspended?'#27ae60':'#c0392b'}">${c.suspended?'Activate':'Suspend'}</button></div></div>
+    html += `<div class="list-item cust-item" data-name="${(c.name||'').toLowerCase()}"><div class="info"><strong>${c.name}</strong><span>${c.email||''}</span><span style="display:block;font-size:0.75rem;color:#888">${c.address||''}</span></div>
+      <div class="actions"><button class="btn sm" onclick="editCust(${c.id})">Edit</button><button class="btn sm sec" onclick="showQR(${c.id})">QR</button></div></div>
       <div id="edit-cust-${c.id}" class="edit-form" style="display:none"></div>`;
   });
   document.getElementById('customers').innerHTML = html || '<p>No customers</p>';
@@ -388,15 +197,15 @@ function renderReports() {
     <div id="report-out"></div>`;
 }
 
-async function addLoc() { const n = document.getElementById('ln').value; if (!n) return showMsg('Name required','err'); await api('locations',{method:'POST',body:JSON.stringify({name:n,address:document.getElementById('la').value,phone:document.getElementById('lp').value,email:document.getElementById('le').value})}); showMsg('Added','ok'); logAudit("create","locations",n); load(); }
-async function addProd() { const n = document.getElementById('pn').value; if (!n) return showMsg('Name required','err'); await api('vendors',{method:'POST',body:JSON.stringify({name:n,email:document.getElementById('pe').value,phone:document.getElementById('pp').value,address:document.getElementById('pa').value,website:document.getElementById('pw').value})}); showMsg('Added','ok'); logAudit("create","vendors",n); load(); }
-async function addCat() { const n = document.getElementById('cn').value; if (!n) return showMsg('Name required','err'); document.getElementById('cn').value = ""; const maxId = Math.max(0, ...data.cats.map(c => c.id || 0)); await api('categories',{method:'POST',body:JSON.stringify({id: maxId + 1, name:n})}); showMsg('Added','ok'); logAudit("create","categories",n); load(); }
+async function addLoc() { const n = document.getElementById('ln').value; if (!n) return showMsg('Name required','err'); await api('locations',{method:'POST',body:JSON.stringify({name:n,address:document.getElementById('la').value,phone:document.getElementById('lp').value,email:document.getElementById('le').value})}); showMsg('Added','ok'); load(); }
+async function addProd() { const n = document.getElementById('pn').value; if (!n) return showMsg('Name required','err'); await api('vendors',{method:'POST',body:JSON.stringify({name:n,email:document.getElementById('pe').value,phone:document.getElementById('pp').value,address:document.getElementById('pa').value,website:document.getElementById('pw').value})}); showMsg('Added','ok'); load(); }
+async function addCat() { const n = document.getElementById('cn').value; if (!n) return showMsg('Name required','err'); await api('categories',{method:'POST',body:JSON.stringify({name:n})}); showMsg('Added','ok'); load(); }
 async function delCat(id) { if (!confirm('Delete?')) return; await api('categories?id=eq.'+id,{method:'DELETE'}); showMsg('Deleted','ok'); load(); }
 
 function editLoc(id) {
   const l = data.locs.find(x=>x.id===id); const el = document.getElementById('edit-loc-'+id);
   el.style.display = el.style.display==='none'?'block':'none';
-  if (el.style.display==='block') { el.innerHTML = `<input id="eln-${id}" value="${l.name||''}" placeholder="Name"><input id="ela-${id}" value="${l.address||''}" placeholder="Address"><input id="elp-${id}" value="${l.phone||''}" placeholder="Phone"><input id="ele-${id}" value="${l.email||''}" placeholder="Email"><input id="elw-${id}" value="${l.website||''}" placeholder="Website"><input id="elpw-${id}" value="${l.password_hash||''}" placeholder="Password"><input id="elst-${id}" value="${l.stripe_account||''}" placeholder="Stripe Account ID"><div style="margin:8px 0"><label style="font-size:0.85rem;color:#666">Logo</label><input type="file" id="ellogo-${id}" accept="image/*" style="margin-top:4px">${l.logo_url?'<img src="'+l.logo_url+'" style="width:60px;height:60px;object-fit:cover;border-radius:6px;margin-top:8px">':''}</div><button class="btn" onclick="saveLoc(${id})">Save</button>`; }
+  if (el.style.display==='block') el.innerHTML = `<input id="eln-${id}" value="${l.name||''}" placeholder="Name"><input id="ela-${id}" value="${l.address||''}" placeholder="Address"><input id="elp-${id}" value="${l.phone||''}" placeholder="Phone"><input id="ele-${id}" value="${l.email||''}" placeholder="Email"><input id="elw-${id}" value="${l.website||''}" placeholder="Website"><input id="elpw-${id}" value="${l.password_hash||''}" placeholder="Password"><input id="elst-${id}" value="${l.stripe_account||''}" placeholder="Stripe Account ID"><div style="margin:8px 0"><label style="font-size:0.85rem;color:#666">Logo</label><input type="file" id="ellogo-${id}" accept="image/*" style="margin-top:4px">${l.logo_url?'<img src="'+l.logo_url+'" style="width:60px;height:60px;object-fit:cover;border-radius:6px;margin-top:8px">':''}</div><button class="btn" onclick="saveLoc(${id})">Save</button>`;
 }
 async function saveLoc(id) {
   const body = {name:document.getElementById('eln-'+id).value,address:document.getElementById('ela-'+id).value,phone:document.getElementById('elp-'+id).value,email:document.getElementById('ele-'+id).value,website:document.getElementById('elw-'+id).value,password_hash:document.getElementById('elpw-'+id).value,stripe_account:document.getElementById('elst-'+id).value};
@@ -411,13 +220,14 @@ async function saveLoc(id) {
 function editProd(id) {
   const p = data.prods.find(x=>x.id===id); const el = document.getElementById('edit-prod-'+id);
   el.style.display = el.style.display==='none'?'block':'none';
-  if (el.style.display==='block') { el.innerHTML = `
+  if (el.style.display==='block') el.innerHTML = `
     <input id="epn-${id}" value="${p.name||''}" placeholder="Name">
     <input id="epe-${id}" value="${p.email||''}" placeholder="Email">
     <input id="epp-${id}" value="${p.phone||''}" placeholder="Phone">
     <input id="epa-${id}" value="${p.address||''}" placeholder="Address">
     <input id="eppw-${id}" value="${p.password_hash||''}" placeholder="Password">
     <input id="epst-${id}" value="${p.stripe_account||''}" placeholder="Stripe Account ID">
+    <div style="margin:8px 0"><label style="font-size:0.85rem;color:#666">Logo</label><input type="file" id="eplogo-${id}" accept="image/*" style="margin-top:4px">${p.logo_url?'<img src="'+p.logo_url+'" style="width:60px;height:60px;object-fit:cover;border-radius:6px;margin-top:8px">':''}</div>
     <div class="check-row"><input type="checkbox" id="eppd-${id}" ${p.allow_predelivery?'checked':''}><label>Allow Predelivery</label></div>
     <hr style="margin:12px 0;border:none;border-top:1px solid #ddd">
     <div style="font-size:0.85rem;color:#1B4D3E;font-weight:600;margin-bottom:8px">Compliance (MCA 50-50-121)</div>
@@ -433,20 +243,7 @@ function editProd(id) {
     <div class="check-row"><input type="checkbox" id="epdis-${id}" ${p.informed_consumer_disclosure?'checked':''}><label>Informed Consumer Disclosure Acknowledged</label></div>
     <input type="date" id="epdd-${id}" value="${p.disclosure_date||''}" placeholder="Disclosure Date">
     <textarea id="epcn-${id}" placeholder="Compliance Notes" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin-bottom:8px;min-height:60px">${p.compliance_notes||''}</textarea>
-    <hr style="margin:12px 0;border:none;border-top:1px solid #ddd">
-    <div style="font-size:0.85rem;color:#1B4D3E;font-weight:600;margin-bottom:8px">Documents</div>
-    <div style="display:flex;gap:8px;margin-bottom:8px">
-      <select id="epdt-${id}" style="flex:1">
-        <option value="license">License PDF</option>
-        <option value="insurance">Insurance Certificate</option>
-        <option value="other">Other</option>
-      </select>
-      <input type="date" id="epde-${id}" style="flex:1" placeholder="Expiration">
-    </div>
-    <input type="file" id="epdf-${id}" accept=".pdf,.jpg,.png" style="margin-bottom:8px">
-    <button class="btn sm" onclick="uploadDoc(${id})" style="margin-bottom:8px">Upload Document</button>
-    <div id="epdocs-${id}" style="font-size:0.85rem;color:#666"></div>
-        <button class="btn" onclick="saveProd(${id})">Save</button>`; loadDocs(id); }
+    <button class="btn" onclick="saveProd(${id})">Save</button>`;
 }
 async function saveProd(id) {
   const body = {
@@ -464,35 +261,25 @@ async function saveProd(id) {
     disclosure_date: document.getElementById('epdd-'+id).value || null,
     compliance_notes: document.getElementById('epcn-'+id).value
   };
-  const res = await api('vendors?id=eq.'+id,{method:'PATCH',body:JSON.stringify(body)});
-  if (res && res.message) showMsg('Error: '+res.message, 'err');
-  else { showMsg('Saved','ok'); load(); }
+  const file = document.getElementById('eplogo-'+id).files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = async () => {
+      body.logo_url = reader.result;
+      const res = await api('vendors?id=eq.'+id,{method:'PATCH',body:JSON.stringify(body)});
+      if (res && res.message) showMsg('Error: '+res.message, 'err');
+      else { showMsg('Saved','ok'); load(); }
+    };
+    reader.readAsDataURL(file);
+  } else {
+    const res = await api('vendors?id=eq.'+id,{method:'PATCH',body:JSON.stringify(body)});
+    if (res && res.message) showMsg('Error: '+res.message, 'err');
+    else { showMsg('Saved','ok'); load(); }
+  }
 }
 
-function editCust(id) { const c = data.custs.find(x=>x.id===id); const el = document.getElementById('edit-cust-'+id); el.style.display = el.style.display==='none'?'block':'none'; if (el.style.display==='block') { el.innerHTML = `<input id="ecn-${id}" value="${c.name||''}" placeholder="Name"><input id="ece-${id}" value="${c.email||''}" placeholder="Email"><input id="ecp-${id}" value="${c.phone||''}" placeholder="Phone"><div style="margin:8px 0;font-size:0.85rem"><label>Order Texts:</label> <select id="ecso-${id}"><option value="no" ${!c.sms_orders?'selected':''}>No</option><option value="yes" ${c.sms_orders?'selected':''}>Yes</option></select> <label style="margin-left:12px">Offer Texts:</label> <select id="ecsf-${id}"><option value="no" ${!c.sms_offers?'selected':''}>No</option><option value="yes" ${c.sms_offers?'selected':''}>Yes</option></select></div><button class="btn" onclick="saveCust(${id})">Save</button>`; } }
-async function saveCust(id) { await api('customers?id=eq.'+id,{method:'PATCH',body:JSON.stringify({name:document.getElementById('ecn-'+id).value,email:document.getElementById('ece-'+id).value,phone:document.getElementById('ecp-'+id).value,sms_orders:document.getElementById('ecso-'+id).value==='yes',sms_offers:document.getElementById('ecsf-'+id).value==='yes'})}); showMsg('Saved','ok'); load(); }
-async function uploadDoc(id) {
-  const file = document.getElementById("epdf-"+id).files[0];
-  if (!file) return showMsg("Select a file","err");
-  const docType = document.getElementById("epdt-"+id).value;
-  const expDate = document.getElementById("epde-"+id).value || null;
-  const reader = new FileReader();
-  reader.onload = async () => {
-    const base64 = reader.result.split(",")[1];
-    const body = { vendor_id: id, doc_type: docType, file_name: file.name, file_data: base64, expiration_date: expDate };
-    const res = await api("producer_documents", { method: "POST", body: JSON.stringify(body) });
-    if (res && res.message) showMsg("Error: "+res.message, "err");
-    else { showMsg("Document uploaded","ok"); loadDocs(id); }
-  };
-  reader.readAsDataURL(file);
-}
-async function loadDocs(id) {
-  const docs = await api("producer_documents?vendor_id=eq."+id+"&select=id,doc_type,file_name,expiration_date");
-  const el = document.getElementById("epdocs-"+id);
-  if (!docs || !docs.length) { el.innerHTML = "No documents"; return; }
-  el.innerHTML = docs.map(d => `<div>${d.doc_type}: ${d.file_name} ${d.expiration_date ? "(exp: "+d.expiration_date+")" : ""}</div>`).join("");
-}
-
+function editCust(id) { const c = data.custs.find(x=>x.id===id); const el = document.getElementById('edit-cust-'+id); el.style.display = el.style.display==='none'?'block':'none'; if (el.style.display==='block') el.innerHTML = `<input id="ecn-${id}" value="${c.name||''}" placeholder="Name"><input id="ece-${id}" value="${c.email||''}" placeholder="Email"><input id="ecp-${id}" value="${c.phone||''}" placeholder="Phone"><button class="btn" onclick="saveCust(${id})">Save</button>`; }
+async function saveCust(id) { await api('customers?id=eq.'+id,{method:'PATCH',body:JSON.stringify({name:document.getElementById('ecn-'+id).value,email:document.getElementById('ece-'+id).value,phone:document.getElementById('ecp-'+id).value})}); showMsg('Saved','ok'); load(); }
 function showQR(id) {
   const c = data.custs.find(x=>x.id===id);
   const qrData = 'FFM-CUST-' + id;
@@ -609,8 +396,23 @@ function exportRegCSV() {
   a.download = 'market_registration_report.csv';
   a.click();
 }
-
-function exportExcel() {
+  if (from) q += '&sale_date=gte.' + from;
+  if (to) q += '&sale_date=lte.' + to + 'T23:59:59';
+  if (type) q += '&payment_method=eq.' + type;
+  let sales = await api(q);
+  if (!Array.isArray(sales)) sales = [];
+  let total = 0;
+  let html = '<div class="card"><h3>Payouts</h3><table style="width:100%;font-size:0.85rem"><tr><th>Date</th><th>Type</th><th>Amount</th><th>Producer</th><th>Location</th></tr>';
+  sales.forEach(s => {
+    const t = Number(s.total_amount||0);
+    const fee = t * 0.10;
+    const prod = t - fee;
+    total += t;
+    html += `<tr><td>${(s.sale_date||'').slice(0,10)}</td><td>${s.payment_method||''}</td><td>$${t.toFixed(2)}</td><td>$${prod.toFixed(2)}</td><td>$${fee.toFixed(2)}</td></tr>`;
+  });
+  html += `</table><hr><div style="font-weight:bold;margin-top:8px">Total Payouts: $${total.toFixed(2)}</div></div>`;
+  document.getElementById('report-out').innerHTML = html;
+}
   const table = document.querySelector('#report-out table');
   if (!table) { showMsg('Generate report first', 'err'); return; }
   let csv = 'Date,Total,Fee,Producer\n';
@@ -625,15 +427,12 @@ function exportExcel() {
   a.download = 'sales_report.csv';
   a.click();
 }
-
-function showTab(tab, btn) { 
+function showTab(tab) { 
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active')); 
   document.getElementById(tab).classList.add('active'); 
   document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active')); 
-  if (btn) btn.classList.add('active');
+  event.target.classList.add('active');
   if (tab === 'disbursements') renderDisbursements();
-  if (tab === 'orders') renderOrders(); if (tab === 'promotions') loadPromotions();
-  if (tab === 'audit') loadAudit();
 }
 
 function renderDisbursements() {
@@ -698,58 +497,11 @@ async function markReceived(id) {
   await api('cash_disbursements?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'received', received_at: new Date().toISOString() }) });
   showMsg('Marked as received', 'ok');
   data.disb = await api('cash_disbursements?select=*,vendors(name),locations(name)&order=created_at.desc') || [];
-  data.orders = await api('orders?select=*,locations(name),customers(name)&order=created_at.desc&limit=50') || [];
   renderDisbursements();
 }
 function showMsg(text, type) { const m = document.getElementById('msg'); m.textContent = text; m.className = 'msg '+type; setTimeout(()=>m.className='msg', 2000); }
-function renderOrders() {
-  let html = '<h2>Recent Orders</h2>';
-  if (!data.orders || data.orders.length === 0) {
-    html += '<p>No orders found</p>';
-  } else {
-    data.orders.forEach(o => {
-      const loc = o.locations?.name || 'Unknown';
-      const cust = o.customers?.name || 'Guest';
-      const date = new Date(o.created_at).toLocaleDateString();
-      html += `<div class="list-item"><div class="info"><strong>Order #${o.id}</strong><span>${loc} - ${cust}</span><span style="display:block;font-size:0.75rem;color:#888">${date} | $${(o.total||0).toFixed(2)} | ${o.status||'pending'}</span></div></div>`;
-    });
-  }
-  document.getElementById('orders').innerHTML = html;
-}
-async function toggleSuspend(table, id, current) {
-  if (!confirm(current ? 'Activate this account?' : 'Suspend this account?')) return;
-  await api(table + '?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ suspended: !current }) });
-  logAudit(current ? 'activate' : 'suspend', table, id);
-  showMsg(current ? 'Activated' : 'Suspended', 'ok');
-  load();
-}
 function logout() { localStorage.clear(); location.href = 'index.html'; }
 load();
-
-async function loadPromotions() {
-  const panel = document.getElementById('promotions');
-  try {
-    const camps = await api('marketing_campaigns?select=*,locations(name),vendors(name)&order=created_at.desc');
-    if (!camps || camps.length === 0) {
-      panel.innerHTML = '<div class="card"><h2>Promotions</h2><p>No promotions yet</p></div>';
-      return;
-    }
-    let html = '<div class="card"><h2>Location Promotions</h2><table><tr><th>Date</th><th>Location</th><th>Producer</th><th>Headline</th><th>Status</th><th></th></tr>';
-    camps.forEach(c => {
-      const date = new Date(c.created_at).toLocaleDateString();
-      const loc = c.locations?.name || '-';
-      const prod = c.vendors?.name || '-';
-      html += '<tr><td>' + date + '</td><td>' + loc + '</td><td>' + prod + '</td><td>' + (c.headline || '-') + '</td><td>' + (c.status || 'draft') + '</td><td><button class="btn-sm" onclick="printPromo(' + c.id + ')">Print</button></td></tr>';
-    });
-    html += '</table></div>';
-    panel.innerHTML = html;
-  } catch(e) {
-    panel.innerHTML = '<div class="card"><h2>Promotions</h2><p>Could not load promotions</p></div>';
-  }
-}
-function printPromo(id) {
-  window.open('flyer.html?id=' + id, '_blank');
-}
 </script>
 </body>
 </html>
