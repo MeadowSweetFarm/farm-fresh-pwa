@@ -337,12 +337,27 @@ async function loadInventory() {
   if (!vendorId) { document.getElementById('inventory-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
   const data = await api('products?vendor_id=eq.' + vendorId + '&select=id,name,inventory,price&order=name');
   if (!data || !data.length) { document.getElementById('inventory-list').innerHTML = '<p class="empty">No products</p>'; return; }
+  
+  const locInv = await api('location_inventory?select=product_id,quantity') || [];
+  const locTotals = {};
+  locInv.forEach(i => { locTotals[i.product_id] = (locTotals[i.product_id]||0) + (i.quantity||0); });
+  
+  const preOrders = await api('predelivery_order_items?select=product_id,quantity,predelivery_orders(status)') || [];
+  const preTotals = {};
+  preOrders.forEach(i => {
+    if (i.predelivery_orders && ['pending','confirmed','ready'].includes(i.predelivery_orders.status)) {
+      preTotals[i.product_id] = (preTotals[i.product_id]||0) + (i.quantity||0);
+    }
+  });
+  
   let total = 0;
-  let html = '<table><tr><th>Product</th><th>On Hand</th><th>Value</th></tr>';
+  let html = '<table><tr><th>Product</th><th>On Hand</th><th>At Locations</th><th>Pre-Delivery</th><th>Value</th></tr>';
   data.forEach(p => {
     const val = (p.inventory||0) * (p.price||0);
     total += val;
-    html += '<tr><td>' + p.name + '</td><td>' + (p.inventory||0) + '</td><td>$' + val.toFixed(2) + '</td></tr>';
+    const atLoc = locTotals[p.id] || 0;
+    const preDel = preTotals[p.id] || 0;
+    html += '<tr><td>' + p.name + '</td><td>' + (p.inventory||0) + '</td><td>' + atLoc + '</td><td>' + preDel + '</td><td>$' + val.toFixed(2) + '</td></tr>';
   });
   html += '</table><p style="margin-top:16px;font-weight:600">Total Inventory Value: $' + total.toFixed(2) + '</p>';
   document.getElementById('inventory-list').innerHTML = html;
