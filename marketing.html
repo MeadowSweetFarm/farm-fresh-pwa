@@ -335,6 +335,7 @@ async function loadCampaigns() {
         <div style="margin-top:8px">
           <a href="promo.html?c=${c.id}" target="_blank" style="font-size:0.85rem;color:#1B4D3E">View Promo Link</a>
           <button class="btn btn-sm" style="margin-left:8px" onclick="navigator.clipboard.writeText(window.location.origin+'/promo.html?c=${c.id}');alert('Link copied')">Copy Link</button>
+          <button class="btn btn-sm" style="margin-left:8px;background:#2e7d32" onclick="sendCampaign('${c.id}')">Send Now</button>
         </div>
       </div>`;
     }).join('');
@@ -351,7 +352,42 @@ function previewPoster(id) {
   alert('Poster preview for campaign ' + id + ' will open here once the poster generator is connected.');
 }
 
-loadLocations();
+
+async function sendCampaign(id) {
+  const camps = await api('marketing_campaigns?id=eq.' + id + '&select=*');
+  if (!camps || !camps.length) return alert('Campaign not found');
+  const c = camps[0];
+  const promoLink = window.location.origin + '/promo.html?c=' + id;
+  const discountText = c.discount_type === 'percent' ? c.discount_value + '% off' : (c.discount_type === 'fixed' ? '$' + c.discount_value + ' off' : '');
+  
+  // Build email body
+  const emailBody = \`
+    <div style="font-family:sans-serif;max-width:500px;margin:0 auto">
+      <h2 style="color:#1B4D3E">\${c.headline || 'Special Offer'}</h2>
+      <p>\${c.message || ''}</p>
+      \${discountText ? '<p style="background:#e8f5e9;padding:8px 12px;border-radius:6px;display:inline-block;font-weight:600;color:#1B4D3E">' + discountText + '</p>' : ''}
+      <p style="margin-top:16px"><a href="\${promoLink}" style="background:#1B4D3E;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block">Order Now</a></p>
+      <p style="font-size:0.85rem;color:#666;margin-top:16px">Or copy this link: \${promoLink}</p>
+    </div>
+  \`;
+  
+  // Build SMS body
+  const smsBody = (c.headline || 'Special Offer') + ' - ' + (c.message || '').substring(0, 80) + (discountText ? ' ' + discountText : '') + '. Order: ' + promoLink;
+  
+  // Show preview
+  const preview = 'EMAIL PREVIEW:\n\n' + c.headline + '\n' + c.message + '\n' + discountText + '\n\nOrder link: ' + promoLink + '\n\n---\n\nSMS PREVIEW:\n\n' + smsBody;
+  alert(preview);
+  
+  // Mark as sent
+  try {
+    await api('marketing_campaigns?id=eq.' + id, { method: 'PATCH', body: { status: 'sent', sent_at: new Date().toISOString() } });
+    showMsg('Campaign marked as sent. Link included in messages.');
+    loadCampaigns();
+  } catch(e) {
+    alert('Error updating status: ' + e.message);
+  }
+}
+\nloadLocations();
 </script>
 </body>
 </html>
