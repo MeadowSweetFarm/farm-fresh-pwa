@@ -761,6 +761,11 @@ async function saveSettings() {
 }
 
 function printBarcodes() {
+  if (!products.length) return alert("No products to print");
+  const codes = products.map(p => encodeURIComponent(p.barcode || p.id)).join(",");
+  const names = products.map(p => encodeURIComponent(p.name)).join("|");
+  window.open("barcode.html?codes=" + codes + "&names=" + names, "_blank");
+}
 
 function printQRCodes() {
   if (!products.length) return alert("No products to print");
