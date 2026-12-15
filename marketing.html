@@ -256,7 +256,7 @@ async function createCampaign() {
   const checked = [...document.querySelectorAll('#product-list input:checked')];
   if (!checked.length) return showMsg('Select at least one product', false);
 
-  const productIds = checked.map(c => c.value);
+  const productIds = checked.map(c => parseInt(c.value));
   const channels = [];
   if (document.getElementById('ch-email').checked) channels.push('email');
   if (document.getElementById('ch-sms').checked) channels.push('sms');
@@ -265,7 +265,7 @@ async function createCampaign() {
 
   const payload = {
     vendor_id: parseInt(producerId),
-    location_id: locId,
+    location_id: parseInt(locId),
     product_ids: productIds,
     headline: document.getElementById('headline').value || 'Special Offer',
     message: document.getElementById('message').value,
@@ -273,20 +273,22 @@ async function createCampaign() {
     discount_value: parseFloat(document.getElementById('discount-value').value) || 0,
     end_date: document.getElementById('end-date').value || null,
     audience_type: document.getElementById('audience').value,
-    channels,
+    channels: channels.join(','),
     promotion_type: document.getElementById('promo-type').value,
     status: 'draft'
   };
 
+  showMsg('Creating...');
   try {
-    const res = await api('marketing_campaigns', { method: 'POST', body: JSON.stringify(payload) });
+    const res = await api('marketing_campaigns', { method: 'POST', body: payload });
+    if (res && res.error) throw new Error(res.error.message || JSON.stringify(res.error));
     showMsg('Promotion created');
     document.getElementById('headline').value = '';
     document.getElementById('message').value = '';
     loadCampaigns();
-    showTab('campaigns', document.querySelectorAll('.nav button')[1]);
   } catch (e) {
-    showMsg('Error creating promotion: ' + e.message, false);
+    console.error(e);
+    showMsg('Error: ' + (e.message || 'Could not create'), false);
   }
 }
 
