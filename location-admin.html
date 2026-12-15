@@ -157,7 +157,7 @@ function showTab(id, btn) {
   if (id === 'inventory') loadInventory();
   if (id === 'orders') loadOrders();
   if (id === 'payouts') loadPayouts();
-  if (id === 'settings') loadSettings();
+  if (id === 'settings') loadSettings(); if (id === 'marketing') loadPromos();
 }
 
 function logout() {
@@ -408,6 +408,27 @@ async function saveSettings() {
 
 loadSchedule();
 
+
+async function loadPromos() {
+  const box = document.getElementById('location-promos');
+  try {
+    const camps = await api('marketing_campaigns?location_id=eq.' + locId + '&select=*,vendors(name)&order=created_at.desc');
+    if (!camps || camps.length === 0) {
+      box.innerHTML = '<p style="color:#666">No promotions yet</p>';
+      return;
+    }
+    let html = '<table><tr><th>Date</th><th>Producer</th><th>Headline</th><th>Status</th><th></th></tr>';
+    camps.forEach(c => {
+      const date = new Date(c.created_at).toLocaleDateString();
+      const prod = c.vendors?.name || '-';
+      html += '<tr><td>' + date + '</td><td>' + prod + '</td><td>' + (c.headline||'-') + '</td><td>' + (c.status||'draft') + '</td><td><button class="btn-sm" onclick="window.open(\'flyer.html?id=' + c.id + '\',\'_blank\')">Print</button></td></tr>';
+    });
+    html += '</table>';
+    box.innerHTML = html;
+  } catch(e) {
+    box.innerHTML = '<p style="color:#c62828">Could not load promotions</p>';
+  }
+}
 </script>
 </body>
 </html>
