@@ -337,9 +337,16 @@ async function saveProduct(id) {
     });
   }
   
-  await api('products?id=eq.' + id, { method: 'PATCH', body: data });
-  showMsg('Product saved');
-  loadProducts();
+  try {
+    console.log('Saving product:', id, 'with image:', data.image_url ? 'yes' : 'no');
+    const result = await api('products?id=eq.' + id, { method: 'PATCH', body: data });
+    console.log('Save result:', result);
+    showMsg('Product saved');
+    loadProducts();
+  } catch(e) {
+    console.error('Save error:', e);
+    showMsg('Error: ' + e.message, 'err');
+  }
 }
 
 async function showAddProduct() {
