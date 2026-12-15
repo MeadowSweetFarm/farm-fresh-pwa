@@ -244,17 +244,22 @@ async function api(path, opts = {}) {
 async function loadProducts() {
   const vendorId = localStorage.getItem('ffm_vendor_id');
   if (!vendorId) { document.getElementById('product-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
-  const data = await api('products?vendor_id=eq.' + vendorId + '&select=*&order=name');
-  products = data || [];
-  if (!products.length) { document.getElementById('product-list').innerHTML = '<p class="empty">No products yet</p>'; return; }
-  let html = '<table><tr><th></th><th>Name</th><th>Price</th><th>Inventory</th><th>Barcode</th><th></th></tr>';
-  products.forEach(p => {
-    const thumb = p.image_url ? '<img src="' + p.image_url + '" class="thumb">' : '<div class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:#999">Add</div>';
-    html += '<tr><td>' + thumb + '</td><td>' + p.name + '</td><td>$' + Number(p.price||0).toFixed(2) + '</td><td>' + (p.inventory||0) + '</td><td>' + (p.barcode||'-') + '</td><td><button class="btn sm" onclick="editProduct(' + p.id + ')">Edit</button></td></tr>';
-  });
-  html += '</table>';
-  document.getElementById('product-list').innerHTML = html;
-  checkLowStock();
+  try {
+    const data = await api('products?vendor_id=eq.' + vendorId + '&select=id,name,price,inventory,barcode,image_url,category,taxable&order=name');
+    products = data || [];
+    if (!products.length) { document.getElementById('product-list').innerHTML = '<p class="empty">No products yet</p>'; return; }
+    let html = '<table><tr><th></th><th>Name</th><th>Price</th><th>Inventory</th><th>Barcode</th><th></th></tr>';
+    products.forEach(p => {
+      const thumb = p.image_url ? '<img src="' + p.image_url + '" class="thumb">' : '<div class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:#999">Add</div>';
+      html += '<tr><td>' + thumb + '</td><td>' + p.name + '</td><td>$' + Number(p.price||0).toFixed(2) + '</td><td>' + (p.inventory||0) + '</td><td>' + (p.barcode||'-') + '</td><td><button class="btn sm" onclick="editProduct(' + p.id + ')">Edit</button></td></tr>';
+    });
+    html += '</table>';
+    document.getElementById('product-list').innerHTML = html;
+    checkLowStock();
+  } catch(e) {
+    console.error(e);
+    document.getElementById('product-list').innerHTML = '<p class="empty">Error: ' + e.message + '</p>';
+  }
 }
 
 async function checkLowStock() {
