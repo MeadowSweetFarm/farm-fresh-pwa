@@ -44,8 +44,7 @@
     <img src="icon.png" alt="Logo">
     <h1>Farm Fresh Montana</h1>
   </div>
-  <button class="logout" onclick="location.href='producer.html'">← Back</button>
-  <button class="logout" onclick="location.href='index.html'" style="margin-left:8px">Logout</button>
+  <button class="logout" onclick="location.href='index.html'">Logout</button>
 </div>
 
 <div class="nav">
@@ -59,8 +58,10 @@
   <div id="create" class="section active">
     <h2>Create Promotion</h2>
     <div class="card">
-      <label>Location</label>
-      <select id="location"></select>
+      <label>Pickup Locations (select all that apply)</label>
+      <div id="location-list" style="max-height:150px;overflow-y:auto;border:1px solid #eee;border-radius:8px;padding:8px;margin-bottom:10px;">
+        <p class="empty">Loading locations...</p>
+      </div>
 
       <label>Where does this offer apply?</label>
       <select id="promo-type">
@@ -68,6 +69,17 @@
         <option value="location_only">Location only (walk-in / checkout)</option>
         <option value="predelivery_only">Pre-delivery only</option>
       </select>
+
+      <div class="row">
+        <div>
+          <label>Orders Open Date</label>
+          <input id="open-date" type="date">
+        </div>
+        <div>
+          <label>Orders Close Date (Cutoff)</label>
+          <input id="close-date" type="date">
+        </div>
+      </div>
 
       <label>Select Products</label>
       <div id="product-list"><p class="empty">Select a location first</p></div>
@@ -93,28 +105,21 @@
         </div>
       </div>
 
-      <label>End Date (optional)</label>
-      <input id="end-date" type="date">
+
 
       <label>Audience</label>
-      <select id="audience" onchange="updateAudienceCount()">
-        <option value="sms_consent">SMS opted-in customers</option>
+      <select id="audience">
         <option value="previous_customers">Customers who bought from me</option>
         <option value="location_customers">Customers at this location</option>
         <option value="all">All customers</option>
       </select>
-      <div id="audience-count" style="background:#e8f0ec;padding:8px;border-radius:6px;margin:8px 0;font-size:0.85rem">Select audience to see count</div>
 
       <label>Channels</label>
       <div style="font-size:0.9rem; margin:6px 0;">
         <label style="font-weight:normal;"><input type="checkbox" id="ch-email" checked> Email</label><br>
-        <label style="font-weight:normal;"><input type="checkbox" id="ch-sms"> SMS / Text (opted-in only)</label><br>
+        <label style="font-weight:normal;"><input type="checkbox" id="ch-sms"> SMS / Text</label><br>
         <label style="font-weight:normal;"><input type="checkbox" id="ch-social"> Farm Fresh social share</label><br>
         <label style="font-weight:normal;"><input type="checkbox" id="ch-own"> My own social share pack</label>
-      </div>
-      <div style="background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:10px;margin:10px 0;font-size:0.85rem">
-        <strong>SMS Compliance:</strong> Only customers who opted in receive SMS. Messages include STOP to opt out.
-        <a href='/privacy' style='color:#1B4D3E' target='_blank'>Privacy</a> · <a href='/terms' style='color:#1B4D3E' target='_blank'>Terms</a>
       </div>
 
       <button class="btn" onclick="createCampaign()">Create Promotion</button>
@@ -130,7 +135,7 @@
 <script>
 const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
-const producerId = localStorage.getItem('ffm_vendor_id') || localStorage.getItem('producer_id') || localStorage.getItem('vendor_id');
+const producerId = localStorage.getItem('producer_id') || localStorage.getItem('vendor_id');
 
 async function api(path, opts = {}) {
   const r = await fetch(URL + '/rest/v1/' + path, {
@@ -165,105 +170,59 @@ function showMsg(text, ok = true) {
   setTimeout(() => m.className = 'msg', 4000);
 }
 
-async function updateAudienceCount() {
-  const box = document.getElementById('audience-count');
-  const type = document.getElementById('audience').value;
-  try {
-    if (type === 'sms_consent') {
-      const data = await api('customers?sms_consent=eq.true&select=id');
-      box.innerHTML = '<strong>' + (data?.length||0) + '</strong> customers opted in to SMS';
-    } else if (type === 'previous_customers' && producerId) {
-      const orders = await api('sales?vendor_id=eq.' + producerId + '&select=customer_email');
-      const emails = new Set((orders||[]).map(o => o.customer_email).filter(Boolean));
-      box.innerHTML = '<strong>' + emails.size + '</strong> customers purchased from you';
-    } else {
-      const data = await api('customers?select=id');
-      box.innerHTML = '<strong>' + (data?.length||0) + '</strong> total customers';
-    }
-  } catch(e) { box.innerHTML = 'Could not load count'; }
-}
-
 async function loadLocations() {
-  const sel = document.getElementById('location');
   try {
     const locs = await api('locations?select=id,name&order=name');
-    console.log('Locations:', locs);
-    if (!locs || !locs.length) {
-      sel.innerHTML = '<option value="">No locations found</option>';
-      return;
-    }
+    const sel = document.getElementById('location');
     sel.innerHTML = '<option value="">Select location</option>' +
-      locs.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+      (locs || []).map(l => `<option value="${l.id}">${l.name}</option>`).join('');
     sel.onchange = loadProducts;
-    
-    // Auto-select producer's location
-    if (producerId) {
-      const links = await api('location_vendors?vendor_id=eq.' + producerId + '&select=location_id');
-      if (links && links.length > 0) {
-        sel.value = links[0].location_id;
-        loadProducts();
-      }
-    }
   } catch (e) {
-    console.error('loadLocations error:', e);
-    sel.innerHTML = '<option value="">Error loading locations</option>';
-    showMsg('Could not load locations: ' + e.message, false);
+    showMsg('Could not load locations', false);
   }
 }
 
 async function loadProducts() {
-  const locId = document.getElementById('location').value;
+  const checks = document.querySelectorAll('.loc-check:checked');
+  const locId = checks.length ? checks[0].value : null;
   const box = document.getElementById('product-list');
   if (!locId || !producerId) {
     box.innerHTML = '<p class="empty">Select a location</p>';
     return;
   }
   try {
-    // Get inventory at location
-    const inv = await api('location_inventory?location_id=eq.' + locId + '&select=product_id,inventory');
-    if (!inv || !inv.length) {
+    // Products with inventory at this location for this producer
+    const items = await api(`location_inventory?location_id=eq.${locId}&select=*,products(id,name,price,image_url)&products.producer_id=eq.${producerId}`);
+    if (!items || !items.length) {
       box.innerHTML = '<p class="empty">No products with inventory at this location</p>';
       return;
     }
-    // Get products for this producer
-    const prods = await api('products?vendor_id=eq.' + producerId + '&select=id,name,price');
-    if (!prods || !prods.length) {
-      box.innerHTML = '<p class="empty">No products found for your account</p>';
-      return;
-    }
-    // Match inventory with products
-    const matched = inv.filter(i => prods.find(p => p.id == i.product_id)).map(i => {
-      const p = prods.find(x => x.id == i.product_id);
-      return { ...p, quantity: i.inventory };
-    });
-    if (!matched.length) {
-      box.innerHTML = '<p class="empty">No products from you at this location</p>';
-      return;
-    }
-    box.innerHTML = matched.map(p => {
+    box.innerHTML = items.map(i => {
+      const p = i.products || {};
+      const avail = (i.quantity || 0) - (i.reserved || 0);
       return `<div class="product-pick">
         <input type="checkbox" value="${p.id}" data-name="${p.name || ''}">
         <div>
           <strong>${p.name || 'Product'}</strong><br>
-          <span style="font-size:0.85rem;color:#666;">$${Number(p.price||0).toFixed(2)} · Available: ${p.inventory||0}</span>
+          <span style="font-size:0.85rem;color:#666;">$${Number(p.price||0).toFixed(2)} · Available: ${avail}</span>
         </div>
       </div>`;
     }).join('');
   } catch (e) {
-    console.error('loadProducts error:', e);
-    box.innerHTML = '<p class="empty">Error: ' + (e.message || 'Could not load products') + '</p>';
+    box.innerHTML = '<p class="empty">Could not load products</p>';
   }
 }
 
 async function createCampaign() {
-  const locId = document.getElementById('location').value;
-  if (!locId) return showMsg('Select a location', false);
+  const locChecks = [...document.querySelectorAll('.loc-check:checked')];
+  if (!locChecks.length) return showMsg('Select at least one pickup location', false);
   if (!producerId) return showMsg('Producer not identified. Log in again.', false);
 
   const checked = [...document.querySelectorAll('#product-list input:checked')];
   if (!checked.length) return showMsg('Select at least one product', false);
 
-  const productIds = checked.map(c => parseInt(c.value));
+  const productIds = checked.map(c => c.value);
+  const locationIds = locChecks.map(c => c.value);
   const channels = [];
   if (document.getElementById('ch-email').checked) channels.push('email');
   if (document.getElementById('ch-sms').checked) channels.push('sms');
@@ -271,36 +230,32 @@ async function createCampaign() {
   if (document.getElementById('ch-own').checked) channels.push('producer_social');
 
   const payload = {
-    vendor_id: parseInt(producerId),
-    location_id: parseInt(locId),
+    producer_id: producerId,
+    location_id: locationIds[0],
+    location_ids: locationIds,
     product_ids: productIds,
     headline: document.getElementById('headline').value || 'Special Offer',
     message: document.getElementById('message').value,
     discount_type: document.getElementById('discount-type').value,
     discount_value: parseFloat(document.getElementById('discount-value').value) || 0,
-    end_date: document.getElementById('end-date').value || null,
+    orders_open_date: document.getElementById('open-date').value || null,
+    orders_close_date: document.getElementById('close-date').value || null,
+    end_date: document.getElementById('close-date').value || null,
     audience_type: document.getElementById('audience').value,
-    channels: channels,
+    channels,
     promotion_type: document.getElementById('promo-type').value,
     status: 'draft'
   };
 
-  showMsg('Creating...');
   try {
-    const res = await api('marketing_campaigns', { method: 'POST', body: payload });
-    if (res && res.error) throw new Error(res.error.message || JSON.stringify(res.error));
+    const res = await api('marketing_campaigns', { method: 'POST', body: JSON.stringify(payload) });
     showMsg('Promotion created');
-    if (res && res[0] && res[0].id) {
-      const link = window.location.origin + '/promo.html?c=' + res[0].id;
-      alert('Promotion created!\n\nShare this link:\n' + link);
-    }
     document.getElementById('headline').value = '';
     document.getElementById('message').value = '';
     loadCampaigns();
+    showTab('campaigns', document.querySelectorAll('.nav button')[1]);
   } catch (e) {
-    console.error('Campaign create error:', e);
-    showMsg('Error: ' + (e.message || 'Could not create'), false);
-    alert('Error details: ' + e.message);
+    showMsg('Error creating promotion: ' + e.message, false);
   }
 }
 
@@ -311,159 +266,44 @@ async function loadCampaigns() {
     return;
   }
   try {
-    const camps = await api(`marketing_campaigns?vendor_id=eq.${producerId}&select=*&order=created_at.desc`);
+    const camps = await api(`marketing_campaigns?producer_id=eq.${producerId}&select=*,locations(name)&order=created_at.desc`);
     if (!camps || !camps.length) {
       box.innerHTML = '<p class="empty">No promotions yet</p>';
       return;
     }
     box.innerHTML = camps.map(c => {
-      const typeLabel = { location_only: 'Location only', predelivery_only: 'Pre-delivery only', both: 'Both' }[c.promotion_type] || c.promotion_type || '';
-      const channels = typeof c.channels === 'string' ? c.channels : (c.channels || []).join(', ');
+      const typeLabel = { location_only: 'Location only', predelivery_only: 'Pre-delivery only', both: 'Both' }[c.promotion_type] || c.promotion_type;
       return `<div class="card campaign">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;">
           <div>
             <strong>${c.headline || 'Promotion'}</strong><br>
-            <span style="font-size:0.85rem;color:#666;">${typeLabel}</span>
+            <span style="font-size:0.85rem;color:#666;">${c.locations?.name || 'Location'} · ${typeLabel}</span>
           </div>
           <span class="status ${c.status}">${c.status}</span>
         </div>
         <div style="font-size:0.85rem;margin-top:8px;color:#444;">${c.message || ''}</div>
         <div style="margin-top:10px;font-size:0.8rem;color:#888;">
-          Channels: ${channels || 'none'}<br>
+          Channels: ${(c.channels || []).join(', ') || 'none'}<br>
           Created: ${new Date(c.created_at).toLocaleDateString()}
         </div>
-        <div style="margin-top:8px">
-          <a href="promo.html?c=${c.id}" target="_blank" style="font-size:0.85rem;color:#1B4D3E">View Promo Link</a>
-          <button class="btn btn-sm" style="margin-left:8px" onclick="navigator.clipboard.writeText(window.location.origin+'/promo.html?c=${c.id}');alert('Link copied')">Copy Link</button>
-          <button class="btn btn-sm" style="margin-left:8px" onclick="generateGraphic('${c.id}')">Create Graphic</button>
-          <button class="btn btn-sm" style="margin-left:8px;background:#2e7d32" onclick="sendCampaign('${c.id}')">Send Now</button>
+        <div style="margin-top:10px;">
+          <button class="btn-sm btn-outline" onclick="previewPoster('${c.id}')">Preview Poster</button>
         </div>
-        <canvas id="canvas-${c.id}" style="display:none"></canvas>
-        <div id="graphic-${c.id}" style="margin-top:8px"></div>
       </div>`;
     }).join('');
   } catch (e) {
-    console.error(e);
-    box.innerHTML = '<p class="empty">Could not load: ' + e.message + '</p>';
+    box.innerHTML = '<p class="empty">Could not load campaigns (table may not exist yet)</p>';
   }
 }
 
 function previewPoster(id) {
-  window.location.href = "producer_campaigns.html?campaign=" + id;
-  return;
-  // Original function below (disabled)
   alert('Poster preview for campaign ' + id + ' will open here once the poster generator is connected.');
 }
 
-
-async function sendCampaign(id) {
-  const camps = await api('marketing_campaigns?id=eq.' + id + '&select=*');
-  if (!camps || !camps.length) return alert('Campaign not found');
-  const c = camps[0];
-  const promoLink = window.location.origin + '/promo.html?c=' + id;
-  const discountText = c.discount_type === 'percent' ? c.discount_value + '% off' : (c.discount_type === 'fixed' ? '$' + c.discount_value + ' off' : '');
-  
-  // Build email body
-  const emailBody = \`
-    <div style="font-family:sans-serif;max-width:500px;margin:0 auto">
-      <h2 style="color:#1B4D3E">\${c.headline || 'Special Offer'}</h2>
-      <p>\${c.message || ''}</p>
-      \${discountText ? '<p style="background:#e8f5e9;padding:8px 12px;border-radius:6px;display:inline-block;font-weight:600;color:#1B4D3E">' + discountText + '</p>' : ''}
-      <p style="margin-top:16px"><a href="\${promoLink}" style="background:#1B4D3E;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block">Order Now</a></p>
-      <p style="font-size:0.85rem;color:#666;margin-top:16px">Or copy this link: \${promoLink}</p>
-    </div>
-  \`;
-  
-  // Build SMS body
-  const smsBody = (c.headline || 'Special Offer') + ' - ' + (c.message || '').substring(0, 80) + (discountText ? ' ' + discountText : '') + '. Order: ' + promoLink;
-  
-  // Show preview
-  const preview = 'EMAIL PREVIEW:\n\n' + c.headline + '\n' + c.message + '\n' + discountText + '\n\nOrder link: ' + promoLink + '\n\n---\n\nSMS PREVIEW:\n\n' + smsBody;
-  alert(preview);
-  
-  // Mark as sent
-  try {
-    await api('marketing_campaigns?id=eq.' + id, { method: 'PATCH', body: { status: 'sent', sent_at: new Date().toISOString() } });
-    showMsg('Campaign marked as sent. Link included in messages.');
-    loadCampaigns();
-  } catch(e) {
-    alert('Error updating status: ' + e.message);
-  }
-}
-\n
-if (!CanvasRenderingContext2D.prototype.roundRect) {
-  CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
-    this.beginPath();
-    this.moveTo(x + r, y);
-    this.lineTo(x + w - r, y);
-    this.quadraticCurveTo(x + w, y, x + w, y + r);
-    this.lineTo(x + w, y + h - r);
-    this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    this.lineTo(x + r, y + h);
-    this.quadraticCurveTo(x, y + h, x, y + h - r);
-    this.lineTo(x, y + r);
-    this.quadraticCurveTo(x, y, x + r, y);
-    this.closePath();
-    return this;
-  };
-}
-
-async function generateGraphic(id) {
-  const camps = await api('marketing_campaigns?id=eq.' + id + '&select=*');
-  if (!camps || !camps.length) return alert('Campaign not found');
-  const c = camps[0];
-  const canvas = document.getElementById('canvas-' + id);
-  const ctx = canvas.getContext('2d');
-  canvas.width = 600;
-  canvas.height = 400;
-  
-  // Background
-  ctx.fillStyle = '#1B4D3E';
-  ctx.fillRect(0, 0, 600, 400);
-  
-  // White card
-  ctx.fillStyle = 'white';
-  ctx.roundRect(30, 30, 540, 340, 16);
-  ctx.fill();
-  
-  // Headline
-  ctx.fillStyle = '#1B4D3E';
-  ctx.font = 'bold 28px sans-serif';
-  ctx.fillText(c.headline || 'Special Offer', 50, 80);
-  
-  // Message
-  ctx.fillStyle = '#333';
-  ctx.font = '16px sans-serif';
-  const msg = (c.message || '').substring(0, 60);
-  ctx.fillText(msg, 50, 120);
-  
-  // Discount badge
-  const discountText = c.discount_type === 'percent' ? c.discount_value + '% OFF' : (c.discount_type === 'fixed' ? '$' + c.discount_value + ' OFF' : '');
-  if (discountText) {
-    ctx.fillStyle = '#e8f5e9';
-    ctx.roundRect(50, 150, 160, 40, 8);
-    ctx.fill();
-    ctx.fillStyle = '#1B4D3E';
-    ctx.font = 'bold 18px sans-serif';
-    ctx.fillText(discountText, 70, 176);
-  }
-  
-  // Order link
-  ctx.fillStyle = '#666';
-  ctx.font = '14px sans-serif';
-  ctx.fillText('Order at farmfreshmt.com', 50, 230);
-  
-  // Farm Fresh branding
-  ctx.fillStyle = '#1B4D3E';
-  ctx.font = 'bold 14px sans-serif';
-  ctx.fillText('Farm Fresh Montana', 50, 340);
-  
-  // Show preview and download button
-  const preview = document.getElementById('graphic-' + id);
-  const dataUrl = canvas.toDataURL('image/png');
-  preview.innerHTML = '<img src="' + dataUrl + '" style="max-width:100%;border-radius:8px;margin-top:8px"><br><a href="' + dataUrl + '" download="promo-' + id.substring(0,8) + '.png" class="btn btn-sm" style="display:inline-block;margin-top:8px;text-decoration:none">Download Graphic</a>';
-}
-\nloadLocations();
+loadLocations();
+  document.addEventListener('change', e => {
+    if (e.target.classList.contains('loc-check')) loadProducts();
+  });
 </script>
 </body>
 </html>
