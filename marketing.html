@@ -213,7 +213,7 @@ async function loadProducts() {
   }
   try {
     // Get inventory at location
-    const inv = await api('location_inventory?location_id=eq.' + locId + '&select=product_id,quantity');
+    const inv = await api('location_inventory?location_id=eq.' + locId + '&select=product_id,inventory');
     if (!inv || !inv.length) {
       box.innerHTML = '<p class="empty">No products with inventory at this location</p>';
       return;
@@ -227,7 +227,7 @@ async function loadProducts() {
     // Match inventory with products
     const matched = inv.filter(i => prods.find(p => p.id == i.product_id)).map(i => {
       const p = prods.find(x => x.id == i.product_id);
-      return { ...p, quantity: i.quantity };
+      return { ...p, quantity: i.inventory };
     });
     if (!matched.length) {
       box.innerHTML = '<p class="empty">No products from you at this location</p>';
@@ -238,7 +238,7 @@ async function loadProducts() {
         <input type="checkbox" value="${p.id}" data-name="${p.name || ''}">
         <div>
           <strong>${p.name || 'Product'}</strong><br>
-          <span style="font-size:0.85rem;color:#666;">$${Number(p.price||0).toFixed(2)} · Available: ${p.quantity||0}</span>
+          <span style="font-size:0.85rem;color:#666;">$${Number(p.price||0).toFixed(2)} · Available: ${p.inventory||0}</span>
         </div>
       </div>`;
     }).join('');
