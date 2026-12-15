@@ -366,9 +366,15 @@ async function addProduct() {
     category: document.getElementById('add-cat').value,
     image_url: imageUrl
   };
-  await api('products', { method: 'POST', body: data });
-  showMsg('Product added');
-  loadProducts();
+  try {
+    const result = await api('products', { method: 'POST', body: data });
+    console.log('Product added:', result);
+    showMsg('Product added');
+    loadProducts();
+  } catch(e) {
+    console.error('Add product error:', e);
+    showMsg('Error: ' + e.message, 'err');
+  }
 }
 
 async function loadInventory() {
