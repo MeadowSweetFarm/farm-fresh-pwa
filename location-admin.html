@@ -108,10 +108,16 @@ input, select { padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
   <div id="marketing" class="section">
     <h2>Marketing</h2>
     <div class="card">
-      <h3>Printable Flyer</h3>
-      <p style="margin-bottom:12px;color:#666">Generate a flyer for your location to print or share.</p>
-      
-      <div id="flyer-preview" style="margin-top:16px;display:none"></div>
+      <h3>Create Promotion</h3>
+      <label>Producer</label>
+      <select id="promo-producer"><option value="">Select producer</option></select>
+      <label>Products</label>
+      <div id="promo-products" style="max-height:200px;overflow-y:auto;border:1px solid #ddd;border-radius:8px;padding:8px;margin:8px 0"><p style="color:#888">Select a producer</p></div>
+      <label>Headline</label>
+      <input id="promo-headline" placeholder="This week's special">
+      <label>Message</label>
+      <textarea id="promo-message" placeholder="Tell customers about the offer..."></textarea>
+      <button class="btn" onclick="createPromo()">Create Promotion</button>
     </div>
     <div class="card" style="margin-top:16px">
       <h3>Active Promotions</h3>
@@ -157,7 +163,7 @@ function showTab(id, btn) {
   if (id === 'inventory') loadInventory();
   if (id === 'orders') loadOrders();
   if (id === 'payouts') loadPayouts();
-  if (id === 'settings') loadSettings(); if (id === 'marketing') loadPromos();
+  if (id === 'settings') loadSettings(); if (id === 'marketing') { loadPromos(); loadPromoProducers(); }
 }
 
 function logout() {
@@ -409,6 +415,47 @@ async function saveSettings() {
 loadSchedule();
 
 
+async function loadPromoProducers() {
+  const sel = document.getElementById('promo-producer');
+  const links = await api('location_vendors?location_id=eq.' + locId + '&select=vendor_id');
+  if (!links || !links.length) return;
+  let html = '<option value="">Select producer</option>';
+  for (const l of links) {
+    const v = await api('vendors?id=eq.' + l.vendor_id + '&select=id,name');
+    if (v && v[0]) html += '<option value="' + v[0].id + '">' + v[0].name + '</option>';
+  }
+  sel.innerHTML = html;
+  sel.onchange = loadPromoProducts;
+}
+async function loadPromoProducts() {
+  const vendorId = document.getElementById('promo-producer').value;
+  const box = document.getElementById('promo-products');
+  if (!vendorId) { box.innerHTML = '<p style="color:#888">Select a producer</p>'; return; }
+  const items = await api('location_inventory?location_id=eq.' + locId + '&select=quantity,products(id,name,price,vendor_id)');
+  const filtered = (items||[]).filter(i => i.products && i.products.vendor_id == vendorId);
+  if (!filtered.length) { box.innerHTML = '<p style="color:#888">No products from this producer</p>'; return; }
+  box.innerHTML = filtered.map(i => {
+    const p = i.products;
+    return '<label style="display:flex;align-items:center;gap:8px;padding:4px 0"><input type="checkbox" value="' + p.id + '"> ' + p.name + ' ($' + Number(p.price||0).toFixed(2) + ' · ' + (i.quantity||0) + ' avail)</label>';
+  }).join('');
+}
+async function createPromo() {
+  const vendorId = document.getElementById('promo-producer').value;
+  if (!vendorId) return showMsg('Select a producer', 'err');
+  const checked = [...document.querySelectorAll('#promo-products input:checked')];
+  if (!checked.length) return showMsg('Select at least one product', 'err');
+  const payload = {
+    vendor_id: parseInt(vendorId),
+    location_id: parseInt(locId),
+    headline: document.getElementById('promo-headline').value || 'Special Offer',
+    message: document.getElementById('promo-message').value || '',
+    product_ids: checked.map(c => c.value),
+    status: 'draft'
+  };
+  const res = await api('marketing_campaigns', { method: 'POST', body: JSON.stringify(payload) });
+  if (res) { showMsg('Promotion created', 'ok'); loadPromos(); }
+  else showMsg('Could not create', 'err');
+}
 async function loadPromos() {
   const box = document.getElementById('location-promos');
   try {
