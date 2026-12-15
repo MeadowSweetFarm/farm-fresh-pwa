@@ -280,7 +280,7 @@ async function createCampaign() {
     discount_value: parseFloat(document.getElementById('discount-value').value) || 0,
     end_date: document.getElementById('end-date').value || null,
     audience_type: document.getElementById('audience').value,
-    channels: channels.join(','),
+    channels: channels,
     promotion_type: document.getElementById('promo-type').value,
     status: 'draft'
   };
@@ -294,8 +294,9 @@ async function createCampaign() {
     document.getElementById('message').value = '';
     loadCampaigns();
   } catch (e) {
-    console.error(e);
+    console.error('Campaign create error:', e);
     showMsg('Error: ' + (e.message || 'Could not create'), false);
+    alert('Error details: ' + e.message);
   }
 }
 
