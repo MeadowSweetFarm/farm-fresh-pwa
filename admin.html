@@ -632,7 +632,7 @@ function showTab(tab, btn) {
   document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active')); 
   if (btn) btn.classList.add('active');
   if (tab === 'disbursements') renderDisbursements();
-  if (tab === 'orders') renderOrders();
+  if (tab === 'orders') renderOrders(); if (tab === 'promotions') loadPromotions();
   if (tab === 'audit') loadAudit();
 }
 
@@ -725,6 +725,31 @@ async function toggleSuspend(table, id, current) {
 }
 function logout() { localStorage.clear(); location.href = 'index.html'; }
 load();
+
+async function loadPromotions() {
+  const panel = document.getElementById('promotions');
+  try {
+    const camps = await api('marketing_campaigns?select=*,locations(name),vendors(name)&order=created_at.desc');
+    if (!camps || camps.length === 0) {
+      panel.innerHTML = '<div class="card"><h2>Promotions</h2><p>No promotions yet</p></div>';
+      return;
+    }
+    let html = '<div class="card"><h2>Location Promotions</h2><table><tr><th>Date</th><th>Location</th><th>Producer</th><th>Headline</th><th>Status</th><th></th></tr>';
+    camps.forEach(c => {
+      const date = new Date(c.created_at).toLocaleDateString();
+      const loc = c.locations?.name || '-';
+      const prod = c.vendors?.name || '-';
+      html += '<tr><td>' + date + '</td><td>' + loc + '</td><td>' + prod + '</td><td>' + (c.headline || '-') + '</td><td>' + (c.status || 'draft') + '</td><td><button class="btn-sm" onclick="printPromo(' + c.id + ')">Print</button></td></tr>';
+    });
+    html += '</table></div>';
+    panel.innerHTML = html;
+  } catch(e) {
+    panel.innerHTML = '<div class="card"><h2>Promotions</h2><p>Could not load promotions</p></div>';
+  }
+}
+function printPromo(id) {
+  window.open('flyer.html?id=' + id, '_blank');
+}
 </script>
 </body>
 </html>
