@@ -332,7 +332,7 @@ async function saveProduct(id) {
   loadProducts();
 }
 
-function showAddProduct() {
+async function showAddProduct() {
   let cats = [];
   try { cats = await api('categories?select=id,name&order=name') || []; } catch(e) { console.log('cat error', e); }
   const catOpts = '<option value="">Select category</option>' + cats.map(c => '<option value="' + c.name + '">' + c.name + '</option>').join('');
