@@ -312,19 +312,29 @@ async function saveProduct(id) {
     category: document.getElementById('edit-cat').value
   };
   
-  // Handle image upload
+  // Handle image upload with resize
   const fileInput = document.getElementById('edit-image');
   if (fileInput && fileInput.files && fileInput.files[0]) {
     const file = fileInput.files[0];
-    const fileName = 'product-' + id + '-' + Date.now() + '.' + file.name.split('.').pop();
-    const uploadRes = await fetch(SUPABASE_URL + '/storage/v1/object/products/' + fileName, {
-      method: 'POST',
-      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': file.type },
-      body: file
+    data.image_url = await new Promise(resolve => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxSize = 200;
+          let w = img.width, h = img.height;
+          if (w > h && w > maxSize) { h = h * maxSize / w; w = maxSize; }
+          else if (h > maxSize) { w = w * maxSize / h; h = maxSize; }
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.7));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
     });
-    if (uploadRes.ok) {
-      data.image_url = SUPABASE_URL + '/storage/v1/object/public/products/' + fileName;
-    }
   }
   
   await api('products?id=eq.' + id, { method: 'PATCH', body: data });
