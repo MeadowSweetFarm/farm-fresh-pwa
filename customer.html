@@ -521,8 +521,17 @@ async function saveAccount() {
 function showQR() {
   if (!currentUser) { alert('Please log in'); return; }
   const data = 'FFM-CUSTOMER-' + currentUser.id;
-  const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(data);
-  document.getElementById('account').innerHTML = '<div class="card" style="text-align:center"><h3>My QR Code</h3><img src="' + qrUrl + '" style="margin:16px 0"><p style="color:#666">Scan at market entrance</p><button class="btn btn-secondary" onclick="loadAccount()">Back</button></div>';
+  const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(data);
+  document.getElementById('account').innerHTML = '<div class="card" style="text-align:center"><h3>My QR Code</h3><img id="qrimg" src="' + qrUrl + '" style="margin:16px 0"><p style="color:#666">Scan at market entrance</p><button class="btn btn-primary" onclick="downloadQR()">Save QR Code</button><button class="btn btn-secondary" onclick="loadAccount()" style="margin-left:8px">Back</button></div>';
+}
+function downloadQR() {
+  const img = document.getElementById('qrimg');
+  fetch(img.src).then(r => r.blob()).then(blob => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'farm-fresh-qr.png';
+    a.click();
+  });
 }
 
 loadLocations();
