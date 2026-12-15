@@ -243,7 +243,8 @@ async function loadProducts() {
       </div>`;
     }).join('');
   } catch (e) {
-    box.innerHTML = '<p class="empty">Could not load products</p>';
+    console.error('loadProducts error:', e);
+    box.innerHTML = '<p class="empty">Error: ' + (e.message || 'Could not load products') + '</p>';
   }
 }
 
