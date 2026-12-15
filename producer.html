@@ -226,6 +226,7 @@ function showTab(id, btn) {
   if (id === 'requests') loadRequests();
   if (id === 'markets') loadMarkets();
   if (id === 'disbursements') loadDisbursements();
+  if (id === 'payouts') loadPayouts();
   if (id === 'reports') initReport();
   if (id === 'settings') loadSettings();
 }
@@ -623,6 +624,33 @@ async function saveFees(id) {
   const prefee = parseFloat(document.getElementById('prefee-' + id).value) || 10;
   await api('location_vendors?id=eq.' + id, { method: 'PATCH', body: { fee_percent: fee, predelivery_fee_percent: prefee } });
   showMsg('Fees updated');
+}
+
+async function loadPayouts() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  if (!vendorId) { 
+    document.getElementById('payout-summary').innerHTML = '<p class="empty">Please log in</p>';
+    document.getElementById('payout-pending').innerHTML = '<p class="empty">Please log in</p>';
+    return; 
+  }
+  try {
+    const data = await api('cash_disbursements?vendor_id=eq.' + vendorId + '&select=*&order=created_at.desc') || [];
+    const pending = data.filter(x => x.status === 'open' || x.status === 'pending');
+    const totalPending = pending.reduce((s, x) => s + (parseFloat(x.net_amount) || 0), 0);
+    const totalPaid = data.filter(x => x.status === 'received').reduce((s, x) => s + (parseFloat(x.net_amount) || 0), 0);
+    document.getElementById('payout-summary').innerHTML = '<div class="metrics"><div class="metric"><div class="metric-num">$' + totalPending.toFixed(2) + '</div><div class="metric-label">Pending</div></div><div class="metric"><div class="metric-num">$' + totalPaid.toFixed(2) + '</div><div class="metric-label">Paid</div></div></div>';
+    if (pending.length) {
+      let html = '<table><tr><th>Date</th><th>Amount</th><th>Status</th></tr>';
+      pending.forEach(x => { html += '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>$' + Number(x.net_amount||0).toFixed(2) + '</td><td>' + (x.status||'pending') + '</td></tr>'; });
+      html += '</table>';
+      document.getElementById('payout-pending').innerHTML = html;
+    } else {
+      document.getElementById('payout-pending').innerHTML = '<p class="empty">No pending disbursements</p>';
+    }
+  } catch(e) {
+    document.getElementById('payout-summary').innerHTML = '<p class="empty">Error loading</p>';
+    document.getElementById('payout-pending').innerHTML = '<p class="empty">Error loading</p>';
+  }
 }
 
 async function loadDisbursements() {
