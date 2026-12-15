@@ -232,13 +232,22 @@ function showTab(id, btn) {
 }
 
 async function api(path, opts = {}) {
-  const r = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
-    headers,
-    ...opts,
-    body: opts.body ? JSON.stringify(opts.body) : undefined
-  });
-  if (r.status === 204) return [];
-  return r.json();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  try {
+    const r = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
+      headers,
+      ...opts,
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      signal: controller.signal
+    });
+    clearTimeout(timeout);
+    if (r.status === 204) return [];
+    return r.json();
+  } catch(e) {
+    clearTimeout(timeout);
+    throw e;
+  }
 }
 
 async function loadProducts() {
