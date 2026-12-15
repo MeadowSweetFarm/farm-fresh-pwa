@@ -773,21 +773,6 @@ function printQRCodes() {
   const names = products.map(p => encodeURIComponent(p.name)).join("|");
   window.open("product-qr.html?codes=" + codes + "&names=" + names, "_blank");
 }
-  if (!products.length) { showMsg('No products', 'err'); return; }
-
-
-  const codes = products.map(p => encodeURIComponent(p.barcode || p.id)).join(',');
-
-
-  const names = products.map(p => encodeURIComponent(p.name || '')).join('|');
-
-
-  window.open('barcode-labels.html?codes=' + codes + '&names=' + names, '_blank');
-
-
-}
-
-
 
 function exportExcel() {
   if (!products.length) { showMsg('No products', 'err'); return; }
@@ -804,28 +789,27 @@ async function importExcel(input) {
   const file = input.files[0];
   if (!file) return;
   const text = await file.text();
-  const lines = text.split('\n').slice(1);
-  const vendorId = localStorage.getItem('ffm_vendor_id');
+  const lines = text.split("\n").slice(1);
+  const vendorId = localStorage.getItem("ffm_vendor_id");
   let count = 0;
   for (const line of lines) {
     if (!line.trim()) continue;
-    const parts = line.split(',');
-    const name = parts[0]?.replace(/"/g, '').trim();
+    const parts = line.split(",");
+    const name = parts[0] ? parts[0].split(String.fromCharCode(34)).join("").trim() : "";
     if (!name) continue;
     const data = {
       vendor_id: parseInt(vendorId),
       name: name,
       price: parseFloat(parts[1]) || 0,
       inventory: parseInt(parts[2]) || 0,
-      barcode: parts[3]?.replace(/"/g, '').trim() || 'FFM' + Date.now() + count,
-      category: parts[4]?.replace(/"/g, '').trim() || ''
+      barcode: parts[3] ? parts[3].split(String.fromCharCode(34)).join("").trim() : "FFM" + Date.now(),
+      category: parts[4] ? parts[4].split(String.fromCharCode(34)).join("").trim() : ""
     };
-    await api('products', { method: 'POST', body: data });
+    await api("products", { method: "POST", body: data });
     count++;
   }
-  showMsg('Imported ' + count + ' products');
+  showMsg("Imported " + count + " products");
   loadProducts();
-  input.value = '';
 }
 
 loadProducts();
