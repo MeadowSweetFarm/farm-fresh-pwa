@@ -290,6 +290,10 @@ async function createCampaign() {
     const res = await api('marketing_campaigns', { method: 'POST', body: payload });
     if (res && res.error) throw new Error(res.error.message || JSON.stringify(res.error));
     showMsg('Promotion created');
+    if (res && res[0] && res[0].id) {
+      const link = window.location.origin + '/promo.html?c=' + res[0].id;
+      alert('Promotion created!\n\nShare this link:\n' + link);
+    }
     document.getElementById('headline').value = '';
     document.getElementById('message').value = '';
     loadCampaigns();
@@ -327,6 +331,10 @@ async function loadCampaigns() {
         <div style="margin-top:10px;font-size:0.8rem;color:#888;">
           Channels: ${channels || 'none'}<br>
           Created: ${new Date(c.created_at).toLocaleDateString()}
+        </div>
+        <div style="margin-top:8px">
+          <a href="promo.html?c=${c.id}" target="_blank" style="font-size:0.85rem;color:#1B4D3E">View Promo Link</a>
+          <button class="btn btn-sm" style="margin-left:8px" onclick="navigator.clipboard.writeText(window.location.origin+'/promo.html?c=${c.id}');alert('Link copied')">Copy Link</button>
         </div>
       </div>`;
     }).join('');
