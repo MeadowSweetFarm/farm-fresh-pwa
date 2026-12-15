@@ -299,33 +299,32 @@ async function loadCampaigns() {
     return;
   }
   try {
-    const camps = await api(`marketing_campaigns?vendor_id=eq.${producerId}&select=*,locations(name)&order=created_at.desc`);
+    const camps = await api(`marketing_campaigns?vendor_id=eq.${producerId}&select=*&order=created_at.desc`);
     if (!camps || !camps.length) {
       box.innerHTML = '<p class="empty">No promotions yet</p>';
       return;
     }
     box.innerHTML = camps.map(c => {
-      const typeLabel = { location_only: 'Location only', predelivery_only: 'Pre-delivery only', both: 'Both' }[c.promotion_type] || c.promotion_type;
+      const typeLabel = { location_only: 'Location only', predelivery_only: 'Pre-delivery only', both: 'Both' }[c.promotion_type] || c.promotion_type || '';
+      const channels = typeof c.channels === 'string' ? c.channels : (c.channels || []).join(', ');
       return `<div class="card campaign">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;">
           <div>
             <strong>${c.headline || 'Promotion'}</strong><br>
-            <span style="font-size:0.85rem;color:#666;">${c.locations?.name || 'Location'} · ${typeLabel}</span>
+            <span style="font-size:0.85rem;color:#666;">${typeLabel}</span>
           </div>
           <span class="status ${c.status}">${c.status}</span>
         </div>
         <div style="font-size:0.85rem;margin-top:8px;color:#444;">${c.message || ''}</div>
         <div style="margin-top:10px;font-size:0.8rem;color:#888;">
-          Channels: ${(c.channels || []).join(', ') || 'none'}<br>
+          Channels: ${channels || 'none'}<br>
           Created: ${new Date(c.created_at).toLocaleDateString()}
-        </div>
-        <div style="margin-top:10px;">
-          <button class="btn-sm btn-outline" onclick="previewPoster('${c.id}')">Preview Poster</button>
         </div>
       </div>`;
     }).join('');
   } catch (e) {
-    box.innerHTML = '<p class="empty">Could not load campaigns (table may not exist yet)</p>';
+    console.error(e);
+    box.innerHTML = '<p class="empty">Could not load: ' + e.message + '</p>';
   }
 }
 
