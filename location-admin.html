@@ -431,12 +431,12 @@ async function loadPromoProducts() {
   const vendorId = document.getElementById('promo-producer').value;
   const box = document.getElementById('promo-products');
   if (!vendorId) { box.innerHTML = '<p style="color:#888">Select a producer</p>'; return; }
-  const items = await api('location_inventory?location_id=eq.' + locId + '&select=quantity,products(id,name,price,vendor_id)');
+  const items = await api('location_inventory?location_id=eq.' + locId + '&select=inventory,products(id,name,price,vendor_id)');
   const filtered = (items||[]).filter(i => i.products && i.products.vendor_id == vendorId);
   if (!filtered.length) { box.innerHTML = '<p style="color:#888">No products from this producer</p>'; return; }
   box.innerHTML = filtered.map(i => {
     const p = i.products;
-    return '<label style="display:flex;align-items:center;gap:8px;padding:4px 0"><input type="checkbox" value="' + p.id + '"> ' + p.name + ' ($' + Number(p.price||0).toFixed(2) + ' · ' + (i.quantity||0) + ' avail)</label>';
+    return '<label style="display:flex;align-items:center;gap:8px;padding:4px 0"><input type="checkbox" value="' + p.id + '"> ' + p.name + ' ($' + Number(p.price||0).toFixed(2) + ' · ' + (i.inventory||0) + ' avail)</label>';
   }).join('');
 }
 async function createPromo() {

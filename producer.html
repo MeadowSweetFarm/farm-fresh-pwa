@@ -338,15 +338,15 @@ async function loadInventory() {
   const data = await api('products?vendor_id=eq.' + vendorId + '&select=id,name,inventory,price&order=name');
   if (!data || !data.length) { document.getElementById('inventory-list').innerHTML = '<p class="empty">No products</p>'; return; }
   
-  const locInv = await api('location_inventory?select=product_id,quantity') || [];
+  const locInv = await api('location_inventory?select=product_id,inventory') || [];
   const locTotals = {};
-  locInv.forEach(i => { locTotals[i.product_id] = (locTotals[i.product_id]||0) + (i.quantity||0); });
+  locInv.forEach(i => { locTotals[i.product_id] = (locTotals[i.product_id]||0) + (i.inventory||0); });
   
-  const preOrders = await api('predelivery_order_items?select=product_id,quantity,predelivery_orders(status)') || [];
+  const preOrders = await api('predelivery_order_items?select=product_id,inventory,predelivery_orders(status)') || [];
   const preTotals = {};
   preOrders.forEach(i => {
     if (i.predelivery_orders && ['pending','confirmed','ready'].includes(i.predelivery_orders.status)) {
-      preTotals[i.product_id] = (preTotals[i.product_id]||0) + (i.quantity||0);
+      preTotals[i.product_id] = (preTotals[i.product_id]||0) + (i.inventory||0);
     }
   });
   
@@ -471,7 +471,7 @@ async function viewOrder(id) {
   if (items && items.length) {
     details += 'Items:\n';
     items.forEach(i => {
-      details += '  ' + (i.products?.name||'Item') + ' x' + (i.quantity||1) + ' @ $' + (i.unit_price||0).toFixed(2) + '\n';
+      details += '  ' + (i.products?.name||'Item') + ' x' + (i.inventory||1) + ' @ $' + (i.unit_price||0).toFixed(2) + '\n';
     });
   }
   if (o.notes) details += '\nNotes: ' + o.notes;
@@ -661,7 +661,7 @@ async function runReport() {
   const vendorId = localStorage.getItem('ffm_vendor_id');
   const from = document.getElementById('rpt-from').value;
   const to = document.getElementById('rpt-to').value;
-  let url = 'sale_items?vendor_id=eq.' + vendorId + '&select=product_id,quantity,line_total,sales(sale_date)';
+  let url = 'sale_items?vendor_id=eq.' + vendorId + '&select=product_id,inventory,line_total,sales(sale_date)';
   const data = await api(url);
   if (!data || !data.length) { document.getElementById('report-results').innerHTML = '<p class="empty">No sales</p>'; return; }
   const total = data.reduce((s, x) => s + (parseFloat(x.line_total) || 0), 0);
