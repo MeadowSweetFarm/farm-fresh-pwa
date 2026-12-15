@@ -335,8 +335,11 @@ async function loadCampaigns() {
         <div style="margin-top:8px">
           <a href="promo.html?c=${c.id}" target="_blank" style="font-size:0.85rem;color:#1B4D3E">View Promo Link</a>
           <button class="btn btn-sm" style="margin-left:8px" onclick="navigator.clipboard.writeText(window.location.origin+'/promo.html?c=${c.id}');alert('Link copied')">Copy Link</button>
+          <button class="btn btn-sm" style="margin-left:8px" onclick="generateGraphic('${c.id}')">Create Graphic</button>
           <button class="btn btn-sm" style="margin-left:8px;background:#2e7d32" onclick="sendCampaign('${c.id}')">Send Now</button>
         </div>
+        <canvas id="canvas-${c.id}" style="display:none"></canvas>
+        <div id="graphic-${c.id}" style="margin-top:8px"></div>
       </div>`;
     }).join('');
   } catch (e) {
@@ -386,6 +389,79 @@ async function sendCampaign(id) {
   } catch(e) {
     alert('Error updating status: ' + e.message);
   }
+}
+\n
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+    this.beginPath();
+    this.moveTo(x + r, y);
+    this.lineTo(x + w - r, y);
+    this.quadraticCurveTo(x + w, y, x + w, y + r);
+    this.lineTo(x + w, y + h - r);
+    this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    this.lineTo(x + r, y + h);
+    this.quadraticCurveTo(x, y + h, x, y + h - r);
+    this.lineTo(x, y + r);
+    this.quadraticCurveTo(x, y, x + r, y);
+    this.closePath();
+    return this;
+  };
+}
+
+async function generateGraphic(id) {
+  const camps = await api('marketing_campaigns?id=eq.' + id + '&select=*');
+  if (!camps || !camps.length) return alert('Campaign not found');
+  const c = camps[0];
+  const canvas = document.getElementById('canvas-' + id);
+  const ctx = canvas.getContext('2d');
+  canvas.width = 600;
+  canvas.height = 400;
+  
+  // Background
+  ctx.fillStyle = '#1B4D3E';
+  ctx.fillRect(0, 0, 600, 400);
+  
+  // White card
+  ctx.fillStyle = 'white';
+  ctx.roundRect(30, 30, 540, 340, 16);
+  ctx.fill();
+  
+  // Headline
+  ctx.fillStyle = '#1B4D3E';
+  ctx.font = 'bold 28px sans-serif';
+  ctx.fillText(c.headline || 'Special Offer', 50, 80);
+  
+  // Message
+  ctx.fillStyle = '#333';
+  ctx.font = '16px sans-serif';
+  const msg = (c.message || '').substring(0, 60);
+  ctx.fillText(msg, 50, 120);
+  
+  // Discount badge
+  const discountText = c.discount_type === 'percent' ? c.discount_value + '% OFF' : (c.discount_type === 'fixed' ? '$' + c.discount_value + ' OFF' : '');
+  if (discountText) {
+    ctx.fillStyle = '#e8f5e9';
+    ctx.roundRect(50, 150, 160, 40, 8);
+    ctx.fill();
+    ctx.fillStyle = '#1B4D3E';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.fillText(discountText, 70, 176);
+  }
+  
+  // Order link
+  ctx.fillStyle = '#666';
+  ctx.font = '14px sans-serif';
+  ctx.fillText('Order at farmfreshmt.com', 50, 230);
+  
+  // Farm Fresh branding
+  ctx.fillStyle = '#1B4D3E';
+  ctx.font = 'bold 14px sans-serif';
+  ctx.fillText('Farm Fresh Montana', 50, 340);
+  
+  // Show preview and download button
+  const preview = document.getElementById('graphic-' + id);
+  const dataUrl = canvas.toDataURL('image/png');
+  preview.innerHTML = '<img src="' + dataUrl + '" style="max-width:100%;border-radius:8px;margin-top:8px"><br><a href="' + dataUrl + '" download="promo-' + id.substring(0,8) + '.png" class="btn btn-sm" style="display:inline-block;margin-top:8px;text-decoration:none">Download Graphic</a>';
 }
 \nloadLocations();
 </script>
