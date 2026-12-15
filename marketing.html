@@ -190,6 +190,15 @@ async function loadLocations() {
     sel.innerHTML = '<option value="">Select location</option>' +
       (locs || []).map(l => `<option value="${l.id}">${l.name}</option>`).join('');
     sel.onchange = loadProducts;
+    
+    // Auto-select producer's location
+    if (producerId) {
+      const links = await api('location_vendors?vendor_id=eq.' + producerId + '&select=location_id');
+      if (links && links.length > 0) {
+        sel.value = links[0].location_id;
+        loadProducts();
+      }
+    }
   } catch (e) {
     showMsg('Could not load locations', false);
   }
