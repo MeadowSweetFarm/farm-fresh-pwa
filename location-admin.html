@@ -293,7 +293,7 @@ async function requestProducer(vendorId, name) {
 const days = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
 
 async function loadPayouts() {
-  const data = await api('cash_disbursements?location_id=eq.' + locId + '&select=*,vendors(name)&order=created_at.desc');
+  const data = await api('cash_disbursements?location_id=eq.' + locId + '&select=*&order=created_at.desc');
   if (!data || !data.length) { document.getElementById('payouts-list').innerHTML = '<p>No payouts<\/p>'; document.getElementById('payout-metrics').innerHTML = ''; return; }
   
   const open = data.filter(x => x.status === 'open');
@@ -373,7 +373,7 @@ async function loadInventory() {
 }
 
 async function loadOrders() {
-  const data = await api('sales?location_id=eq.' + locId + '&select=*&order=created_at.desc&limit=20');
+  const data = await api('sales?location_id=eq.' + locId + '&select=*&order=sale_date.desc&limit=20');
   if (!data || !data.length) { document.getElementById('orders-list').innerHTML = '<p>No orders<\/p>'; return; }
   let html = '<table><tr><th>Date<\/th><th>Total<\/th><th>Payment<\/th><\/tr>';
   data.forEach(o => {
@@ -459,7 +459,7 @@ async function createPromo() {
 async function loadPromos() {
   const box = document.getElementById('location-promos');
   try {
-    const camps = await api('marketing_campaigns?location_id=eq.' + locId + '&select=*,vendors(name)&order=created_at.desc');
+    const camps = await api('marketing_campaigns?location_id=eq.' + locId + '&select=*&order=created_at.desc');
     if (!camps || camps.length === 0) {
       box.innerHTML = '<p style="color:#666">No promotions yet</p>';
       return;
