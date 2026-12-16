@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Files - Farm Fresh Montana</title>
+<link rel="stylesheet" href="layout.css">
+<style>
+.file-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 20px; }
+.file-card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 1px solid #e0e0e0; }
+.file-card h4 { margin: 0 0 8px; color: #2e7d32; font-size: 15px; }
+.file-card p { margin: 0 0 12px; color: #666; font-size: 13px; }
+.file-card .meta { font-size: 11px; color: #999; margin-bottom: 10px; }
+.file-actions { display: flex; gap: 8px; }
+.file-actions a, .file-actions button { flex: 1; padding: 8px 12px; border-radius: 6px; font-size: 13px; text-align: center; text-decoration: none; cursor: pointer; border: none; }
+.btn-view { background: #2e7d32; color: #fff; }
+.btn-download { background: #1565c0; color: #fff; }
+.btn-delete { background: #c62828; color: #fff; }
+.upload-zone { background: #f5f5f5; border: 2px dashed #ccc; border-radius: 12px; padding: 30px; text-align: center; margin-bottom: 20px; }
+.upload-zone.dragover { border-color: #2e7d32; background: #e8f5e9; }
+.upload-zone input[type="file"] { display: none; }
+.upload-zone label { cursor: pointer; color: #2e7d32; font-weight: 600; }
+.category-select { margin-bottom: 16px; }
+.category-select select { padding: 10px 16px; border-radius: 8px; border: 1px solid #ddd; font-size: 14px; min-width: 200px; }
+.filter-bar { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+.search-box { padding: 10px 16px; border-radius: 8px; border: 1px solid #ddd; font-size: 14px; min-width: 250px; }
+.header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.back-link { color: #2e7d32; text-decoration: none; font-weight: 500; }
+.file-icon { font-size: 32px; margin-bottom: 8px; }
+.empty-state { text-align: center; padding: 40px; color: #666; }
+</style>
+</head>
+<body>
+<div class="header-bar">
+  <img src="icon.png" alt="Logo" style="height: 32px; margin-right: 10px;">
+  <span>Farm Fresh Montana</span>
+  <a href="admin.html" class="logout-btn">Back to Admin</a>
+</div>
+
+<div class="container" style="max-width: 1200px; margin: 20px auto; padding: 0 16px;">
+  <div class="header-row">
+    <h2 style="margin: 0; color: #2e7d32;">System Files</h2>
+    <a href="admin.html" class="back-link">← Back to Admin</a>
+  </div>
+
+  <div class="upload-zone" id="uploadZone">
+    <div class="file-icon">📁</div>
+    <p>Drag and drop files here or <label for="fileInput">browse</label></p>
+    <input type="file" id="fileInput" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.txt,.csv">
+    <p style="font-size: 12px; color: #999; margin-top: 8px;">PDF, Word, Excel, Images, Text files</p>
+  </div>
+
+  <div class="filter-bar">
+    <select id="categoryFilter" class="category-select">
+      <option value="">All Categories</option>
+      <option value="guides">User Guides</option>
+      <option value="marketing">Marketing</option>
+      <option value="technical">Technical</option>
+      <option value="compliance">Compliance</option>
+      <option value="templates">Templates</option>
+      <option value="other">Other</option>
+    </select>
+    <input type="text" id="searchBox" class="search-box" placeholder="Search files...">
+    <button onclick="loadFiles()" style="padding: 10px 20px; background: #2e7d32; color: #fff; border: none; border-radius: 8px; cursor: pointer;">Refresh</button>
+  </div>
+
+  <div id="fileList" class="file-grid">
+    <div class="empty-state">Loading files...</div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
+const BUCKET = 'system-files';
+
+const headers = {
+  'apikey': SUPABASE_KEY,
+  'Authorization': 'Bearer ' + SUPABASE_KEY
+};
+
+async function loadFiles() {
+  const category = document.getElementById('categoryFilter').value;
+  const search = document.getElementById('searchBox').value.toLowerCase();
+  
+  try {
+    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/list/${BUCKET}`, {
+      method: 'POST',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prefix: '', limit: 100 })
+    });
+    const files = await res.json();
+    
+    const container = document.getElementById('fileList');
+    
+    if (!files || files.length === 0 || files.error) {
+      container.innerHTML = '<div class="empty-state">No files uploaded yet. Drag and drop files above to get started.</div>';
+      return;
+    }
+    
+    let filtered = files.filter(f => f.name && !f.name.endsWith('/'));
+    
+    if (search) {
+      filtered = filtered.filter(f => f.name.toLowerCase().includes(search));
+    }
+    
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="empty-state">No files match your search.</div>';
+      return;
+    }
+    
+    container.innerHTML = filtered.map(f => {
+      const ext = f.name.split('.').pop().toLowerCase();
+      const icon = getIcon(ext);
+      const size = f.metadata?.size ? formatSize(f.metadata.size) : '';
+      const date = f.created_at ? new Date(f.created_at).toLocaleDateString() : '';
+      const url = `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${encodeURIComponent(f.name)}`;
+      
+      return `
+        <div class="file-card">
+          <div class="file-icon">${icon}</div>
+          <h4>${f.name}</h4>
+          <div class="meta">${size} ${date ? '• ' + date : ''}</div>
+          <div class="file-actions">
+            <a href="${url}" target="_blank" class="btn-view">View</a>
+            <a href="${url}" download class="btn-download">Download</a>
+            <button class="btn-delete" onclick="deleteFile('${f.name}')">Delete</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  } catch (e) {
+    document.getElementById('fileList').innerHTML = '<div class="empty-state">Error loading files: ' + e.message + '</div>';
+  }
+}
+
+function getIcon(ext) {
+  const icons = {
+    pdf: '📄', doc: '📝', docx: '📝', xls: '📊', xlsx: '📊',
+    png: '🖼️', jpg: '🖼️', jpeg: '🖼️', txt: '📃', csv: '📊'
+  };
+  return icons[ext] || '📁';
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+async function uploadFile(file) {
+  const category = document.getElementById('categoryFilter').value || 'other';
+  const path = `${category}/${file.name}`;
+  
+  const formData = new FormData();
+  formData.append('', file);
+  
+  try {
+    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY
+      },
+      body: file
+    });
+    
+    if (res.ok) {
+      alert('Uploaded: ' + file.name);
+      loadFiles();
+    } else {
+      const err = await res.text();
+      alert('Upload failed: ' + err);
+    }
+  } catch (e) {
+    alert('Upload error: ' + e.message);
+  }
+}
+
+async function deleteFile(name) {
+  if (!confirm('Delete ' + name + '?')) return;
+  
+  try {
+    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}`, {
+      method: 'DELETE',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prefixes: [name] })
+    });
+    
+    if (res.ok) {
+      loadFiles();
+    } else {
+      alert('Delete failed');
+    }
+  } catch (e) {
+    alert('Delete error: ' + e.message);
+  }
+}
+
+// Drag and drop
+const zone = document.getElementById('uploadZone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+zone.addEventListener('drop', e => {
+  e.preventDefault();
+  zone.classList.remove('dragover');
+  Array.from(e.dataTransfer.files).forEach(uploadFile);
+});
+
+document.getElementById('fileInput').addEventListener('change', e => {
+  Array.from(e.target.files).forEach(uploadFile);
+  e.target.value = '';
+});
+
+document.getElementById('searchBox').addEventListener('input', loadFiles);
+document.getElementById('categoryFilter').addEventListener('change', loadFiles);
+
+// Load on start
+loadFiles();
+</script>
+</body>
+</html>
