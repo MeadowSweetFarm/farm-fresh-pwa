@@ -24,13 +24,15 @@
   <div id="info" class="info">Loading order...</div>
   <div id="items"></div>
   <div id="total" class="total"></div>
-  <button class="btn" id="pay-btn" onclick="pay()" style="display:none">Pay Now</button>
+  <button class="btn" id="pay-btn" onclick="pay()" style="display:none">Pay with Card</button>
   <div id="msg" class="msg" style="display:none"></div>
 </div>
 <script>
 const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
-const orderNum = new URLSearchParams(location.search).get('order');
+const params = new URLSearchParams(location.search);
+const orderNum = params.get('order');
+const success = params.get('success');
 let order = null;
 
 async function api(path, opts = {}) {
@@ -43,6 +45,12 @@ async function load() {
   const orders = await api('predelivery_orders?order_number=eq.' + orderNum + '&select=*');
   if (!Array.isArray(orders) || !orders[0]) { document.getElementById('info').textContent = 'Order not found'; return; }
   order = orders[0];
+  
+  // Handle success redirect from Stripe
+  if (success === '1' && order.status !== 'ready for delivery') {
+    await api('predelivery_orders?id=eq.' + order.id, { method: 'PATCH', body: JSON.stringify({ status: 'ready for delivery', paid_at: new Date().toISOString() }) });
+    order.status = 'ready for delivery';
+  }
   
   const items = await api('predelivery_order_items?order_id=eq.' + order.id + '&select=*,products(name)');
   const locs = await api('locations?id=eq.' + order.location_id + '&select=name');
@@ -60,7 +68,7 @@ async function load() {
   document.getElementById('total').textContent = 'Total: $' + (order.total || 0).toFixed(2);
   
   if (order.status === 'paid' || order.status === 'ready for delivery' || order.status === 'Picked Up') {
-    document.getElementById('msg').textContent = 'This order has already been paid.';
+    document.getElementById('msg').textContent = success === '1' ? 'Payment complete! Your order is ready for pickup.' : 'This order has already been paid.';
     document.getElementById('msg').className = 'msg ok';
     document.getElementById('msg').style.display = 'block';
   } else {
@@ -71,15 +79,34 @@ async function load() {
 async function pay() {
   const btn = document.getElementById('pay-btn');
   btn.disabled = true;
-  btn.textContent = 'Processing...';
+  btn.textContent = 'Redirecting to payment...';
   
-  // Mark as paid (Stripe integration would go here)
-  await api('predelivery_orders?id=eq.' + order.id, { method: 'PATCH', body: JSON.stringify({ status: 'ready for delivery', paid_at: new Date().toISOString() }) });
-  
-  document.getElementById('msg').textContent = 'Payment complete! Your order is ready for pickup.';
-  document.getElementById('msg').className = 'msg ok';
-  document.getElementById('msg').style.display = 'block';
-  btn.style.display = 'none';
+  try {
+    const res = await fetch('/.netlify/functions/create-checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        total: order.total,
+        locationId: order.location_id,
+        locationName: 'Pre-delivery Order #' + orderNum,
+        customerEmail: order.customer_email,
+        successUrl: location.origin + '/confirm.html?order=' + orderNum + '&success=1',
+        cancelUrl: location.origin + '/confirm.html?order=' + orderNum
+      })
+    });
+    const data = await res.json();
+    if (data.url) {
+      location.href = data.url;
+    } else {
+      throw new Error(data.error || 'Payment failed');
+    }
+  } catch (e) {
+    document.getElementById('msg').textContent = 'Payment error: ' + e.message;
+    document.getElementById('msg').className = 'msg err';
+    document.getElementById('msg').style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = 'Pay with Card';
+  }
 }
 
 load();
