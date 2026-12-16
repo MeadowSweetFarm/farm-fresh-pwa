@@ -344,11 +344,15 @@ async function payCash(total) {
   } catch(e) { show('Error: ' + e.message, 'err'); }
 }
 async function payCard(total) {
-  // Montana allows up to 3% surcharge for credit cards
-  const surcharge = Math.round(total * 0.03 * 100) / 100;
-  const totalWithFee = total + surcharge;
-  const ok = confirm('Card payment includes a 3% processing fee ($' + surcharge.toFixed(2) + ').\n\nSubtotal: $' + total.toFixed(2) + '\nCard fee: $' + surcharge.toFixed(2) + '\nTotal: $' + totalWithFee.toFixed(2) + '\n\nContinue?');
-  if (!ok) return;
+  const isDebit = confirm('Is this a DEBIT card?\n\nOK = Debit (no fee)\nCancel = Credit card (3% fee)');
+  let surcharge = 0;
+  let totalWithFee = total;
+  if (!isDebit) {
+    surcharge = Math.round(total * 0.03 * 100) / 100;
+    totalWithFee = total + surcharge;
+    const ok = confirm('Credit card includes a 3% processing fee.\n\nSubtotal: $' + total.toFixed(2) + '\nCard fee: $' + surcharge.toFixed(2) + '\nTotal: $' + totalWithFee.toFixed(2) + '\n\nContinue?');
+    if (!ok) return;
+  }
   
   const locId = document.getElementById('location').value;
   const body = { total_amount: totalWithFee, payment_method: 'card', card_fee: surcharge };
