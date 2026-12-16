@@ -25,12 +25,28 @@
   .qty { display: flex; align-items: center; gap: 8px; }
   .qty button { width: 28px; height: 28px; border: 1px solid #ddd; background: #f5f5f5; border-radius: 6px; cursor: pointer; }
   .total { background: white; border-radius: 12px; padding: 16px; margin: 16px 0; display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 600; }
-  .pay-btn { width: 100%; background: #1B4D3E; color: white; border: none; padding: 16px; border-radius: 8px; font-size: 1.1rem; font-weight: 600; cursor: pointer; }
+  
+  .disclosure { background: #fff8e1; border: 1px solid #f9a825; border-radius: 8px; padding: 12px; margin: 16px 0; font-size: 0.9rem; }
+  .disclosure label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+  .disclosure input { margin-top: 3px; }
+
+  .gate { background: white; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .gate h2 { font-size: 1.1rem; margin-bottom: 12px; color: #1B4D3E; }
+  .gate label { display: block; font-size: 0.85rem; margin: 8px 0 4px; color: #555; }
+  .gate input, .gate select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; }
+  .gate button { width: 100%; background: #1B4D3E; color: white; border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 12px; }
+  .gate .err { color: #c0392b; font-size: 0.85rem; margin-top: 8px; }
+  #checkout-ui { display: none; }
+.pay-btn { width: 100%; background: #1B4D3E; color: white; border: none; padding: 16px; border-radius: 8px; font-size: 1.1rem; font-weight: 600; cursor: pointer; }
   .empty { text-align: center; padding: 40px; color: #888; }
   .msg { padding: 10px; border-radius: 6px; margin-bottom: 10px; display: none; }
   .msg.ok { background: #d4edda; color: #155724; display: block; }
   .msg.err { background: #f8d7da; color: #721c24; display: block; }
 </style>
+<script>
+const user = JSON.parse(localStorage.getItem('ffm_user') || 'null');
+if (!user || user.role !== 'any') location.href = 'index.html';
+if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js")</script>
 </head>
 <body>
 <div class="header">
@@ -47,7 +63,7 @@
     <h1>Checkout</h1>
   </div>
   <div style="display:flex;gap:8px">
-    <a href="index.html" style="color:white;text-decoration:none;padding:8px 12px;background:#2c5a4a;border-radius:6px;font-size:0.85rem">Products</a>
+    <a href='/' style='color:white;text-decoration:none;padding:8px 12px;background:#2c5a4a;border-radius:6px;font-size:0.85rem'>Products</a>
     <button onclick="location.href='products.html'">
       <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
       Back
@@ -55,10 +71,22 @@
   </div>
 </div>
 <div class="container">
+<div id="gate" class="gate">
+  <h2>Location Checkout Login</h2>
+  <p style="font-size:0.9rem;color:#666;margin-bottom:12px">Enter the location password to open checkout. This prevents unauthorized order creation.</p>
+  <label>Location</label>
+  <select id="gate-loc"></select>
+  <label>Location Password</label>
+  <input type="password" id="gate-pass" placeholder="Location admin password">
+  <button onclick="unlockCheckout()">Open Checkout</button>
+  <div id="gate-err" class="err"></div>
+</div>
+<div id="checkout-ui">
+
   <div id="msg" style="padding:10px;border-radius:6px;margin-bottom:12px;display:none"></div>
   <div class="row" style="margin-bottom:12px">
     <label style="width:90px">Location</label>
-    <select id="location" onchange="showLogo()" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:8px"></select>
+    <select id="location" onchange="loadTaxRate()" onchange="showLogo()" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:8px"></select>
   </div>
   <div id="loc-logo" style="text-align:center;margin-bottom:12px"></div>
   <div class="row" style="margin-bottom:12px;display:flex;align-items:center">
@@ -81,34 +109,91 @@
   <video id="cam" style="width:100%;display:none;border-radius:8px;margin-bottom:12px;"></video>
   <div id="cart"><div class="empty">Scan an item to begin</div></div>
   <div class="total"><span>Total</span><span id="total">$0.00</span></div>
+  
+  <div class="disclosure">
+    <strong>Informed Consumer Notice (Montana Local Food Choice Act)</strong>
+    <p style="margin:8px 0">Products sold here are sold directly by the producer. They have not been licensed, permitted, certified, packaged, labeled, or inspected under any official regulations. They are for home consumption or consumption at a traditional community social event in Montana only.</p>
+    <label>
+      <input type="checkbox" id="informed">
+      <span>I have read and agree to the Informed Consumer guideline. I understand these products are sold directly by the producer and have not been licensed or inspected.</span>
+    </label>
+  </div>
+
   <button class="pay-btn" onclick="pay()">Complete Purchase</button>
 </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.19.1/umd/index.min.js"></script>
-<script>
-// Auth check - allow if customer logged in OR location logged in (for guest checkout)
-const customerId = localStorage.getItem('ffm_customer_id');
-const locationId = localStorage.getItem('ffm_location_id');
-const user = localStorage.getItem('ffm_user');
-
-if (!customerId && !locationId && !user) {
-  location.href = 'index.html';
-}
-
-// Guest checkout mode if location is logged in but no customer
-const isGuestCheckout = locationId && !customerId;
-</script>
 <script>
 if (!localStorage.getItem('ffm_guest')) localStorage.setItem('ffm_guest', 'false');
 const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
 let cart = [];
 
+let unlockedLoc = null;
+async function loadGateLocations() {
+  try {
+    const locs = await api('locations?select=id,name,password_hash&order=name');
+    const sel = document.getElementById('gate-loc');
+    if (Array.isArray(locs) && locs.length) {
+      sel.innerHTML = locs.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+    }
+  } catch(e) {}
+}
+async function unlockCheckout() {
+  const id = document.getElementById('gate-loc').value;
+  const pass = document.getElementById('gate-pass').value.trim();
+  const err = document.getElementById('gate-err');
+  if (!id || !pass) { err.textContent = 'Select a location and enter the password'; return; }
+  try {
+    const rows = await api('locations?id=eq.' + id + '&select=id,name,password_hash,service_type');
+    if (!rows || !rows.length) { err.textContent = 'Location not found'; return; }
+    const loc = rows[0];
+    if ((loc.password_hash || '') !== pass) { err.textContent = 'Incorrect password'; return; }
+    unlockedLoc = loc;
+    sessionStorage.setItem('ffm_checkout_loc', id);
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('checkout-ui').style.display = 'block';
+    // Set the location select to the unlocked one and lock it
+    const locSel = document.getElementById('location');
+    if (locSel) {
+      locSel.innerHTML = `<option value="${loc.id}">${loc.name}</option>`;
+      locSel.disabled = true;
+    }
+    // Apply service type
+    const mode = loc.service_type || 'both';
+    const scanRow = document.querySelector('.scan');
+    const pickupRow = document.getElementById('pickup') ? document.getElementById('pickup').closest('.scan') : null;
+    if (mode === 'pickup') {
+      if (pickupRow) pickupRow.style.display = 'none';
+      if (scanRow) scanRow.style.display = 'flex';
+    } else if (mode === 'predelivery') {
+      if (scanRow && scanRow !== pickupRow) scanRow.style.display = 'none';
+      if (pickupRow) pickupRow.style.display = 'flex';
+    } else {
+      if (scanRow) scanRow.style.display = 'flex';
+      if (pickupRow) pickupRow.style.display = 'flex';
+    }
+    if (typeof showLogo === 'function') showLogo();
+  } catch(e) { err.textContent = 'Error verifying'; }
+}
+// Check if already unlocked this session
+(function checkSession() {
+  const saved = sessionStorage.getItem('ffm_checkout_loc');
+  if (saved) {
+    // Will re-verify on load
+    document.getElementById('gate-loc').value = saved;
+  }
+})();
+loadGateLocations();
+
+
 async function api(path, opts = {}) {
   const r = await fetch(URL + '/rest/v1/' + path, {
     ...opts,
-    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', ...(opts.headers||{}) }
+    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...(opts.headers||{}) }
   });
-  return r.json();
+  const text = await r.text();
+  return text ? JSON.parse(text) : null;
 }
 
 let codeReader = null;
@@ -163,31 +248,48 @@ async function doPickup() {
   document.getElementById('pickup').value = '';
 }
 
+async function loadTaxRate() {
+  const locId = document.getElementById('location')?.value;
+  if (!locId) { locationTaxRate = 0; return; }
+  try {
+    const rows = await api('locations?id=eq.' + locId + '&select=tax_rate');
+    locationTaxRate = (Array.isArray(rows) && rows[0]?.tax_rate) ? Number(rows[0].tax_rate) : 0;
+  } catch(e) { locationTaxRate = 0; }
+  render();
+}
+
 async function addItem() {
   const code = document.getElementById('barcode').value.trim();
   if (!code) return;
-  const products = await api('products?barcode=eq.' + code + '&select=id,name,price,inventory');
+  const products = await api('products?barcode=eq.' + code + '&select=id,name,price,inventory,taxable,vendor_id');
   if (!Array.isArray(products) || products.length === 0) { show('Product not found', 'err'); return; }
   const p = products[0];
   const existing = cart.find(i => i.id === p.id);
   if (existing) existing.qty++;
-  else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+  else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1, taxable: p.taxable !== false, vendor_id: p.vendor_id });
   document.getElementById('barcode').value = '';
   render();
 }
 
+let locationTaxRate = 0;
+
 function render() {
   const el = document.getElementById('cart');
   if (cart.length === 0) { el.innerHTML = '<div class="empty">Scan an item to begin</div>'; document.getElementById('total').textContent = '$0.00'; return; }
-  let total = 0;
+  let subtotal = 0, tax = 0;
   el.innerHTML = cart.map((i, idx) => {
-    total += i.price * i.qty;
+    const line = i.price * i.qty;
+    subtotal += line;
+    if (i.taxable && locationTaxRate > 0) tax += line * (locationTaxRate / 100);
     return `<div class="cart-item">
-      <div class="info"><div class="name">${i.name}</div><div class="meta">$${Number(i.price).toFixed(2)} each</div></div>
+      <div class="info"><div class="name">${i.name}${i.taxable ? '' : ' <span style="font-size:0.75rem;color:#888">(non-taxable)</span>'}</div><div class="meta">$${Number(i.price).toFixed(2)} each</div></div>
       <div class="qty"><button onclick="qty(${idx},-1)">−</button><span>${i.qty}</span><button onclick="qty(${idx},1)">+</button></div>
     </div>`;
   }).join('');
-  document.getElementById('total').textContent = '$' + total.toFixed(2);
+  const total = subtotal + tax;
+  let totalHtml = '$' + total.toFixed(2);
+  if (tax > 0) totalHtml = '<span style="font-size:0.8rem;font-weight:400;color:#666">Sub: $' + subtotal.toFixed(2) + ' + Tax: $' + tax.toFixed(2) + '</span><br>$' + total.toFixed(2);
+  document.getElementById('total').innerHTML = totalHtml;
 }
 
 function qty(idx, n) {
@@ -222,8 +324,11 @@ async function checkCustomer() {
 }
 
 async function pay() {
+  if (!document.getElementById("informed").checked) { show("Please acknowledge the Informed Consumer Disclosure", "err"); return; }
   if (cart.length === 0) { show('Cart is empty', 'err'); return; }
-  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const tax = cart.reduce((s, i) => s + (i.taxable && locationTaxRate > 0 ? i.price * i.qty * (locationTaxRate / 100) : 0), 0);
+  const total = subtotal + tax;
   const method = prompt('Payment method:\n1. Cash\n2. Card\n\nEnter 1 or 2:', '1');
   if (method === '2') { await payCard(total); return; }
   await payCash(total);
@@ -242,6 +347,8 @@ async function payCard(total) {
   show('Card payment requires Stripe setup. Use Cash for now.', 'err');
 }
 async function completeSale(total, method, sale) {
+  show('Starting completeSale...', 'ok');
+  console.log('completeSale called', total, method, sale);
   if (sale && sale[0] && sale[0].id) {
     const saleId = sale[0].id;
     const locId = document.getElementById('location').value;
@@ -258,33 +365,64 @@ async function completeSale(total, method, sale) {
     // Save sale items and create disbursements
     for (const vid in byProducer) {
       for (const i of byProducer[vid].items) {
-        await api('sale_items', { method: 'POST', body: JSON.stringify({ 
-          sale_id: saleId, product_id: i.id, vendor_id: parseInt(vid), 
-          quantity: i.qty, unit_price: i.price, line_total: i.price * i.qty 
-        })});
+        try {
+          await api('sale_items', { method: 'POST', body: JSON.stringify({ 
+            sale_id: saleId, product_id: i.id, vendor_id: parseInt(vid), 
+            quantity: i.qty, unit_price: i.price, line_total: i.price * i.qty 
+          })});
+          // Deduct from location inventory
+          const inv = await api('location_inventory?location_id=eq.' + locId + '&product_id=eq.' + i.id + '&select=id,inventory');
+          if (inv && inv.length) {
+            const newQty = Math.max(0, (inv[0].inventory || 0) - i.qty);
+            await api('location_inventory?id=eq.' + inv[0].id, { method: 'PATCH', body: JSON.stringify({ inventory: newQty }) });
+          }
+        } catch(e) { show('sale_items error: ' + e.message, 'err'); }
       }
       
       // Get fee percent for this producer at this location
       let feePercent = 10; // default
       try {
-        const pl = await api('producer_locations?vendor_id=eq.' + vid + '&location_id=eq.' + locId + '&select=fee_percent');
-        if (Array.isArray(pl) && pl.length > 0 && pl[0].fee_percent) feePercent = pl[0].fee_percent;
+        const pl = await api('location_vendors?vendor_id=eq.' + vid + '&location_id=eq.' + locId + '&select=fee_percent,predelivery_fee_percent');
+        if (Array.isArray(pl) && pl.length > 0) {
+          feePercent = pl[0].fee_percent || 10;
+        }
       } catch(e) {}
       
       const gross = byProducer[vid].sub;
+      const taxAmt = byProducer[vid].items.reduce((s, i) => s + (i.taxable && locationTaxRate > 0 ? i.price * i.qty * (locationTaxRate / 100) : 0), 0);
       const fee = gross * (feePercent / 100);
-      const net = gross - fee;
+      const net = gross - fee + taxAmt;  // producer receives tax to remit
+      
+      // Log to market registration (MCA 50-50-121)
+      try {
+        const products = byProducer[vid].items.map(i => i.name).join(', ');
+        await api('market_registration_log', { method: 'POST', body: JSON.stringify({
+          sale_id: saleId, vendor_id: parseInt(vid), location_id: parseInt(locId),
+          sale_date: new Date().toISOString().split('T')[0], products: products
+        })});
+      } catch(e) { console.log('registration log error:', e.message); }
       
       // Create cash disbursement record
       if (method === 'cash') {
-        await api('cash_disbursements', { method: 'POST', body: JSON.stringify({
-          sale_id: saleId, vendor_id: parseInt(vid), location_id: parseInt(locId),
-          gross_amount: gross, location_fee: fee, net_amount: net, status: 'open'
-        })});
+        try {
+          await api('cash_disbursements', { method: 'POST', body: JSON.stringify({
+            sale_id: saleId, vendor_id: parseInt(vid), location_id: parseInt(locId),
+            gross_amount: gross, location_fee: fee, net_amount: net, status: 'open', notes: taxAmt > 0 ? 'includes $' + taxAmt.toFixed(2) + ' tax to remit' : null
+          })});
+        } catch(e) { show('disbursement error: ' + e.message, 'err'); }
       }
     }
   }
   show('Sale complete: $' + total.toFixed(2), 'ok');
+  // Audit log
+  try {
+    await api('audit_log', { method: 'POST', body: JSON.stringify({
+      action: 'sale_completed',
+      table_name: 'sales',
+      user_email: currentCustomer?.email || 'guest',
+      details: 'Sale #' + (sale[0]?.id || '-') + ': $' + total.toFixed(2) + ' (' + method + ')'
+    })});
+  } catch(e) {}
   printReceipt(total, method);
   cart = [];
   currentCustomer = null;
@@ -307,8 +445,8 @@ function printReceipt(total, method) {
     byProducer[p].items.push(i);
     byProducer[p].sub += i.price * i.qty;
   });
-  const w = window.open('', '_blank');
-  let html = `<html><body style="font-family:sans-serif;max-width:320px;margin:0 auto;padding:16px">
+  
+  let html = `<div style="font-family:sans-serif;max-width:320px;margin:0 auto;padding:16px">
     <div style="text-align:center"><strong>Farm Fresh Montana</strong><br>${loc}<br>Pick up Receipt<br><span style="font-size:0.9rem">${currentCustomer ? currentCustomer.name : 'Guest'}</span></div><hr>`;
   for (const p in byProducer) {
     html += `<div style="font-weight:bold;margin-top:8px">${p}</div>`;
@@ -318,12 +456,23 @@ function printReceipt(total, method) {
   html += `<hr><div style="font-weight:bold">Total: $${total.toFixed(2)}</div>
     <div>Payment: ${method}</div>
     <hr><div style="font-size:0.85rem;color:#666">Location fee (10%): $${fee.toFixed(2)}<br>Producers: $${producer.toFixed(2)}</div>
-    <div style="text-align:center;margin-top:16px">Thank you for stopping by ${loc}</div>
-    </body></html>`;
-  w.document.write(html);
-  w.document.close();
-  setTimeout(() => w.print(), 400);
+    <div style="text-align:center;margin-top:12px;font-size:0.8rem;border-top:1px solid #ccc;padding-top:8px">
+    Customer has agreed to the Informed Consumer guideline:<br>
+    Products are sold directly by the producer and have not been licensed, permitted, certified, packaged, labeled, or inspected under any official regulations.
+  </div>
+  <div style="text-align:center;margin-top:16px">Thank you for stopping by ${loc}</div>
+    <div style="text-align:center;margin-top:16px"><button onclick="window.print()" style="padding:8px 16px;background:#2d5016;color:#fff;border:none;border-radius:4px;cursor:pointer">Print Receipt</button>
+    <button onclick="document.getElementById('receipt-modal').remove()" style="padding:8px 16px;background:#666;color:#fff;border:none;border-radius:4px;cursor:pointer;margin-left:8px">Close</button></div>
+    </div>`;
+  
+  // Create modal
+  const modal = document.createElement('div');
+  modal.id = 'receipt-modal';
+  modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:9999';
+  modal.innerHTML = `<div style="background:#fff;border-radius:8px;max-height:90vh;overflow:auto">${html}</div>`;
+  document.body.appendChild(modal);
 }
+
 
 function show(text, type) {
   const m = document.getElementById('msg');
