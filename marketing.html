@@ -337,7 +337,7 @@ function previewPoster(id) {
 
 async function launchCampaign(id) {
   try {
-    await api('marketing_campaigns?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'active' }) });
+    await api('marketing_campaigns?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'sent' }) });
     showMsg('Campaign launched');
     loadCampaigns();
   } catch (e) {
