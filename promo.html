@@ -56,11 +56,7 @@
   </div>
 </div>
 
-<script>
-// Auth check - redirect if not logged in
-const user = localStorage.getItem('ffm_user') || localStorage.getItem('ffm_vendor_id') || localStorage.getItem('ffm_location_id') || localStorage.getItem('producer_id') || localStorage.getItem('vendor_id');
-if (!user) location.href = 'index.html';
-</script>
+
 <script>
 const SUPABASE_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
@@ -79,7 +75,7 @@ async function loadPromos() {
   const box = document.getElementById('list');
   try {
     const now = new Date().toISOString();
-    const camps = await api(`marketing_campaigns?status=eq.active&or=(orders_close_date.is.null,orders_close_date.gte.${now})&select=*,producers(name)&order=created_at.desc`);
+    const camps = await api(`marketing_campaigns?status=in.(sent,active)&or=(orders_close_date.is.null,orders_close_date.gte.${now})&select=*&order=created_at.desc`);
     if (!camps || camps.length === 0) {
       box.innerHTML = '<p class="empty">No active promotions</p>';
       return;
@@ -91,7 +87,7 @@ async function loadPromos() {
       return `
         <div class="card">
           <h3>${c.headline || 'Promotion'}</h3>
-          <div class="meta">${c.producers?.name || 'Producer'}</div>
+          <div class="meta">'Farm Fresh Montana'</div>
           <div class="desc">${c.message || ''}</div>
           <div class="deadline ${isOpen ? 'ok' : ''}">${isOpen ? deadlineText : 'Orders closed'}</div>
           <button class="btn" ${isOpen ? '' : 'disabled'} onclick="openOrder('${c.id}')">${isOpen ? 'Order Now' : 'Closed'}</button>
