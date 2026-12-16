@@ -795,8 +795,21 @@ async function saveSettings() {
   };
   const pw = document.getElementById('set-password').value;
   if (pw) data.password_hash = pw;
-  await api('vendors?id=eq.' + vendorId, { method: 'PATCH', body: data });
-  showMsg('Settings saved');
+  
+  const file = document.getElementById('set-logo').files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = async () => {
+      data.logo_url = reader.result;
+      await api('vendors?id=eq.' + vendorId, { method: 'PATCH', body: JSON.stringify(data) });
+      showMsg('Settings saved');
+      loadSettings();
+    };
+    reader.readAsDataURL(file);
+  } else {
+    await api('vendors?id=eq.' + vendorId, { method: 'PATCH', body: JSON.stringify(data) });
+    showMsg('Settings saved');
+  }
 }
 
 function printBarcodes() {
