@@ -278,12 +278,12 @@ async function loadCampaigns() {
     return;
   }
   try {
-    const camps = await api(`marketing_campaigns?producer_id=eq.${producerId}&select=*,locations(name)&order=created_at.desc`);
+    campaigns = await api(`marketing_campaigns?producer_id=eq.${producerId}&select=*,locations(name)&order=created_at.desc`);
     if (!camps || !camps.length) {
       box.innerHTML = '<p class="empty">No promotions yet</p>';
       return;
     }
-    box.innerHTML = camps.map(c => {
+    box.innerHTML = campaigns.map(c => {
       const typeLabel = { location_only: 'Location only', predelivery_only: 'Pre-delivery only', both: 'Both' }[c.promotion_type] || c.promotion_type;
       return `<div class="card campaign">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;">
@@ -298,7 +298,10 @@ async function loadCampaigns() {
           Channels: ${(c.channels || []).join(', ') || 'none'}<br>
           Created: ${new Date(c.created_at).toLocaleDateString()}
         </div>
-        <div style="margin-top:10px;">
+        <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-sm btn-outline" onclick="sendNow('${c.id}')">Send Now</button>
+          <button class="btn-sm btn-outline" onclick="createGraphic('${c.id}')">Create Graphic</button>
+          <button class="btn-sm btn-outline" onclick="copyLink('${c.id}')">Copy Link</button>
           <button class="btn-sm btn-outline" onclick="previewPoster('${c.id}')">Preview Poster</button>
         </div>
       </div>`;
@@ -308,9 +311,30 @@ async function loadCampaigns() {
   }
 }
 
-function previewPoster(id) {
-  alert('Poster preview for campaign ' + id + ' will open here once the poster generator is connected.');
+function sendNow(id) {
+  const link = location.origin + '/promo.html?c=' + id;
+  alert('Send email/SMS with link:\n' + link + '\n\n(Email/SMS integration pending)');
 }
+
+function createGraphic(id) {
+  const camp = campaigns.find(c => c.id === id);
+  if (!camp) return;
+  const win = window.open('', '_blank');
+  win.document.write('<html><body style="font-family:sans-serif;text-align:center;padding:40px;background:#1B4D3E;color:white;"><h1>' + (camp.headline||'Special Offer') + '</h1><p style="font-size:1.5rem;">' + (camp.discount_value||0) + (camp.discount_type==='percent'?'%':'') + ' OFF</p><p>' + (camp.message||'') + '</p><p style="margin-top:20px;font-size:0.9rem;">Farm Fresh Montana</p></body></html>');
+  win.document.close();
+  setTimeout(() => win.print(), 500);
+}
+
+function copyLink(id) {
+  const link = location.origin + '/promo.html?c=' + id;
+  navigator.clipboard.writeText(link).then(() => alert('Link copied: ' + link)).catch(() => prompt('Copy this link:', link));
+}
+
+function previewPoster(id) {
+  createGraphic(id);
+}
+
+let campaigns = [];
 
 loadLocations();
   document.addEventListener('change', e => {
