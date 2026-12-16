@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order - Farm Fresh Montana</title>
+<style>
+:root { --green: #1B4D3E; --cream: #faf6f0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; background: var(--cream); }
+header { background: var(--green); color: white; padding: 15px 20px; text-align: center; }
+header h1 { font-size: 1.2rem; }
+main { max-width: 600px; margin: 0 auto; padding: 20px; }
+.card { background: white; border-radius: 8px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+h2 { color: var(--green); margin-bottom: 10px; }
+.prod { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
+.prod span { flex: 1; }
+.prod input { width: 60px; padding: 8px; text-align: center; border: 1px solid #ddd; border-radius: 4px; }
+label { font-weight: 600; display: block; margin-bottom: 4px; }
+select, input[type="text"], input[type="email"] { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 12px; }
+button { background: var(--green); color: white; border: none; padding: 14px 24px; border-radius: 6px; cursor: pointer; font-size: 1rem; width: 100%; margin-top: 10px; }
+.pickup-info { background: #e8f5e9; padding: 10px; border-radius: 6px; margin-bottom: 12px; }
+.total { font-size: 1.2rem; font-weight: 700; text-align: right; margin: 12px 0; }
+</style>
+</head>
+<body>
+<header><h1 id="camp-name">Loading...</h1></header>
+<main>
+  <div class="card" id="desc-card"></div>
+  
+  <div class="card">
+    <label>Pickup Location</label>
+    <select id="location" onchange="showPickup()"></select>
+    <div id="pickup-info" class="pickup-info" style="display:none"></div>
+  </div>
+  
+  <div class="card">
+    <h2>Products</h2>
+    <div id="products"></div>
+    <div class="total">Total: $<span id="total">0.00</span></div>
+  </div>
+  
+  <div class="card">
+    <label>Your Name</label>
+    <input type="text" id="name" placeholder="Name">
+    <label>Email</label>
+    <input type="email" id="email" placeholder="Email">
+    <label>Phone</label>
+    <input type="text" id="phone" placeholder="Phone">
+    <button onclick="submitOrder()">Place Order</button>
+  </div>
+</main>
+<script>
+const SB = 'https://hypkxnzjljqlryxsixyp.supabase.co/rest/v1';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
+const params = new URLSearchParams(location.search);
+const campId = params.get('c');
+let campLocs = [], products = [];
+
+async function api(path, opts = {}) {
+  const res = await fetch(SB + '/' + path, {
+    ...opts,
+    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...opts.headers }
+  });
+  return res.json();
+}
+
+async function init() {
+  if (!campId) { document.body.innerHTML = '<p style="padding:20px">Invalid campaign link</p>'; return; }
+  
+  const camp = await api('campaigns?id=eq.' + campId + '&select=name,description');
+  if (!camp[0]) { document.body.innerHTML = '<p style="padding:20px">Campaign not found</p>'; return; }
+  document.getElementById('camp-name').textContent = camp[0].name;
+  if (camp[0].description) document.getElementById('desc-card').innerHTML = '<p>' + camp[0].description + '</p>';
+  
+  campLocs = await api('campaign_locations?campaign_id=eq.' + campId + '&select=location_id,pickup_date,locations(name)');
+  document.getElementById('location').innerHTML = '<option value="">Select location</option>' + 
+    campLocs.map(l => '<option value="' + l.location_id + '">' + l.locations.name + '</option>').join('');
+  
+  const prods = await api('campaign_products?campaign_id=eq.' + campId + '&select=product_id,products(name,price)');
+  products = prods.map(p => ({ id: p.product_id, name: p.products.name, price: p.products.price }));
+  document.getElementById('products').innerHTML = products.map(p => 
+    '<div class="prod"><span>' + p.name + ' — $' + p.price + '</span><input type="number" min="0" value="0" data-id="' + p.id + '" data-price="' + p.price + '" onchange="calcTotal()"></div>'
+  ).join('');
+}
+
+function showPickup() {
+  const locId = document.getElementById('location').value;
+  const loc = campLocs.find(l => l.location_id == locId);
+  const info = document.getElementById('pickup-info');
+  if (loc) {
+    info.style.display = 'block';
+    info.textContent = 'Pickup: ' + loc.pickup_date;
+  } else {
+    info.style.display = 'none';
+  }
+}
+
+function calcTotal() {
+  let total = 0;
+  document.querySelectorAll('#products input').forEach(i => {
+    total += (parseInt(i.value) || 0) * parseFloat(i.dataset.price);
+  });
+  document.getElementById('total').textContent = total.toFixed(2);
+}
+
+async function submitOrder() {
+  const locId = document.getElementById('location').value;
+  const name = document.getElementById('name').value;
+  const email = document.getElementById('email').value;
+  if (!locId) { alert('Select a location'); return; }
+  if (!name || !email) { alert('Enter name and email'); return; }
+  
+  const items = [];
+  document.querySelectorAll('#products input').forEach(i => {
+    const qty = parseInt(i.value) || 0;
+    if (qty > 0) items.push({ product_id: parseInt(i.dataset.id), qty, price: parseFloat(i.dataset.price) });
+  });
+  if (!items.length) { alert('Add at least one item'); return; }
+  
+  const total = items.reduce((s, i) => s + i.qty * i.price, 0);
+  const loc = campLocs.find(l => l.location_id == locId);
+  
+  const order = await api('predelivery_orders', { method: 'POST', body: JSON.stringify({
+    campaign_id: parseInt(campId),
+    location_id: parseInt(locId),
+    customer_name: name,
+    customer_email: email,
+    customer_phone: document.getElementById('phone').value,
+    requested_pickup_date: loc.pickup_date,
+    total,
+    status: 'pending'
+  })});
+  
+  if (order[0]?.id) {
+    alert('Order placed! Pickup: ' + loc.pickup_date + ' at ' + loc.locations.name);
+    location.reload();
+  } else {
+    alert('Failed to place order');
+  }
+}
+
+init();
+</script>
+</body>
+</html>
