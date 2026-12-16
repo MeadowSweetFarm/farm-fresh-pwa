@@ -141,7 +141,7 @@ if (!user) location.href = 'index.html';
 <script>
 const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
-// producerId set above
+const producerId = localStorage.getItem('ffm_vendor_id') || localStorage.getItem('vendor_id');
 
 async function api(path, opts = {}) {
   const r = await fetch(URL + '/rest/v1/' + path, {
