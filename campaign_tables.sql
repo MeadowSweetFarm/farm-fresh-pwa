@@ -30,3 +30,4 @@ ALTER TABLE campaign_products ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "public_campaigns" ON campaigns FOR ALL USING (true);
 CREATE POLICY "public_campaign_locations" ON campaign_locations FOR ALL USING (true);
 CREATE POLICY "public_campaign_products" ON campaign_products FOR ALL USING (true);
+ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS template TEXT DEFAULT 'standard';

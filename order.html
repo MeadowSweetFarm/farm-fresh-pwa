@@ -5,10 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Order - Farm Fresh Montana</title>
 <style>
-:root { --green: #1B4D3E; --cream: #faf6f0; }
+:root { --green: #1B4D3E; --cream: #faf6f0; --header-bg: #1B4D3E; --header-color: white; }
+.template-christmas { --header-bg: #8B0000; }
+.template-newyear { --header-bg: #000; --header-color: #c9a227; }
+.template-presidents { --header-bg: #002868; }
+.template-mothers { --header-bg: #D4A5A5; }
+.template-july4 { --header-bg: #002868; }
+.template-veterans { --header-bg: #1a1a2e; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: system-ui, sans-serif; background: var(--cream); }
-header { background: var(--green); color: white; padding: 15px 20px; text-align: center; }
+header { background: var(--header-bg); color: var(--header-color); padding: 15px 20px; text-align: center; }
 header h1 { font-size: 1.2rem; }
 main { max-width: 600px; margin: 0 auto; padding: 20px; }
 .card { background: white; border-radius: 8px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
@@ -24,7 +30,7 @@ button { background: var(--green); color: white; border: none; padding: 14px 24p
 </style>
 </head>
 <body>
-<header><h1 id="camp-name">Loading...</h1></header>
+<header><h1 id="producer-name" style="font-size:1.4rem">Loading...</h1><div style="font-size:0.8rem;opacity:0.8">Farm Fresh Montana</div><div id="camp-name" style="font-size:0.9rem;margin-top:4px"></div></header>
 <main>
   <div class="card" id="desc-card"></div>
   
@@ -68,8 +74,10 @@ async function api(path, opts = {}) {
 async function init() {
   if (!campId) { document.body.innerHTML = '<p style="padding:20px">Invalid campaign link</p>'; return; }
   
-  const camp = await api('campaigns?id=eq.' + campId + '&select=name,description');
+  const camp = await api('campaigns?id=eq.' + campId + '&select=name,description,template,vendor_id,vendors(name)');
   if (!camp[0]) { document.body.innerHTML = '<p style="padding:20px">Campaign not found</p>'; return; }
+  document.body.className = 'template-' + (camp[0].template || 'standard');
+  document.getElementById('producer-name').textContent = camp[0].vendors?.name || 'Producer';
   document.getElementById('camp-name').textContent = camp[0].name;
   if (camp[0].description) document.getElementById('desc-card').innerHTML = '<p>' + camp[0].description + '</p>';
   

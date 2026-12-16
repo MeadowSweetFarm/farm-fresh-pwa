@@ -39,6 +39,17 @@ button.primary:hover { background: #143d31; }
     <input type="text" id="name" placeholder="Christmas Menu">
     <label>Description</label>
     <textarea id="desc" rows="2" placeholder="Now offering organic loaves..."></textarea>
+    <label>Template</label>
+    <select id="template" onchange="previewTemplate()">
+      <option value="standard">Standard</option>
+      <option value="christmas">Christmas</option>
+      <option value="newyear">New Year</option>
+      <option value="presidents">President's Day</option>
+      <option value="mothers">Mother's Day</option>
+      <option value="july4">Fourth of July</option>
+      <option value="veterans">Veterans Day</option>
+    </select>
+    <div id="template-preview" style="margin-top:10px;padding:12px;border-radius:6px;text-align:center;font-weight:600"></div>
   </div>
 
   <h2>Select Products</h2>
@@ -68,6 +79,24 @@ async function api(path, opts = {}) {
     headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...opts.headers }
   });
   return res.json();
+}
+
+function previewTemplate() {
+  const t = document.getElementById('template').value;
+  const preview = document.getElementById('template-preview');
+  const styles = {
+    standard: { bg: '#1B4D3E', color: 'white', label: 'Standard' },
+    christmas: { bg: '#8B0000', color: 'white', label: 'Christmas' },
+    newyear: { bg: '#000', color: '#c9a227', label: 'New Year' },
+    presidents: { bg: '#002868', color: 'white', label: "President's Day" },
+    mothers: { bg: '#D4A5A5', color: 'white', label: "Mother's Day" },
+    july4: { bg: '#002868', color: 'white', label: 'Fourth of July' },
+    veterans: { bg: '#1a1a2e', color: 'white', label: 'Veterans Day' }
+  };
+  const s = styles[t];
+  preview.style.background = s.bg;
+  preview.style.color = s.color;
+  preview.innerHTML = '<div style="font-size:1.2rem">MeadowSweet Farm</div><div style="font-size:0.8rem;opacity:0.8">Farm Fresh Montana</div><div style="margin-top:8px;font-size:0.9rem">' + s.label + '</div>';
 }
 
 async function init() {
@@ -105,7 +134,7 @@ async function saveCampaign() {
   if (!checked.length) { alert('Select at least one product'); return; }
   
   const vendorId = user.vendor_id || 1;
-  const camp = await api('campaigns', { method: 'POST', body: JSON.stringify({ vendor_id: vendorId, name, description: document.getElementById('desc').value, status: 'active' }) });
+  const camp = await api('campaigns', { method: 'POST', body: JSON.stringify({ vendor_id: vendorId, name, description: document.getElementById('desc').value, template: document.getElementById('template').value, status: 'active' }) });
   const campId = camp[0]?.id;
   if (!campId) { alert('Failed to create campaign'); return; }
   
