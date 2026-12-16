@@ -93,18 +93,17 @@ async function api(path, opts = {}) {
 }
 
 async function load() {
-  try { data.locs = await api('locations?select=*&order=name') || []; } catch(e) { data.locs = []; }
-  try { data.prods = await api('vendors?select=*&order=name') || []; } catch(e) { data.prods = []; }
-  try { data.custs = await api('customers?select=*&order=name') || []; } catch(e) { data.custs = []; }
-  try { data.cats = await api('categories?select=*&order=name') || []; } catch(e) { data.cats = []; }
-  try { data.products = await api('products?select=id,name&order=name') || []; } catch(e) { data.products = []; }
-  try { data.disb = await api('cash_disbursements?select=*,vendors(name),locations(name)&order=created_at.desc') || []; } catch(e) { data.disb = []; }
+  data.locs = await api('locations?select=*&order=name') || [];
+  data.prods = await api('vendors?select=*&order=name') || [];
+  data.custs = await api('customers?select=*&order=name') || [];
+  data.cats = await api('categories?select=*&order=name') || [];
+  data.products = await api('products?select=id,name&order=name') || [];
+  data.disb = await api('cash_disbursements?select=*,vendors(name),locations(name)&order=created_at.desc') || [];
   if (!Array.isArray(data.locs)) data.locs = [];
   if (!Array.isArray(data.prods)) data.prods = [];
   if (!Array.isArray(data.custs)) data.custs = [];
   if (!Array.isArray(data.cats)) data.cats = [];
   if (!Array.isArray(data.products)) data.products = [];
-  if (!Array.isArray(data.disb)) data.disb = [];
   renderDash(); renderLocations(); renderProducers(); renderCustomers(); renderCategories(); renderReports();
 }
 

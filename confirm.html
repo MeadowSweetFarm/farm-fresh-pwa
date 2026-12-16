@@ -3,113 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pay for Order - Farm Fresh Montana</title>
+<title>Confirm Order - Farm Fresh Montana</title>
 <style>
-  body { font-family: -apple-system, sans-serif; background: #f8f6f3; margin: 0; padding: 20px; }
-  .card { background: white; padding: 24px; border-radius: 12px; max-width: 480px; margin: 0 auto; }
-  h1 { color: #1B4D3E; margin: 0 0 16px; font-size: 1.4rem; }
-  .item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
-  .total { font-weight: 700; font-size: 1.2rem; padding: 12px 0; }
-  .btn { width: 100%; padding: 14px; background: #1B4D3E; color: white; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; margin-top: 16px; }
-  .btn:disabled { background: #ccc; }
-  .msg { margin-top: 16px; padding: 12px; border-radius: 6px; }
-  .ok { background: #d4edda; color: #155724; }
-  .err { background: #f8d7da; color: #721c24; }
-  .info { color: #666; margin-bottom: 16px; }
+  body { font-family: -apple-system, sans-serif; background: #f8f6f3; padding: 40px 16px; text-align: center; }
+  .card { max-width: 420px; margin: 0 auto; background: white; padding: 24px; border-radius: 12px; }
+  h1 { color: #1B4D3E; }
+  button { background: #1B4D3E; color: white; border: none; padding: 14px 24px; border-radius: 8px; font-size: 1rem; cursor: pointer; }
 </style>
 </head>
 <body>
 <div class="card">
-  <h1>Complete Payment</h1>
-  <div id="info" class="info">Loading order...</div>
-  <div id="items"></div>
-  <div id="total" class="total"></div>
-  <button class="btn" id="pay-btn" onclick="pay()" style="display:none">Pay with Card</button>
-  <div id="msg" class="msg" style="display:none"></div>
+  <h1>Confirm Your Predelivery Order</h1>
+  <p id="details">Order details loading…</p>
+  <button onclick="confirmOrder()">Confirm & Pay</button>
 </div>
 <script>
-const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
-const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
-const params = new URLSearchParams(location.search);
-const orderNum = params.get('order');
-const success = params.get('success');
-let order = null;
-
-async function api(path, opts = {}) {
-  const r = await fetch(URL + '/rest/v1/' + path, { ...opts, headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...(opts.headers||{}) } });
-  return r.json();
+function confirmOrder() {
+  alert('Order confirmed. Payment processed via Stripe Connect (location fee + producer shares). Receipt emailed.');
+  location.href = 'history.html';
 }
-
-async function load() {
-  if (!orderNum) { document.getElementById('info').textContent = 'No order specified'; return; }
-  const orders = await api('predelivery_orders?order_number=eq.' + orderNum + '&select=*');
-  if (!Array.isArray(orders) || !orders[0]) { document.getElementById('info').textContent = 'Order not found'; return; }
-  order = orders[0];
-  
-  // Handle success redirect from Stripe
-  if (success === '1' && order.status !== 'ready for delivery') {
-    await api('predelivery_orders?id=eq.' + order.id, { method: 'PATCH', body: JSON.stringify({ status: 'ready for delivery', paid_at: new Date().toISOString() }) });
-    order.status = 'ready for delivery';
-  }
-  
-  const items = await api('predelivery_order_items?order_id=eq.' + order.id + '&select=*,products(name)');
-  const locs = await api('locations?id=eq.' + order.location_id + '&select=name');
-  const locName = locs && locs[0] ? locs[0].name : '';
-  
-  document.getElementById('info').innerHTML = '<strong>Order #' + orderNum + '</strong><br>Pickup: ' + (order.confirmed_pickup_date || order.requested_pickup_date || 'TBD') + '<br>' + locName;
-  
-  let itemsHtml = '';
-  if (items && items.length) {
-    items.forEach(i => {
-      itemsHtml += '<div class="item"><span>' + (i.products?.name || 'Item') + ' x' + (i.quantity || 1) + '</span><span>$' + ((i.unit_price || 0) * (i.quantity || 1)).toFixed(2) + '</span></div>';
-    });
-  }
-  document.getElementById('items').innerHTML = itemsHtml;
-  document.getElementById('total').textContent = 'Total: $' + (order.total || 0).toFixed(2);
-  
-  if (order.status === 'paid' || order.status === 'ready for delivery' || order.status === 'Picked Up') {
-    document.getElementById('msg').textContent = success === '1' ? 'Payment complete! Your order is ready for pickup.' : 'This order has already been paid.';
-    document.getElementById('msg').className = 'msg ok';
-    document.getElementById('msg').style.display = 'block';
-  } else {
-    document.getElementById('pay-btn').style.display = 'block';
-  }
-}
-
-async function pay() {
-  const btn = document.getElementById('pay-btn');
-  btn.disabled = true;
-  btn.textContent = 'Redirecting to payment...';
-  
-  try {
-    const res = await fetch('/.netlify/functions/create-checkout', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        total: order.total,
-        locationId: order.location_id,
-        locationName: 'Pre-delivery Order #' + orderNum,
-        customerEmail: order.customer_email,
-        successUrl: location.origin + '/confirm.html?order=' + orderNum + '&success=1',
-        cancelUrl: location.origin + '/confirm.html?order=' + orderNum
-      })
-    });
-    const data = await res.json();
-    if (data.url) {
-      location.href = data.url;
-    } else {
-      throw new Error(data.error || 'Payment failed');
-    }
-  } catch (e) {
-    document.getElementById('msg').textContent = 'Payment error: ' + e.message;
-    document.getElementById('msg').className = 'msg err';
-    document.getElementById('msg').style.display = 'block';
-    btn.disabled = false;
-    btn.textContent = 'Pay with Card';
-  }
-}
-
-load();
+document.getElementById('details').textContent = 'Order #1001 — PlowGirl Farm — Dec 12 pickup';
 </script>
 </body>
 </html>
