@@ -38,6 +38,11 @@
   <div id="products"></div>
 </div>
 <script>
+// Auth check - redirect if not logged in
+const user = localStorage.getItem('ffm_user') || localStorage.getItem('ffm_vendor_id') || localStorage.getItem('ffm_location_id') || localStorage.getItem('producer_id') || localStorage.getItem('vendor_id');
+if (!user) location.href = 'index.html';
+</script>
+<script>
 const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
 const id = new URLSearchParams(location.search).get('id');
@@ -49,14 +54,11 @@ async function api(path) {
 
 async function load() {
   if (!id) return;
-  const rows = await api('locations?id=eq.' + id + '&select=*,service_type');
+  const rows = await api('locations?id=eq.' + id + '&select=*');
   if (!Array.isArray(rows) || !rows[0]) return;
   const l = rows[0];
   document.getElementById('name').textContent = l.name;
   document.getElementById('address').innerHTML = l.address ? `<a href="https://maps.google.com/?q=${encodeURIComponent(l.address)}" target="_blank">📍 ${l.address}</a>` : '';
-  const typeLabel = { both: 'Checkout + Predelivery Pickup', pickup: 'Pickup / Checkout Only', predelivery: 'Predelivery Pickup Only' };
-  const st = typeLabel[l.service_type] || 'Checkout + Predelivery Pickup';
-  document.getElementById('address').innerHTML += '<div style="margin-top:6px;color:#1B4D3E;font-weight:600;">' + st + '</div>';
   document.getElementById('phone').innerHTML = l.phone ? `<a href="tel:${l.phone}">📞 ${l.phone}</a>` : '';
   document.getElementById('website').innerHTML = l.website ? `<a href="${l.website}" target="_blank">🌐 Website</a>` : '';
   document.getElementById('schedule').innerHTML = '<span style="color:#1B4D3E;cursor:pointer" onclick="toggleHours()">📅 Schedule</span>';
@@ -73,9 +75,9 @@ async function load() {
   document.getElementById('products-link').onclick = async (e) => {
     e.preventDefault();
     const cat = new URLSearchParams(location.search).get('cat') || '';
-    const inv = await api('location_inventory?location_id=eq.' + id + '&select=inventory,products(id,name,category,price)');
+    const inv = await api('location_inventory?location_id=eq.' + id + '&select=quantity,products(id,name,category,price)');
     let items = [];
-    if (Array.isArray(inv)) inv.forEach(i => { if (i.inventory > 0 && i.products) items.push({...i.products, qty: i.inventory}); });
+    if (Array.isArray(inv)) inv.forEach(i => { if (i.quantity > 0 && i.products) items.push({...i.products, qty: i.quantity}); });
     items.sort((a,b) => (a.category === cat ? -1 : 1) - (b.category === cat ? -1 : 1));
     let html = '<h3 style="margin:16px 0 8px">Products</h3>';
     let lastCat = '';
