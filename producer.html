@@ -12,9 +12,10 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 .header img { height: 36px; border-radius: 50%; }
 .header span { font-weight: 600; font-size: 1.1rem; }
 .header button { background: #c0392b; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 500; }
-.nav { display: flex; flex-wrap: wrap; gap: 0; padding: 0 20px; background: white; border-bottom: 1px solid #e5e5e5; }
-@media (max-width: 768px) { .nav { flex-wrap: wrap; } .nav button { padding: 10px 12px; font-size: 0.85rem; } }
-.nav button { background: none; border: none; padding: 14px 18px; cursor: pointer; font-size: 0.95rem; color: #666; border-bottom: 3px solid transparent; white-space: nowrap; }
+.nav { display: flex; flex-wrap: wrap; gap: 0; padding: 0 10px; background: white; border-bottom: 1px solid #e5e5e5; }
+.nav button { background: none; border: none; padding: 12px 10px; cursor: pointer; font-size: 0.85rem; color: #666; border-bottom: 3px solid transparent; white-space: nowrap; }
+@media (max-width: 1200px) { .nav button { padding: 10px 8px; font-size: 0.8rem; } }
+@media (max-width: 768px) { .nav button { padding: 8px 6px; font-size: 0.75rem; } }
 .nav button:hover { color: #1B4D3E; }
 .nav button.active { color: #1B4D3E; border-bottom-color: #1B4D3E; font-weight: 600; }
 .container { max-width: 900px; margin: 0 auto; padding: 24px 20px; }
