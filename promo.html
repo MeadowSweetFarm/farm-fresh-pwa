@@ -87,7 +87,7 @@ async function loadPromos() {
       return `
         <div class="card">
           <h3>${c.headline || 'Promotion'}</h3>
-          <div class="meta">'Farm Fresh Montana'</div>
+          <div class="meta">Farm Fresh Montana</div>
           <div class="desc">${c.message || ''}</div>
           <div class="deadline ${isOpen ? 'ok' : ''}">${isOpen ? deadlineText : 'Orders closed'}</div>
           <button class="btn" ${isOpen ? '' : 'disabled'} onclick="openOrder('${c.id}')">${isOpen ? 'Order Now' : 'Closed'}</button>
