@@ -282,7 +282,7 @@ async function loadCampaigns() {
   }
   try {
     campaigns = await api(`marketing_campaigns?vendor_id=eq.${producerId}&select=*&order=created_at.desc`);
-    if (!camps || !camps.length) {
+    if (!campaigns || !campaigns.length) {
       box.innerHTML = '<p class="empty">No promotions yet</p>';
       return;
     }
