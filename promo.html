@@ -57,6 +57,11 @@
 </div>
 
 <script>
+// Auth check - redirect if not logged in
+const user = localStorage.getItem('ffm_user') || localStorage.getItem('ffm_vendor_id') || localStorage.getItem('ffm_location_id') || localStorage.getItem('producer_id') || localStorage.getItem('vendor_id');
+if (!user) location.href = 'index.html';
+</script>
+<script>
 const SUPABASE_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
 

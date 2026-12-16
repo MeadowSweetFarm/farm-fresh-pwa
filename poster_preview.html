@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Poster Preview</title>
+  <style>
+    body { font-family: system-ui; background: #faf6f0; padding: 20px; text-align: center; }
+    h1 { color: #1B4D3E; }
+    .poster { max-width: 400px; border: 1px solid #ddd; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .actions { margin-top: 20px; }
+    button { background: #1B4D3E; color: white; border: none; padding: 12px 24px; margin: 5px; cursor: pointer; border-radius: 6px; }
+    button:hover { background: #143d31; }
+  </style>
+</head>
+<body>
+  <h1>Campaign Poster</h1>
+  <img src="poster_template_final.png" class="poster" alt="Poster Preview">
+  <div class="actions">
+    <button onclick="window.print()">Print Poster</button>
+    <button onclick="downloadPoster()">Download PNG</button>
+  </div>
+  <script>
+    function downloadPoster() {
+      const a = document.createElement('a');
+      a.href = 'poster_template_final.png';
+      a.download = 'campaign_poster.png';
+      a.click();
+    }
+  </script>
+</body>
+</html>
