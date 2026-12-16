@@ -409,7 +409,7 @@ async function saveSettings() {
     phone: document.getElementById('set-phone').value,
     email: document.getElementById('set-email').value,
     website: document.getElementById('set-web').value,
-    fee_percent: parseFloat(document.getElementById('set-fee').value) || 0
+    fee_percent: parseFloat(document.getElementById('set-fee').value) || 0, stripe_account: document.getElementById('set-stripe').value
   };
   const ok = await api('locations?id=eq.' + locId, { method: 'PATCH', body: JSON.stringify(body) });
   if (ok) showMsg('Settings saved', 'ok');
