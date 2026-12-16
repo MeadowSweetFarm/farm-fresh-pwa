@@ -9,7 +9,7 @@ exports.handler = async (event) => {
   }
 
   const body = JSON.parse(event.body);
-  const { total, locationId, locationName, customerEmail, successUrl, cancelUrl } = body;
+  const { total, locationId, locationName, customerEmail, successUrl, cancelUrl, saleId } = body;
 
   if (!total || total <= 0) {
     return { statusCode: 400, body: JSON.stringify({ error: 'Invalid total' }) };
@@ -25,6 +25,7 @@ exports.handler = async (event) => {
       'line_items[0][price_data][unit_amount]': Math.round(total * 100).toString(),
       'line_items[0][quantity]': '1',
       'metadata[location_id]': locationId || '',
+      'metadata[sale_id]': saleId || '',
       'metadata[total]': total.toString()
     });
     if (customerEmail) params.append('customer_email', customerEmail);

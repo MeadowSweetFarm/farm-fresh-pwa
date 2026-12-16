@@ -344,7 +344,23 @@ async function payCash(total) {
   } catch(e) { show('Error: ' + e.message, 'err'); }
 }
 async function payCard(total) {
-  show('Card payment requires Stripe setup. Use Cash for now.', 'err');
+  const locId = document.getElementById('location').value;
+  const body = { total_amount: total, payment_method: 'card' };
+  if (locId && !isNaN(parseInt(locId))) body.location_id = parseInt(locId);
+  if (currentCustomer) body.customer_id = currentCustomer.id;
+  try {
+    const sale = await api('sales', { method: 'POST', body: JSON.stringify(body) });
+    const saleId = sale[0]?.id;
+    if (!saleId) { show('Failed to create sale', 'err'); return; }
+    const res = await fetch('/.netlify/functions/create-checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ total, locationId: locId, saleId, customerEmail: currentCustomer?.email })
+    });
+    const data = await res.json();
+    if (data.url) { window.location.href = data.url; }
+    else { show('Stripe error: ' + (data.error || 'Unknown'), 'err'); }
+  } catch(e) { show('Error: ' + e.message, 'err'); }
 }
 async function completeSale(total, method, sale) {
   show('Starting completeSale...', 'ok');
