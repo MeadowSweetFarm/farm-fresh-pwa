@@ -344,8 +344,14 @@ async function payCash(total) {
   } catch(e) { show('Error: ' + e.message, 'err'); }
 }
 async function payCard(total) {
+  // Montana allows up to 3% surcharge for credit cards
+  const surcharge = Math.round(total * 0.03 * 100) / 100;
+  const totalWithFee = total + surcharge;
+  const ok = confirm('Card payment includes a 3% processing fee ($' + surcharge.toFixed(2) + ').\n\nSubtotal: $' + total.toFixed(2) + '\nCard fee: $' + surcharge.toFixed(2) + '\nTotal: $' + totalWithFee.toFixed(2) + '\n\nContinue?');
+  if (!ok) return;
+  
   const locId = document.getElementById('location').value;
-  const body = { total_amount: total, payment_method: 'card' };
+  const body = { total_amount: totalWithFee, payment_method: 'card', card_fee: surcharge };
   if (locId && !isNaN(parseInt(locId))) body.location_id = parseInt(locId);
   if (currentCustomer) body.customer_id = currentCustomer.id;
   try {
@@ -355,7 +361,7 @@ async function payCard(total) {
     const res = await fetch('/.netlify/functions/create-checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ total, locationId: locId, saleId, customerEmail: currentCustomer?.email })
+      body: JSON.stringify({ total: totalWithFee, locationId: locId, saleId, customerEmail: currentCustomer?.email })
     });
     const data = await res.json();
     if (data.url) { window.location.href = data.url; }
