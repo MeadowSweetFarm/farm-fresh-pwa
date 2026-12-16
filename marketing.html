@@ -205,14 +205,14 @@ async function loadProducts() {
   }
   try {
     // Products with inventory at this location for this producer
-    const items = await api(`location_inventory?location_id=eq.${locId}&select=*,products(id,name,price,image_url)&products.vendor_id=eq.${producerId}`);
+    const items = await api(`location_inventory?location_id=eq.${locId}&select=*,products(id,name,price,image_url,vendor_id)`);
     if (!items || !items.length) {
       box.innerHTML = '<p class="empty">No products with inventory at this location</p>';
       return;
     }
     box.innerHTML = items.map(i => {
       const p = i.products || {};
-      const avail = (i.quantity || 0) - (i.reserved || 0);
+      const avail = i.inventory || 0;
       return `<div class="product-pick">
         <input type="checkbox" value="${p.id}" data-name="${p.name || ''}">
         <div>
