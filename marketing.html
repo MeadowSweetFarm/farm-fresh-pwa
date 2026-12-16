@@ -314,9 +314,39 @@ async function loadCampaigns() {
   }
 }
 
-function sendNow(id) {
+async function sendNow(id) {
+  const camp = campaigns.find(c => c.id === id);
+  if (!camp) return alert('Campaign not found');
   const link = location.origin + '/promo.html?c=' + id;
-  alert('Send email/SMS with link:\n' + link + '\n\n(Email/SMS integration pending)');
+  const disc = camp.discount_value ? (camp.discount_value + (camp.discount_type === 'percent' ? '% OFF' : ' OFF')) : '';
+  const channels = camp.channels || [];
+  if (!channels.length) return alert('No channels selected for this campaign');
+  
+  try {
+    const res = await fetch('/.netlify/functions/send-campaign', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        campaign_id: id,
+        channels,
+        headline: camp.headline,
+        message: camp.message,
+        discount: disc,
+        link
+      })
+    });
+    const data = await res.json();
+    if (data.success) {
+      const sent = [];
+      if (data.results.email === 'sent') sent.push('Email');
+      if (data.results.sms === 'sent') sent.push('SMS');
+      alert('Sent: ' + (sent.join(', ') || 'nothing (check config)'));
+    } else {
+      alert('Send failed: ' + (data.error || 'unknown'));
+    }
+  } catch (e) {
+    alert('Send error: ' + e.message);
+  }
 }
 
 function createGraphic(id) {
