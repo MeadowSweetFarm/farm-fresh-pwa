@@ -85,9 +85,17 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.19.1/umd/index.min.js"></script>
 <script>
-// Auth check - redirect if not logged in
-const user = localStorage.getItem('ffm_user') || localStorage.getItem('ffm_vendor_id') || localStorage.getItem('ffm_location_id') || localStorage.getItem('producer_id') || localStorage.getItem('vendor_id');
-if (!user) location.href = 'index.html';
+// Auth check - allow if customer logged in OR location logged in (for guest checkout)
+const customerId = localStorage.getItem('ffm_customer_id');
+const locationId = localStorage.getItem('ffm_location_id');
+const user = localStorage.getItem('ffm_user');
+
+if (!customerId && !locationId && !user) {
+  location.href = 'index.html';
+}
+
+// Guest checkout mode if location is logged in but no customer
+const isGuestCheckout = locationId && !customerId;
 </script>
 <script>
 if (!localStorage.getItem('ffm_guest')) localStorage.setItem('ffm_guest', 'false');
