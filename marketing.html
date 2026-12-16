@@ -281,7 +281,7 @@ async function loadCampaigns() {
     return;
   }
   try {
-    campaigns = await api(`marketing_campaigns?vendor_id=eq.${producerId}&select=*,locations(name)&order=created_at.desc`);
+    campaigns = await api(`marketing_campaigns?vendor_id=eq.${producerId}&select=*&order=created_at.desc`);
     if (!camps || !camps.length) {
       box.innerHTML = '<p class="empty">No promotions yet</p>';
       return;
@@ -292,7 +292,7 @@ async function loadCampaigns() {
         <div style="display:flex;justify-content:space-between;align-items:flex-start;">
           <div>
             <strong>${c.headline || 'Promotion'}</strong><br>
-            <span style="font-size:0.85rem;color:#666;">${c.locations?.name || 'Location'} · ${typeLabel}</span>
+            <span style="font-size:0.85rem;color:#666;">${'Location'} · ${typeLabel}</span>
           </div>
           <span class="status ${c.status}">${c.status}</span>
         </div>
