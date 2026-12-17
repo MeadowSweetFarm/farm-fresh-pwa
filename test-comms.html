@@ -92,7 +92,7 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 async function runSystemTest() {
   const out = document.getElementById('system-result');
   out.innerHTML = '<p>Running tests...</p>';
-  const tables = ['locations', 'vendors', 'customers', 'products', 'categories', 'sales', 'orders', 'location_inventory', 'cash_disbursements'];
+  const tables = ['locations', 'vendors', 'customers', 'products', 'categories', 'sales', 'predelivery_orders', 'location_inventory', 'cash_disbursements'];
   let html = '<table style="width:100%;font-size:0.85rem;border-collapse:collapse">';
   html += '<tr style="background:#f5f5f5"><th style="text-align:left;padding:6px">Table</th><th style="text-align:right;padding:6px">Records</th><th style="text-align:center;padding:6px">Status</th></tr>';
   let passed = 0, failed = 0;
