@@ -92,6 +92,39 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 async function runSystemTest() {
   const out = document.getElementById('system-result');
   out.innerHTML = '<p>Running tests...</p>';
+  let html = '';
+  
+  // 1. Internet Connectivity
+  html += '<h4 style="margin-top:16px;color:#1B5E20">Internet Connectivity</h4>';
+  try {
+    const start = performance.now();
+    await fetch('https://www.google.com/favicon.ico', {mode:'no-cors'});
+    const ms = Math.round(performance.now() - start);
+    html += `<p style="color:#1B5E20">OK - ${ms}ms</p>`;
+  } catch(e) {
+    html += '<p style="color:#c62828">FAIL - No internet connection</p>';
+  }
+  
+  // 2. Database Connection & Throughput
+  html += '<h4 style="margin-top:16px;color:#1B5E20">Database Connection</h4>';
+  try {
+    const start = performance.now();
+    const res = await fetch(SUPABASE_URL + '/rest/v1/locations?select=id&limit=1', {
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+    });
+    const ms = Math.round(performance.now() - start);
+    if (res.ok) {
+      const status = ms < 200 ? 'Fast' : ms < 500 ? 'Good' : 'Slow';
+      html += `<p style="color:#1B5E20">OK - ${ms}ms (${status})</p>`;
+    } else {
+      html += '<p style="color:#c62828">FAIL - Database not responding</p>';
+    }
+  } catch(e) {
+    html += '<p style="color:#c62828">FAIL - ' + e.message + '</p>';
+  }
+  
+  // 3. Table Checks
+  html += '<h4 style="margin-top:16px;color:#1B5E20">Database Tables</h4>';
   const tables = [
     {name:'locations', label:'Locations'},
     {name:'vendors', label:'Producers'},
@@ -103,7 +136,7 @@ async function runSystemTest() {
     {name:'location_inventory', label:'Location Inventory'},
     {name:'cash_disbursements', label:'Cash Disbursements'}
   ];
-  let html = '<table style="width:100%;font-size:0.85rem;border-collapse:collapse">';
+  html += '<table style="width:100%;font-size:0.85rem;border-collapse:collapse">';
   html += '<tr style="background:#f5f5f5"><th style="text-align:left;padding:6px">Table</th><th style="text-align:right;padding:6px">Records</th><th style="text-align:center;padding:6px">Status</th></tr>';
   let passed = 0, failed = 0;
   for (const tbl of tables) {
@@ -125,7 +158,25 @@ async function runSystemTest() {
     }
   }
   html += '</table>';
-  html += `<p style="margin-top:12px;font-weight:600">${passed} passed, ${failed} failed</p>`;
+  
+  // 4. Storage Check
+  html += '<h4 style="margin-top:16px;color:#1B5E20">File Storage</h4>';
+  try {
+    const res = await fetch(SUPABASE_URL + '/storage/v1/object/list/system-files', {
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+    });
+    if (res.ok) {
+      const files = await res.json();
+      html += `<p style="color:#1B5E20">OK - ${files.length} files in storage</p>`;
+    } else {
+      html += '<p style="color:#c62828">FAIL - Storage not accessible</p>';
+    }
+  } catch(e) {
+    html += '<p style="color:#c62828">FAIL - ' + e.message + '</p>';
+  }
+  
+  // Summary
+  html += `<p style="margin-top:16px;font-weight:600;font-size:1.1rem">${passed} tables OK, ${failed} failed</p>`;
   out.innerHTML = html;
 }
 </script>
