@@ -92,25 +92,35 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 async function runSystemTest() {
   const out = document.getElementById('system-result');
   out.innerHTML = '<p>Running tests...</p>';
-  const tables = ['locations', 'vendors', 'customers', 'products', 'categories', 'sales', 'predelivery_orders', 'location_inventory', 'cash_disbursements'];
+  const tables = [
+    {name:'locations', label:'Locations'},
+    {name:'vendors', label:'Producers'},
+    {name:'customers', label:'Customers'},
+    {name:'products', label:'Products'},
+    {name:'categories', label:'Categories'},
+    {name:'sales', label:'Location Orders (sales)'},
+    {name:'predelivery_orders', label:'Predelivery Orders'},
+    {name:'location_inventory', label:'Location Inventory'},
+    {name:'cash_disbursements', label:'Cash Disbursements'}
+  ];
   let html = '<table style="width:100%;font-size:0.85rem;border-collapse:collapse">';
   html += '<tr style="background:#f5f5f5"><th style="text-align:left;padding:6px">Table</th><th style="text-align:right;padding:6px">Records</th><th style="text-align:center;padding:6px">Status</th></tr>';
   let passed = 0, failed = 0;
-  for (const t of tables) {
+  for (const tbl of tables) {
     try {
-      const res = await fetch(SUPABASE_URL + '/rest/v1/' + t + '?select=id&limit=1', {
+      const res = await fetch(SUPABASE_URL + '/rest/v1/' + tbl.name + '?select=id&limit=1', {
         headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, Prefer: 'count=exact' }
       });
       const count = res.headers.get('content-range')?.split('/')[1] || '?';
       if (res.ok) {
-        html += `<tr><td style="padding:6px">${t}</td><td style="text-align:right;padding:6px">${count}</td><td style="text-align:center;color:#1B5E20;padding:6px">OK</td></tr>`;
+        html += `<tr><td style="padding:6px">${tbl.label}</td><td style="text-align:right;padding:6px">${count}</td><td style="text-align:center;color:#1B5E20;padding:6px">OK</td></tr>`;
         passed++;
       } else {
-        html += `<tr><td style="padding:6px">${t}</td><td style="text-align:right;padding:6px">-</td><td style="text-align:center;color:#c62828;padding:6px">FAIL</td></tr>`;
+        html += `<tr><td style="padding:6px">${tbl.label}</td><td style="text-align:right;padding:6px">-</td><td style="text-align:center;color:#c62828;padding:6px">FAIL</td></tr>`;
         failed++;
       }
     } catch(e) {
-      html += `<tr><td style="padding:6px">${t}</td><td style="text-align:right;padding:6px">-</td><td style="text-align:center;color:#c62828;padding:6px">ERROR</td></tr>`;
+      html += `<tr><td style="padding:6px">${tbl.label}</td><td style="text-align:right;padding:6px">-</td><td style="text-align:center;color:#c62828;padding:6px">ERROR</td></tr>`;
       failed++;
     }
   }
