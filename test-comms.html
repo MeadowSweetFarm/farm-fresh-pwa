@@ -176,6 +176,64 @@ async function runSystemTest() {
   }
   
   // Summary
+  // 5. Pending Predelivery Orders
+  html += '<h4 style="margin-top:16px;color:#1B5E20">Pending Predelivery Orders</h4>';
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/predelivery_orders?status=neq.completed&select=id', {
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, Prefer: 'count=exact' }
+    });
+    const count = res.headers.get('content-range')?.split('/')[1] || '0';
+    html += `<p style="color:#1B5E20">${count} orders pending</p>`;
+  } catch(e) {
+    html += '<p style="color:#c62828">Error checking orders</p>';
+  }
+  
+  // 6. Low Inventory
+  html += '<h4 style="margin-top:16px;color:#1B5E20">Low Inventory Alert</h4>';
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/location_inventory?quantity=lt.5&select=id,product_id,quantity', {
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+    });
+    if (res.ok) {
+      const items = await res.json();
+      if (items.length === 0) {
+        html += '<p style="color:#1B5E20">All items above threshold</p>';
+      } else {
+        html += `<p style="color:#e65100">${items.length} items below 5 units</p>`;
+      }
+    }
+  } catch(e) {
+    html += '<p style="color:#c62828">Error checking inventory</p>';
+  }
+  
+  // 7. Unpaid Cash
+  html += '<h4 style="margin-top:16px;color:#1B5E20">Unpaid Cash Disbursements</h4>';
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/cash_disbursements?paid=eq.false&select=id,amount', {
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+    });
+    if (res.ok) {
+      const items = await res.json();
+      const total = items.reduce((sum, i) => sum + (parseFloat(i.amount) || 0), 0);
+      if (items.length === 0) {
+        html += '<p style="color:#1B5E20">All disbursements paid</p>';
+      } else {
+        html += `<p style="color:#e65100">${items.length} unpaid - $${total.toFixed(2)}</p>`;
+      }
+    }
+  } catch(e) {
+    html += '<p style="color:#c62828">Error checking disbursements</p>';
+  }
+  
+  // 8. API Keys Status
+  html += '<h4 style="margin-top:16px;color:#1B5E20">API Keys</h4>';
+  html += '<p style="color:#666;font-size:0.85rem">Check Netlify environment variables:</p>';
+  html += '<ul style="margin:4px 0;padding-left:20px;font-size:0.9rem">';
+  html += '<li>STRIPE_SECRET_KEY - for payments</li>';
+  html += '<li>RESEND_API_KEY - for email</li>';
+  html += '<li>TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN - for SMS</li>';
+  html += '</ul>';
+  
   html += `<p style="margin-top:16px;font-weight:600;font-size:1.1rem">${passed} tables OK, ${failed} failed</p>`;
   out.innerHTML = html;
 }
