@@ -217,10 +217,10 @@ async function loadLocations() {
       return;
     }
     box.innerHTML = locs.map(l => 
-      `<label style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer">
-        <input type="checkbox" class="loc-check" value="${l.id}" onchange="loadProducts()">
-        <span>${l.name}</span>
-      </label>`
+      `<div style="display:flex;align-items:center;gap:10px;padding:8px 4px;cursor:pointer;border-bottom:1px solid #f0f0f0">
+        <input type="checkbox" class="loc-check" value="${l.id}" onchange="loadProducts()" style="width:18px;height:18px;margin:0">
+        <span style="font-weight:500">${l.name}</span>
+      </div>`
     ).join('');
   } catch (e) {
     document.getElementById('location-list').innerHTML = '<p class="empty">Could not load locations</p>';
