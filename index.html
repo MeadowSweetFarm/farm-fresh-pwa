@@ -108,14 +108,14 @@
     </div>
     <div class="forgot"><a href='/reset'>Forgot password?</a></div>
     <button class="login-btn" onclick="doLogin()">Log In</button>
-    <p style="text-align:center;margin:12px 0 0;font-size:0.9rem;">Don't have an account? <a href='signup.html' style='color:#1B4D3E;font-weight:600;'>Create customer account</a></p>
+    <p style="text-align:center;margin:12px 0 0;font-size:0.9rem;">Don't have an account? <a href='/signup' style='color:#1B4D3E;font-weight:600;'>Create customer account</a></p>
     <p style="text-align:center;margin:16px 0 0;"><a href='/checkout' style='color:#1B4D3E;font-weight:600;font-size:0.95rem;'>🛒 Location Checkout</a></p>
-    <p style="text-align:center;margin:8px 0 0;"><a href='customer.html' style='color:#1B4D3E;font-weight:600;font-size:0.95rem;'>📱 Customer App</a></p>
+    <p style="text-align:center;margin:8px 0 0;"><a href='/customer' style='color:#1B4D3E;font-weight:600;font-size:0.95rem;'>📱 Customer App</a></p>
   </div>
 </div>
 
 <div class="footer">
-  <a href="docs.html">How It Works</a> · <a href="docs/farmers-market-registration.pdf" target="_blank">Farmers Market Registration</a> · 
+  <a href='/docs'>How It Works</a> · <a href="docs/farmers-market-registration.pdf" target="_blank">Farmers Market Registration</a> · 
   <a href="docs/producer-guide.pdf" target="_blank">Producer Guide</a><br>
   <a href='/privacy'>Privacy</a> · <a href='/terms'>Terms</a> · <a href="mailto:info@farmfreshmt.com">Contact</a>
 </div>
@@ -178,6 +178,7 @@ async function doLogin() {
     if (!data.length) { alert('Producer not found'); return; }
     if (data[0].password_hash !== pass) { alert('Wrong password'); return; }
     localStorage.setItem('ffm_vendor_id', data[0].id);
+    localStorage.setItem('ffm_user', JSON.stringify({ role: 'producer', id: data[0].id, email: data[0].email, name: data[0].name }));
     localStorage.setItem('producer', JSON.stringify(data[0]));
     location.href = 'producer.html';
     return;
@@ -189,6 +190,7 @@ async function doLogin() {
     if (!data.length) { alert('Location not found'); return; }
     if (data[0].password_hash !== pass) { alert('Wrong password'); return; }
     localStorage.setItem('ffm_location_id', data[0].id);
+    localStorage.setItem('ffm_user', JSON.stringify({ role: 'location', id: data[0].id, name: data[0].name }));
     localStorage.setItem('ffm_location_name', data[0].name);
     location.href = 'location-admin.html';
     return;
