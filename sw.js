@@ -1,8 +1,7 @@
 // Farm Fresh Montana - Service Worker
-// Caches static assets for faster loading
-// Zero risk - fails silently if broken
+// Network-first so updates come through immediately
 
-const CACHE_NAME = 'ffm-v5';
+const CACHE_NAME = 'ffm-v6';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -16,37 +15,28 @@ const STATIC_ASSETS = [
   '/icon.png'
 ];
 
-// Install - cache static assets
 self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(STATIC_ASSETS))
-      .then(() => self.skipWaiting())
-      .catch(() => {}) // Fail silently
-  );
+  self.skipWaiting();
 });
 
-// Activate - clean old caches
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(
-        keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))
-      ))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
-      .catch(() => {})
   );
 });
 
-// Fetch - serve from cache, fallback to network
 self.addEventListener('fetch', event => {
-  // Only cache GET requests for HTML/static
   if (event.request.method !== 'GET') return;
-  if (event.request.url.includes('supabase')) return; // Don't cache API calls
-  
+  if (event.request.url.includes('supabase')) return;
   event.respondWith(
-    caches.match(event.request)
-      .then(cached => cached || fetch(event.request))
-      .catch(() => fetch(event.request))
+    fetch(event.request)
+      .then(res => {
+        const clone = res.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
