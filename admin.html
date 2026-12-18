@@ -207,10 +207,17 @@ async function delCat(id) { if (!confirm('Delete?')) return; await api('categori
 function editLoc(id) {
   const l = data.locs.find(x=>x.id===id); const el = document.getElementById('edit-loc-'+id);
   el.style.display = el.style.display==='none'?'block':'none';
-  if (el.style.display==='block') el.innerHTML = `<input id="eln-${id}" value="${l.name||''}" placeholder="Name"><input id="ela-${id}" value="${l.address||''}" placeholder="Address"><input id="elp-${id}" value="${l.phone||''}" placeholder="Phone"><input id="ele-${id}" value="${l.email||''}" placeholder="Email"><input id="elw-${id}" value="${l.website||''}" placeholder="Website"><input id="elpw-${id}" value="${l.password_hash||''}" placeholder="Password"><input id="elst-${id}" value="${l.stripe_account||''}" placeholder="Stripe Account ID"><div style="margin:8px 0"><label style="font-size:0.85rem;color:#666">Logo</label><input type="file" id="ellogo-${id}" accept="image/*" style="margin-top:4px">${l.logo_url?'<img src="'+l.logo_url+'" style="width:60px;height:60px;object-fit:cover;border-radius:6px;margin-top:8px">':''}</div><button class="btn" onclick="saveLoc(${id})">Save</button>`;
+  if (el.style.display==='block') el.innerHTML = `<input id="eln-${id}" value="${l.name||''}" placeholder="Name"><input id="ela-${id}" value="${l.address||''}" placeholder="Address"><input id="elp-${id}" value="${l.phone||''}" placeholder="Phone"><input id="ele-${id}" value="${l.email||''}" placeholder="Email"><input id="elw-${id}" value="${l.website||''}" placeholder="Website"><input id="elpw-${id}" value="${l.password_hash||''}" placeholder="Password"><input id="elst-${id}" value="${l.stripe_account||''}" placeholder="Stripe Account ID"><div style="margin:8px 0"><label style="font-size:0.85rem;color:#666">Logo</label><input type="file" id="ellogo-${id}" accept="image/*" style="margin-top:4px">${l.logo_url?'<img src="'+l.logo_url+'" style="width:60px;height:60px;object-fit:cover;border-radius:6px;margin-top:8px">':''}</div>
+    <textarea id="elstory-${id}" placeholder="About / Story" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin:8px 0;min-height:80px">${l.about_story||''}</textarea>
+    <div style="font-size:0.85rem;color:#666;margin:8px 0">Photos (up to 4)</div>
+    <input type="file" id="elphoto1-${id}" accept="image/*" style="margin:4px 0">${l.photo1_url?'<img src="'+l.photo1_url+'" style="width:50px;height:50px;object-fit:cover;border-radius:4px;margin-left:8px">':''}<br>
+    <input type="file" id="elphoto2-${id}" accept="image/*" style="margin:4px 0">${l.photo2_url?'<img src="'+l.photo2_url+'" style="width:50px;height:50px;object-fit:cover;border-radius:4px;margin-left:8px">':''}<br>
+    <input type="file" id="elphoto3-${id}" accept="image/*" style="margin:4px 0">${l.photo3_url?'<img src="'+l.photo3_url+'" style="width:50px;height:50px;object-fit:cover;border-radius:4px;margin-left:8px">':''}<br>
+    <input type="file" id="elphoto4-${id}" accept="image/*" style="margin:4px 0">${l.photo4_url?'<img src="'+l.photo4_url+'" style="width:50px;height:50px;object-fit:cover;border-radius:4px;margin-left:8px">':''}
+    <button class="btn" onclick="saveLoc(${id})" style="margin-top:12px">Save</button>`;
 }
 async function saveLoc(id) {
-  const body = {name:document.getElementById('eln-'+id).value,address:document.getElementById('ela-'+id).value,phone:document.getElementById('elp-'+id).value,email:document.getElementById('ele-'+id).value,website:document.getElementById('elw-'+id).value,password_hash:document.getElementById('elpw-'+id).value,stripe_account:document.getElementById('elst-'+id).value};
+  const body = {name:document.getElementById('eln-'+id).value,address:document.getElementById('ela-'+id).value,phone:document.getElementById('elp-'+id).value,email:document.getElementById('ele-'+id).value,website:document.getElementById('elw-'+id).value,password_hash:document.getElementById('elpw-'+id).value,stripe_account:document.getElementById('elst-'+id).value,about_story:document.getElementById('elstory-'+id).value};
   const file = document.getElementById('ellogo-'+id).files[0];
   if (file) {
     const reader = new FileReader();
@@ -230,6 +237,12 @@ function editProd(id) {
     <input id="eppw-${id}" value="${p.password_hash||''}" placeholder="Password">
     <input id="epst-${id}" value="${p.stripe_account||''}" placeholder="Stripe Account ID">
     <div style="margin:8px 0"><label style="font-size:0.85rem;color:#666">Logo</label><input type="file" id="eplogo-${id}" accept="image/*" style="margin-top:4px">${p.logo_url?'<img src="'+p.logo_url+'" style="width:60px;height:60px;object-fit:cover;border-radius:6px;margin-top:8px">':''}</div>
+    <textarea id="epstory-${id}" placeholder="About / Story" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin:8px 0;min-height:80px">${p.about_story||''}</textarea>
+    <div style="font-size:0.85rem;color:#666;margin:8px 0">Photos (up to 4)</div>
+    <input type="file" id="epphoto1-${id}" accept="image/*" style="margin:4px 0">${p.photo1_url?'<img src="'+p.photo1_url+'" style="width:50px;height:50px;object-fit:cover;border-radius:4px;margin-left:8px">':''}<br>
+    <input type="file" id="epphoto2-${id}" accept="image/*" style="margin:4px 0">${p.photo2_url?'<img src="'+p.photo2_url+'" style="width:50px;height:50px;object-fit:cover;border-radius:4px;margin-left:8px">':''}<br>
+    <input type="file" id="epphoto3-${id}" accept="image/*" style="margin:4px 0">${p.photo3_url?'<img src="'+p.photo3_url+'" style="width:50px;height:50px;object-fit:cover;border-radius:4px;margin-left:8px">':''}<br>
+    <input type="file" id="epphoto4-${id}" accept="image/*" style="margin:4px 0">${p.photo4_url?'<img src="'+p.photo4_url+'" style="width:50px;height:50px;object-fit:cover;border-radius:4px;margin-left:8px">':''}
     <div class="check-row"><input type="checkbox" id="eppd-${id}" ${p.allow_predelivery?'checked':''}><label>Allow Predelivery</label></div>
     <hr style="margin:12px 0;border:none;border-top:1px solid #ddd">
     <div style="font-size:0.85rem;color:#1B4D3E;font-weight:600;margin-bottom:8px">Compliance (MCA 50-50-121)</div>
@@ -254,6 +267,7 @@ async function saveProd(id) {
     phone: document.getElementById('epp-'+id).value,
     address: document.getElementById('epa-'+id).value,
     password_hash: document.getElementById('eppw-'+id).value,
+    about_story: document.getElementById('epstory-'+id).value,
     stripe_account: document.getElementById('epst-'+id).value,
     allow_predelivery: document.getElementById('eppd-'+id).checked,
     producer_type: document.getElementById('ept-'+id).value,
