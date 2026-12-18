@@ -1,7 +1,7 @@
 // Farm Fresh Montana - Service Worker
 // Network-first so updates come through immediately
 
-const CACHE_NAME = 'ffm-v11';
+const CACHE_NAME = 'ffm-v12';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
