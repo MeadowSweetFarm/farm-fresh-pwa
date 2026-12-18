@@ -7,53 +7,70 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f6f3; color: #2c2c2c; }
-  .header { background: #1B4D3E; color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
-  .header a { color: white; text-decoration: none; }
-  .container { max-width: 500px; margin: 0 auto; padding: 16px; }
-  .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
-  h2 { color: #1B4D3E; margin-bottom: 8px; }
-  .info { margin: 8px 0; }
-  .info a { color: #1B4D3E; }
-  .status { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 0.85rem; font-weight: 600; }
+  .header { background: #1B4D3E; color: white; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+  .header a { color: white; text-decoration: none; font-size: 1.2rem; }
+  .header .logo { width: 32px; height: 32px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .header .brand { font-weight: 700; font-size: 0.9rem; letter-spacing: 0.5px; }
+  .hero { width: 100%; height: 200px; background: #e0e0e0; object-fit: cover; }
+  .container { max-width: 500px; margin: 0 auto; padding: 0 16px 16px; }
+  .card { background: white; border-radius: 12px; padding: 16px; margin-top: -40px; position: relative; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .name-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  h2 { color: #1B4D3E; font-size: 1.4rem; }
+  .status { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
   .status.open { background: #d4edda; color: #155724; }
   .status.closed { background: #f8d7da; color: #721c24; }
-  .photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 16px 0; }
-  .photos img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; }
+  .info { margin: 8px 0; font-size: 0.9rem; }
+  .info a { color: #1B4D3E; text-decoration: none; }
+  .info a:hover { text-decoration: underline; }
+  .schedule-link { color: #2196F3; cursor: pointer; font-size: 0.9rem; }
+  .hours-list { margin-top: 8px; font-size: 0.85rem; background: #f8f6f3; padding: 12px; border-radius: 8px; }
+  .hours-row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #eee; }
+  .hours-row:last-child { border-bottom: none; }
+  .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0; }
+  .photos img { width: 100%; height: 100px; object-fit: cover; border-radius: 8px; }
   .story { background: #f8f6f3; padding: 16px; border-radius: 8px; margin: 16px 0; line-height: 1.6; font-size: 0.95rem; }
+  .btn { display: block; width: 100%; padding: 14px; background: #1B4D3E; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; text-align: center; text-decoration: none; margin-top: 16px; }
+  .btn:hover { background: #2d6a54; }
+  .product-card { background: white; border-radius: 8px; padding: 12px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .product-card strong { color: #1B4D3E; }
+  h3 { color: #1B4D3E; margin: 16px 0 8px; }
+  h4 { color: #1B4D3E; margin: 12px 0 6px; font-size: 0.95rem; }
 </style>
 </head>
 <body>
 <div class="header">
-  <a href='/'>← Back</a>
-  <span>Location</span>
+  <a href="/">←</a>
+  <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="#1B4D3E"><path d="M12 2C8 2 4 6 4 10c0 4 8 12 8 12s8-8 8-12c0-4-4-8-8-8zm0 11c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"/></svg></div>
+  <span class="brand">FARM FRESH<br>MONTANA</span>
 </div>
+<img id="hero" class="hero" src="" alt="" style="display:none">
 <div class="container">
   <div class="card">
-    <h2 id="name">Loading...</h2>
-    <div id="status"></div>
+    <div class="name-row">
+      <h2 id="name">Loading...</h2>
+      <span id="status"></span>
+    </div>
     <div class="info" id="address"></div>
     <div class="info" id="phone"></div>
     <div class="info" id="website"></div>
-    <div class="info" id="schedule"></div>
-    <div id="hours" style="margin-top:12px"></div>
-    <div style="margin-top:16px"><a href="#" id="products-link" style="color:#1B4D3E;font-weight:600">View Products →</a></div>
+    <div class="info"><span class="schedule-link" onclick="toggleHours()">📅 Schedule</span></div>
+    <div id="hours"></div>
   </div>
   <div id="photos" class="photos"></div>
-<div id="story"></div>
-<div id="products"></div>
+  <div id="story"></div>
+  <a href="#" id="products-link" class="btn">View Products</a>
+  <div id="products"></div>
 </div>
 <script>
-// Auth check - redirect if not logged in
 const user = localStorage.getItem('ffm_user') || localStorage.getItem('ffm_vendor_id') || localStorage.getItem('ffm_location_id') || localStorage.getItem('producer_id') || localStorage.getItem('vendor_id');
 if (!user) location.href = 'index.html';
-</script>
-<script>
+
 const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
 const id = new URLSearchParams(location.search).get('id');
 
-async function api(path) {
-  const r = await fetch(URL + '/rest/v1/' + path, { headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY } });
+async function api(q, opts={}) {
+  const r = await fetch(URL + '/rest/v1/' + q, { ...opts, headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=representation', ...opts.headers } });
   return r.json();
 }
 
@@ -62,32 +79,43 @@ async function load() {
   const rows = await api('locations?id=eq.' + id + '&select=*');
   if (!Array.isArray(rows) || !rows[0]) return;
   const l = rows[0];
+  
   document.getElementById('name').textContent = l.name;
   document.getElementById('address').innerHTML = l.address ? `<a href="https://maps.google.com/?q=${encodeURIComponent(l.address)}" target="_blank">📍 ${l.address}</a>` : '';
   document.getElementById('phone').innerHTML = l.phone ? `<a href="tel:${l.phone}">📞 ${l.phone}</a>` : '';
   document.getElementById('website').innerHTML = l.website ? `<a href="${l.website}" target="_blank">🌐 Website</a>` : '';
-  document.getElementById('schedule').innerHTML = '<span style="color:#1B4D3E;cursor:pointer" onclick="toggleHours()">📅 Schedule</span>';
+  
+  // Hours
   const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-  let hoursHtml = '<div id="hours-list" style="display:none;margin-top:8px;font-size:0.85rem">';
+  let hoursHtml = '<div id="hours-list" class="hours-list" style="display:none">';
   days.forEach(d => {
     const open = l[d.toLowerCase()+'_open'] || '—';
     const close = l[d.toLowerCase()+'_close'] || '—';
-    hoursHtml += `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span>${d}</span><span>${open} - ${close}</span></div>`;
+    hoursHtml += `<div class="hours-row"><span>${d}</span><span>${open} - ${close}</span></div>`;
   });
   hoursHtml += '</div>';
   document.getElementById('hours').innerHTML = hoursHtml;
   document.getElementById('status').innerHTML = '<span class="status closed">Closed</span>';
   
-  // Photos
-  const photos = [l.photo1_url, l.photo2_url, l.photo3_url, l.photo4_url].filter(p => p);
-  if (photos.length) {
-    document.getElementById('photos').innerHTML = photos.map(p => '<img src="' + p + '" alt="Location photo">').join('');
+  // Header photo (photo1)
+  if (l.photo1_url) {
+    const hero = document.getElementById('hero');
+    hero.src = l.photo1_url;
+    hero.style.display = 'block';
+  }
+  
+  // Body photos (photo2, photo3, photo4)
+  const bodyPhotos = [l.photo2_url, l.photo3_url, l.photo4_url].filter(p => p);
+  if (bodyPhotos.length) {
+    document.getElementById('photos').innerHTML = bodyPhotos.map(p => '<img src="' + p + '" alt="Location photo">').join('');
   }
   
   // Story
   if (l.about_story) {
     document.getElementById('story').innerHTML = '<div class="story">' + l.about_story.replace(/\n/g, '<br>') + '</div>';
   }
+  
+  // Products link
   document.getElementById('products-link').onclick = async (e) => {
     e.preventDefault();
     const cat = new URLSearchParams(location.search).get('cat') || '';
@@ -95,19 +123,21 @@ async function load() {
     let items = [];
     if (Array.isArray(inv)) inv.forEach(i => { if (i.inventory > 0 && i.products) items.push({...i.products, qty: i.inventory}); });
     items.sort((a,b) => (a.category === cat ? -1 : 1) - (b.category === cat ? -1 : 1));
-    let html = '<h3 style="margin:16px 0 8px">Products</h3>';
+    let html = '<h3>Products</h3>';
     let lastCat = '';
     items.forEach(p => {
-      if (p.category !== lastCat) { html += `<h4 style="margin:12px 0 6px;color:#1B4D3E">${p.category||'Other'}</h4>`; lastCat = p.category; }
-      html += `<div class="card"><strong>${p.name}</strong><div style="color:#666;font-size:0.85rem">$${Number(p.price||0).toFixed(2)} · ${p.qty} available</div></div>`;
+      if (p.category !== lastCat) { html += `<h4>${p.category||'Other'}</h4>`; lastCat = p.category; }
+      html += `<div class="product-card"><strong>${p.name}</strong><div style="color:#666;font-size:0.85rem">$${Number(p.price||0).toFixed(2)} · ${p.qty} available</div></div>`;
     });
     document.getElementById('products').innerHTML = html || '<p>No products in stock</p>';
   };
 }
+
 function toggleHours() {
   const el = document.getElementById('hours-list');
   if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
 }
+
 load();
 </script>
 </body>
