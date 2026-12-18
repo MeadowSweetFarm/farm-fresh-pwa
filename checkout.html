@@ -47,7 +47,7 @@
     <h1>Checkout</h1>
   </div>
   <div style="display:flex;gap:8px">
-    <a href="index.html" style="color:white;text-decoration:none;padding:8px 12px;background:#2c5a4a;border-radius:6px;font-size:0.85rem">Products</a>
+    <a href='/' style='color:white;text-decoration:none;padding:8px 12px;background:#2c5a4a;border-radius:6px;font-size:0.85rem'>Products</a>
     <button onclick="location.href='products.html'">
       <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
       Back
@@ -158,16 +158,40 @@ async function doPickup() {
   if (!num) return;
   const orders = await api('predelivery_orders?id=eq.' + num + '&select=id,status');
   if (!Array.isArray(orders) || orders.length === 0) { show('Order not found', 'err'); return; }
-  await api('predelivery_orders?id=eq.' + num, { method: 'PATCH', body: JSON.stringify({ status: 'picked_up' }) });
+  await api('predelivery_orders?id=eq.' + num, { method: 'PATCH', body: JSON.stringify({ status: 'Picked Up' }) });
   show('Order ' + num + ' marked as picked up', 'ok');
   document.getElementById('pickup').value = '';
 }
 
 async function addItem() {
   const code = document.getElementById('barcode').value.trim();
+  const locId = document.getElementById('location').value;
   if (!code) return;
-  const products = await api('products?barcode=eq.' + code + '&select=id,name,price,inventory');
+  if (!locId) { show('Select a location first', 'err'); return; }
+  
+  const products = await api('products?barcode=eq.' + code + '&select=id,name,price,vendor_id');
   if (!Array.isArray(products) || products.length === 0) { show('Product not found', 'err'); return; }
+  const p = products[0];
+  
+  // Check location inventory
+  const locInv = await api('location_inventory?location_id=eq.' + locId + '&product_id=eq.' + p.id + '&select=id,inventory');
+  if (!Array.isArray(locInv) || locInv.length === 0 || locInv[0].inventory < 1) {
+    show('Not in stock at this location', 'err');
+    return;
+  }
+  
+  const existing = cart.find(i => i.id === p.id);
+  const currentQty = existing ? existing.qty : 0;
+  if (currentQty >= locInv[0].inventory) {
+    show('No more stock available', 'err');
+    return;
+  }
+  
+  if (existing) existing.qty++;
+  else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1, vendor_id: p.vendor_id, loc_inv_id: locInv[0].id });
+  document.getElementById('barcode').value = '';
+  render();
+}
   const p = products[0];
   const existing = cart.find(i => i.id === p.id);
   if (existing) existing.qty++;
@@ -331,6 +355,17 @@ async function completeSale(total, method, sale) {
           sale_id: saleId, vendor_id: parseInt(vid), location_id: parseInt(locId),
           gross_amount: gross, location_fee: fee, net_amount: net, status: 'open'
         })});
+      }
+      
+      // Deduct location inventory
+      for (const i of byProducer[vid].items) {
+        if (i.loc_inv_id) {
+          const inv = await api('location_inventory?id=eq.' + i.loc_inv_id + '&select=inventory');
+          if (inv && inv.length) {
+            const newQty = Math.max(0, (inv[0].inventory || 0) - i.qty);
+            await api('location_inventory?id=eq.' + i.loc_inv_id, { method: 'PATCH', body: JSON.stringify({ inventory: newQty }) });
+          }
+        }
       }
     }
   }
