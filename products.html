@@ -191,6 +191,7 @@ function preview(input) {
 }
 
 async function save() {
+  try { await api('audit_log', { method: 'POST', body: JSON.stringify({ action: 'product_updated', table_name: 'products', user_email: localStorage.getItem('ffm_vendor_email') || 'admin', details: 'Product updated: ' + (current?.name || 'unknown') }) }); } catch(e) {}
   if (!current) return;
   const price = parseFloat(document.getElementById('e-price').value);
   const cat = document.getElementById('e-cat').value;
@@ -204,6 +205,7 @@ async function save() {
 }
 
 async function del() {
+  try { await api('audit_log', { method: 'POST', body: JSON.stringify({ action: 'product_deleted', table_name: 'products', user_email: localStorage.getItem('ffm_vendor_email') || 'admin', details: 'Product deleted: ' + (current?.name || 'unknown') }) }); } catch(e) {}
   if (!current || !confirm('Delete ' + current.name + '?')) return;
   await api('products?id=eq.' + current.id, { method: 'DELETE' });
   show('Deleted', 'ok');
@@ -223,6 +225,7 @@ function showAdd() { document.getElementById('add').classList.add('open'); }
 function hideAdd() { document.getElementById('add').classList.remove('open'); }
 
 async function addProduct() {
+  try { await api('audit_log', { method: 'POST', body: JSON.stringify({ action: 'product_created', table_name: 'products', user_email: localStorage.getItem('ffm_vendor_email') || 'admin', details: 'New product created' }) }); } catch(e) {}
   const name = document.getElementById('a-name').value;
   const price = parseFloat(document.getElementById('a-price').value) || 0;
   const cat = document.getElementById('a-cat').value || 'General';
