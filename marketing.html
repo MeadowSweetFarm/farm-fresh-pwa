@@ -282,7 +282,7 @@ async function createCampaign() {
   if (document.getElementById('ch-own').checked) channels.push('producer_social');
 
   const payload = {
-    producer_id: producerId,
+    vendor_id: producerId,
     location_id: locationIds[0],
     location_ids: locationIds,
     product_ids: productIds,
@@ -326,7 +326,7 @@ async function loadCampaigns() {
     return;
   }
   try {
-    const camps = await api(`marketing_campaigns?producer_id=eq.${producerId}&select=*,locations(name),campaign_templates(name,icon,header_color)&order=created_at.desc`);
+    const camps = await api(`marketing_campaigns?vendor_id=eq.${producerId}&select=*,locations(name),campaign_templates(name,icon,header_color)&order=created_at.desc`);
     if (!camps || !camps.length) {
       box.innerHTML = '<p class="empty">No promotions yet</p>';
       return;
