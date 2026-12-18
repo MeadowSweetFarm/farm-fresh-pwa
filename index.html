@@ -165,6 +165,14 @@ async function doSearch() {
   el.innerHTML = html || '<div style="color:#888;">No results found</div>';
 }
 
+
+async function hashPassword(password) {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(password + 'ffm_salt_2026');
+  const hash = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
 async function doLogin() {
   const email = document.getElementById('email').value.trim().toLowerCase();
   const pass = document.getElementById('password').value;
@@ -187,7 +195,7 @@ async function doLogin() {
     const res = await fetch(SUPABASE_URL + '/rest/v1/vendors?email=eq.' + encodeURIComponent(email) + '&select=id,name,email,password_hash', { headers });
     const data = await res.json();
     if (!data.length) { alert('Producer not found'); return; }
-    if (data[0].password_hash !== pass) { alert('Wrong password'); return; }
+    const hashedPass = await hashPassword(pass); if (data[0].password_hash !== hashedPass && data[0].password_hash !== pass) { alert('Wrong password'); return; }
     localStorage.setItem('ffm_vendor_id', data[0].id);
     localStorage.setItem('ffm_user', JSON.stringify({ role: 'producer', id: data[0].id, email: data[0].email, name: data[0].name }));
     localStorage.setItem('producer', JSON.stringify(data[0]));
@@ -199,7 +207,7 @@ async function doLogin() {
     const res = await fetch(SUPABASE_URL + '/rest/v1/locations?email=eq.' + encodeURIComponent(email) + '&select=id,name,password_hash', { headers });
     const data = await res.json();
     if (!data.length) { alert('Location not found'); return; }
-    if (data[0].password_hash !== pass) { alert('Wrong password'); return; }
+    const hashedPass = await hashPassword(pass); if (data[0].password_hash !== hashedPass && data[0].password_hash !== pass) { alert('Wrong password'); return; }
     localStorage.setItem('ffm_location_id', data[0].id);
     localStorage.setItem('ffm_user', JSON.stringify({ role: 'location', id: data[0].id, name: data[0].name }));
     localStorage.setItem('ffm_location_name', data[0].name);
@@ -211,7 +219,7 @@ async function doLogin() {
     const res = await fetch(SUPABASE_URL + '/rest/v1/customers?email=eq.' + encodeURIComponent(email) + '&select=id,name,email,password_hash', { headers });
     const data = await res.json();
     if (!data.length) { alert('Customer not found'); return; }
-    if (data[0].password_hash !== pass) { alert('Wrong password'); return; }
+    const hashedPass = await hashPassword(pass); if (data[0].password_hash !== hashedPass && data[0].password_hash !== pass) { alert('Wrong password'); return; }
     localStorage.setItem('ffm_customer_id', data[0].id);
     localStorage.setItem('customer', JSON.stringify(data[0]));
     location.href = 'customer.html';
