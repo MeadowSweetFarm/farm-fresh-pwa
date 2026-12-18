@@ -224,6 +224,7 @@ function editLoc(id) {
     <button class="btn" onclick="saveLoc(${id})" style="margin-top:12px">Save</button>`;
 }
 async function saveLoc(id) {
+  try { await api('audit_log', { method: 'POST', body: JSON.stringify({ action: 'location_updated', table_name: 'locations', user_email: localStorage.getItem('ffm_admin') || 'admin', details: 'Location ' + id + ' updated' }) }); } catch(e) {}
   const body = {name:document.getElementById('eln-'+id).value,address:document.getElementById('ela-'+id).value,phone:document.getElementById('elp-'+id).value,email:document.getElementById('ele-'+id).value,website:document.getElementById('elw-'+id).value,password_hash:document.getElementById('elpw-'+id).value,stripe_account:document.getElementById('elst-'+id).value,about_story:document.getElementById('elstory-'+id).value};
   
   // Collect all files to process
@@ -293,6 +294,7 @@ function editProd(id) {
     <button class="btn" onclick="saveProd(${id})">Save</button>`;
 }
 async function saveProd(id) {
+  try { await api('audit_log', { method: 'POST', body: JSON.stringify({ action: 'producer_updated', table_name: 'vendors', user_email: localStorage.getItem('ffm_admin') || 'admin', details: 'Producer ' + id + ' updated' }) }); } catch(e) {}
   const body = {
     name: document.getElementById('epn-'+id).value,
     email: document.getElementById('epe-'+id).value,
@@ -344,7 +346,8 @@ async function saveProd(id) {
 }
 
 function editCust(id) { const c = data.custs.find(x=>x.id===id); const el = document.getElementById('edit-cust-'+id); el.style.display = el.style.display==='none'?'block':'none'; if (el.style.display==='block') el.innerHTML = `<input id="ecn-${id}" value="${c.name||''}" placeholder="Name"><input id="ece-${id}" value="${c.email||''}" placeholder="Email"><input id="ecp-${id}" value="${c.phone||''}" placeholder="Phone"><button class="btn" onclick="saveCust(${id})">Save</button>`; }
-async function saveCust(id) { await api('customers?id=eq.'+id,{method:'PATCH',body:JSON.stringify({name:document.getElementById('ecn-'+id).value,email:document.getElementById('ece-'+id).value,phone:document.getElementById('ecp-'+id).value})}); showMsg('Saved','ok'); load(); }
+async function saveCust(id) {
+  try { await api('audit_log', { method: 'POST', body: JSON.stringify({ action: 'customer_updated', table_name: 'customers', user_email: localStorage.getItem('ffm_admin') || 'admin', details: 'Customer ' + id + ' updated' }) }); } catch(e) {} await api('customers?id=eq.'+id,{method:'PATCH',body:JSON.stringify({name:document.getElementById('ecn-'+id).value,email:document.getElementById('ece-'+id).value,phone:document.getElementById('ecp-'+id).value})}); showMsg('Saved','ok'); load(); }
 function showQR(id) {
   const c = data.custs.find(x=>x.id===id);
   const qrData = 'FFM-CUST-' + id;
