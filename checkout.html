@@ -259,6 +259,7 @@ async function payCash(total) {
   if (currentCustomer) body.customer_id = currentCustomer.id;
   try {
     const sale = await api('sales', { method: 'POST', body: JSON.stringify(body) });
+    try { await api('audit_log', { method: 'POST', body: JSON.stringify({ action: 'sale_completed', table_name: 'sales', user_email: localStorage.getItem('ffm_user') || 'guest', details: 'Cash sale $' + total.toFixed(2) }) }); } catch(e) {}
     await completeSale(total, 'cash', sale);
   } catch(e) { show('Error: ' + e.message, 'err'); }
 }
