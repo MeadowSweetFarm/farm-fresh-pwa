@@ -83,6 +83,15 @@
   <div id="disbursements" class="panel"></div>
 </div>
 <script>
+async function hashPassword(password) {
+  if (!password) return '';
+  const encoder = new TextEncoder();
+  const data = encoder.encode(password + 'ffm_salt_2026');
+  const hash = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+
 const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
 const user = JSON.parse(localStorage.getItem('ffm_user') || 'null');
@@ -225,7 +234,7 @@ function editLoc(id) {
 }
 async function saveLoc(id) {
   try { await api('audit_log', { method: 'POST', body: JSON.stringify({ action: 'location_updated', table_name: 'locations', user_email: localStorage.getItem('ffm_admin') || 'admin', details: 'Location ' + id + ' updated' }) }); } catch(e) {}
-  const body = {name:document.getElementById('eln-'+id).value,address:document.getElementById('ela-'+id).value,phone:document.getElementById('elp-'+id).value,email:document.getElementById('ele-'+id).value,website:document.getElementById('elw-'+id).value,password_hash:document.getElementById('elpw-'+id).value,stripe_account:document.getElementById('elst-'+id).value,about_story:document.getElementById('elstory-'+id).value};
+  const body = {name:document.getElementById('eln-'+id).value,address:document.getElementById('ela-'+id).value,phone:document.getElementById('elp-'+id).value,email:document.getElementById('ele-'+id).value,website:document.getElementById('elw-'+id).value,password_hash: await hashPassword(document.getElementById('elpw-'+id).value),stripe_account:document.getElementById('elst-'+id).value,about_story:document.getElementById('elstory-'+id).value};
   
   // Collect all files to process
   const files = [];
@@ -300,7 +309,7 @@ async function saveProd(id) {
     email: document.getElementById('epe-'+id).value,
     phone: document.getElementById('epp-'+id).value,
     address: document.getElementById('epa-'+id).value,
-    password_hash: document.getElementById('eppw-'+id).value,
+    password_hash: await hashPassword(document.getElementById('eppw-'+id).value),
     about_story: document.getElementById('epstory-'+id).value,
     stripe_account: document.getElementById('epst-'+id).value,
     allow_predelivery: document.getElementById('eppd-'+id).checked,
