@@ -100,7 +100,13 @@ async function load() {
   data.custs = await api('customers?select=*&order=name') || [];
   data.cats = await api('categories?select=*&order=name') || [];
   data.products = await api('products?select=id,name&order=name') || [];
-  data.disb = await api('cash_disbursements?select=*,vendors(name),locations(name)&order=created_at.desc') || [];
+  // Fetch disbursements, vendors, locations separately
+  const disbRaw = await api('cash_disbursements?select=*&order=created_at.desc') || [];
+  const vendors = await api('vendors?select=id,name') || [];
+  const locsAll = await api('locations?select=id,name') || [];
+  const vendMap = {}; (vendors||[]).forEach(v => vendMap[v.id] = v.name);
+  const locMap = {}; (locsAll||[]).forEach(l => locMap[l.id] = l.name);
+  data.disb = (disbRaw||[]).map(d => ({...d, vendor_name: vendMap[d.vendor_id]||'-', location_name: locMap[d.location_id]||'-'}));
   if (!Array.isArray(data.locs)) data.locs = [];
   if (!Array.isArray(data.prods)) data.prods = [];
   if (!Array.isArray(data.custs)) data.custs = [];
@@ -412,7 +418,7 @@ async function genRegReport() {
   const from = document.getElementById('regfrom').value;
   const to = document.getElementById('regto').value;
   const locId = document.getElementById('regloc').value;
-  let q = 'market_registration_log?select=*,vendors(name,address,phone,producer_type,license_number,cottage_food_registration),locations(name)&order=sale_date.desc&limit=200';
+  let q = 'market_registration_log?select=*&order=sale_date.desc&limit=200';
   if (from) q += '&sale_date=gte.' + from;
   if (to) q += '&sale_date=lte.' + to;
   if (locId) q += '&location_id=eq.' + locId;
@@ -540,7 +546,13 @@ function renderDisbursements() {
 async function markReceived(id) {
   await api('cash_disbursements?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'received', received_at: new Date().toISOString() }) });
   showMsg('Marked as received', 'ok');
-  data.disb = await api('cash_disbursements?select=*,vendors(name),locations(name)&order=created_at.desc') || [];
+  // Fetch disbursements, vendors, locations separately
+  const disbRaw = await api('cash_disbursements?select=*&order=created_at.desc') || [];
+  const vendors = await api('vendors?select=id,name') || [];
+  const locsAll = await api('locations?select=id,name') || [];
+  const vendMap = {}; (vendors||[]).forEach(v => vendMap[v.id] = v.name);
+  const locMap = {}; (locsAll||[]).forEach(l => locMap[l.id] = l.name);
+  data.disb = (disbRaw||[]).map(d => ({...d, vendor_name: vendMap[d.vendor_id]||'-', location_name: locMap[d.location_id]||'-'}));
   renderDisbursements();
 }
 function showMsg(text, type) { const m = document.getElementById('msg'); m.textContent = text; m.className = 'msg '+type; setTimeout(()=>m.className='msg', 2000); }
