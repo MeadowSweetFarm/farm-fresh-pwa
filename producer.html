@@ -543,7 +543,10 @@ async function viewOrder(id) {
   const data = await api('predelivery_orders?id=eq.' + id + '&select=*');
   if (!data || !data.length) return;
   const o = data[0];
-  const items = await api('predelivery_order_items?order_id=eq.' + id + '&select=*,products(name)');
+  const itemsRaw = await api('predelivery_order_items?order_id=eq.' + id + '&select=*');
+  const prodsAll = await api('products?select=id,name') || [];
+  const prodMap = {}; (prodsAll||[]).forEach(p => prodMap[p.id] = p.name);
+  const items = (itemsRaw||[]).map(i => ({...i, product_name: prodMap[i.product_id]||'Unknown'}));
   const locs = await api('locations?id=eq.' + o.location_id + '&select=name');
   const locName = locs && locs[0] ? locs[0].name : '-';
   let details = 'Order: ' + (o.order_number||o.id) + '\n';
@@ -560,7 +563,7 @@ async function viewOrder(id) {
   if (items && items.length) {
     details += 'Items:\n';
     items.forEach(i => {
-      details += '  ' + (i.products?.name||'Item') + ' x' + (i.inventory||1) + ' @ $' + (i.unit_price||0).toFixed(2) + '\n';
+      details += '  ' + (i.product_name||'Item') + ' x' + (i.inventory||1) + ' @ $' + (i.unit_price||0).toFixed(2) + '\n';
     });
   }
   if (o.notes) details += '\nNotes: ' + o.notes;
@@ -607,7 +610,10 @@ async function loadRequests() {
   renderLocations(allLocations);
   
   // Load existing requests
-  const data = await api('vendor_location_requests?vendor_id=eq.' + vendorId + '&select=*,locations(name)&order=created_at.desc');
+  const dataRaw = await api('vendor_location_requests?vendor_id=eq.' + vendorId + '&select=*&order=created_at.desc');
+  const locsAll = await api('locations?select=id,name') || [];
+  const locMap = {}; (locsAll||[]).forEach(l => locMap[l.id] = l.name);
+  const data = (dataRaw||[]).map(d => ({...d, location_name: locMap[d.location_id]||'-'}));
   if (!data || !data.length) { document.getElementById('requests-list').innerHTML = '<p class="empty">No requests yet</p>'; }
   else {
     let html = '<table><tr><th>Date</th><th>Location</th><th>Status</th></tr>';
