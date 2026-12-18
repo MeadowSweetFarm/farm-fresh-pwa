@@ -228,33 +228,40 @@ async function loadLocations() {
 }
 
 async function loadProducts() {
-  const checks = document.querySelectorAll('.loc-check:checked');
-  const locId = checks.length ? checks[0].value : null;
+  const checks = [...document.querySelectorAll('.loc-check:checked')];
   const box = document.getElementById('product-list');
-  if (!locId || !producerId) {
-    box.innerHTML = '<p class="empty">Select a location</p>';
+  if (!checks.length || !producerId) {
+    box.innerHTML = '<p class="empty">Select a location first</p>';
     return;
   }
   try {
-    // Products with inventory at this location for this producer
-    const items = await api(`location_inventory?location_id=eq.${locId}&select=*,products(id,name,price,image_url)&products.producer_id=eq.${producerId}`);
+    const locIds = checks.map(c => c.value).join(',');
+    // Get products for this producer that have inventory at selected locations
+    const items = await api(`location_inventory?location_id=in.(${locIds})&select=inventory,product_id,products(id,name,price,vendor_id)&products.vendor_id=eq.${producerId}`);
     if (!items || !items.length) {
-      box.innerHTML = '<p class="empty">No products with inventory at this location</p>';
+      box.innerHTML = '<p class="empty">No products with inventory at selected locations</p>';
       return;
     }
-    box.innerHTML = items.map(i => {
-      const p = i.products || {};
-      const avail = (i.quantity || 0) - (i.reserved || 0);
-      return `<div class="product-pick">
-        <input type="checkbox" value="${p.id}" data-name="${p.name || ''}">
-        <div>
-          <strong>${p.name || 'Product'}</strong><br>
-          <span style="font-size:0.85rem;color:#666;">$${Number(p.price||0).toFixed(2)} · Available: ${avail}</span>
-        </div>
-      </div>`;
-    }).join('');
+    // Deduplicate products
+    const seen = {};
+    const unique = [];
+    items.forEach(i => {
+      const p = i.products;
+      if (p && p.id && !seen[p.id]) {
+        seen[p.id] = true;
+        unique.push({ ...p, inventory: i.inventory || 0 });
+      }
+    });
+    box.innerHTML = unique.map(p => `<div class="product-pick">
+      <input type="checkbox" value="${p.id}" data-name="${p.name || ''}">
+      <div>
+        <strong>${p.name || 'Product'}</strong><br>
+        <span style="font-size:0.85rem;color:#666;">$${Number(p.price||0).toFixed(2)} · In stock: ${p.inventory}</span>
+      </div>
+    </div>`).join('');
   } catch (e) {
     box.innerHTML = '<p class="empty">Could not load products</p>';
+    console.error(e);
   }
 }
 
