@@ -115,35 +115,18 @@ async function load() {
   // Products link
   document.getElementById('products-link').onclick = async (e) => {
     e.preventDefault();
-    document.getElementById('products').innerHTML = '<p>Loading products...</p>';
-    try {
-      const cat = new URLSearchParams(location.search).get('cat') || '';
-      const inv = await api('location_inventory?location_id=eq.' + id + '&select=inventory,product_id,products(id,name,category,price)');
-      console.log('Inventory response:', inv);
-      let items = [];
-      if (Array.isArray(inv)) {
-        inv.forEach(i => { 
-          if (i.inventory > 0 && i.products) items.push({...i.products, qty: i.inventory}); 
-        });
-      } else if (inv && inv.message) {
-        document.getElementById('products').innerHTML = '<p style="color:red">Error: ' + inv.message + '</p>';
-        return;
-      }
-      if (items.length === 0) {
-        document.getElementById('products').innerHTML = '<p>No products in stock at this location</p>';
-        return;
-      }
-      items.sort((a,b) => (a.category === cat ? -1 : 1) - (b.category === cat ? -1 : 1));
-      let html = '<h3>Products</h3>';
-      let lastCat = '';
-      items.forEach(p => {
-        if (p.category !== lastCat) { html += `<h4>${p.category||'Other'}</h4>`; lastCat = p.category; }
-        html += `<div class="product-card"><strong>${p.name}</strong><div style="color:#666;font-size:0.85rem">$${Number(p.price||0).toFixed(2)} · ${p.qty} available</div></div>`;
-      });
-      document.getElementById('products').innerHTML = html;
-    } catch(err) {
-      document.getElementById('products').innerHTML = '<p style="color:red">Error loading products: ' + err.message + '</p>';
-    }
+    const cat = new URLSearchParams(location.search).get('cat') || '';
+    const inv = await api('location_inventory?location_id=eq.' + id + '&select=inventory,products(id,name,category,price)');
+    let items = [];
+    if (Array.isArray(inv)) inv.forEach(i => { if (i.inventory > 0 && i.products) items.push({...i.products, qty: i.inventory}); });
+    items.sort((a,b) => (a.category === cat ? -1 : 1) - (b.category === cat ? -1 : 1));
+    let html = '<h3>Products</h3>';
+    let lastCat = '';
+    items.forEach(p => {
+      if (p.category !== lastCat) { html += `<h4>${p.category||'Other'}</h4>`; lastCat = p.category; }
+      html += `<div class="product-card"><strong>${p.name}</strong><div style="color:#666;font-size:0.85rem">$${Number(p.price||0).toFixed(2)} · ${p.qty} available</div></div>`;
+    });
+    document.getElementById('products').innerHTML = html || '<p>No products in stock</p>';
   };
 }
 
