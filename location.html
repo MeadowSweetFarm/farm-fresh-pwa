@@ -80,9 +80,10 @@ async function load() {
   document.getElementById('name').textContent = l.name;
   document.getElementById('address').innerHTML = l.address ? `<a href="https://maps.google.com/?q=${encodeURIComponent(l.address)}" target="_blank">📍 ${l.address}</a>` : '';
   document.getElementById('phone').innerHTML = l.phone ? `<a href="tel:${l.phone}">📞 ${l.phone}</a>` : '';
-  // Order type badge
+  // Order type badge - clickable link to order
   const orderType = l.predelivery_enabled ? '🚚 Pick Up & Pre-Delivery' : '🛒 Pick Up Only';
-  document.getElementById('phone').innerHTML += `<div style="margin-top:10px"><span style="background:#e8f5e9;color:#1B4D3E;padding:6px 14px;border-radius:20px;font-size:0.85rem;font-weight:500">${orderType}</span></div>`;
+  const orderLink = l.predelivery_enabled ? 'predelivery.html?location=' + id : 'checkout.html?location=' + id;
+  document.getElementById('phone').innerHTML += `<div style="margin-top:10px"><a href="${orderLink}" style="background:#e8f5e9;color:#1B4D3E;padding:6px 14px;border-radius:20px;font-size:0.85rem;font-weight:500;text-decoration:none;display:inline-block">${orderType}</a></div>`;
   document.getElementById('website').innerHTML = l.website ? `<a href="${l.website}" target="_blank">🌐 Website</a>` : '';
   
   // Hours
