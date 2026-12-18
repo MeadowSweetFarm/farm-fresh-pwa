@@ -209,8 +209,9 @@ function editLoc(id) {
   el.style.display = el.style.display==='none'?'block':'none';
   if (el.style.display==='block') el.innerHTML = `<input id="eln-${id}" value="${l.name||''}" placeholder="Name"><input id="ela-${id}" value="${l.address||''}" placeholder="Address"><input id="elp-${id}" value="${l.phone||''}" placeholder="Phone"><input id="ele-${id}" value="${l.email||''}" placeholder="Email"><input id="elw-${id}" value="${l.website||''}" placeholder="Website"><input id="elpw-${id}" value="${l.password_hash||''}" placeholder="Password"><input id="elst-${id}" value="${l.stripe_account||''}" placeholder="Stripe Account ID"><div style="margin:8px 0"><label style="font-size:0.85rem;color:#666">Logo</label><input type="file" id="ellogo-${id}" accept="image/*" style="margin-top:4px">${l.logo_url?'<img src="'+l.logo_url+'" style="width:60px;height:60px;object-fit:cover;border-radius:6px;margin-top:8px">':''}</div>
     <textarea id="elstory-${id}" placeholder="About / Story" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin:8px 0;min-height:80px">${l.about_story||''}</textarea>
-    <div style="font-size:0.85rem;color:#666;margin:8px 0">Photos (up to 4)</div>
-    <input type="file" id="elphoto1-${id}" accept="image/*" style="margin:4px 0">${l.photo1_url?'<img src="'+l.photo1_url+'" style="width:50px;height:50px;object-fit:cover;border-radius:4px;margin-left:8px">':''}<br>
+    <div style="font-size:0.85rem;color:#1B4D3E;font-weight:600;margin:8px 0">Header Photo (shows at top)</div>
+    <input type="file" id="elphoto1-${id}" accept="image/*" style="margin:4px 0">${l.photo1_url?'<img src="'+l.photo1_url+'" style="width:80px;height:50px;object-fit:cover;border-radius:4px;margin-left:8px">':''}<br>
+    <div style="font-size:0.85rem;color:#666;margin:8px 0">Body Photos (up to 3)</div>
     <input type="file" id="elphoto2-${id}" accept="image/*" style="margin:4px 0">${l.photo2_url?'<img src="'+l.photo2_url+'" style="width:50px;height:50px;object-fit:cover;border-radius:4px;margin-left:8px">':''}<br>
     <input type="file" id="elphoto3-${id}" accept="image/*" style="margin:4px 0">${l.photo3_url?'<img src="'+l.photo3_url+'" style="width:50px;height:50px;object-fit:cover;border-radius:4px;margin-left:8px">':''}<br>
     <input type="file" id="elphoto4-${id}" accept="image/*" style="margin:4px 0">${l.photo4_url?'<img src="'+l.photo4_url+'" style="width:50px;height:50px;object-fit:cover;border-radius:4px;margin-left:8px">':''}
@@ -262,8 +263,9 @@ function editProd(id) {
     <input id="epst-${id}" value="${p.stripe_account||''}" placeholder="Stripe Account ID">
     <div style="margin:8px 0"><label style="font-size:0.85rem;color:#666">Logo</label><input type="file" id="eplogo-${id}" accept="image/*" style="margin-top:4px">${p.logo_url?'<img src="'+p.logo_url+'" style="width:60px;height:60px;object-fit:cover;border-radius:6px;margin-top:8px">':''}</div>
     <textarea id="epstory-${id}" placeholder="About / Story" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin:8px 0;min-height:80px">${p.about_story||''}</textarea>
-    <div style="font-size:0.85rem;color:#666;margin:8px 0">Photos (up to 4)</div>
-    <input type="file" id="epphoto1-${id}" accept="image/*" style="margin:4px 0">${p.photo1_url?'<img src="'+p.photo1_url+'" style="width:50px;height:50px;object-fit:cover;border-radius:4px;margin-left:8px">':''}<br>
+    <div style="font-size:0.85rem;color:#1B4D3E;font-weight:600;margin:8px 0">Header Photo (shows at top)</div>
+    <input type="file" id="epphoto1-${id}" accept="image/*" style="margin:4px 0">${p.photo1_url?'<img src="'+p.photo1_url+'" style="width:80px;height:50px;object-fit:cover;border-radius:4px;margin-left:8px">':''}<br>
+    <div style="font-size:0.85rem;color:#666;margin:8px 0">Body Photos (up to 3)</div>
     <input type="file" id="epphoto2-${id}" accept="image/*" style="margin:4px 0">${p.photo2_url?'<img src="'+p.photo2_url+'" style="width:50px;height:50px;object-fit:cover;border-radius:4px;margin-left:8px">':''}<br>
     <input type="file" id="epphoto3-${id}" accept="image/*" style="margin:4px 0">${p.photo3_url?'<img src="'+p.photo3_url+'" style="width:50px;height:50px;object-fit:cover;border-radius:4px;margin-left:8px">':''}<br>
     <input type="file" id="epphoto4-${id}" accept="image/*" style="margin:4px 0">${p.photo4_url?'<img src="'+p.photo4_url+'" style="width:50px;height:50px;object-fit:cover;border-radius:4px;margin-left:8px">':''}
