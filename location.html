@@ -80,6 +80,9 @@ async function load() {
   document.getElementById('name').textContent = l.name;
   document.getElementById('address').innerHTML = l.address ? `<a href="https://maps.google.com/?q=${encodeURIComponent(l.address)}" target="_blank">📍 ${l.address}</a>` : '';
   document.getElementById('phone').innerHTML = l.phone ? `<a href="tel:${l.phone}">📞 ${l.phone}</a>` : '';
+  // Order type badge
+  const orderType = l.predelivery_enabled ? '🚚 Pick Up & Pre-Delivery' : '🛒 Pick Up Only';
+  document.getElementById('phone').innerHTML += `<div style="margin-top:10px"><span style="background:#e8f5e9;color:#1B4D3E;padding:6px 14px;border-radius:20px;font-size:0.85rem;font-weight:500">${orderType}</span></div>`;
   document.getElementById('website').innerHTML = l.website ? `<a href="${l.website}" target="_blank">🌐 Website</a>` : '';
   
   // Hours
@@ -115,20 +118,44 @@ async function load() {
   // Products link
   document.getElementById('products-link').onclick = async (e) => {
     e.preventDefault();
-    const cat = new URLSearchParams(location.search).get('cat') || '';
-    // Fetch inventory and products separately
+    // Fetch inventory, products, and vendors separately
     const inv = await api('location_inventory?location_id=eq.' + id + '&select=inventory,product_id');
-    const prods = await api('products?select=id,name,category,price');
+    const prods = await api('products?select=id,name,category,price,vendor_id');
+    const vendors = await api('vendors?select=id,name');
     const prodMap = {};
+    const vendMap = {};
     if (Array.isArray(prods)) prods.forEach(p => prodMap[p.id] = p);
+    if (Array.isArray(vendors)) vendors.forEach(v => vendMap[v.id] = v.name);
     let items = [];
-    if (Array.isArray(inv)) inv.forEach(i => { if (i.inventory > 0 && prodMap[i.product_id]) items.push({...prodMap[i.product_id], qty: i.inventory}); });
-    items.sort((a,b) => (a.category === cat ? -1 : 1) - (b.category === cat ? -1 : 1));
-    let html = '<h3>Products</h3>';
-    let lastCat = '';
+    if (Array.isArray(inv)) inv.forEach(i => { 
+      if (i.inventory > 0 && prodMap[i.product_id]) {
+        const p = prodMap[i.product_id];
+        items.push({...p, qty: i.inventory, producer: vendMap[p.vendor_id] || 'Unknown'});
+      }
+    });
+    // Group by producer then category
+    const grouped = {};
     items.forEach(p => {
-      if (p.category !== lastCat) { html += `<h4>${p.category||'Other'}</h4>`; lastCat = p.category; }
-      html += `<div class="product-card"><strong>${p.name}</strong><div style="color:#666;font-size:0.85rem">$${Number(p.price||0).toFixed(2)} · ${p.qty} available</div></div>`;
+      const prod = p.producer || 'Other';
+      const cat = p.category || 'Other';
+      if (!grouped[prod]) grouped[prod] = {};
+      if (!grouped[prod][cat]) grouped[prod][cat] = [];
+      grouped[prod][cat].push(p);
+    });
+    let html = '<h3>Products Available</h3>';
+    Object.keys(grouped).sort().forEach(producer => {
+      html += `<div style="background:#f8f6f3;border-radius:12px;padding:12px;margin:12px 0">`;
+      html += `<div style="font-weight:600;color:#1B4D3E;font-size:1.1rem;margin-bottom:8px;border-bottom:1px solid #ddd;padding-bottom:8px">🏠 ${producer}</div>`;
+      Object.keys(grouped[producer]).sort().forEach(cat => {
+        html += `<div style="font-weight:600;color:#333;margin:10px 0 6px">🌾 ${cat}</div>`;
+        grouped[producer][cat].forEach(p => {
+          html += `<div style="background:#fff;border-radius:8px;padding:10px;margin:6px 0;box-shadow:0 1px 3px rgba(0,0,0,0.08)">`;
+          html += `<strong>${p.name}</strong>`;
+          html += `<div style="color:#666;font-size:0.85rem">$${Number(p.price||0).toFixed(2)} · ${p.qty} available</div>`;
+          html += `</div>`;
+        });
+      });
+      html += `</div>`;
     });
     document.getElementById('products').innerHTML = html || '<p>No products in stock</p>';
   };
