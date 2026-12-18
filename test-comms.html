@@ -159,9 +159,22 @@ async function runSystemTest() {
   }
   html += '</table>';
   
-  // 4. Photo Storage (base64 in database)
-  html += '<h4 style="margin-top:16px;color:#1B5E20">Photo Storage</h4>';
-  html += '<p style="color:#1B5E20">OK - Photos stored as base64 in database (no external storage needed)</p>';
+  // 4. File Storage
+  html += '<h4 style="margin-top:16px;color:#1B5E20">File Storage</h4>';
+  try {
+    const res = await fetch(SUPABASE_URL + '/storage/v1/object/list/system-files', {
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+    });
+    if (res.ok) {
+      const files = await res.json();
+      html += `<p style="color:#1B5E20">OK - ${files.length || 0} files in system-files storage</p>`;
+    } else {
+      html += '<p style="color:#c62828">FAIL - system-files bucket not accessible</p>';
+    }
+  } catch(e) {
+    html += '<p style="color:#c62828">FAIL - ' + e.message + '</p>';
+  }
+  html += '<p style="color:#666;font-size:0.85rem">Photos stored as base64 in database</p>';
   
   // Summary
   // 5. Pending Predelivery Orders
