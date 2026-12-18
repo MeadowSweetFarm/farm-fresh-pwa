@@ -206,6 +206,7 @@ async function searchToAdd() {
 
 async function assignProducer(vendorId) {
   const ok = await api('location_vendors', { method: 'POST', body: JSON.stringify({ location_id: parseInt(locId), vendor_id: vendorId, fee_percent: 0 }) });
+  try { await api('audit_log', { method: 'POST', body: JSON.stringify({ action: 'producer_assigned', table_name: 'location_vendors', user_email: localStorage.getItem('ffm_location_email') || 'location', details: 'Producer ' + vendorId + ' assigned to location' }) }); } catch(e) {}
   if (ok) { showMsg('Producer added', 'ok'); document.getElementById('add-prod-list').innerHTML = ''; loadProducers(); }
   else showMsg('Error adding producer', 'err');
 }
