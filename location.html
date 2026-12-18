@@ -21,7 +21,7 @@
 </head>
 <body>
 <div class="header">
-  <a href="index.html">← Back</a>
+  <a href='/'>← Back</a>
   <span>Location</span>
 </div>
 <div class="container">
@@ -75,9 +75,9 @@ async function load() {
   document.getElementById('products-link').onclick = async (e) => {
     e.preventDefault();
     const cat = new URLSearchParams(location.search).get('cat') || '';
-    const inv = await api('location_inventory?location_id=eq.' + id + '&select=quantity,products(id,name,category,price)');
+    const inv = await api('location_inventory?location_id=eq.' + id + '&select=inventory,products(id,name,category,price)');
     let items = [];
-    if (Array.isArray(inv)) inv.forEach(i => { if (i.quantity > 0 && i.products) items.push({...i.products, qty: i.quantity}); });
+    if (Array.isArray(inv)) inv.forEach(i => { if (i.inventory > 0 && i.products) items.push({...i.products, qty: i.inventory}); });
     items.sort((a,b) => (a.category === cat ? -1 : 1) - (b.category === cat ? -1 : 1));
     let html = '<h3 style="margin:16px 0 8px">Products</h3>';
     let lastCat = '';
