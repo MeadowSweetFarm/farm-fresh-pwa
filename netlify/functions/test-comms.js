@@ -19,13 +19,17 @@ exports.handler = async (event) => {
     preorder_ready: { subject: 'Order Ready for Pickup', html: '<h2>Ready for Pickup</h2><p>Order #PD-TEST is ready.</p>' },
     password_reset: { subject: 'Password Reset', html: '<h2>Reset Password</h2><p><a href="https://farmfreshmt.com/reset">Click here</a></p>' },
     producer_request: { subject: 'Producer Request', html: '<h2>New Request</h2><p>Test Producer requested to join.</p>' },
-    weekly_summary: { subject: 'Weekly Summary', html: '<h2>Weekly Summary</h2><p>Sales: $150.00</p>' }
+    weekly_summary: { subject: 'Weekly Summary', html: '<h2>Weekly Summary</h2><p>Sales: $150.00</p>' },
+    customer_invitation: { subject: 'You are invited to Farm Fresh Montana', html: '<h2>You have been invited!</h2><p>MeadowSweet Farm has invited you to join Farm Fresh Montana.</p><p><a href="https://farmfreshmt.com/login?invite=TEST-TOKEN">Click here to create your account</a></p><p>Once you sign up, you will be connected to MeadowSweet Farm for order updates and promotions.</p>' },
+    connection_request: { subject: 'Connection Request from MeadowSweet Farm', html: '<h2>Connection Request</h2><p>MeadowSweet Farm would like to connect with you on Farm Fresh Montana.</p><p>Accepting this connection will allow them to send you order updates and promotions.</p><p><a href="https://farmfreshmt.com/login?invite=TEST-TOKEN">Click here to accept</a></p>' },
+    connection_accepted: { subject: 'Connection Accepted', html: '<h2>Connection Confirmed</h2><p>You are now connected with MeadowSweet Farm.</p><p>You will receive order updates and promotions from this producer.</p>' }
   };
 
   const smsMessages = {
     order_ready: 'Farm Fresh Montana: Order #TEST123 ready for pickup.',
     order_confirm: 'Farm Fresh Montana: Order #TEST123 confirmed. Total: $13.01',
-    promo: 'Farm Fresh Montana: 10% off wheat products this week!'
+    promo: 'Farm Fresh Montana: 10% off wheat products this week!',
+    connection_invite: 'Farm Fresh Montana: MeadowSweet Farm invited you to connect. Visit farmfreshmt.com to accept.'
   };
 
   try {
@@ -45,14 +49,7 @@ exports.handler = async (event) => {
           })
         });
         const data = await res.json();
-        results.push({ 
-          type: 'email', 
-          status: res.ok ? 'sent' : 'error', 
-          statusCode: res.status,
-          keyPrefix: resendKey.substring(0, 10),
-          fullError: data.message || data.error || JSON.stringify(data),
-          data 
-        });
+        results.push({ type: 'email', status: res.ok ? 'sent' : 'error', statusCode: res.status, keyPrefix: resendKey.substring(0, 10), fullError: data.message || data.error || JSON.stringify(data), data });
       }
     }
 
