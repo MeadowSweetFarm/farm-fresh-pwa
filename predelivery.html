@@ -108,11 +108,23 @@ async function submitOrder() {
     total: total
   })});
   if (order && order[0]) {
+    // Email customer
     await fetch('https://hypkxnzjljqlryxsixyp.supabase.co/functions/v1/resend-email', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY }, body: JSON.stringify({
       to: cust.email,
-      subject: 'Predelivery Order ' + orderNum,
-      html: '<p>Your order ' + orderNum + ' has been submitted.</p><p>Total: $' + total.toFixed(2) + '</p><p>Pickup: ' + pickup + '</p>'
+      subject: 'Predelivery Order ' + orderNum + ' Submitted',
+      html: '<p>Your order has been submitted and is awaiting producer confirmation.</p><p><strong>Order:</strong> ' + orderNum + '</p><p><strong>Total:</strong> $' + total.toFixed(2) + '</p><p><strong>Requested Pickup:</strong> ' + pickup + '</p><p>You will receive another email when the producer confirms your order.</p>'
     })});
+    
+    // Email producer
+    const vendor = await api('vendors?id=eq.' + prodId + '&select=email,name');
+    if (vendor && vendor[0] && vendor[0].email) {
+      await fetch('https://hypkxnzjljqlryxsixyp.supabase.co/functions/v1/resend-email', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY }, body: JSON.stringify({
+        to: vendor[0].email,
+        subject: 'New Predelivery Order ' + orderNum,
+        html: '<p>You have a new pre-delivery order request.</p><p><strong>Order:</strong> ' + orderNum + '</p><p><strong>Customer:</strong> ' + cust.name + ' (' + cust.email + ')</p><p><strong>Total:</strong> $' + total.toFixed(2) + '</p><p><strong>Requested Pickup:</strong> ' + pickup + '</p><p>Log in to confirm or modify this order.</p>'
+      })});
+    }
+    
     show('Order ' + orderNum + ' submitted! Total: $' + total.toFixed(2), 'ok');
     setTimeout(() => location.href = 'home.html', 2000);
   } else {
