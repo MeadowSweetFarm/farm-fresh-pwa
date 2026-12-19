@@ -527,8 +527,24 @@ async function loadOrders() {
 async function confirmOrder(id) {
   const newDate = prompt('Confirm pickup date (YYYY-MM-DD):', new Date().toISOString().slice(0,10));
   if (!newDate) return;
+  
+  // Get order details
+  const orders = await api('predelivery_orders?id=eq.' + id + '&select=*');
+  const order = orders && orders[0] ? orders[0] : null;
+  
   await api('predelivery_orders?id=eq.' + id, { method: 'PATCH', body: { status: 'confirmed', confirmed_pickup_date: newDate, vendor_reviewed_at: new Date().toISOString() } });
-  showMsg('Order confirmed - customer will be notified');
+  
+  // Send confirmation email to customer
+  if (order && order.customer_email) {
+    const payLink = 'https://www.farmfreshmt.com/pay.html?order=' + order.order_number;
+    await fetch('https://hypkxnzjljqlryxsixyp.supabase.co/functions/v1/resend-email', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY }, body: JSON.stringify({
+      to: order.customer_email,
+      subject: 'Order ' + order.order_number + ' Confirmed',
+      html: '<p>Your pre-delivery order has been confirmed!</p><p><strong>Order:</strong> ' + order.order_number + '</p><p><strong>Pickup Date:</strong> ' + newDate + '</p><p><strong>Total:</strong> $' + Number(order.total||0).toFixed(2) + '</p><p><a href="' + payLink + '" style="background:#1B4D3E;color:white;padding:12px 24px;text-decoration:none;border-radius:8px;display:inline-block">Pay Now</a></p>'
+    })});
+  }
+  
+  showMsg('Order confirmed - customer notified');
   loadOrders();
 }
 
