@@ -85,6 +85,11 @@ async function loadProducts() {
 }
 
 async function submitOrder() {
+  if (!cust) {
+    alert('Please log in or create a customer account to place an order.');
+    location.href = 'login.html?return=' + encodeURIComponent(location.pathname + location.search);
+    return;
+  }
   const prodId = document.getElementById('producer').value;
   const locId = document.getElementById('location').value;
   const pickup = document.getElementById('pickup').value;
