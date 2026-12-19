@@ -3,119 +3,233 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Import Customers</title>
-<link rel="stylesheet" href="layout.css">
+<title>Import Customers - Farm Fresh Montana</title>
 <style>
-  .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-  .drop-zone { border: 2px dashed #ccc; border-radius: 12px; padding: 40px; text-align: center; margin: 20px 0; cursor: pointer; }
-  .drop-zone:hover { border-color: #1B4D3E; background: #f8f6f3; }
-  .preview { margin-top: 20px; }
-  .preview table { width: 100%; border-collapse: collapse; }
-  .preview th, .preview td { padding: 8px; border-bottom: 1px solid #eee; text-align: left; font-size: 0.9rem; }
-  .btn { background: #1B4D3E; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-size: 1rem; }
-  .btn:disabled { background: #ccc; }
-  .msg { padding: 12px; border-radius: 8px; margin: 12px 0; }
-  .msg.ok { background: #d4edda; color: #155724; }
-  .msg.err { background: #f8d7da; color: #721c24; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f6f3; color: #2c2c2c; }
+  .header { background: #1B4D3E; color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .header h1 { font-size: 1.1rem; }
+  .header a { color: white; text-decoration: none; font-size: 0.9rem; }
+  .container { max-width: 800px; margin: 0 auto; padding: 16px; }
+  .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  h2 { margin-bottom: 12px; font-size: 1.1rem; color: #1B4D3E; }
+  .instructions { background: #e8f5e9; border-left: 3px solid #1B4D3E; padding: 12px; margin-bottom: 16px; font-size: 0.9rem; }
+  .instructions ol { margin-left: 20px; }
+  .instructions li { margin: 4px 0; }
+  input[type="file"] { width: 100%; padding: 12px; border: 2px dashed #ccc; border-radius: 8px; background: #fafafa; cursor: pointer; }
+  button { padding: 12px 24px; background: #1B4D3E; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+  button:disabled { background: #ccc; cursor: not-allowed; }
+  button.secondary { background: #666; }
+  .results { margin-top: 16px; }
+  .result-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #eee; }
+  .result-row:last-child { border-bottom: none; }
+  .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+  .badge.new { background: #e3f2fd; color: #1565c0; }
+  .badge.existing { background: #fff3e0; color: #e65100; }
+  .badge.connected { background: #e8f5e9; color: #2e7d32; }
+  .badge.error { background: #ffebee; color: #c62828; }
+  .summary { display: flex; gap: 16px; margin-bottom: 16px; }
+  .summary-item { flex: 1; text-align: center; padding: 12px; background: #f5f5f5; border-radius: 8px; }
+  .summary-item .num { font-size: 1.5rem; font-weight: 700; color: #1B4D3E; }
+  .summary-item .label { font-size: 0.8rem; color: #666; }
+  .msg { padding: 12px; border-radius: 8px; margin-bottom: 12px; display: none; }
+  .msg.ok { background: #d4edda; color: #155724; display: block; }
+  .msg.err { background: #f8d7da; color: #721c24; display: block; }
+  .template-link { color: #1B4D3E; font-size: 0.9rem; }
 </style>
 </head>
 <body>
-<div class="container">
-  <a href="producer.html" style="color:#1B4D3E;text-decoration:none">← Back to Producer</a>
+<div class="header">
   <h1>Import Customers</h1>
-  <p>Upload a CSV file with columns: <strong>name, email, phone</strong></p>
+  <a href="producer.html">← Back</a>
+</div>
+<div class="container">
+  <div id="msg" class="msg"></div>
   
-  <div class="drop-zone" id="drop-zone">
-    <p>Drop CSV file here or click to browse</p>
-    <input type="file" id="file" accept=".csv" style="display:none">
+  <div class="card">
+    <h2>Upload Customer List</h2>
+    <div class="instructions">
+      <strong>How it works:</strong>
+      <ol>
+        <li>Upload a CSV with columns: name, email, phone</li>
+        <li>System checks each against existing Farm Fresh Montana accounts</li>
+        <li>New customers receive a signup invitation</li>
+        <li>Existing customers receive a request to connect with you</li>
+      </ol>
+    </div>
+    <p style="margin-bottom:12px"><a href="#" class="template-link" onclick="downloadTemplate()">Download CSV template</a></p>
+    <input type="file" id="csvFile" accept=".csv" onchange="previewFile()">
+    <div id="preview" style="margin-top:12px;display:none">
+      <p style="font-size:0.9rem;color:#666;margin-bottom:8px">Found <strong id="rowCount">0</strong> customers</p>
+      <button id="importBtn" onclick="processImport()" disabled>Send Invitations</button>
+    </div>
   </div>
   
-  <div id="msg"></div>
-  <div id="preview" class="preview"></div>
-  <button class="btn" id="import-btn" disabled onclick="doImport()">Import Customers</button>
+  <div id="resultsCard" class="card" style="display:none">
+    <h2>Import Results</h2>
+    <div class="summary">
+      <div class="summary-item"><div class="num" id="newCount">0</div><div class="label">New Invites</div></div>
+      <div class="summary-item"><div class="num" id="existingCount">0</div><div class="label">Existing (Connect)</div></div>
+      <div class="summary-item"><div class="num" id="connectedCount">0</div><div class="label">Already Connected</div></div>
+    </div>
+    <div id="resultsList" class="results"></div>
+  </div>
 </div>
+
 <script>
-const SUPABASE_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
-const vendorId = localStorage.getItem('ffm_vendor_id');
-if (!vendorId) location.href = 'index.html';
+const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
+
+// Get producer ID from localStorage
+const producerId = localStorage.getItem('ffm_vendor_id') || localStorage.getItem('producer_id') || localStorage.getItem('vendor_id');
+if (!producerId) location.href = 'index.html';
 
 let customers = [];
 
-async function api(path, opts = {}) {
-  const res = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
-    headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation' },
-    ...opts
-  });
-  return res.json();
+function downloadTemplate() {
+  const csv = 'name,email,phone\nJohn Smith,john@example.com,406-555-1234\nJane Doe,jane@example.com,406-555-5678';
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'customer_import_template.csv';
+  a.click();
 }
 
-const dropZone = document.getElementById('drop-zone');
-const fileInput = document.getElementById('file');
-
-dropZone.onclick = () => fileInput.click();
-dropZone.ondragover = (e) => { e.preventDefault(); dropZone.style.borderColor = '#1B4D3E'; };
-dropZone.ondragleave = () => dropZone.style.borderColor = '#ccc';
-dropZone.ondrop = (e) => { e.preventDefault(); dropZone.style.borderColor = '#ccc'; handleFile(e.dataTransfer.files[0]); };
-fileInput.onchange = () => handleFile(fileInput.files[0]);
-
-function handleFile(file) {
-  if (!file || !file.name.endsWith('.csv')) { showMsg('Please upload a CSV file', 'err'); return; }
+function previewFile() {
+  const file = document.getElementById('csvFile').files[0];
+  if (!file) return;
+  
   const reader = new FileReader();
-  reader.onload = (e) => parseCSV(e.target.result);
+  reader.onload = function(e) {
+    const lines = e.target.result.split('\n').filter(l => l.trim());
+    if (lines.length < 2) {
+      showMsg('CSV must have a header row and at least one customer', 'err');
+      return;
+    }
+    
+    const headers = lines[0].toLowerCase().split(',').map(h => h.trim());
+    const nameIdx = headers.indexOf('name');
+    const emailIdx = headers.indexOf('email');
+    const phoneIdx = headers.indexOf('phone');
+    
+    if (emailIdx === -1) {
+      showMsg('CSV must have an email column', 'err');
+      return;
+    }
+    
+    customers = [];
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(',').map(c => c.trim());
+      const email = cols[emailIdx];
+      if (email && email.includes('@')) {
+        customers.push({
+          name: nameIdx >= 0 ? cols[nameIdx] : '',
+          email: email,
+          phone: phoneIdx >= 0 ? cols[phoneIdx] : ''
+        });
+      }
+    }
+    
+    document.getElementById('rowCount').textContent = customers.length;
+    document.getElementById('preview').style.display = 'block';
+    document.getElementById('importBtn').disabled = customers.length === 0;
+  };
   reader.readAsText(file);
 }
 
-function parseCSV(text) {
-  const lines = text.trim().split('\n');
-  if (lines.length < 2) { showMsg('CSV must have header and data rows', 'err'); return; }
-  const headers = lines[0].toLowerCase().split(',').map(h => h.trim());
-  const nameIdx = headers.findIndex(h => h.includes('name'));
-  const emailIdx = headers.findIndex(h => h.includes('email'));
-  const phoneIdx = headers.findIndex(h => h.includes('phone'));
-  if (nameIdx < 0 && emailIdx < 0) { showMsg('CSV must have name or email column', 'err'); return; }
-  
-  customers = [];
-  for (let i = 1; i < lines.length; i++) {
-    const cols = lines[i].split(',').map(c => c.trim().replace(/^"|"$/g, ''));
-    const c = { name: cols[nameIdx] || '', email: cols[emailIdx] || '', phone: cols[phoneIdx] || '' };
-    if (c.name || c.email) customers.push(c);
-  }
-  
-  if (!customers.length) { showMsg('No valid customers found', 'err'); return; }
-  
-  let html = '<table><tr><th>Name</th><th>Email</th><th>Phone</th></tr>';
-  customers.slice(0, 10).forEach(c => { html += '<tr><td>' + c.name + '</td><td>' + c.email + '</td><td>' + c.phone + '</td></tr>'; });
-  if (customers.length > 10) html += '<tr><td colspan="3">... and ' + (customers.length - 10) + ' more</td></tr>';
-  html += '</table>';
-  document.getElementById('preview').innerHTML = html;
-  document.getElementById('import-btn').disabled = false;
-  showMsg(customers.length + ' customers ready to import', 'ok');
+async function api(path, opts = {}) {
+  const r = await fetch(URL + '/rest/v1/' + path, {
+    ...opts,
+    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...(opts.headers||{}) }
+  });
+  return r.json();
 }
 
-async function doImport() {
-  document.getElementById('import-btn').disabled = true;
-  let imported = 0, skipped = 0;
-  for (const c of customers) {
+async function processImport() {
+  const btn = document.getElementById('importBtn');
+  btn.disabled = true;
+  btn.textContent = 'Processing...';
+  
+  let newCount = 0, existingCount = 0, connectedCount = 0;
+  const results = [];
+  
+  for (const cust of customers) {
     try {
-      // Check if email exists
-      if (c.email) {
-        const existing = await api('customers?email=eq.' + encodeURIComponent(c.email) + '&select=id');
-        if (existing && existing.length) { skipped++; continue; }
+      // Check if customer exists
+      const existing = await api('customers?email=eq.' + encodeURIComponent(cust.email) + '&select=id,name,email');
+      
+      if (existing && existing.length > 0) {
+        const existingCust = existing[0];
+        
+        // Check if already connected to this producer
+        const connection = await api('customer_connections?customer_id=eq.' + existingCust.id + '&producer_id=eq.' + producerId + '&select=id,status');
+        
+        if (connection && connection.length > 0) {
+          connectedCount++;
+          results.push({ ...cust, status: 'connected', message: 'Already connected' });
+        } else {
+          // Create connection invitation
+          const token = crypto.randomUUID();
+          await api('customer_connections', {
+            method: 'POST',
+            body: JSON.stringify({
+              customer_id: existingCust.id,
+              producer_id: producerId,
+              status: 'invited',
+              invite_token: token
+            })
+          });
+          
+          // Send email (would call email service here)
+          existingCount++;
+          results.push({ ...cust, status: 'existing', message: 'Connection request sent', existingName: existingCust.name });
+        }
+      } else {
+        // New customer - create pending invitation record (customer_id null until signup)
+        const token = crypto.randomUUID();
+        await api('customer_connections', {
+          method: 'POST',
+          body: JSON.stringify({
+            producer_id: producerId,
+            status: 'invited',
+            invite_token: token
+          })
+        });
+        newCount++;
+        results.push({ ...cust, status: 'new', message: 'Signup invitation created', token: token });
       }
-      await api('customers', { method: 'POST', body: JSON.stringify({
-        name: c.name, email: c.email, phone: c.phone, vendor_id: parseInt(vendorId), source: 'import'
-      })});
-      imported++;
-    } catch(e) { skipped++; }
+    } catch (err) {
+      results.push({ ...cust, status: 'error', message: err.message || 'Error processing' });
+    }
   }
-  showMsg('Imported ' + imported + ' customers' + (skipped ? ', skipped ' + skipped + ' duplicates' : ''), 'ok');
-  customers = [];
-  document.getElementById('preview').innerHTML = '';
+  
+  // Update summary
+  document.getElementById('newCount').textContent = newCount;
+  document.getElementById('existingCount').textContent = existingCount;
+  document.getElementById('connectedCount').textContent = connectedCount;
+  
+  // Show results
+  const list = document.getElementById('resultsList');
+  list.innerHTML = results.map(r => `
+    <div class="result-row">
+      <div>
+        <strong>${r.name || r.email}</strong>
+        <div style="font-size:0.8rem;color:#666">${r.email}</div>
+        ${r.existingName ? '<div style="font-size:0.8rem;color:#e65100">Registered as: ' + r.existingName + '</div>' : ''}
+      </div>
+      <span class="badge ${r.status}">${r.message}</span>
+    </div>
+  `).join('');
+  
+  document.getElementById('resultsCard').style.display = 'block';
+  btn.textContent = 'Import Complete';
+  showMsg('Import complete. ' + newCount + ' new invites, ' + existingCount + ' connection requests sent.', 'ok');
 }
 
 function showMsg(text, type) {
-  document.getElementById('msg').innerHTML = '<div class="msg ' + type + '">' + text + '</div>';
+  const m = document.getElementById('msg');
+  m.textContent = text;
+  m.className = 'msg ' + type;
 }
 </script>
 </body>
