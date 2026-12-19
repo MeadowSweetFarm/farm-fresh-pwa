@@ -10,270 +10,86 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Farm Fresh Montana</title>
 <style>
-  * { box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #fff; margin: 0; color: #1a1a1a; }
-  .header { background: #1B4D3E; color: white; padding: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; }
-  .header img { width: 40px; height: 40px; }
-  .header h1 { font-size: 1.3rem; margin: 0; font-weight: 600; }
-  .hero-text { text-align: center; padding: 28px 16px 16px; }
-  .hero-text h2 { font-size: 2rem; margin: 0; color: #1B4D3E; font-weight: 700; }
-  .icons { display: flex; justify-content: center; gap: 8px; padding: 8px 16px 16px; }
-  .icon-item { text-align: center; flex: 1; max-width: 80px; }
-  .icon-circle { width: 56px; height: 56px; background: #e8f0ec; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px; }
-  .icon-circle svg { width: 28px; height: 28px; stroke: #1B4D3E; fill: none; stroke-width: 1.5; }
-  .icon-item span { font-size: 0.7rem; color: #444; }
-  .hero-img { width: calc(100% - 32px); max-width: 500px; height: 200px; object-fit: cover; border-radius: 12px; margin: 0 auto 20px; display: block; }
-  .container { max-width: 500px; margin: 0 auto; padding: 0 16px 24px; }
-  h3 { color: #1B4D3E; font-size: 1.05rem; margin: 16px 0 10px; font-weight: 600; }
-  .search-box { background: #fff; border: 1px solid #ddd; border-radius: 10px; display: flex; align-items: center; margin-bottom: 12px; }
-  .search-box input { flex: 1; border: none; padding: 12px 14px; font-size: 0.95rem; outline: none; background: transparent; }
-  .search-box .icon { padding-left: 12px; opacity: 0.4; }
-  .search-btn { width: 100%; background: #1B4D3E; color: white; border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-bottom: 16px; }
-  .prod-row { display: flex; gap: 8px; margin-bottom: 10px; }
-  .prod-row .search-box { flex: 1; margin-bottom: 0; }
-  .login-card { background: #f8f6f3; border-radius: 12px; padding: 20px; border: 1px solid #eee; }
-  .login-card h3 { text-align: center; margin: 0 0 14px; }
-  .field { display: flex; align-items: center; background: white; border-radius: 8px; margin-bottom: 10px; padding: 0 12px; border: 1px solid #e5e5e5; }
-  .field .icon { opacity: 0.4; margin-right: 8px; }
-  .field input { flex: 1; border: none; padding: 12px 0; font-size: 0.95rem; outline: none; }
-  .login-btn { width: 100%; background: #c8d9d0; color: #1B4D3E; border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 6px; }
-  .forgot { font-size: 0.85rem; color: #666; margin: 8px 0; }
-  .forgot a { color: #1B4D3E; }
-  .footer { text-align: center; padding: 20px 16px; font-size: 0.85rem; color: #888; }
-  .footer a { color: #1B4D3E; text-decoration: none; margin: 0 6px; }
-  #results { font-size: 0.9rem; }
-  #results a { color: #1B4D3E; text-decoration: none; font-weight: 600; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #faf8f5; color: #1a1a1a; }
+  .header { background: #1B4D3E; color: white; padding: 18px 16px; text-align: center; }
+  .header h1 { font-size: 1.4rem; font-weight: 600; letter-spacing: 0.5px; }
+  .hero { text-align: center; padding: 32px 20px 20px; }
+  .hero h2 { font-size: 1.8rem; color: #1B4D3E; font-weight: 700; line-height: 1.2; margin-bottom: 12px; }
+  .hero p { font-size: 1rem; color: #444; max-width: 480px; margin: 0 auto; line-height: 1.5; }
+  .gap { display: flex; justify-content: center; align-items: stretch; gap: 12px; padding: 20px 16px; max-width: 700px; margin: 0 auto; flex-wrap: wrap; }
+  .side { flex: 1; min-width: 140px; background: white; border-radius: 12px; padding: 16px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .side h3 { color: #1B4D3E; font-size: 0.95rem; margin-bottom: 8px; }
+  .side p { font-size: 0.8rem; color: #555; }
+  .center { flex: 0.8; min-width: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .center .label { font-size: 0.75rem; font-weight: 700; color: #1B4D3E; letter-spacing: 1px; margin-bottom: 6px; }
+  .center .icon { font-size: 2rem; }
+  .photo { width: calc(100% - 32px); max-width: 600px; height: 180px; object-fit: cover; border-radius: 12px; margin: 8px auto 20px; display: block; }
+  .laws { background: #e8f0ec; margin: 0 16px 20px; padding: 16px; border-radius: 12px; max-width: 600px; margin-left: auto; margin-right: auto; }
+  .laws h3 { color: #1B4D3E; font-size: 1rem; margin-bottom: 6px; }
+  .laws p { font-size: 0.9rem; color: #333; line-height: 1.45; }
+  .pillars { background: #1B4D3E; color: white; padding: 24px 16px; text-align: center; }
+  .pillars h3 { font-size: 1.2rem; margin-bottom: 6px; }
+  .pillars .tag { font-size: 0.8rem; opacity: 0.85; margin-bottom: 16px; }
+  .pillar-row { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; max-width: 600px; margin: 0 auto; }
+  .pillar { flex: 1; min-width: 140px; }
+  .pillar strong { display: block; font-size: 0.85rem; margin-bottom: 4px; }
+  .pillar span { font-size: 0.75rem; opacity: 0.85; }
+  .cta { text-align: center; padding: 28px 16px; }
+  .cta a { display: inline-block; background: #1B4D3E; color: white; text-decoration: none; padding: 16px 40px; border-radius: 10px; font-size: 1.1rem; font-weight: 600; }
+  .cta a:hover { background: #163d32; }
+  .footer { text-align: center; padding: 16px; font-size: 0.8rem; color: #666; }
 </style>
-<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js")</script>
 </head>
 <body>
 <div class="header">
-  <img src="icon.png" alt="Logo">
   <h1>Farm Fresh Montana</h1>
 </div>
 
-<div class="hero-text">
-  <h2>Buy Local Buy Fresh</h2>
-  <p style="color:#555;margin:8px 0 0;font-size:0.95rem;">Support Local Farm, Ranch, Makers & Bakers.<br>Get what you want from people you trust.</p>
+<div class="hero">
+  <h2>The Market Is Changing.<br>The Connection Is Missing.</h2>
+  <p>Demand for fresh, organic, healthy food is growing. Quality small producers want to sell. Customers want to buy. What’s been missing is a reliable way to connect them.</p>
 </div>
 
-<div class="icons">
-  <div class="icon-item">
-    <div class="icon-circle"><svg viewBox="0 0 24 24"><path d="M12 2C8 6 4 10 4 14a8 8 0 0016 0c0-4-4-8-8-12z"/></svg></div>
-    <span>Fresh Produce</span>
+<div class="gap">
+  <div class="side">
+    <h3>Wanting to Provide</h3>
+    <p>Farmers, ranchers, growers, and home & specialty bakers ready to bring quality local food to market.</p>
   </div>
-  <div class="icon-item">
-    <div class="icon-circle"><svg viewBox="0 0 24 24"><path d="M12 2a4 4 0 014 4c0 1-.5 2-1 3l3 3c1-.5 2-1 3-1a4 4 0 010 8 4 4 0 01-8 0c0-1 .5-2 1-3l-3-3c-.5 1-1 2-1 3a4 4 0 11-8 0 4 4 0 014-4c1 0 2 .5 3 1l3-3c-.5-1-1-2-1-3a4 4 0 014-4z"/></svg></div>
-    <span>Meat & Dairy</span>
+  <div class="center">
+    <div class="label">THE GAP</div>
+    <div class="icon">⚡</div>
+    <p style="font-size:0.75rem;color:#666;margin-top:6px">Limited connections.<br>Lost opportunity.</p>
   </div>
-  <div class="icon-item">
-    <div class="icon-circle"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div>
-    <span>Pantry Staples</span>
-  </div>
-  <div class="icon-item">
-    <div class="icon-circle"><svg viewBox="0 0 24 24"><path d="M4 10h16l-2 10H6L4 10z"/><path d="M8 10V6a4 4 0 018 0v4"/></svg></div>
-    <span>Fresh Baked Goods</span>
+  <div class="side">
+    <h3>Wanting to Buy</h3>
+    <p>Customers looking for fresh, local, trustworthy food from people they know.</p>
   </div>
 </div>
 
-<img class="hero-img" src="market-hero.jpg" alt="Farm">
+<img class="photo" src="market-hero.jpg" alt="Montana farmers market">
 
-<div class="container">
-  <h3 style="font-weight:700;color:#1B4D3E">Find a Market Location</h3>
-  <div class="search-box">
-    <span class="icon">📍</span>
-    <input id="loc-search" placeholder="Enter town or ZIP">
-  </div>
+<div class="laws">
+  <h3>New laws are opening the door.</h3>
+  <p>Recent changes in Montana and other states are making it easier for small producers to sell directly. The opportunity is here — what’s needed is the system to meet the regulations and connect the market.</p>
+</div>
 
-  <h3 style="font-weight:700;color:#1B4D3E">Find a Product</h3>
-  <div class="prod-row">
-    <div class="search-box"><span class="icon">🛍️</span><select id="prod-category" style="flex:1;border:none;padding:12px 14px;font-size:0.95rem;outline:none;background:transparent;"><option value="">All Categories</option></select></div>
-    <div class="search-box" style="max-width:140px;"><span class="icon">📍</span><input id="prod-loc" placeholder="Town or ZIP"></div>
+<div class="pillars">
+  <h3>Farm Fresh Montana</h3>
+  <div class="tag">Building the bridge. Strengthening the system.</div>
+  <div class="pillar-row">
+    <div class="pillar"><strong>Meet Regulations</strong><span>Help producers comply and sell with confidence.</span></div>
+    <div class="pillar"><strong>Create the Marketplace</strong><span>Connect producers directly with customers.</span></div>
+    <div class="pillar"><strong>Grow the Market</strong><span>Support more local food reaching more people.</span></div>
   </div>
-  <button class="search-btn" onclick="doSearch()">Search</button>
-  
-  <h3 style="font-weight:700;color:#1B4D3E">Find a Producer</h3>
-  <div class="search-box">
-    <span class="icon">🏷️</span>
-    <select id="producer-category" style="flex:1;border:none;padding:12px 14px;font-size:0.95rem;outline:none;background:transparent;"><option value="">Select Category</option></select>
-  </div>
-  <button class="search-btn" onclick="searchProducer()">Search Producers</button>
-  <div id="results"></div>
+</div>
 
-  <div class="login-card">
-    <h3>Log in to your account</h3>
-    <div class="field"><span class="icon">👤</span><input id="email" type="email" placeholder="Email or username"></div>
-    <div class="field"><span class="icon">🔒</span><input id="password" type="password" placeholder="Password"></div>
-    <div class="field" style="margin-top:6px;">
-      <span class="icon">👤</span>
-      <select id="role" style="flex:1;border:none;padding:12px 0;font-size:0.95rem;outline:none;background:transparent;">
-        <option value="customer">Customer</option>
-        <option value="producer">Producer</option>
-        <option value="location">Location</option>
-        <option value="admin">System Admin</option>
-      </select>
-    </div>
-    <div class="forgot"><a href='/reset'>Forgot password?</a></div>
-    <button class="login-btn" onclick="doLogin()">Log In</button>
-    <p style="text-align:center;margin:12px 0 0;font-size:0.9rem;">Don't have an account? <a href='/signup' style='color:#1B4D3E;font-weight:600;'>Create customer account</a></p>
-    <p style="text-align:center;margin:16px 0 0;"><a href='/checkout' style='color:#1B4D3E;font-weight:600;font-size:0.95rem;'>🛒 Location Checkout</a></p>
-    <p style="text-align:center;margin:8px 0 0;"><a href='/customer' style='color:#1B4D3E;font-weight:600;font-size:0.95rem;'>📱 Customer App</a></p>
-  </div>
+<div class="cta">
+  <a href="market.html">Enter the Market</a>
 </div>
 
 <div class="footer">
-  <a href='/docs'>How It Works</a> · <a href="docs/farmers-market-registration.pdf" target="_blank">Farmers Market Registration</a> · 
-  <a href="docs/producer-guide.pdf" target="_blank">Producer Guide</a><br>
-  <a href='/privacy'>Privacy</a> · <a href='/terms'>Terms</a> · <a href="mailto:info@farmfreshmt.com">Contact</a>
+  Local roots. Real connections. A stronger Montana.
 </div>
-
-<script>
-const SUPABASE_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
-
-// Load categories
-async function loadCategories() {
-  try {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/categories?select=id,name&order=name', { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } });
-    const cats = await res.json();
-    ['prod-category', 'producer-category'].forEach(id => {
-      const sel = document.getElementById(id);
-      if (!sel) return;
-      cats.forEach(c => { const opt = document.createElement('option'); opt.value = c.name; opt.textContent = c.name; sel.appendChild(opt); });
-    });
-  } catch(e) {}
-}
-loadCategories();
-
-async function doSearch() {
-  const loc = document.getElementById('loc-search').value.trim();
-  const category = document.getElementById('prod-category').value;
-  const el = document.getElementById('results');
-  el.innerHTML = '<div style="color:#888;">Searching...</div>';
-  
-  const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
-  let html = '';
-  
-  if (loc) {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/locations?select=id,name,address,service_type&or=(name.ilike.*' + loc + '*,address.ilike.*' + loc + '*)', { headers });
-    const data = await res.json();
-    if (Array.isArray(data) && data.length) {
-      const typeLabel = { both: 'Checkout + Predelivery', pickup: 'Pickup Only', predelivery: 'Predelivery Pickup Only' };
-      html += '<b>Locations</b><br>' + data.map(l => {
-        const st = typeLabel[l.service_type] || 'Checkout + Predelivery';
-        return '<div style="padding:6px 0;border-bottom:1px solid #eee;"><a href="location.html?id=' + l.id + '">' + l.name + '</a> — ' + (l.address || '') + ' <span style="color:#1B4D3E;font-size:0.8rem;font-weight:600;">[' + st + ']</span></div>';
-      }).join('');
-    }
-  }
-  if (category) {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/products?select=id,name,price,category&category=eq.' + encodeURIComponent(category), { headers });
-    const data = await res.json();
-    if (Array.isArray(data) && data.length) {
-      html += '<b>Products</b><br>' + data.map(p => '<div style="padding:6px 0;border-bottom:1px solid #eee;"><a href="product.html?id=' + p.id + '">' + p.name + '</a> — $' + Number(p.price||0).toFixed(2) + '</div>').join('');
-    }
-  }
-  el.innerHTML = html || '<div style="color:#888;">No results found</div>';
-}
-
-async function searchProducer() {
-  const category = document.getElementById('producer-category').value;
-  const el = document.getElementById('results');
-  if (!category) { el.innerHTML = '<div style="color:#c00;font-weight:600">Please select a category</div>'; return; }
-  el.innerHTML = '<div style="color:#888;">Searching...</div>';
-  
-  const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
-  
-  // Get products in category, then find vendors
-  const prodRes = await fetch(SUPABASE_URL + '/rest/v1/products?select=vendor_id&category=eq.' + encodeURIComponent(category), { headers });
-  const prods = await prodRes.json();
-  if (!Array.isArray(prods) || !prods.length) {
-    el.innerHTML = '<div style="color:#888;">No producers found for ' + category + '</div>';
-    return;
-  }
-  
-  const vendorIds = [...new Set(prods.map(p => p.vendor_id).filter(id => id != null))];
-  if (!vendorIds.length) {
-    el.innerHTML = '<div style="color:#888;">No producers found for ' + category + '</div>';
-    return;
-  }
-  const res = await fetch(SUPABASE_URL + '/rest/v1/vendors?select=id,name,address,phone,website,allow_predelivery&id=in.(' + vendorIds.join(',') + ')', { headers });
-  const data = await res.json();
-  
-  if (!Array.isArray(data) || !data.length) {
-    el.innerHTML = '<div style="color:#888;">No producers found</div>';
-    return;
-  }
-  
-  let html = '<b>Producers</b><br>';
-  data.forEach(v => {
-    const predelivery = v.allow_predelivery;
-    const badge = predelivery ? '<span style="background:#e8f5e9;color:#1B4D3E;padding:2px 8px;border-radius:10px;font-size:0.75rem;margin-left:8px">Pre-Delivery</span>' : '';
-    const link = predelivery ? 'predelivery.html?producer=' + v.id + '&category=' + encodeURIComponent(category) : 'producer-public.html?id=' + v.id + '&category=' + encodeURIComponent(category);
-    const action = predelivery ? 'Order Now' : 'View Products';
-    html += '<div style="padding:10px 0;border-bottom:1px solid #eee;">';
-    html += '<a href="producer-public.html?id=' + v.id + '"><strong>' + v.name + '</strong></a>' + badge + '<br>';
-    html += '<span style="color:#666;font-size:0.85rem">' + (v.address || '') + '</span><br>';
-    html += '<a href="' + link + '" style="display:inline-block;margin-top:6px;background:#1B4D3E;color:white;padding:6px 12px;border-radius:6px;font-size:0.85rem;text-decoration:none">' + action + '</a>';
-    html += '</div>';
-  });
-  el.innerHTML = html;
-}
-
-async function doLogin() {
-  const email = document.getElementById('email').value.trim().toLowerCase();
-  const pass = document.getElementById('password').value;
-  const role = document.getElementById('role').value;
-  if (!email || !pass) { alert('Enter email and password'); return; }
-  
-  const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
-  
-  if (role === 'admin') {
-    if (email === 'admin@farmfreshmt.com' && pass === '1234') {
-      localStorage.setItem('ffm_user', JSON.stringify({ role: 'admin', email: email }));
-      location.href = 'admin.html';
-      return;
-    }
-    alert('Invalid admin credentials');
-    return;
-  }
-  
-  if (role === 'producer') {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/vendors?email=eq.' + encodeURIComponent(email) + '&select=id,name,email,password_hash', { headers });
-    const data = await res.json();
-    if (!data.length) { alert('Producer not found'); return; }
-    if (data[0].password_hash !== pass) { alert('Wrong password'); return; }
-    localStorage.setItem('ffm_vendor_id', data[0].id);
-    localStorage.setItem('ffm_user', JSON.stringify({ role: 'producer', id: data[0].id, email: data[0].email, name: data[0].name }));
-    localStorage.setItem('producer', JSON.stringify(data[0]));
-    location.href = 'producer.html';
-    return;
-  }
-  
-  if (role === 'location') {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/locations?email=eq.' + encodeURIComponent(email) + '&select=id,name,password_hash', { headers });
-    const data = await res.json();
-    if (!data.length) { alert('Location not found'); return; }
-    if (data[0].password_hash !== pass) { alert('Wrong password'); return; }
-    localStorage.setItem('ffm_location_id', data[0].id);
-    localStorage.setItem('ffm_user', JSON.stringify({ role: 'location', id: data[0].id, name: data[0].name }));
-    localStorage.setItem('ffm_location_name', data[0].name);
-    location.href = 'location-admin.html';
-    return;
-  }
-  
-  if (role === 'customer') {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/customers?email=eq.' + encodeURIComponent(email) + '&select=id,name,email,password_hash', { headers });
-    const data = await res.json();
-    if (!data.length) { alert('Customer not found'); return; }
-    if (data[0].password_hash !== pass) { alert('Wrong password'); return; }
-    localStorage.setItem('ffm_customer_id', data[0].id);
-    localStorage.setItem('customer', JSON.stringify(data[0]));
-    location.href = 'customer.html';
-    return;
-  }
-  
-  alert('Please select a role');
-}
-</script>
 </body>
 </html>
