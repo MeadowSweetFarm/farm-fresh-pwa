@@ -79,27 +79,23 @@
 <img class="hero-img" src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&q=80" alt="Farm">
 
 <div class="container">
-  <h3>Find a Market Location</h3>
+  <h3 style="font-weight:700;color:#1B4D3E">Find a Market Location</h3>
   <div class="search-box">
     <span class="icon">📍</span>
     <input id="loc-search" placeholder="Enter town or ZIP">
   </div>
 
-  <h3>Find a Product</h3>
+  <h3 style="font-weight:700;color:#1B4D3E">Find a Product</h3>
   <div class="prod-row">
     <div class="search-box"><span class="icon">🛍️</span><select id="prod-category" style="flex:1;border:none;padding:12px 14px;font-size:0.95rem;outline:none;background:transparent;"><option value="">All Categories</option></select></div>
     <div class="search-box" style="max-width:140px;"><span class="icon">📍</span><input id="prod-loc" placeholder="Town or ZIP"></div>
   </div>
   <button class="search-btn" onclick="doSearch()">Search</button>
   
-  <h3>Find a Producer</h3>
-  <div class="prod-row">
-    <div class="search-box"><span class="icon">🌾</span><input id="producer-name" placeholder="Producer name"></div>
-    <div class="search-box" style="max-width:120px;"><span class="icon">📍</span><input id="producer-zip" placeholder="ZIP"></div>
-  </div>
+  <h3 style="font-weight:700;color:#1B4D3E">Find a Producer</h3>
   <div class="search-box">
     <span class="icon">🏷️</span>
-    <select id="producer-category" style="flex:1;border:none;padding:12px 14px;font-size:0.95rem;outline:none;background:transparent;"><option value="">All Categories</option></select>
+    <select id="producer-category" style="flex:1;border:none;padding:12px 14px;font-size:0.95rem;outline:none;background:transparent;"><option value="">Select Category</option></select>
   </div>
   <button class="search-btn" onclick="searchProducer()">Search Producers</button>
   <div id="results"></div>
@@ -177,34 +173,24 @@ async function doSearch() {
 }
 
 async function searchProducer() {
-  const name = document.getElementById('producer-name').value.trim();
-  const zip = document.getElementById('producer-zip').value.trim();
   const category = document.getElementById('producer-category').value;
   const el = document.getElementById('results');
-  if (!name && !zip && !category) { el.innerHTML = '<div style="color:#888;">Enter name, ZIP, or select category</div>'; return; }
+  if (!category) { el.innerHTML = '<div style="color:#c00;font-weight:600">Please select a category</div>'; return; }
   el.innerHTML = '<div style="color:#888;">Searching...</div>';
   
   const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
   
-  // Build query
-  let query = 'vendors?select=id,name,address,phone,website,allow_predelivery';
-  const filters = [];
-  if (name) filters.push('name=ilike.*' + encodeURIComponent(name) + '*');
-  if (zip) filters.push('address=ilike.*' + encodeURIComponent(zip) + '*');
-  if (filters.length) query += '&' + filters.join('&');
-  
-  const res = await fetch(SUPABASE_URL + '/rest/v1/' + query, { headers });
-  let data = await res.json();
-  
-  // If category selected, filter by products in that category
-  if (category && Array.isArray(data)) {
-    const prodRes = await fetch(SUPABASE_URL + '/rest/v1/products?select=vendor_id&category=eq.' + encodeURIComponent(category), { headers });
-    const prods = await prodRes.json();
-    if (Array.isArray(prods)) {
-      const vendorIds = [...new Set(prods.map(p => p.vendor_id))];
-      data = data.filter(v => vendorIds.includes(v.id));
-    }
+  // Get products in category, then find vendors
+  const prodRes = await fetch(SUPABASE_URL + '/rest/v1/products?select=vendor_id&category=eq.' + encodeURIComponent(category), { headers });
+  const prods = await prodRes.json();
+  if (!Array.isArray(prods) || !prods.length) {
+    el.innerHTML = '<div style="color:#888;">No producers found for ' + category + '</div>';
+    return;
   }
+  
+  const vendorIds = [...new Set(prods.map(p => p.vendor_id))];
+  const res = await fetch(SUPABASE_URL + '/rest/v1/vendors?select=id,name,address,phone,website,allow_predelivery&id=in.(' + vendorIds.join(',') + ')', { headers });
+  const data = await res.json();
   
   if (!Array.isArray(data) || !data.length) {
     el.innerHTML = '<div style="color:#888;">No producers found</div>';
@@ -215,7 +201,7 @@ async function searchProducer() {
   data.forEach(v => {
     const predelivery = v.allow_predelivery;
     const badge = predelivery ? '<span style="background:#e8f5e9;color:#1B4D3E;padding:2px 8px;border-radius:10px;font-size:0.75rem;margin-left:8px">Pre-Delivery</span>' : '';
-    const link = predelivery ? 'predelivery.html?producer=' + v.id : 'producer-public.html?id=' + v.id;
+    const link = predelivery ? 'predelivery.html?producer=' + v.id + '&category=' + encodeURIComponent(category) : 'producer-public.html?id=' + v.id + '&category=' + encodeURIComponent(category);
     const action = predelivery ? 'Order Now' : 'View Products';
     html += '<div style="padding:10px 0;border-bottom:1px solid #eee;">';
     html += '<a href="producer-public.html?id=' + v.id + '"><strong>' + v.name + '</strong></a>' + badge + '<br>';
