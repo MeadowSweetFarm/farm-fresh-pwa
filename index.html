@@ -138,7 +138,8 @@ async function loadCategories() {
     const cats = await res.json();
     ['prod-category', 'producer-category'].forEach(id => {
       const sel = document.getElementById(id);
-      if (sel) cats.forEach(c => { const opt = document.createElement('option'); opt.value = c.name; opt.textContent = c.name; sel.appendChild(opt); });
+      if (!sel) return;
+      cats.forEach(c => { const opt = document.createElement('option'); opt.value = c.name; opt.textContent = c.name; sel.appendChild(opt); });
     });
   } catch(e) {}
 }
@@ -190,7 +191,11 @@ async function searchProducer() {
     return;
   }
   
-  const vendorIds = [...new Set(prods.map(p => p.vendor_id))];
+  const vendorIds = [...new Set(prods.map(p => p.vendor_id).filter(id => id != null))];
+  if (!vendorIds.length) {
+    el.innerHTML = '<div style="color:#888;">No producers found for ' + category + '</div>';
+    return;
+  }
   const res = await fetch(SUPABASE_URL + '/rest/v1/vendors?select=id,name,address,phone,website,allow_predelivery&id=in.(' + vendorIds.join(',') + ')', { headers });
   const data = await res.json();
   
@@ -272,4 +277,3 @@ async function doLogin() {
 </script>
 </body>
 </html>
-
