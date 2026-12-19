@@ -4,32 +4,49 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Producer - Farm Fresh Montana</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1B4D3E">
 <style>
-* { box-sizing: border-box; }
-body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; background: #faf8f5; color: #333; }
-.header { background: #1B4D3E; color: white; padding: 20px; }
-.header h1 { margin: 0 0 10px; font-size: 1.8rem; }
-.header a { color: #e8f5e9; text-decoration: none; }
-.container { padding: 16px; max-width: 600px; margin: 0 auto; }
-.btn { display: block; background: #1B4D3E; color: white; text-align: center; padding: 14px; border-radius: 8px; text-decoration: none; margin: 16px 0; font-weight: 600; }
-.product-card { background: white; border-radius: 8px; padding: 12px; margin: 8px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-.story { background: #f8f6f3; padding: 16px; border-radius: 8px; margin: 16px 0; line-height: 1.6; }
-.locations { background: #f0f7f4; padding: 12px; border-radius: 8px; margin: 12px 0; }
-.badge { display: inline-block; background: #e8f5e9; color: #1B4D3E; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 500; margin-top: 10px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f6f3; color: #2c2c2c; }
+  .header { background: #1B4D3E; color: white; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+  .header a { color: white; text-decoration: none; font-size: 1.2rem; }
+  .header .logo { width: 32px; height: 32px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .header .brand { font-weight: 700; font-size: 0.9rem; letter-spacing: 0.5px; }
+  .hero { width: 100%; height: 200px; background: #e0e0e0; object-fit: cover; }
+  .container { max-width: 500px; margin: 0 auto; padding: 0 16px 16px; }
+  .card { background: white; border-radius: 12px; padding: 16px; margin-top: -40px; position: relative; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .name-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  h2 { color: #1B4D3E; font-size: 1.4rem; }
+  .badge { display: inline-block; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 500; background: #e8f5e9; color: #1B4D3E; text-decoration: none; }
+  .info { margin: 8px 0; font-size: 0.9rem; }
+  .info a { color: #1B4D3E; text-decoration: none; }
+  .info a:hover { text-decoration: underline; }
+  .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0; }
+  .photos img { width: 100%; height: 100px; object-fit: cover; border-radius: 8px; }
+  .story { background: #f8f6f3; padding: 16px; border-radius: 8px; margin: 16px 0; line-height: 1.6; font-size: 0.95rem; }
+  .btn { display: block; width: 100%; padding: 14px; background: #1B4D3E; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; text-align: center; text-decoration: none; margin-top: 16px; }
+  .btn:hover { background: #163d31; }
+  .product-card { background: white; border-radius: 8px; padding: 12px; margin: 8px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .locations { background: #f0f7f4; padding: 12px; border-radius: 8px; margin: 12px 0; }
 </style>
 </head>
 <body>
 <div class="header">
-  <div style="font-size:0.9rem;opacity:0.9;margin-bottom:8px">🌱 Farm Fresh Montana</div>
-  <h1 id="name">Loading...</h1>
-  <div id="address"></div>
-  <div id="phone"></div>
-  <div id="website"></div>
-  <div id="badge"></div>
+  <a href="index.html">←</a>
+  <div class="logo">🌱</div>
+  <div class="brand">Farm Fresh Montana</div>
 </div>
+<img id="hero" class="hero" style="display:none">
 <div class="container">
+  <div class="card">
+    <div class="name-row">
+      <h2 id="name">Loading...</h2>
+    </div>
+    <div id="badge"></div>
+    <div id="address" class="info"></div>
+    <div id="phone" class="info"></div>
+    <div id="website" class="info"></div>
+  </div>
+  <div id="photos" class="photos"></div>
   <div id="story"></div>
   <div id="locations-section"></div>
   <a href="#" id="products-link" class="btn">View Products</a>
@@ -54,11 +71,24 @@ async function load() {
   document.getElementById('name').textContent = v.name || 'Producer';
   document.getElementById('address').innerHTML = v.address ? `<a href="https://maps.google.com/?q=${encodeURIComponent(v.address)}" target="_blank">📍 ${v.address}</a>` : '';
   document.getElementById('phone').innerHTML = v.phone ? `<a href="tel:${v.phone}">📞 ${v.phone}</a>` : '';
-  document.getElementById('website').innerHTML = v.website ? `<a href="${v.website}" target="_blank">🌐 Website</a>` : '';
+  document.getElementById('website').innerHTML = v.website ? `<a href="${v.website.startsWith('http') ? v.website : 'https://' + v.website}" target="_blank">🌐 Website</a>` : '';
   
   // Order type badge
   const orderType = v.allow_predelivery ? '🚚 Pre-Delivery Available' : '🛒 Pick Up Only';
-  document.getElementById('badge').innerHTML = `<span class="badge">${orderType}</span>`;
+  document.getElementById('badge').innerHTML = `<a href="predelivery.html?producer=${id}" class="badge">${orderType}</a>`;
+  
+  // Hero photo
+  if (v.photo1_url) {
+    const hero = document.getElementById('hero');
+    hero.src = v.photo1_url;
+    hero.style.display = 'block';
+  }
+  
+  // Body photos
+  const bodyPhotos = [v.photo2_url, v.photo3_url, v.photo4_url].filter(p => p);
+  if (bodyPhotos.length > 0) {
+    document.getElementById('photos').innerHTML = bodyPhotos.map(p => `<img src="${p}">`).join('');
+  }
   
   // Story
   if (v.about_story) {
@@ -67,7 +97,7 @@ async function load() {
   
   // Locations where available
   const locVendors = await api('location_vendors?vendor_id=eq.' + id + '&select=location_id');
-  const locs = await api('locations?select=id,name,address');
+  const locs = await api('locations?select=id,name');
   const locMap = {};
   if (Array.isArray(locs)) locs.forEach(l => locMap[l.id] = l);
   
@@ -75,38 +105,32 @@ async function load() {
     let locHtml = '<div class="locations"><strong>Available at:</strong><ul style="margin:8px 0;padding-left:20px">';
     locVendors.forEach(lv => {
       const loc = locMap[lv.location_id];
-      if (loc) {
-        locHtml += `<li><a href="location.html?id=${loc.id}" style="color:#1B4D3E">${loc.name}</a></li>`;
-      }
+      if (loc) locHtml += `<li><a href="location.html?id=${loc.id}" style="color:#1B4D3E">${loc.name}</a></li>`;
     });
     locHtml += '</ul></div>';
     document.getElementById('locations-section').innerHTML = locHtml;
   }
   
-  // Products link
+  // Products
   document.getElementById('products-link').onclick = async (e) => {
     e.preventDefault();
-    const prods = await api('products?vendor_id=eq.' + id + '&select=id,name,category,price,inventory');
+    const prods = await api('products?vendor_id=eq.' + id + '&select=id,name,category,price');
     if (!Array.isArray(prods) || prods.length === 0) {
-      document.getElementById('products').innerHTML = '<p>No products listed</p>';
+      document.getElementById('products').innerHTML = '<p style="text-align:center;color:#666;margin-top:16px">No products listed</p>';
       return;
     }
-    // Group by category
     const grouped = {};
     prods.forEach(p => {
       const cat = p.category || 'Other';
       if (!grouped[cat]) grouped[cat] = [];
       grouped[cat].push(p);
     });
-    let html = '<h3>Products</h3>';
+    let html = '<h3 style="color:#1B4D3E;margin-top:16px">Products</h3>';
     Object.keys(grouped).sort().forEach(cat => {
       html += `<div style="background:#f8f6f3;border-radius:12px;padding:12px;margin:12px 0">`;
-      html += `<div style="font-weight:600;color:#1B4D3E;font-size:1.1rem;margin-bottom:8px;border-bottom:1px solid #ddd;padding-bottom:8px">🌾 ${cat}</div>`;
+      html += `<div style="font-weight:600;color:#1B4D3E;margin-bottom:8px;border-bottom:1px solid #ddd;padding-bottom:8px">🌾 ${cat}</div>`;
       grouped[cat].forEach(p => {
-        html += `<div class="product-card">`;
-        html += `<strong>${p.name}</strong>`;
-        html += `<div style="color:#666;font-size:0.85rem">$${Number(p.price||0).toFixed(2)}</div>`;
-        html += `</div>`;
+        html += `<div class="product-card"><strong>${p.name}</strong><div style="color:#666;font-size:0.85rem">$${Number(p.price||0).toFixed(2)}</div></div>`;
       });
       html += `</div>`;
     });
