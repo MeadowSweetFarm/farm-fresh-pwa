@@ -150,11 +150,33 @@ async function signup() {
   const name = document.getElementById('s-name').value.trim();
   const email = document.getElementById('s-email').value.trim();
   const pw = document.getElementById('s-pw').value;
+  
   if (!name || !email || !pw) { show('All fields required', 'err'); return; }
   if (pw.length < 7) { show('Password must be at least 7 characters', 'err'); return; }
+  
+  // Check if email already exists
+  const existing = await api('customers?email=eq.' + encodeURIComponent(email) + '&select=id,name');
+  if (existing && existing.length > 0) {
+    const connections = await api('customer_connections?customer_id=eq.' + existing[0].id + '&status=eq.accepted&select=vendors(name),locations(name)');
+    let source = '';
+    if (connections && connections.length > 0) {
+      const names = connections.map(c => c.vendors?.name || c.locations?.name).filter(Boolean);
+      source = names.length > 0 ? ' with ' + names.join(' and ') : '';
+    }
+    show('This email is already registered' + source + '. Please log in using your email and password. If you have forgotten your password you can reset it when logging in.', 'err');
+    return;
+  }
+  
   const res = await api('customers', { method: 'POST', body: JSON.stringify({ name, email, password_hash: pw }) });
   if (res && res[0] && res[0].id) {
-    localStorage.setItem('ffm_customer', JSON.stringify({ id: res[0].id, name, email }));
+    const customerId = res[0].id;
+    if (typeof inviteData !== 'undefined' && inviteData) {
+      await api('customer_connections?id=eq.' + inviteData.id, { 
+        method: 'PATCH', 
+        body: JSON.stringify({ customer_id: customerId, status: 'accepted', responded_at: new Date().toISOString() }) 
+      });
+    }
+    localStorage.setItem('ffm_customer', JSON.stringify({ id: customerId, name, email }));
     show('Account created!', 'ok');
     setTimeout(() => location.href = 'home.html', 800);
   } else { show('Error: ' + (res.message || 'failed'), 'err'); }
