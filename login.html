@@ -146,6 +146,16 @@ async function login() {
   if (rows[0].password_hash && rows[0].password_hash !== pw) { show('Incorrect password', 'err'); return; }
   localStorage.setItem('ffm_user', JSON.stringify({ id: rows[0].id, name: rows[0].name, email: rows[0].email, role }));
   localStorage.setItem('ffm_customer', JSON.stringify({ id: rows[0].id, name: rows[0].name, email: rows[0].email }));
+  
+  // Role-specific keys expected by dashboards
+  if (role === 'producer') {
+    localStorage.setItem('ffm_vendor_id', String(rows[0].id));
+    localStorage.setItem('ffm_vendor_email', rows[0].email);
+  } else if (role === 'location') {
+    localStorage.setItem('ffm_location_id', String(rows[0].id));
+    localStorage.setItem('location_id', String(rows[0].id));
+  }
+  
   const dest = role === 'customer' ? 'home.html' : role === 'producer' ? 'producer.html' : role === 'location' ? 'location-admin.html' : 'products.html';
   location.href = dest;
 }
