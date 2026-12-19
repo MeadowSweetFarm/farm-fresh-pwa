@@ -136,8 +136,10 @@ async function loadCategories() {
   try {
     const res = await fetch(SUPABASE_URL + '/rest/v1/categories?select=id,name&order=name', { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } });
     const cats = await res.json();
-    const sel = document.getElementById('prod-category');
-    cats.forEach(c => { const opt = document.createElement('option'); opt.value = c.name; opt.textContent = c.name; sel.appendChild(opt); });
+    ['prod-category', 'producer-category'].forEach(id => {
+      const sel = document.getElementById(id);
+      if (sel) cats.forEach(c => { const opt = document.createElement('option'); opt.value = c.name; opt.textContent = c.name; sel.appendChild(opt); });
+    });
   } catch(e) {}
 }
 loadCategories();
@@ -270,3 +272,4 @@ async function doLogin() {
 </script>
 </body>
 </html>
+
