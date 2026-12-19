@@ -24,7 +24,7 @@
 </head>
 <body>
 <div class="header">
-  <a href="home.html">← Back</a>
+  <a href='/home'>← Back</a>
   <span>New Predelivery Order</span>
 </div>
 <div class="container">
@@ -63,6 +63,13 @@ async function init() {
   const locs = await api('locations?select=id,name&order=name');
   if (Array.isArray(prods)) document.getElementById('producer').innerHTML = '<option value="">Select Producer</option>' + prods.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
   if (Array.isArray(locs)) document.getElementById('location').innerHTML = '<option value="">Select Location</option>' + locs.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+  
+  // Pre-select producer from URL param
+  const producerId = new URLSearchParams(location.search).get('producer');
+  if (producerId) {
+    document.getElementById('producer').value = producerId;
+    loadProducts();
+  }
 }
 
 async function loadProducts() {
