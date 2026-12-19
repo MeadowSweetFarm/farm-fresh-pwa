@@ -19,7 +19,7 @@
 </head>
 <body>
 <div class="header">
-  <a href="index.html">← Back</a>
+  <a href='/'>← Back</a>
   <span>Product</span>
 </div>
 <div class="container">
@@ -58,10 +58,10 @@ async function load() {
   let html = '';
   if (Array.isArray(inv) && inv.length > 0) {
     for (const i of inv) {
-      if (i.quantity > 0) {
+      if (i.inventory > 0) {
         const locs = await api('locations?id=eq.' + i.location_id + '&select=name,address');
         const loc = Array.isArray(locs) && locs[0] ? locs[0] : { name: 'Location ' + i.location_id, address: '' };
-        html += `<div class="card item"><a href="location.html?id=${i.location_id}&cat=${encodeURIComponent(p.category||'')}">${loc.name}</a><div class="meta">${i.quantity} available · ${loc.address||''}</div></div>`;
+        html += `<div class="card item"><a href="location.html?id=${i.location_id}&cat=${encodeURIComponent(p.category||'')}">${loc.name}</a><div class="meta">${i.inventory} available · ${loc.address||''}</div></div>`;
       }
     }
   }
