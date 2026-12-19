@@ -93,9 +93,13 @@
   <button class="search-btn" onclick="doSearch()">Search</button>
   
   <h3>Find a Producer</h3>
+  <div class="prod-row">
+    <div class="search-box"><span class="icon">🌾</span><input id="producer-name" placeholder="Producer name"></div>
+    <div class="search-box" style="max-width:120px;"><span class="icon">📍</span><input id="producer-zip" placeholder="ZIP"></div>
+  </div>
   <div class="search-box">
-    <span class="icon">🌾</span>
-    <input id="producer-search" placeholder="Search producer name">
+    <span class="icon">🏷️</span>
+    <select id="producer-category" style="flex:1;border:none;padding:12px 14px;font-size:0.95rem;outline:none;background:transparent;"><option value="">All Categories</option></select>
   </div>
   <button class="search-btn" onclick="searchProducer()">Search Producers</button>
   <div id="results"></div>
@@ -173,14 +177,34 @@ async function doSearch() {
 }
 
 async function searchProducer() {
-  const q = document.getElementById('producer-search').value.trim();
+  const name = document.getElementById('producer-name').value.trim();
+  const zip = document.getElementById('producer-zip').value.trim();
+  const category = document.getElementById('producer-category').value;
   const el = document.getElementById('results');
-  if (!q) { el.innerHTML = '<div style="color:#888;">Enter a producer name</div>'; return; }
+  if (!name && !zip && !category) { el.innerHTML = '<div style="color:#888;">Enter name, ZIP, or select category</div>'; return; }
   el.innerHTML = '<div style="color:#888;">Searching...</div>';
   
   const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
-  const res = await fetch(SUPABASE_URL + '/rest/v1/vendors?select=id,name,address,phone,website,allow_predelivery&name=ilike.*' + encodeURIComponent(q) + '*', { headers });
-  const data = await res.json();
+  
+  // Build query
+  let query = 'vendors?select=id,name,address,phone,website,allow_predelivery';
+  const filters = [];
+  if (name) filters.push('name=ilike.*' + encodeURIComponent(name) + '*');
+  if (zip) filters.push('address=ilike.*' + encodeURIComponent(zip) + '*');
+  if (filters.length) query += '&' + filters.join('&');
+  
+  const res = await fetch(SUPABASE_URL + '/rest/v1/' + query, { headers });
+  let data = await res.json();
+  
+  // If category selected, filter by products in that category
+  if (category && Array.isArray(data)) {
+    const prodRes = await fetch(SUPABASE_URL + '/rest/v1/products?select=vendor_id&category=eq.' + encodeURIComponent(category), { headers });
+    const prods = await prodRes.json();
+    if (Array.isArray(prods)) {
+      const vendorIds = [...new Set(prods.map(p => p.vendor_id))];
+      data = data.filter(v => vendorIds.includes(v.id));
+    }
+  }
   
   if (!Array.isArray(data) || !data.length) {
     el.innerHTML = '<div style="color:#888;">No producers found</div>';
