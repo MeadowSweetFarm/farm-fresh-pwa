@@ -275,10 +275,10 @@ async function loadProducts() {
   const vendorId = localStorage.getItem('ffm_vendor_id');
   if (!vendorId) { document.getElementById('product-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
   try {
-    const data = await api('products?vendor_id=eq.' + vendorId + '&select=id,name,price,inventory,barcode,image_url,category,taxable&order=name');
+    const data = await api('products?vendor_id=eq.' + vendorId + '&select=id,name,price,inventory,barcode,image_url,category,taxable,active&order=name');
     products = data || [];
-    const hidden = getHiddenProducts();
-    const visible = products.filter(p => !hidden.includes(p.id));
+    const visible = products.filter(p => p.active !== false);
+    const hidden = products.filter(p => p.active === false);
     if (!visible.length && !hidden.length) { document.getElementById('product-list').innerHTML = '<p class="empty">No products yet</p>'; return; }
     let html = '<table><tr><th></th><th>Name</th><th>Price</th><th>Inventory</th><th>Barcode</th><th></th></tr>';
     visible.forEach(p => {
@@ -928,17 +928,14 @@ async function importExcel(input) {
   loadProducts();
 }
 
-function hideProduct(id) {
+async function hideProduct(id) {
   if (!confirm('Hide this product? It will be removed from your product list and public search, but order history is preserved.')) return;
-  const hidden = getHiddenProducts();
-  if (!hidden.includes(id)) hidden.push(id);
-  setHiddenProducts(hidden);
+  await api('products?id=eq.' + id, { method: 'PATCH', body: { active: false } });
   showMsg('Product hidden');
   loadProducts();
 }
 function showHidden() {
-  const hidden = getHiddenProducts();
-  const hiddenProds = products.filter(p => hidden.includes(p.id));
+  const hiddenProds = products.filter(p => p.active === false);
   if (!hiddenProds.length) { loadProducts(); return; }
   let html = '<h3>Hidden Products</h3><table><tr><th>Name</th><th>Price</th><th></th></tr>';
   hiddenProds.forEach(p => {
@@ -947,9 +944,8 @@ function showHidden() {
   html += '</table><p style="margin-top:12px"><a href="#" onclick="loadProducts();return false" style="color:#1B4D3E">Back to products</a></p>';
   document.getElementById('product-list').innerHTML = html;
 }
-function unhideProduct(id) {
-  const hidden = getHiddenProducts().filter(x => x !== id);
-  setHiddenProducts(hidden);
+async function unhideProduct(id) {
+  await api('products?id=eq.' + id, { method: 'PATCH', body: { active: true } });
   showMsg('Product restored');
   loadProducts();
 }
