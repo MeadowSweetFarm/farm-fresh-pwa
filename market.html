@@ -184,7 +184,7 @@ async function searchProducer() {
   const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
   
   // Get products in category, then find vendors
-  const prodRes = await fetch(SUPABASE_URL + '/rest/v1/products?select=vendor_id&category=eq.' + encodeURIComponent(category), { headers });
+  const prodRes = await fetch(SUPABASE_URL + '/rest/v1/products?select=vendor_id&category=eq.' + encodeURIComponent(category) + '&or=(active.eq.true,active.is.null)', { headers });
   const prods = await prodRes.json();
   if (!Array.isArray(prods) || !prods.length) {
     el.innerHTML = '<div style="color:#888;">No producers found for ' + category + '</div>';
