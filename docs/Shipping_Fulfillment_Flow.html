@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Farm Fresh Montana — Shipping Fulfillment Flow</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 900px; margin: 0 auto; padding: 24px; color: #1a1a1a; background: #faf8f5; }
+  h1 { color: #1B4D3E; font-size: 1.8rem; margin-bottom: 4px; }
+  h2 { color: #1B4D3E; font-size: 1.2rem; margin-top: 28px; border-bottom: 2px solid #1B4D3E; padding-bottom: 6px; }
+  .subtitle { color: #555; margin-bottom: 20px; }
+  img { width: 100%; border-radius: 8px; margin: 16px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #ddd; }
+  th { background: #1B4D3E; color: white; }
+  .note { background: #e8f0ec; padding: 12px 16px; border-radius: 8px; margin: 12px 0; }
+  .footer { margin-top: 32px; font-size: 0.85rem; color: #666; text-align: center; }
+</style>
+</head>
+<body>
+<h1>Shipping Fulfillment Flow</h1>
+<p class="subtitle">Farm Fresh Montana — Technical Overview (Shippo)</p>
+
+<img src="shipping-flow-diagram.jpg" alt="Shipping Fulfillment Flow Diagram">
+
+<h2>Process Steps</h2>
+<ol>
+  <li><strong>Customer Checkout</strong> — Customer chooses Pickup or Ship on the order page.</li>
+  <li><strong>Address & Rates</strong> — If Ship, customer enters a shipping address. System calls Shippo API and shows carrier rate options.</li>
+  <li><strong>Order Created</strong> — Order is saved with fulfillment type, shipping address, shipping method, and shipping cost.</li>
+  <li><strong>Producer Ships</strong> — Producer opens the order, generates a label via Shippo, and receives the tracking number.</li>
+  <li><strong>Customer Notified</strong> — Tracking number is sent by email/SMS; order status updates to Shipped.</li>
+</ol>
+
+<h2>Technical Details</h2>
+<table>
+  <tr><th>Layer</th><th>What Changes</th></tr>
+  <tr><td>Database</td><td>Add columns to <code>predelivery_orders</code>: <code>fulfillment_type</code> (pickup/shipping), <code>shipping_address</code>, <code>shipping_method</code>, <code>shipping_cost</code>, <code>tracking_number</code>, <code>shipped_at</code></td></tr>
+  <tr><td>Checkout UI</td><td>Toggle for Pickup vs Ship; address form; display of Shippo rate options</td></tr>
+  <tr><td>Producer UI</td><td>“Ship” action on the order; button to generate label; field to confirm tracking</td></tr>
+  <tr><td>Carrier API</td><td><strong>Shippo</strong> — Netlify function holds the API key, returns rates at checkout, and creates labels when the producer ships</td></tr>
+  <tr><td>Notifications</td><td>Reuse existing email/SMS templates to send the tracking number</td></tr>
+</table>
+
+<div class="note">
+  <strong>Why Shippo:</strong> Better balance of API + producer-friendly dashboard, strong USPS rates for small food shipments, and easier onboarding than EasyPost for non-technical producers.
+</div>
+
+<h2>Effort Estimate</h2>
+<ul>
+  <li><strong>Basic version</strong> (pickup vs ship choice, address capture, producer marks shipped + pastes tracking): a few hours</li>
+  <li><strong>Integrated rates + labels</strong> (Shippo so customer sees real shipping cost and producer gets a printable label): 1–2 days plus Shippo account setup</li>
+</ul>
+
+<div class="footer">Farm Fresh Montana — Shipping Fulfillment Technical Overview — December 2026</div>
+</body>
+</html>
