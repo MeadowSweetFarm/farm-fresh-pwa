@@ -146,7 +146,7 @@ if (!user) location.href = 'index.html';
 <script>
 const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
-// producerId set above
+const producerId = localStorage.getItem('ffm_vendor_id') || localStorage.getItem('producer_id') || localStorage.getItem('vendor_id');
 
 async function api(path, opts = {}) {
   const r = await fetch(URL + '/rest/v1/' + path, {
@@ -217,10 +217,10 @@ async function loadLocations() {
       return;
     }
     box.innerHTML = locs.map(l => 
-      `<div style="display:flex;align-items:center;gap:10px;padding:8px 4px;cursor:pointer;border-bottom:1px solid #f0f0f0">
-        <input type="checkbox" class="loc-check" value="${l.id}" onchange="loadProducts()" style="width:18px;height:18px;margin:0">
-        <span style="font-weight:500">${l.name}</span>
-      </div>`
+      `<label style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer">
+        <input type="checkbox" class="loc-check" value="${l.id}" onchange="loadProducts()">
+        <span>${l.name}</span>
+      </label>`
     ).join('');
   } catch (e) {
     document.getElementById('location-list').innerHTML = '<p class="empty">Could not load locations</p>';
@@ -228,40 +228,41 @@ async function loadLocations() {
 }
 
 async function loadProducts() {
-  const checks = [...document.querySelectorAll('.loc-check:checked')];
+  const checks = document.querySelectorAll('.loc-check:checked');
+  const locId = checks.length ? checks[0].value : null;
   const box = document.getElementById('product-list');
-  if (!checks.length || !producerId) {
+  if (!locId || !producerId) {
     box.innerHTML = '<p class="empty">Select a location first</p>';
     return;
   }
   try {
-    const locIds = checks.map(c => c.value).join(',');
-    // Get products for this producer that have inventory at selected locations
-    const items = await api(`location_inventory?location_id=in.(${locIds})&select=inventory,product_id,products(id,name,price,vendor_id)&products.vendor_id=eq.${producerId}`);
-    if (!items || !items.length) {
-      box.innerHTML = '<p class="empty">No products with inventory at selected locations</p>';
+    // Get products for this producer, then check location inventory
+    const prods = await api(`products?vendor_id=eq.${producerId}&select=id,name,price,image_url,active&order=name`);
+    if (!prods || !prods.length) {
+      box.innerHTML = '<p class="empty">No products found for this producer</p>';
       return;
     }
-    // Deduplicate products
-    const seen = {};
-    const unique = [];
-    items.forEach(i => {
-      const p = i.products;
-      if (p && p.id && !seen[p.id]) {
-        seen[p.id] = true;
-        unique.push({ ...p, inventory: i.inventory || 0 });
-      }
-    });
-    box.innerHTML = unique.map(p => `<div class="product-pick">
-      <input type="checkbox" value="${p.id}" data-name="${p.name || ''}">
-      <div>
-        <strong>${p.name || 'Product'}</strong><br>
-        <span style="font-size:0.85rem;color:#666;">$${Number(p.price||0).toFixed(2)} · In stock: ${p.inventory}</span>
-      </div>
-    </div>`).join('');
+    const activeProds = prods.filter(p => p.active !== false);
+    const prodIds = activeProds.map(p => p.id).join(',');
+    let inv = [];
+    if (prodIds) {
+      inv = await api(`location_inventory?location_id=eq.${locId}&product_id=in.(${prodIds})&select=product_id,inventory`) || [];
+    }
+    const invMap = {};
+    inv.forEach(i => { invMap[i.product_id] = i.inventory || 0; });
+    box.innerHTML = activeProds.map(p => {
+      const avail = invMap[p.id] || 0;
+      return `<div class="product-pick">
+        <input type="checkbox" value="${p.id}" data-name="${p.name || ''}">
+        <div>
+          <strong>${p.name || 'Product'}</strong><br>
+          <span style="font-size:0.85rem;color:#666;">$${Number(p.price||0).toFixed(2)} · Available: ${avail}</span>
+        </div>
+      </div>`;
+    }).join('');
   } catch (e) {
-    box.innerHTML = '<p class="empty">Could not load products</p>';
     console.error(e);
+    box.innerHTML = '<p class="empty">Could not load products</p>';
   }
 }
 
@@ -282,7 +283,7 @@ async function createCampaign() {
   if (document.getElementById('ch-own').checked) channels.push('producer_social');
 
   const payload = {
-    vendor_id: producerId,
+    producer_id: producerId,
     location_id: locationIds[0],
     location_ids: locationIds,
     product_ids: productIds,
@@ -326,7 +327,7 @@ async function loadCampaigns() {
     return;
   }
   try {
-    const camps = await api(`marketing_campaigns?vendor_id=eq.${producerId}&select=*,locations(name),campaign_templates(name,icon,header_color)&order=created_at.desc`);
+    const camps = await api(`marketing_campaigns?producer_id=eq.${producerId}&select=*,locations(name),campaign_templates(name,icon,header_color)&order=created_at.desc`);
     if (!camps || !camps.length) {
       box.innerHTML = '<p class="empty">No promotions yet</p>';
       return;
