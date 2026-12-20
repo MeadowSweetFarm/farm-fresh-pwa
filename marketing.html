@@ -217,9 +217,9 @@ async function loadLocations() {
       return;
     }
     box.innerHTML = locs.map(l => 
-      `<label style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer">
+      `<label style="display:flex !important;align-items:center;gap:8px;padding:6px 0;cursor:pointer;font-weight:normal;color:#333;">
         <input type="checkbox" class="loc-check" value="${l.id}" onchange="loadProducts()">
-        <span>${l.name}</span>
+        <span style="color:#1a1a1a;font-size:0.95rem;">${l.name || 'Location ' + l.id}</span>
       </label>`
     ).join('');
   } catch (e) {
