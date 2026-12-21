@@ -367,21 +367,18 @@ async function previewPoster(id) {
     if (!camps || !camps.length) return alert('Campaign not found');
     const c = camps[0];
     
-    // Get template
-    let tmpl = {};
-    if (c.template_id) {
-      const tmpls = await api(`campaign_templates?id=eq.${c.template_id}&select=*`);
-      if (tmpls && tmpls.length) tmpl = tmpls[0];
+    // Get location
+    let loc = { name: 'Location', address: '', website: '', logo_url: '' };
+    if (c.location_id) {
+      const locs = await api(`locations?id=eq.${c.location_id}&select=name,address,website,logo_url`);
+      if (locs && locs.length) loc = locs[0];
     }
-    const headerColor = tmpl.header_color || '#1B4D3E';
-    const bgColor = tmpl.accent_color || '#faf8f5';
-    const icon = tmpl.icon || '🌿';
     
     // Get vendor
-    let vendorName = 'Farm Fresh Montana';
+    let vendor = { name: 'Producer' };
     if (c.vendor_id) {
-      const vends = await api(`vendors?id=eq.${c.vendor_id}&select=name`);
-      if (vends && vends.length) vendorName = vends[0].name;
+      const vends = await api(`vendors?id=eq.${c.vendor_id}&select=name,logo_url`);
+      if (vends && vends.length) vendor = vends[0];
     }
     
     // Get products
@@ -390,29 +387,60 @@ async function previewPoster(id) {
       products = await api(`products?id=in.(${c.product_ids.join(',')})&select=id,name,price,image_url`) || [];
     }
     
-    // Calculate sale prices
-    const discount = c.discount_type === 'percent' ? c.discount_value : c.discount_type === 'fixed' ? c.discount_value : 0;
-    const discountLabel = c.discount_type === 'percent' ? c.discount_value + '% OFF' : c.discount_type === 'fixed' ? '$' + Number(c.discount_value||0).toFixed(2) + ' OFF' : '';
+    const discount = Number(c.discount_value || 0);
+    const dtype = c.discount_type || 'none';
     
+    // Build product rows
     let productHTML = '';
-    products.forEach(prod => {
+    products.slice(0, 4).forEach(prod => {
       const regPrice = Number(prod.price || 0);
       let salePrice = regPrice;
-      if (c.discount_type === 'percent') salePrice = regPrice * (1 - discount/100);
-      else if (c.discount_type === 'fixed') salePrice = Math.max(0, regPrice - discount);
-      const img = prod.image_url ? `<img src="${prod.image_url}" style="width:60px;height:60px;object-fit:cover;border-radius:8px">` : '<div style="width:60px;height:60px;background:#eee;border-radius:8px"></div>';
-      productHTML += `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eee">
+      let badge = '';
+      if (dtype === 'percent') {
+        salePrice = regPrice * (1 - discount/100);
+        badge = `<div style="background:#6b2d3c;color:white;border-radius:50%;width:60px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold"><div>${discount}%</div><div style="font-size:0.7rem">Off</div></div>`;
+      } else if (dtype === 'fixed') {
+        salePrice = Math.max(0, regPrice - discount);
+        badge = `<div style="background:#1B4D3E;color:white;border-radius:50%;width:60px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold"><div>$${discount.toFixed(0)}</div><div style="font-size:0.7rem">Off</div></div>`;
+      }
+      const img = prod.image_url ? `<img src="${prod.image_url}" style="width:60px;height:60px;object-fit:cover;border-radius:8px">` : '<div style="width:60px;height:60px;background:#f0f0f0;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#888;font-size:0.7rem">IMG</div>';
+      productHTML += `<div style="display:flex;align-items:center;gap:10px;background:white;border:1px solid #ddd;border-radius:8px;padding:10px;margin:8px 0">
         ${img}
         <div style="flex:1">
-          <div style="font-weight:600;font-size:0.95rem">${prod.name}</div>
-          <div style="font-size:0.85rem;color:#888"><s>$${regPrice.toFixed(2)}</s></div>
+          <div style="font-weight:600">${prod.name}</div>
+          <div style="font-size:0.8rem;color:#999;text-decoration:line-through">Was $${regPrice.toFixed(2)}</div>
+          <div style="font-weight:bold;color:#1B4D3E">Now $${salePrice.toFixed(2)}</div>
         </div>
-        <div style="font-size:1.2rem;font-weight:bold;color:${headerColor}">$${salePrice.toFixed(2)}</div>
+        ${badge}
       </div>`;
     });
     
-    const dates = c.orders_open_date && c.orders_close_date ? 
-      `<div style="font-size:0.85rem;color:#666;margin-top:12px">Orders: ${c.orders_open_date} to ${c.orders_close_date}</div>` : '';
+    const startDate = c.orders_open_date || 'Now';
+    const endDate = c.orders_close_date || c.end_date || 'Limited time';
+    const locLogo = loc.logo_url ? `<img src="${loc.logo_url}" style="max-width:150px;max-height:60px">` : `<div style="background:#e8e0d8;border:2px solid #1B4D3E;padding:10px 20px;border-radius:4px;color:#888">[LOGO]</div>`;
+    
+    // Build poster HTML
+    const posterHTML = `
+      <div style="width:100%;max-width:400px;background:#faf6f0;font-family:system-ui;text-align:center">
+        <div style="padding:20px">
+          ${locLogo}
+          <div style="color:#6b2d3c;font-weight:bold;font-size:1.1rem;margin-top:12px">${(loc.name || '').toUpperCase()}</div>
+          <div style="color:#1B4D3E;font-weight:bold;font-size:1.3rem;margin-top:8px">${vendor.name}</div>
+          <div style="color:#555;font-size:0.9rem">is offering this week at</div>
+          <div style="color:#6b2d3c;font-weight:bold;font-size:1.1rem">${loc.name}</div>
+          <div style="color:#555;font-size:0.85rem;margin-top:16px">Special offering good from</div>
+          <div style="color:#1B4D3E;font-weight:bold">${startDate} – ${endDate}</div>
+        </div>
+        <div style="padding:0 16px">
+          ${productHTML || '<p style="color:#888">No products selected</p>'}
+        </div>
+        <div style="padding:16px;color:#1B4D3E;font-size:0.9rem">
+          Available for pickup at ${loc.name}<br>or predelivery orders
+        </div>
+        ${loc.address ? '<div style="font-size:0.8rem;color:#555">' + loc.address + '</div>' : ''}
+        ${loc.website ? '<div style="font-size:0.8rem;color:#1B4D3E">' + loc.website + '</div>' : ''}
+        <div style="background:#1B4D3E;color:white;padding:12px;margin-top:16px;font-size:0.9rem">www.farmfreshmt.com</div>
+      </div>`;
     
     // Show modal
     let modal = document.getElementById('poster-modal');
@@ -420,20 +448,9 @@ async function previewPoster(id) {
     modal = document.createElement('div');
     modal.id = 'poster-modal';
     modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px';
-    modal.innerHTML = `<div style="background:white;border-radius:12px;max-width:400px;width:100%;max-height:90vh;overflow:auto;position:relative">
+    modal.innerHTML = `<div style="background:white;border-radius:12px;max-width:420px;width:100%;max-height:90vh;overflow:auto;position:relative">
       <button onclick="document.getElementById('poster-modal').remove()" style="position:absolute;top:8px;right:8px;background:#c0392b;color:white;border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:16px;z-index:10">×</button>
-      <div style="background:${headerColor};color:white;padding:20px;text-align:center;border-radius:12px 12px 0 0">
-        <div style="font-size:2rem">${icon}</div>
-        <h2 style="margin:8px 0 4px;font-size:1.3rem">${c.headline || 'Special Offer'}</h2>
-        <div style="font-size:0.85rem;opacity:0.9">${vendorName}</div>
-        ${discountLabel ? '<div style="background:white;color:' + headerColor + ';display:inline-block;padding:4px 12px;border-radius:20px;font-weight:bold;margin-top:8px">' + discountLabel + '</div>' : ''}
-      </div>
-      <div style="padding:16px;background:${bgColor}">
-        <p style="text-align:center;margin:0 0 12px;color:#333">${c.message || ''}</p>
-        ${productHTML || '<p style="text-align:center;color:#888">No products selected</p>'}
-        ${dates}
-        <div style="text-align:center;font-size:0.8rem;color:#666;margin-top:16px;padding-top:12px;border-top:1px solid #ddd">Farm Fresh Montana<br>Buy Local. Buy Fresh.</div>
-      </div>
+      ${posterHTML}
     </div>`;
     document.body.appendChild(modal);
   } catch(e) {
