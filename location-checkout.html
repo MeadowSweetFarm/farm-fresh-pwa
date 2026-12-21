@@ -116,14 +116,18 @@ async function init() {
   const locs = await api('locations?id=eq.' + locationId + '&select=name');
   if (locs && locs[0]) document.getElementById('loc-name').textContent = locs[0].name;
   
-  // Load categories
-  categories = await api('categories?select=id,name&order=name') || [];
+  // Load products first
+  allProducts = await api('products?select=id,name,price,image_url,barcode,category,vendor_id,taxable,vendors(name)&active=neq.false&order=name') || [];
+  
+  // Get categories that have products
+  const usedCats = [...new Set(allProducts.map(p => p.category).filter(Boolean))];
+  const allCats = await api('categories?select=id,name&order=name') || [];
+  categories = allCats.filter(c => usedCats.includes(c.id) || usedCats.includes(String(c.id)));
+  
   const catEl = document.getElementById('cats');
   catEl.innerHTML = '<button class="active" onclick="filterCat(null, this)">All</button>' + 
     categories.map(c => `<button onclick="filterCat(${c.id}, this)">${c.name}</button>`).join('');
   
-  // Load products
-  allProducts = await api('products?select=id,name,price,image_url,barcode,category,vendor_id,taxable,vendors(name)&active=neq.false&order=name') || [];
   renderGrid();
 }
 
