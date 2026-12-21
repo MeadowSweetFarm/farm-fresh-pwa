@@ -1,4 +1,4 @@
-const CACHE = 'ffm-v60';
+const CACHE = 'ffm-v61';
 const FILES = ['/', '/index.html', '/market.html', '/login.html', '/producer.html', '/admin.html', '/marketing.html', '/customer.html', '/checkout.html', '/account.html', '/system-files.html'];
 
 self.addEventListener('install', e => {
