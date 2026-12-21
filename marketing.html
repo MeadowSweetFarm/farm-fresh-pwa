@@ -362,12 +362,12 @@ async function loadCampaigns() {
 }
 
 async function previewPoster(id) {
-  const camps = await api(`marketing_campaigns?id=eq.${id}&select=*,campaign_templates(name,icon,header_color,bg_color)`);
+  const camps = await api(`marketing_campaigns?id=eq.${id}&select=*,campaign_templates(name,icon,header_color,accent_color)`);
   if (!camps || !camps.length) return alert('Campaign not found');
   const c = camps[0];
   const tmpl = c.campaign_templates || {};
   const headerColor = tmpl.header_color || '#1B4D3E';
-  const bgColor = tmpl.bg_color || '#faf8f5';
+  const bgColor = tmpl.accent_color || '#faf8f5';
   const icon = tmpl.icon || '🌿';
   const discount = c.discount_type === 'percent' ? c.discount_value + '% off' : 
                    c.discount_type === 'fixed' ? '$' + Number(c.discount_value||0).toFixed(2) + ' off' : '';
@@ -401,8 +401,16 @@ body{margin:0;font-family:-apple-system,sans-serif;background:#eee;display:flex;
     document.body.appendChild(modal);
   }
   modal.innerHTML = `<div style="background:white;border-radius:12px;max-width:420px;width:100%;max-height:90vh;overflow:auto;position:relative">
-    <button onclick="document.getElementById('poster-modal').style.display='none'" style="position:absolute;top:8px;right:8px;background:#c0392b;color:white;border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:16px">×</button>
-    <iframe srcdoc="${html.replace(/"/g, '"')}" style="width:100%;height:500px;border:none;border-radius:12px"></iframe>
+    <button onclick="document.getElementById('poster-modal').remove()" style="position:absolute;top:8px;right:8px;background:#c0392b;color:white;border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:16px;z-index:10">×</button>
+    <div style="background:${headerColor};color:white;padding:24px;text-align:center;border-radius:12px 12px 0 0">
+      <div style="font-size:2rem">${icon}</div>
+      <h1 style="margin:8px 0 0;font-size:1.4rem">${c.headline || 'Special Offer'}</h1>
+    </div>
+    <div style="padding:20px;text-align:center;background:${bgColor}">
+      <p style="font-size:1.1rem;color:#333;margin:12px 0">${c.message || ''}</p>
+      ${discount ? '<div style="font-size:1.8rem;font-weight:bold;color:' + headerColor + ';margin:16px 0">' + discount + '</div>' : ''}
+      <div style="font-size:0.85rem;color:#666;margin-top:20px">Farm Fresh Montana<br>Buy Local. Buy Fresh.</div>
+    </div>
   </div>`;
   modal.style.display = 'flex';
 }
@@ -497,9 +505,33 @@ async function sendCampaign(id) {
   `;
   document.body.appendChild(sendBox);
   window.confirmSend = async function(campId) {
-    await api(`marketing_campaigns?id=eq.${campId}`, { method: 'PATCH', body: JSON.stringify({ status: 'sent' }) });
     sendBox.remove();
-    showMsg('Campaign sent! Link: ' + link);
+    showMsg('Sending...');
+    try {
+      const res = await fetch(URL + '/functions/v1/send-campaign', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY },
+        body: JSON.stringify({
+          campaign_id: campId,
+          channels: c.channels || ['email'],
+          headline: c.headline,
+          message: c.message,
+          audience: c.audience_type || 'previous_customers'
+        })
+      });
+      const data = await res.json();
+      await api(`marketing_campaigns?id=eq.${campId}`, { method: 'PATCH', body: JSON.stringify({ status: 'sent' }) });
+      if (data.sent) {
+        showMsg('Sent: ' + (data.sent.email || 0) + ' emails, ' + (data.sent.sms || 0) + ' texts');
+      } else if (data.error) {
+        showMsg('Marked sent. Send error: ' + data.error, false);
+      } else {
+        showMsg('Campaign marked as sent');
+      }
+    } catch(e) {
+      await api(`marketing_campaigns?id=eq.${campId}`, { method: 'PATCH', body: JSON.stringify({ status: 'sent' }) });
+      showMsg('Marked sent. Edge function error: ' + e.message, false);
+    }
     loadCampaigns();
   };
 }
