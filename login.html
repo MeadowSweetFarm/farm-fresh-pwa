@@ -114,7 +114,7 @@ async function api(path, opts = {}) {
 }
 
 async function loadMarkets() {
-  allLocs = await api('locations?select=id,name,address,phone,website&order=name');
+  allLocs = await api('locations?select=id,name,address,phone,website&order=name&name=not.ilike.*test*');
   if (!Array.isArray(allLocs)) allLocs = [];
 }
 function searchMarkets() {
