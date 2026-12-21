@@ -119,27 +119,26 @@ async function init() {
   // Load products first
   allProducts = await api('products?select=id,name,price,image_url,barcode,category,vendor_id,taxable,vendors(name)&active=neq.false&order=name') || [];
   
-  // Get categories that have products
+  // Get unique category names from products
   const usedCats = [...new Set(allProducts.map(p => p.category).filter(Boolean))];
-  const allCats = await api('categories?select=id,name&order=name') || [];
-  categories = allCats.filter(c => usedCats.includes(c.id) || usedCats.includes(String(c.id)));
+  categories = usedCats.sort();
   
   const catEl = document.getElementById('cats');
   catEl.innerHTML = '<button class="active" onclick="filterCat(null, this)">All</button>' + 
-    categories.map(c => `<button onclick="filterCat(${c.id}, this)">${c.name}</button>`).join('');
+    categories.map(c => `<button onclick="filterCat('${c}', this)">${c}</button>`).join('');
   
   renderGrid();
 }
 
-function filterCat(catId, btn) {
-  currentCat = catId;
+function filterCat(catName, btn) {
+  currentCat = catName;
   document.querySelectorAll('.cats button').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   renderGrid();
 }
 
 function renderGrid() {
-  const filtered = currentCat ? allProducts.filter(p => p.category == currentCat) : allProducts;
+  const filtered = currentCat ? allProducts.filter(p => p.category === currentCat) : allProducts;
   const grid = document.getElementById('grid');
   if (!filtered.length) { grid.innerHTML = '<p style="color:#888;padding:20px">No products</p>'; return; }
   grid.innerHTML = filtered.map(p => `
