@@ -540,36 +540,42 @@ async function sendCampaign(id) {
     sendBox.remove();
     showMsg('Sending...');
     let emailCount = 0, smsCount = 0;
+    const channels = c.channels || [];
+    const sendEmail = channels.includes('email') || channels.length === 0;
+    const sendSms = channels.includes('sms') || channels.length === 0;
     try {
-      // Send SMS via send-campaign
-      if ((c.channels || []).includes('sms')) {
+      // Always try SMS if channel includes sms
+      if (sendSms) {
         const smsRes = await fetch(URL + '/functions/v1/send-campaign', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY },
-          body: JSON.stringify({ campaign_id: campId, channels: ['sms'], headline: c.headline, message: c.message, audience: c.audience_type || 'all' })
+          body: JSON.stringify({ campaign_id: campId, channels: ['sms'], headline: c.headline || 'Special', message: c.message || '', audience: 'all' })
         });
         const smsData = await smsRes.json();
         smsCount = smsData.sent?.sms || 0;
+        console.log('SMS result:', smsData);
       }
-      // Send emails via resend-email
-      if ((c.channels || []).includes('email')) {
-        const custs = await api('customers?select=email,name&email=not.is.null') || [];
-        const discount = c.discount_type === 'percent' ? c.discount_value + '% off' : c.discount_type === 'fixed' ? '$' + c.discount_value + ' off' : '';
-        const html = `<div style="font-family:sans-serif;max-width:500px;margin:0 auto"><div style="background:#1B4D3E;color:white;padding:20px;text-align:center;border-radius:8px 8px 0 0"><h1 style="margin:0">${c.headline || 'Special Offer'}</h1></div><div style="padding:20px;background:#faf8f5"><p>${c.message || ''}</p>${discount ? '<p style="font-size:1.5rem;font-weight:bold;color:#1B4D3E">' + discount + '</p>' : ''}<p>Farm Fresh Montana<br>Buy Local. Buy Fresh.</p></div></div>`;
+      // Always try email if channel includes email
+      if (sendEmail) {
+        const custs = await api('customers?select=email&email=not.is.null') || [];
+        const discount = c.discount_type === 'percent' ? c.discount_value + '% off' : c.discount_type === 'fixed' ? '$' + Number(c.discount_value||0).toFixed(2) + ' off' : '';
+        const html = '<div style="font-family:sans-serif;max-width:500px"><div style="background:#1B4D3E;color:white;padding:20px;text-align:center"><h1 style="margin:0">' + (c.headline || 'Special Offer') + '</h1></div><div style="padding:20px;background:#faf8f5"><p>' + (c.message || '') + '</p>' + (discount ? '<p style="font-size:1.5rem;font-weight:bold;color:#1B4D3E">' + discount + '</p>' : '') + '<p>Farm Fresh Montana</p></div></div>';
         for (const cust of custs) {
           if (cust.email) {
-            await fetch(URL + '/functions/v1/resend-email', {
+            const emailRes = await fetch(URL + '/functions/v1/resend-email', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY },
-              body: JSON.stringify({ to: cust.email, subject: (c.headline || 'Special Offer') + ' - Farm Fresh Montana', html })
+              body: JSON.stringify({ to: cust.email, subject: (c.headline || 'Special Offer') + ' - Farm Fresh Montana', html: html })
             });
+            console.log('Email to', cust.email, await emailRes.json());
             emailCount++;
           }
         }
       }
-      await api(`marketing_campaigns?id=eq.${campId}`, { method: 'PATCH', body: JSON.stringify({ status: 'sent' }) });
+      await api('marketing_campaigns?id=eq.' + campId, { method: 'PATCH', body: JSON.stringify({ status: 'sent' }) });
       showMsg('Sent: ' + emailCount + ' emails, ' + smsCount + ' texts');
     } catch(e) {
+      console.error('Send error:', e);
       showMsg('Error: ' + e.message, false);
     }
     loadCampaigns();
