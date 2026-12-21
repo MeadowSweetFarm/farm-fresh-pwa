@@ -362,66 +362,97 @@ async function loadCampaigns() {
 }
 
 async function previewPoster(id) {
-  const camps = await api(`marketing_campaigns?id=eq.${id}&select=*,campaign_templates(name,icon,header_color,accent_color)`);
-  if (!camps || !camps.length) return alert('Campaign not found');
-  const c = camps[0];
-  const tmpl = c.campaign_templates || {};
-  const headerColor = tmpl.header_color || '#1B4D3E';
-  const bgColor = tmpl.accent_color || '#faf8f5';
-  const icon = tmpl.icon || '🌿';
-  const discount = c.discount_type === 'percent' ? c.discount_value + '% off' : 
-                   c.discount_type === 'fixed' ? '$' + Number(c.discount_value||0).toFixed(2) + ' off' : '';
-  const html = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
-body{margin:0;font-family:-apple-system,sans-serif;background:#eee;display:flex;justify-content:center;padding:20px}
-.poster{width:100%;max-width:400px;background:${bgColor};border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.15)}
-.header{background:${headerColor};color:white;padding:24px;text-align:center}
-.header .icon{font-size:2rem}
-.header h1{margin:8px 0 0;font-size:1.4rem}
-.body{padding:20px;text-align:center}
-.body .msg{font-size:1.1rem;color:#333;margin:12px 0}
-.body .discount{font-size:1.8rem;font-weight:bold;color:${headerColor};margin:16px 0}
-.body .footer{font-size:0.85rem;color:#666;margin-top:20px}
-</style></head><body>
-<div class="poster">
-  <div class="header"><div class="icon">${icon}</div><h1>${c.headline || 'Special Offer'}</h1></div>
-  <div class="body">
-    <p class="msg">${c.message || ''}</p>
-    ${discount ? '<div class="discount">' + discount + '</div>' : ''}
-    <div class="footer">Farm Fresh Montana<br>Buy Local. Buy Fresh.</div>
-  </div>
-</div>
-</body></html>`;
-  // Show in modal instead of popup
-  let modal = document.getElementById('poster-modal');
-  if (!modal) {
+  try {
+    const camps = await api(`marketing_campaigns?id=eq.${id}&select=*`);
+    if (!camps || !camps.length) return alert('Campaign not found');
+    const c = camps[0];
+    
+    // Get template
+    let tmpl = {};
+    if (c.template_id) {
+      const tmpls = await api(`campaign_templates?id=eq.${c.template_id}&select=*`);
+      if (tmpls && tmpls.length) tmpl = tmpls[0];
+    }
+    const headerColor = tmpl.header_color || '#1B4D3E';
+    const bgColor = tmpl.accent_color || '#faf8f5';
+    const icon = tmpl.icon || '🌿';
+    
+    // Get vendor
+    let vendorName = 'Farm Fresh Montana';
+    if (c.vendor_id) {
+      const vends = await api(`vendors?id=eq.${c.vendor_id}&select=name`);
+      if (vends && vends.length) vendorName = vends[0].name;
+    }
+    
+    // Get products
+    let products = [];
+    if (c.product_ids && c.product_ids.length) {
+      products = await api(`products?id=in.(${c.product_ids.join(',')})&select=id,name,price,image_url`) || [];
+    }
+    
+    // Calculate sale prices
+    const discount = c.discount_type === 'percent' ? c.discount_value : c.discount_type === 'fixed' ? c.discount_value : 0;
+    const discountLabel = c.discount_type === 'percent' ? c.discount_value + '% OFF' : c.discount_type === 'fixed' ? '$' + Number(c.discount_value||0).toFixed(2) + ' OFF' : '';
+    
+    let productHTML = '';
+    products.forEach(prod => {
+      const regPrice = Number(prod.price || 0);
+      let salePrice = regPrice;
+      if (c.discount_type === 'percent') salePrice = regPrice * (1 - discount/100);
+      else if (c.discount_type === 'fixed') salePrice = Math.max(0, regPrice - discount);
+      const img = prod.image_url ? `<img src="${prod.image_url}" style="width:60px;height:60px;object-fit:cover;border-radius:8px">` : '<div style="width:60px;height:60px;background:#eee;border-radius:8px"></div>';
+      productHTML += `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eee">
+        ${img}
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:0.95rem">${prod.name}</div>
+          <div style="font-size:0.85rem;color:#888"><s>$${regPrice.toFixed(2)}</s></div>
+        </div>
+        <div style="font-size:1.2rem;font-weight:bold;color:${headerColor}">$${salePrice.toFixed(2)}</div>
+      </div>`;
+    });
+    
+    const dates = c.orders_open_date && c.orders_close_date ? 
+      `<div style="font-size:0.85rem;color:#666;margin-top:12px">Orders: ${c.orders_open_date} to ${c.orders_close_date}</div>` : '';
+    
+    // Show modal
+    let modal = document.getElementById('poster-modal');
+    if (modal) modal.remove();
     modal = document.createElement('div');
     modal.id = 'poster-modal';
-    modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px';
+    modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px';
+    modal.innerHTML = `<div style="background:white;border-radius:12px;max-width:400px;width:100%;max-height:90vh;overflow:auto;position:relative">
+      <button onclick="document.getElementById('poster-modal').remove()" style="position:absolute;top:8px;right:8px;background:#c0392b;color:white;border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:16px;z-index:10">×</button>
+      <div style="background:${headerColor};color:white;padding:20px;text-align:center;border-radius:12px 12px 0 0">
+        <div style="font-size:2rem">${icon}</div>
+        <h2 style="margin:8px 0 4px;font-size:1.3rem">${c.headline || 'Special Offer'}</h2>
+        <div style="font-size:0.85rem;opacity:0.9">${vendorName}</div>
+        ${discountLabel ? '<div style="background:white;color:' + headerColor + ';display:inline-block;padding:4px 12px;border-radius:20px;font-weight:bold;margin-top:8px">' + discountLabel + '</div>' : ''}
+      </div>
+      <div style="padding:16px;background:${bgColor}">
+        <p style="text-align:center;margin:0 0 12px;color:#333">${c.message || ''}</p>
+        ${productHTML || '<p style="text-align:center;color:#888">No products selected</p>'}
+        ${dates}
+        <div style="text-align:center;font-size:0.8rem;color:#666;margin-top:16px;padding-top:12px;border-top:1px solid #ddd">Farm Fresh Montana<br>Buy Local. Buy Fresh.</div>
+      </div>
+    </div>`;
     document.body.appendChild(modal);
+  } catch(e) {
+    alert('Poster error: ' + e.message);
   }
-  modal.innerHTML = `<div style="background:white;border-radius:12px;max-width:420px;width:100%;max-height:90vh;overflow:auto;position:relative">
-    <button onclick="document.getElementById('poster-modal').remove()" style="position:absolute;top:8px;right:8px;background:#c0392b;color:white;border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:16px;z-index:10">×</button>
-    <div style="background:${headerColor};color:white;padding:24px;text-align:center;border-radius:12px 12px 0 0">
-      <div style="font-size:2rem">${icon}</div>
-      <h1 style="margin:8px 0 0;font-size:1.4rem">${c.headline || 'Special Offer'}</h1>
-    </div>
-    <div style="padding:20px;text-align:center;background:${bgColor}">
-      <p style="font-size:1.1rem;color:#333;margin:12px 0">${c.message || ''}</p>
-      ${discount ? '<div style="font-size:1.8rem;font-weight:bold;color:' + headerColor + ';margin:16px 0">' + discount + '</div>' : ''}
-      <div style="font-size:0.85rem;color:#666;margin-top:20px">Farm Fresh Montana<br>Buy Local. Buy Fresh.</div>
-    </div>
-  </div>`;
-  modal.style.display = 'flex';
 }
 
 async function editCampaign(id) {
+  try {
   const camps = await api(`marketing_campaigns?id=eq.${id}&select=*`);
-  if (!camps || !camps.length) return showMsg('Campaign not found', false);
+  if (!camps || !camps.length) return alert('Campaign not found');
   const c = camps[0];
   
-  // Switch to create tab and populate fields
-  showTab('create', document.querySelectorAll('.nav button')[0]);
+  // Switch to create tab
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('create').classList.add('active');
+  document.querySelectorAll('.nav button')[0].classList.add('active');
+  window.scrollTo(0, 0);
   document.getElementById('headline').value = c.headline || '';
   document.getElementById('message').value = c.message || '';
   document.getElementById('discount-type').value = c.discount_type || 'percent';
@@ -443,6 +474,7 @@ async function editCampaign(id) {
   document.querySelector('#create-campaign .btn').textContent = 'Update Promotion';
   document.querySelector('#create-campaign .btn').onclick = () => updateCampaign(id);
   showMsg('Editing campaign - make changes and click Update');
+  } catch(e) { alert('Edit error: ' + e.message); }
 }
 
 async function updateCampaign(id) {
