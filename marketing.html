@@ -507,30 +507,38 @@ async function sendCampaign(id) {
   window.confirmSend = async function(campId) {
     sendBox.remove();
     showMsg('Sending...');
+    let emailCount = 0, smsCount = 0;
     try {
-      const res = await fetch(URL + '/functions/v1/send-campaign', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY },
-        body: JSON.stringify({
-          campaign_id: campId,
-          channels: c.channels || ['email'],
-          headline: c.headline,
-          message: c.message,
-          audience: c.audience_type || 'previous_customers'
-        })
-      });
-      const data = await res.json();
-      await api(`marketing_campaigns?id=eq.${campId}`, { method: 'PATCH', body: JSON.stringify({ status: 'sent' }) });
-      if (data.sent) {
-        showMsg('Sent: ' + (data.sent.email || 0) + ' emails, ' + (data.sent.sms || 0) + ' texts');
-      } else if (data.error) {
-        showMsg('Marked sent. Send error: ' + data.error, false);
-      } else {
-        showMsg('Campaign marked as sent');
+      // Send SMS via send-campaign
+      if ((c.channels || []).includes('sms')) {
+        const smsRes = await fetch(URL + '/functions/v1/send-campaign', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY },
+          body: JSON.stringify({ campaign_id: campId, channels: ['sms'], headline: c.headline, message: c.message, audience: c.audience_type || 'all' })
+        });
+        const smsData = await smsRes.json();
+        smsCount = smsData.sent?.sms || 0;
       }
-    } catch(e) {
+      // Send emails via resend-email
+      if ((c.channels || []).includes('email')) {
+        const custs = await api('customers?select=email,name&email=not.is.null') || [];
+        const discount = c.discount_type === 'percent' ? c.discount_value + '% off' : c.discount_type === 'fixed' ? '$' + c.discount_value + ' off' : '';
+        const html = `<div style="font-family:sans-serif;max-width:500px;margin:0 auto"><div style="background:#1B4D3E;color:white;padding:20px;text-align:center;border-radius:8px 8px 0 0"><h1 style="margin:0">${c.headline || 'Special Offer'}</h1></div><div style="padding:20px;background:#faf8f5"><p>${c.message || ''}</p>${discount ? '<p style="font-size:1.5rem;font-weight:bold;color:#1B4D3E">' + discount + '</p>' : ''}<p>Farm Fresh Montana<br>Buy Local. Buy Fresh.</p></div></div>`;
+        for (const cust of custs) {
+          if (cust.email) {
+            await fetch(URL + '/functions/v1/resend-email', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY },
+              body: JSON.stringify({ to: cust.email, subject: (c.headline || 'Special Offer') + ' - Farm Fresh Montana', html })
+            });
+            emailCount++;
+          }
+        }
+      }
       await api(`marketing_campaigns?id=eq.${campId}`, { method: 'PATCH', body: JSON.stringify({ status: 'sent' }) });
-      showMsg('Marked sent. Edge function error: ' + e.message, false);
+      showMsg('Sent: ' + emailCount + ' emails, ' + smsCount + ' texts');
+    } catch(e) {
+      showMsg('Error: ' + e.message, false);
     }
     loadCampaigns();
   };
