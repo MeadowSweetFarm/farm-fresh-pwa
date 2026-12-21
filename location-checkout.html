@@ -55,7 +55,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 <body>
 <div class="header">
   <h1>Farm Fresh Montana</h1>
-  <span class="loc" id="loc-name">Location Checkout</span>
+  <select id="loc-select" onchange="changeLocation()" style="background:transparent;color:white;border:1px solid rgba(255,255,255,0.3);padding:6px 10px;border-radius:6px;font-size:0.9rem">
+    <option value="">Select Location</option>
+  </select>
 </div>
 <div class="main">
   <div class="products">
@@ -69,8 +71,12 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
   <div class="cart-panel">
     <div class="cart-header">
       <label style="font-size:0.85rem;font-weight:600">Customer</label>
-      <input type="text" id="cust-id" placeholder="Scan or enter ID" onkeyup="if(event.key==='Enter')lookupCustomer()">
+      <div style="display:flex;gap:6px;margin-top:6px">
+        <input type="text" id="cust-id" placeholder="Scan or enter ID" style="flex:1" onkeyup="if(event.key==='Enter')lookupCustomer()">
+        <button onclick="lookupCustomer()" style="background:#1B4D3E;color:white;border:none;padding:8px 12px;border-radius:6px;cursor:pointer">Go</button>
+      </div>
       <div class="cust-name" id="cust-name"></div>
+      <button onclick="guestMode()" style="background:#6c757d;color:white;border:none;padding:6px 12px;border-radius:6px;font-size:0.8rem;margin-top:6px;cursor:pointer">Guest Checkout</button>
     </div>
     <div class="cart-items" id="cart-items">
       <p style="color:#888;text-align:center;padding:20px">Tap a product to add</p>
@@ -112,9 +118,10 @@ function show(text, type) {
 }
 
 async function init() {
-  // Load location name
-  const locs = await api('locations?id=eq.' + locationId + '&select=name');
-  if (locs && locs[0]) document.getElementById('loc-name').textContent = locs[0].name;
+  // Load locations into dropdown
+  const locs = await api('locations?select=id,name&order=name') || [];
+  const sel = document.getElementById('loc-select');
+  sel.innerHTML = '<option value="">Select Location</option>' + locs.map(l => `<option value="${l.id}" ${l.id==locationId?'selected':''}>${l.name}</option>`).join('');
   
   // Load products first
   allProducts = await api('products?select=id,name,price,image_url,barcode,category,vendor_id,taxable,vendors(name)&active=neq.false&order=name') || [];
@@ -128,6 +135,14 @@ async function init() {
     categories.map(c => `<button onclick="filterCat('${c}', this)">${c}</button>`).join('');
   
   renderGrid();
+}
+
+function changeLocation() {
+  const id = document.getElementById('loc-select').value;
+  if (id) {
+    localStorage.setItem('ffm_location_id', id);
+    location.reload();
+  }
 }
 
 function filterCat(catName, btn) {
@@ -165,6 +180,12 @@ async function addByBarcode() {
   const p = allProducts.find(x => x.barcode === code || x.name.toLowerCase().includes(code.toLowerCase()));
   if (p) { addProduct(p.id); document.getElementById('barcode').value = ''; }
   else show('Product not found', 'err');
+}
+
+function guestMode() {
+  currentCustomer = null;
+  document.getElementById('cust-name').textContent = 'Guest';
+  document.getElementById('cust-id').value = '';
 }
 
 async function lookupCustomer() {
