@@ -123,8 +123,16 @@ async function init() {
   const sel = document.getElementById('loc-select');
   sel.innerHTML = '<option value="">Select Location</option>' + locs.map(l => `<option value="${l.id}" ${l.id==locationId?'selected':''}>${l.name}</option>`).join('');
   
-  // Load products first
-  allProducts = await api('products?select=id,name,price,image_url,barcode,category,vendor_id,taxable,vendors(name)&active=neq.false&order=name') || [];
+  // Get vendors at this location
+  const locVendors = await api('location_vendors?location_id=eq.' + locationId + '&select=vendor_id') || [];
+  const vendorIds = locVendors.map(v => v.vendor_id);
+  
+  // Load products from those vendors only
+  if (vendorIds.length) {
+    allProducts = await api('products?vendor_id=in.(' + vendorIds.join(',') + ')&select=id,name,price,image_url,barcode,category,vendor_id,taxable,vendors(name)&active=neq.false&order=name') || [];
+  } else {
+    allProducts = [];
+  }
   
   // Get unique category names from products
   const usedCats = [...new Set(allProducts.map(p => p.category).filter(Boolean))];
