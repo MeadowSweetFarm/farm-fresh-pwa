@@ -216,12 +216,13 @@ async function loadLocations() {
       box.innerHTML = '<p class="empty">No locations found</p>';
       return;
     }
-    box.innerHTML = locs.map(l => 
-      `<div style="display:flex;align-items:center;gap:6px;padding:4px 0;">
-        <input type="checkbox" class="loc-check" value="${l.id}" onchange="loadProducts()" style="margin:0;flex-shrink:0;">
-        <span style="color:#1a1a1a;font-size:0.95rem;">${l.name || 'Location ' + l.id}</span>
-      </div>`
-    ).join('');
+    box.innerHTML = '<table style="width:100%;border-collapse:collapse">' + locs.map(l => 
+      `<tr><td style="width:28px;padding:4px 0;vertical-align:middle">
+        <input type="checkbox" class="loc-check" value="${l.id}" onchange="loadProducts()">
+      </td><td style="padding:4px 0 4px 4px;color:#1a1a1a;font-size:0.95rem">
+        ${l.name || 'Location ' + l.id}
+      </td></tr>`
+    ).join('') + '</table>';
   } catch (e) {
     document.getElementById('location-list').innerHTML = '<p class="empty">Could not load locations</p>';
   }
@@ -391,9 +392,19 @@ body{margin:0;font-family:-apple-system,sans-serif;background:#eee;display:flex;
   </div>
 </div>
 </body></html>`;
-  const w = window.open('', '_blank');
-  w.document.write(html);
-  w.document.close();
+  // Show in modal instead of popup
+  let modal = document.getElementById('poster-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'poster-modal';
+    modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px';
+    document.body.appendChild(modal);
+  }
+  modal.innerHTML = `<div style="background:white;border-radius:12px;max-width:420px;width:100%;max-height:90vh;overflow:auto;position:relative">
+    <button onclick="document.getElementById('poster-modal').style.display='none'" style="position:absolute;top:8px;right:8px;background:#c0392b;color:white;border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:16px">×</button>
+    <iframe srcdoc="${html.replace(/"/g, '"')}" style="width:100%;height:500px;border:none;border-radius:12px"></iframe>
+  </div>`;
+  modal.style.display = 'flex';
 }
 
 async function editCampaign(id) {
