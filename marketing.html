@@ -217,10 +217,10 @@ async function loadLocations() {
       return;
     }
     box.innerHTML = locs.map(l => 
-      `<label style="display:flex !important;align-items:center;gap:8px;padding:6px 0;cursor:pointer;font-weight:normal;color:#333;">
-        <input type="checkbox" class="loc-check" value="${l.id}" onchange="loadProducts()">
+      `<div style="display:flex;align-items:center;gap:6px;padding:4px 0;">
+        <input type="checkbox" class="loc-check" value="${l.id}" onchange="loadProducts()" style="margin:0;flex-shrink:0;">
         <span style="color:#1a1a1a;font-size:0.95rem;">${l.name || 'Location ' + l.id}</span>
-      </label>`
+      </div>`
     ).join('');
   } catch (e) {
     document.getElementById('location-list').innerHTML = '<p class="empty">Could not load locations</p>';
@@ -360,8 +360,40 @@ async function loadCampaigns() {
   }
 }
 
-function previewPoster(id) {
-  alert('Poster preview for campaign ' + id + ' will open here once the poster generator is connected.');
+async function previewPoster(id) {
+  const camps = await api(`marketing_campaigns?id=eq.${id}&select=*,campaign_templates(name,icon,header_color,bg_color)`);
+  if (!camps || !camps.length) return alert('Campaign not found');
+  const c = camps[0];
+  const tmpl = c.campaign_templates || {};
+  const headerColor = tmpl.header_color || '#1B4D3E';
+  const bgColor = tmpl.bg_color || '#faf8f5';
+  const icon = tmpl.icon || '🌿';
+  const discount = c.discount_type === 'percent' ? c.discount_value + '% off' : 
+                   c.discount_type === 'fixed' ? '$' + Number(c.discount_value||0).toFixed(2) + ' off' : '';
+  const html = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;font-family:-apple-system,sans-serif;background:#eee;display:flex;justify-content:center;padding:20px}
+.poster{width:100%;max-width:400px;background:${bgColor};border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.15)}
+.header{background:${headerColor};color:white;padding:24px;text-align:center}
+.header .icon{font-size:2rem}
+.header h1{margin:8px 0 0;font-size:1.4rem}
+.body{padding:20px;text-align:center}
+.body .msg{font-size:1.1rem;color:#333;margin:12px 0}
+.body .discount{font-size:1.8rem;font-weight:bold;color:${headerColor};margin:16px 0}
+.body .footer{font-size:0.85rem;color:#666;margin-top:20px}
+</style></head><body>
+<div class="poster">
+  <div class="header"><div class="icon">${icon}</div><h1>${c.headline || 'Special Offer'}</h1></div>
+  <div class="body">
+    <p class="msg">${c.message || ''}</p>
+    ${discount ? '<div class="discount">' + discount + '</div>' : ''}
+    <div class="footer">Farm Fresh Montana<br>Buy Local. Buy Fresh.</div>
+  </div>
+</div>
+</body></html>`;
+  const w = window.open('', '_blank');
+  w.document.write(html);
+  w.document.close();
 }
 
 async function editCampaign(id) {
