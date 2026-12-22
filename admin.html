@@ -433,7 +433,7 @@ function renderDisbursements() {
       <td>${loc}</td>
       <td>$${parseFloat(x.gross_amount).toFixed(2)}</td>
       <td>$${parseFloat(x.location_fee||0).toFixed(2)}</td>
-      <td>$${parseFloat(x.producer_fee_share||0).toFixed(2)}</td>
+      <td>$${parseFloat(x.product_fee_share||0).toFixed(2)}</td>
       <td style="font-weight:600">$${parseFloat(x.net_amount).toFixed(2)}</td>
       <td><button onclick="markReceived(${x.id})" style="background:#28a745;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer">Mark Received</button></td>
     </tr>`;
@@ -456,7 +456,7 @@ function renderDisbursements() {
       <td>${loc}</td>
       <td>$${parseFloat(x.gross_amount).toFixed(2)}</td>
       <td>$${parseFloat(x.location_fee||0).toFixed(2)}</td>
-      <td>$${parseFloat(x.producer_fee_share||0).toFixed(2)}</td>
+      <td>$${parseFloat(x.product_fee_share||0).toFixed(2)}</td>
       <td>$${parseFloat(x.net_amount).toFixed(2)}</td>
       <td>${recDate}</td>
     </tr>`;
