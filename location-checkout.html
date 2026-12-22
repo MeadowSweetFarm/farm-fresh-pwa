@@ -111,6 +111,32 @@ async function api(path, opts = {}) {
   return r.json();
 }
 
+function printReceipt(total, method) {
+  const loc = document.getElementById('loc-select').selectedOptions[0]?.text || 'Location';
+  const byProducer = {};
+  cart.forEach(i => {
+    const p = i.vendor_name || 'Producer';
+    if (!byProducer[p]) byProducer[p] = { items: [], sub: 0 };
+    byProducer[p].items.push(i);
+    byProducer[p].sub += i.price * i.qty;
+  });
+  const w = window.open('', '_blank');
+  let html = `<html><body style="font-family:sans-serif;max-width:320px;margin:0 auto;padding:16px">
+    <div style="text-align:center"><strong>Farm Fresh Montana</strong><br>${loc}<br>Pick up Receipt<br><span style="font-size:0.9rem">${currentCustomer ? currentCustomer.name : 'Guest'}</span></div><hr>`;
+  for (const p in byProducer) {
+    html += `<div style="font-weight:bold;margin-top:8px">${p}</div>`;
+    byProducer[p].items.forEach(i => { html += `<div style="padding-left:12px">${i.name} × ${i.qty} &nbsp; $${(i.price*i.qty).toFixed(2)}</div>`; });
+    html += `<div style="text-align:right;font-size:0.9rem">Subtotal: $${byProducer[p].sub.toFixed(2)}</div>`;
+  }
+  html += `<hr><div style="font-weight:bold">Total: $${total.toFixed(2)}</div>
+    <div>Payment: ${method}</div>
+    <div style="text-align:center;margin-top:16px">Thank you for stopping by ${loc}</div>
+    </body></html>`;
+  w.document.write(html);
+  w.document.close();
+  setTimeout(() => w.print(), 400);
+}
+
 function show(text, type) {
   const m = document.getElementById('msg');
   m.textContent = text;
@@ -325,6 +351,7 @@ async function completeSale(total, method, sale) {
     }
   }
   show('Sale complete: $' + total.toFixed(2), 'ok');
+  printReceipt(total, method);
   cart = [];
   renderCart();
 }
