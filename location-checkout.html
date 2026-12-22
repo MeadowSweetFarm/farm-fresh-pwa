@@ -100,6 +100,7 @@ let currentCustomer = null;
 let allProducts = [];
 let categories = [];
 let currentCat = null;
+let locationAddress = '';
 const TAX_RATE = 0.06;
 
 async function api(path, opts = {}) {
@@ -122,6 +123,8 @@ async function init() {
   const locs = await api('locations?select=id,name&order=name') || [];
   const sel = document.getElementById('loc-select');
   sel.innerHTML = '<option value="">Select Location</option>' + locs.map(l => `<option value="${l.id}" ${l.id==locationId?'selected':''}>${l.name}</option>`).join('');
+  const currentLoc = locs.find(l => l.id == locationId);
+  locationAddress = currentLoc?.address || '';
   
   // Get vendors at this location
   const locVendors = await api('location_vendors?location_id=eq.' + locationId + '&select=vendor_id') || [];
@@ -256,7 +259,8 @@ function renderCart() {
 
 function renderTotals() {
   const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
-  const taxable = cart.filter(i => i.taxable).reduce((s, i) => s + i.price * i.qty, 0);
+  const isWhitefish = locationAddress.toLowerCase().includes('whitefish');
+  const taxable = isWhitefish ? cart.filter(i => i.taxable).reduce((s, i) => s + i.price * i.qty, 0) : 0;
   const tax = taxable * TAX_RATE;
   const total = subtotal + tax;
   document.getElementById('totals').innerHTML = `
@@ -269,7 +273,8 @@ function renderTotals() {
 async function payCash() {
   if (!cart.length) return show('Cart is empty', 'err');
   const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
-  const taxable = cart.filter(i => i.taxable).reduce((s, i) => s + i.price * i.qty, 0);
+  const isWhitefish = locationAddress.toLowerCase().includes('whitefish');
+  const taxable = isWhitefish ? cart.filter(i => i.taxable).reduce((s, i) => s + i.price * i.qty, 0) : 0;
   const total = subtotal + taxable * TAX_RATE;
   try {
     const body = { total_amount: total, payment_method: 'cash', location_id: parseInt(locationId) };
@@ -284,7 +289,8 @@ async function payCash() {
 async function payCard() {
   if (!cart.length) return show('Cart is empty', 'err');
   const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
-  const taxable = cart.filter(i => i.taxable).reduce((s, i) => s + i.price * i.qty, 0);
+  const isWhitefish = locationAddress.toLowerCase().includes('whitefish');
+  const taxable = isWhitefish ? cart.filter(i => i.taxable).reduce((s, i) => s + i.price * i.qty, 0) : 0;
   const total = subtotal + taxable * TAX_RATE;
   show('Creating payment...', 'ok');
   try {
