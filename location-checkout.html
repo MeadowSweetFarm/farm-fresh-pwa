@@ -129,7 +129,12 @@ async function init() {
   
   // Load products from those vendors only
   if (vendorIds.length) {
-    allProducts = await api('products?vendor_id=in.(' + vendorIds.join(',') + ')&select=id,name,price,image_url,barcode,category,vendor_id,taxable,vendors(name)&active=neq.false&order=name') || [];
+    allProducts = await api('products?vendor_id=in.(' + vendorIds.join(',') + ')&select=id,name,price,image_url,barcode,category,vendor_id,taxable&active=neq.false&order=name') || [];
+    // Get vendor names
+    const vendors = await api('vendors?id=in.(' + vendorIds.join(',') + ')&select=id,name') || [];
+    const vendorMap = {};
+    vendors.forEach(v => vendorMap[v.id] = v.name);
+    allProducts.forEach(p => p.vendor_name = vendorMap[p.vendor_id] || 'Producer');
   } else {
     allProducts = [];
   }
@@ -178,7 +183,7 @@ function addProduct(id) {
   if (!p) return;
   const existing = cart.find(i => i.id === id);
   if (existing) existing.qty++;
-  else cart.push({ id: p.id, name: p.name, price: Number(p.price||0), qty: 1, vendor_id: p.vendor_id, vendor_name: p.vendors?.name || 'Producer', taxable: p.taxable !== false });
+  else cart.push({ id: p.id, name: p.name, price: Number(p.price||0), qty: 1, vendor_id: p.vendor_id, vendor_name: p.vendor_name || 'Producer', taxable: p.taxable !== false });
   renderCart();
 }
 
