@@ -403,13 +403,9 @@ async function payCard() {
   try {
     sessionStorage.setItem('ffm_pending_sale', JSON.stringify({ cart, total, customer: currentCustomer, location_id: locationId }));
     const locName = document.getElementById('loc-select').selectedOptions[0]?.text || 'Farm Fresh';
-    const res = await fetch(URL + '/functions/v1/stripe-checkout', {
+    const res = await fetch('/.netlify/functions/create-checkout', {
       method: 'POST',
-      headers: { 
-        'Content-Type': 'application/json',
-        'apikey': KEY,
-        'Authorization': 'Bearer ' + KEY
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         total: total,
         locationId: locationId,
