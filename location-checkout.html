@@ -311,7 +311,9 @@ async function payCash() {
     const body = { 
       total_amount: total, 
       payment_method: 'cash', 
-      location_id: parseInt(locationId)
+      location_id: parseInt(locationId),
+      disclosure_acknowledged: true,
+      disclosure_timestamp: new Date().toISOString()
     };
     if (currentCustomer) body.customer_id = currentCustomer.id;
     const sale = await api('sales', { method: 'POST', body: JSON.stringify(body) });
