@@ -82,68 +82,7 @@
 
 <h2>6. Transaction Flow</h2>
 <div class="diagram">
-<svg viewBox="0 0 900 380" xmlns="http://www.w3.org/2000/svg">
-  <!-- Customer -->
-  <rect x="20" y="140" width="150" height="80" rx="10" fill="#1B4D3E"/>
-  <text x="95" y="170" text-anchor="middle" fill="white" font-size="14" font-weight="600">Customer</text>
-  <text x="95" y="190" text-anchor="middle" fill="white" font-size="12">Pays $76.39</text>
-  <text x="95" y="206" text-anchor="middle" fill="#c8e6c9" font-size="10">(includes $1.39 fee)</text>
-
-  <!-- Arrow Customer to Farm Fresh -->
-  <line x1="170" y1="180" x2="250" y2="180" stroke="#1B4D3E" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="210" y="170" text-anchor="middle" fill="#555" font-size="11">Card charge</text>
-
-  <!-- Farm Fresh / Stripe -->
-  <rect x="250" y="130" width="170" height="100" rx="10" fill="#0d7377"/>
-  <text x="335" y="160" text-anchor="middle" fill="white" font-size="14" font-weight="600">Farm Fresh / Stripe</text>
-  <text x="335" y="180" text-anchor="middle" fill="white" font-size="12">Collects $76.39</text>
-  <text x="335" y="198" text-anchor="middle" fill="white" font-size="11">Stripe fee: −$2.48</text>
-  <text x="335" y="214" text-anchor="middle" fill="white" font-size="11">Splits to producers</text>
-
-  <!-- Arrows to Producers -->
-  <line x1="335" y1="230" x2="150" y2="300" stroke="#1B4D3E" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="335" y1="230" x2="335" y2="300" stroke="#1B4D3E" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="335" y1="230" x2="520" y2="300" stroke="#1B4D3E" stroke-width="2" marker-end="url(#arrow)"/>
-
-  <!-- Producer 1 -->
-  <rect x="40" y="310" width="180" height="55" rx="8" fill="#27ae60"/>
-  <text x="130" y="332" text-anchor="middle" fill="white" font-size="12" font-weight="600">Producer 1</text>
-  <text x="130" y="350" text-anchor="middle" fill="white" font-size="11">Net $20.89</text>
-
-  <!-- Producer 2 -->
-  <rect x="250" y="310" width="180" height="55" rx="8" fill="#27ae60"/>
-  <text x="340" y="332" text-anchor="middle" fill="white" font-size="12" font-weight="600">Producer 2</text>
-  <text x="340" y="350" text-anchor="middle" fill="white" font-size="11">Net $22.14</text>
-
-  <!-- Producer 3 -->
-  <rect x="460" y="310" width="180" height="55" rx="8" fill="#27ae60"/>
-  <text x="550" y="332" text-anchor="middle" fill="white" font-size="12" font-weight="600">Producer 3</text>
-  <text x="550" y="350" text-anchor="middle" fill="white" font-size="11">Net $23.38</text>
-
-  <!-- Arrows Producer to Location (dashed, fee from producer) -->
-  <line x1="130" y1="310" x2="700" y2="180" stroke="#e67e22" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow-orange)"/>
-  <line x1="340" y1="310" x2="720" y2="200" stroke="#e67e22" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow-orange)"/>
-  <line x1="550" y1="310" x2="740" y2="210" stroke="#e67e22" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow-orange)"/>
-
-  <!-- Location -->
-  <rect x="680" y="140" width="180" height="80" rx="10" fill="#e67e22"/>
-  <text x="770" y="170" text-anchor="middle" fill="white" font-size="14" font-weight="600">Location</text>
-  <text x="770" y="190" text-anchor="middle" fill="white" font-size="12">Receives $7.50</text>
-  <text x="770" y="206" text-anchor="middle" fill="white" font-size="10">(from producers)</text>
-
-  <!-- Labels on producer-to-location arrows -->
-  <text x="400" y="260" text-anchor="middle" fill="#e67e22" font-size="10">15% / 10% / 5%</text>
-  <text x="400" y="272" text-anchor="middle" fill="#e67e22" font-size="10">commission from producer</text>
-
-  <defs>
-    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
-      <path d="M0,0 L0,6 L9,3 z" fill="#1B4D3E"/>
-    </marker>
-    <marker id="arrow-orange" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
-      <path d="M0,0 L0,6 L9,3 z" fill="#e67e22"/>
-    </marker>
-  </defs>
-</svg>
+  <img src="payment-split-flow.jpg" alt="Payment Split Flow" style="width:100%;border-radius:8px;">
 </div>
 
 <h2>7. Rules Summary</h2>
