@@ -402,6 +402,7 @@ async function payCard() {
   show('Creating payment...', 'ok');
   try {
     sessionStorage.setItem('ffm_pending_sale', JSON.stringify({ cart, total, customer: currentCustomer, location_id: locationId }));
+    const locName = document.getElementById('loc-select').selectedOptions[0]?.text || 'Farm Fresh';
     const res = await fetch(URL + '/functions/v1/stripe-checkout', {
       method: 'POST',
       headers: { 
@@ -410,10 +411,11 @@ async function payCard() {
         'Authorization': 'Bearer ' + KEY
       },
       body: JSON.stringify({
-        items: cart,
-        success_url: window.location.origin + '/location-checkout.html?success=true',
-        cancel_url: window.location.origin + '/location-checkout.html?cancelled=true',
-        metadata: { location_id: locationId }
+        total: total,
+        locationId: locationId,
+        locationName: locName,
+        successUrl: window.location.origin + '/location-checkout.html?success=true',
+        cancelUrl: window.location.origin + '/location-checkout.html?cancelled=true'
       })
     });
     const data = await res.json();
