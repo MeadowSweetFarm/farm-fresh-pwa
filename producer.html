@@ -765,7 +765,7 @@ async function loadPayouts() {
     document.getElementById('payout-summary').innerHTML = '<div class="metrics"><div class="metric"><div class="metric-num">$' + totalPending.toFixed(2) + '</div><div class="metric-label">Pending</div></div><div class="metric"><div class="metric-num">$' + totalPaid.toFixed(2) + '</div><div class="metric-label">Paid</div></div></div>';
     if (pending.length) {
       let html = '<table><tr><th>Date</th><th>Gross</th><th>Loc Fee</th><th>Proc Fee</th><th>Net</th><th>Status</th></tr>';
-      pending.forEach(x => { html += '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>$' + Number(x.gross_amount||0).toFixed(2) + '</td><td>$' + Number(x.location_fee||0).toFixed(2) + '</td><td>$' + Number(x.producer_fee_share||0).toFixed(2) + '</td><td>$' + Number(x.net_amount||0).toFixed(2) + '</td><td>' + (x.status||'pending') + '</td></tr>'; });
+      pending.forEach(x => { html += '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>$' + Number(x.gross_amount||0).toFixed(2) + '</td><td>$' + Number(x.location_fee||0).toFixed(2) + '</td><td>$' + Number(x.product_fee_share||0).toFixed(2) + '</td><td>$' + Number(x.net_amount||0).toFixed(2) + '</td><td>' + (x.status||'pending') + '</td></tr>'; });
       html += '</table>';
       document.getElementById('payout-pending').innerHTML = html;
     } else {
