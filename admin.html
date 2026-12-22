@@ -420,7 +420,7 @@ function renderDisbursements() {
     </div>
     <h3>Awaiting Disbursement</h3>
     <table style="width:100%;border-collapse:collapse;margin-bottom:20px">
-      <tr style="background:#1B4D3E;color:white"><th style="padding:8px;text-align:left">Date</th><th>Producer</th><th>Location</th><th>Gross</th><th>Fee</th><th>Net Due</th><th>Action</th></tr>`;
+      <tr style="background:#1B4D3E;color:white"><th style="padding:8px;text-align:left">Date</th><th>Producer</th><th>Location</th><th>Gross</th><th>Loc Fee</th><th>Proc Fee</th><th>Net Due</th><th>Action</th></tr>`;
   
   if (open.length === 0) html += '<tr><td colspan="7" style="padding:12px;text-align:center">No open disbursements</td></tr>';
   open.forEach(x => {
@@ -432,7 +432,8 @@ function renderDisbursements() {
       <td>${vendor}</td>
       <td>${loc}</td>
       <td>$${parseFloat(x.gross_amount).toFixed(2)}</td>
-      <td>$${parseFloat(x.location_fee).toFixed(2)}</td>
+      <td>$${parseFloat(x.location_fee||0).toFixed(2)}</td>
+      <td>$${parseFloat(x.producer_fee_share||0).toFixed(2)}</td>
       <td style="font-weight:600">$${parseFloat(x.net_amount).toFixed(2)}</td>
       <td><button onclick="markReceived(${x.id})" style="background:#28a745;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer">Mark Received</button></td>
     </tr>`;
@@ -441,7 +442,7 @@ function renderDisbursements() {
   
   html += `<h3>History</h3>
     <table style="width:100%;border-collapse:collapse">
-      <tr style="background:#6c757d;color:white"><th style="padding:8px;text-align:left">Date</th><th>Producer</th><th>Location</th><th>Gross</th><th>Fee</th><th>Net</th><th>Received</th></tr>`;
+      <tr style="background:#6c757d;color:white"><th style="padding:8px;text-align:left">Date</th><th>Producer</th><th>Location</th><th>Gross</th><th>Loc Fee</th><th>Proc Fee</th><th>Net</th><th>Received</th></tr>`;
   
   if (closed.length === 0) html += '<tr><td colspan="7" style="padding:12px;text-align:center">No history yet</td></tr>';
   closed.forEach(x => {
@@ -454,7 +455,8 @@ function renderDisbursements() {
       <td>${vendor}</td>
       <td>${loc}</td>
       <td>$${parseFloat(x.gross_amount).toFixed(2)}</td>
-      <td>$${parseFloat(x.location_fee).toFixed(2)}</td>
+      <td>$${parseFloat(x.location_fee||0).toFixed(2)}</td>
+      <td>$${parseFloat(x.producer_fee_share||0).toFixed(2)}</td>
       <td>$${parseFloat(x.net_amount).toFixed(2)}</td>
       <td>${recDate}</td>
     </tr>`;
