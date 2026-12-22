@@ -125,16 +125,41 @@ function printReceipt(total, method) {
     byProducer[p].sub += i.price * i.qty;
   });
   const w = window.open('', '_blank');
-  let html = `<html><body style="font-family:sans-serif;max-width:320px;margin:0 auto;padding:16px">
-    <div style="text-align:center"><strong>Farm Fresh Montana</strong><br>${loc}<br>Pick up Receipt<br><span style="font-size:0.9rem">${currentCustomer ? currentCustomer.name : 'Guest'}</span></div><hr>`;
+  let html = `<html><head><style>
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; max-width: 400px; margin: 0 auto; padding: 20px; color: #1a1a1a; }
+    h1 { color: #1B4D3E; text-align: center; font-size: 1.8rem; margin-bottom: 16px; }
+    .header { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 2px solid #1B4D3E; }
+    .header-info { flex: 1; }
+    .header-info h2 { margin: 0 0 4px; font-size: 1.2rem; }
+    .header-info p { margin: 2px 0; font-size: 0.9rem; color: #1B4D3E; }
+    .producer { margin: 16px 0; }
+    .producer h3 { color: #1B4D3E; margin: 0 0 8px; font-size: 1.1rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th { text-align: left; border-bottom: 1px solid #ccc; padding: 6px 4px; font-weight: 500; color: #666; }
+    td { padding: 8px 4px; border-bottom: 1px solid #eee; }
+    .subtotal { text-align: right; font-weight: 600; padding: 8px 0; }
+    .total-row { display: flex; justify-content: space-between; font-size: 1.4rem; font-weight: 700; color: #1B4D3E; padding: 12px 0; border-top: 2px solid #1B4D3E; border-bottom: 2px solid #1B4D3E; margin: 12px 0; }
+    .payment { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #ccc; }
+    .thanks { text-align: center; margin-top: 20px; color: #1B4D3E; font-size: 0.95rem; }
+  </style></head><body>
+    <h1>Pick Up Receipt</h1>
+    <div class="header">
+      <div class="header-info">
+        <h2>${loc}</h2>
+        <p>Farm Fresh Montana</p>
+      </div>
+    </div>`;
   for (const p in byProducer) {
-    html += `<div style="font-weight:bold;margin-top:8px">${p}</div>`;
-    byProducer[p].items.forEach(i => { html += `<div style="padding-left:12px">${i.name} × ${i.qty} &nbsp; $${(i.price*i.qty).toFixed(2)}</div>`; });
-    html += `<div style="text-align:right;font-size:0.9rem">Subtotal: $${byProducer[p].sub.toFixed(2)}</div>`;
+    html += `<div class="producer"><h3>${p}</h3>
+      <table><tr><th>ITEM</th><th>QTY</th><th>UNIT PRICE</th><th>TOTAL</th></tr>`;
+    byProducer[p].items.forEach(i => {
+      html += `<tr><td>${i.name}</td><td>${i.qty}</td><td>$${i.price.toFixed(2)}</td><td>$${(i.price*i.qty).toFixed(2)}</td></tr>`;
+    });
+    html += `</table><div class="subtotal">Subtotal $${byProducer[p].sub.toFixed(2)}</div></div>`;
   }
-  html += `<hr><div style="font-weight:bold">Total: $${total.toFixed(2)}</div>
-    <div>Payment: ${method}</div>
-    <div style="text-align:center;margin-top:16px">Thank you for stopping by ${loc}</div>
+  html += `<div class="total-row"><span>TOTAL</span><span>$${total.toFixed(2)}</span></div>
+    <div class="payment"><span>Payment Type:</span><span>${method.charAt(0).toUpperCase()+method.slice(1)}</span></div>
+    <div class="thanks">Thank you for stopping by ${loc}</div>
     </body></html>`;
   w.document.write(html);
   w.document.close();
