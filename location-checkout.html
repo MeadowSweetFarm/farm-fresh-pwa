@@ -189,10 +189,15 @@ async function init() {
   if (vendorIds.length) {
     allProducts = await api('products?vendor_id=in.(' + vendorIds.join(',') + ')&select=id,name,price,image_url,barcode,category,vendor_id,taxable&active=neq.false&order=name') || [];
     // Get vendor names
-    const vendors = await api('vendors?id=in.(' + vendorIds.join(',') + ')&select=id,name') || [];
+    const vendors = await api('vendors?id=in.(' + vendorIds.join(',') + ')&select=id,name,fee_pass_percent') || [];
     const vendorMap = {};
     vendors.forEach(v => vendorMap[v.id] = v.name);
-    allProducts.forEach(p => p.vendor_name = vendorMap[p.vendor_id] || 'Producer');
+    const feeMap = {};
+    vendors.forEach(v => feeMap[v.id] = v.fee_pass_percent || 0);
+    allProducts.forEach(p => {
+      p.vendor_name = vendorMap[p.vendor_id] || 'Producer';
+      p.fee_pass_percent = feeMap[p.vendor_id] || 0;
+    });
 
     // Load active promotions for this location and today
     const today = new Date().toISOString().split('T')[0];
@@ -272,7 +277,7 @@ function addProduct(id) {
   if (!p) return;
   const existing = cart.find(i => i.id === id);
   if (existing) existing.qty++;
-  else cart.push({ id: p.id, name: p.name, price: Number(p.price||0), qty: 1, vendor_id: p.vendor_id, vendor_name: p.vendor_name || 'Producer', taxable: p.taxable !== false });
+  else cart.push({ id: p.id, name: p.name, price: Number(p.price||0), qty: 1, vendor_id: p.vendor_id, vendor_name: p.vendor_name || 'Producer', taxable: p.taxable !== false, fee_pass_percent: p.fee_pass_percent || 0 });
   renderCart();
 }
 
@@ -348,12 +353,36 @@ function renderTotals() {
   const isWhitefish = locationAddress.toLowerCase().includes('whitefish');
   const taxable = isWhitefish ? cart.filter(i => i.taxable).reduce((s, i) => s + i.price * i.qty, 0) : 0;
   const tax = taxable * TAX_RATE;
-  const total = subtotal + tax;
+
+  const STRIPE_PCT = 0.029;
+  const STRIPE_FIXED = 0.30;
+  let customerPct = 0;
+  cart.forEach(i => {
+    const pass = i.fee_pass_percent || 0;
+    const linePct = (i.price * i.qty) * STRIPE_PCT;
+    customerPct += linePct * (pass / 100);
+  });
+  const customerFixed = customerPct > 0 ? STRIPE_FIXED : 0;
+  const surcharge = customerPct + customerFixed;
+  const total = subtotal + tax + surcharge;
+
   document.getElementById('totals').innerHTML = `
     <div><span>Subtotal</span><span>$${subtotal.toFixed(2)}</span></div>
     <div><span>Tax</span><span>$${tax.toFixed(2)}</span></div>
+    ${surcharge > 0 ? '<div><span>Processing Fee</span><span>$' + surcharge.toFixed(2) + '</span></div>' : ''}
     <div class="pickup"><span>Pickup Total</span><span>$${total.toFixed(2)}</span></div>
   `;
+}
+
+function calcSurcharge() {
+  const STRIPE_PCT = 0.029;
+  const STRIPE_FIXED = 0.30;
+  let customerPct = 0;
+  cart.forEach(i => {
+    const pass = i.fee_pass_percent || 0;
+    customerPct += (i.price * i.qty) * STRIPE_PCT * (pass / 100);
+  });
+  return customerPct > 0 ? customerPct + STRIPE_FIXED : 0;
 }
 
 async function payCash() {
@@ -362,7 +391,8 @@ async function payCash() {
   const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
   const isWhitefish = locationAddress.toLowerCase().includes('whitefish');
   const taxable = isWhitefish ? cart.filter(i => i.taxable).reduce((s, i) => s + i.price * i.qty, 0) : 0;
-  const total = subtotal + taxable * TAX_RATE;
+  const surcharge = calcSurcharge();
+  const total = subtotal + taxable * TAX_RATE + surcharge;
   try {
     const body = { 
       total_amount: total, 
@@ -408,12 +438,17 @@ async function completeSale(total, method, sale) {
     
     const gross = byProducer[vid].sub;
     const fee = gross * (feePercent / 100);
-    const net = gross - fee;
+    // Producer's share of processing fee (the part not passed to customer)
+    const STRIPE_PCT = 0.029;
+    const pass = byProducer[vid].items[0]?.fee_pass_percent || 0;
+    const producerFeeShare = gross * STRIPE_PCT * (1 - pass / 100);
+    const net = gross - fee - producerFeeShare;
     
     if (method === 'cash') {
       await api('cash_disbursements', { method: 'POST', body: JSON.stringify({
         sale_id: saleId, vendor_id: parseInt(vid), location_id: parseInt(locationId),
-        gross_amount: gross, location_fee: fee, net_amount: net, status: 'open'
+        gross_amount: gross, location_fee: fee, net_amount: net, status: 'open',
+        producer_fee_share: producerFeeShare
       })});
     }
   }
@@ -429,7 +464,8 @@ async function payCard() {
   const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
   const isWhitefish = locationAddress.toLowerCase().includes('whitefish');
   const taxable = isWhitefish ? cart.filter(i => i.taxable).reduce((s, i) => s + i.price * i.qty, 0) : 0;
-  const total = subtotal + taxable * TAX_RATE;
+  const surcharge = calcSurcharge();
+  const total = subtotal + taxable * TAX_RATE + surcharge;
   show('Creating payment...', 'ok');
   try {
     sessionStorage.setItem('ffm_pending_sale', JSON.stringify({ cart, total, customer: currentCustomer, location_id: locationId }));
