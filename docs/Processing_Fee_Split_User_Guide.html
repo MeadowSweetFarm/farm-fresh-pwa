@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Farm Fresh Montana — Processing Fee Split User Guide</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 900px; margin: 0 auto; padding: 24px; color: #1a1a1a; background: #faf8f5; }
+  h1 { color: #1B4D3E; font-size: 1.8rem; margin-bottom: 4px; }
+  h2 { color: #1B4D3E; font-size: 1.3rem; margin-top: 32px; border-bottom: 2px solid #1B4D3E; padding-bottom: 6px; }
+  h3 { color: #1B4D3E; font-size: 1.1rem; margin-top: 20px; }
+  .subtitle { color: #555; margin-bottom: 20px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #ddd; }
+  th { background: #1B4D3E; color: white; }
+  .note { background: #e8f0ec; padding: 12px 16px; border-radius: 8px; margin: 12px 0; }
+  .warn { background: #fff3e0; padding: 12px 16px; border-radius: 8px; margin: 12px 0; }
+  .footer { margin-top: 32px; font-size: 0.85rem; color: #666; text-align: center; }
+  ol, ul { margin: 8px 0; }
+  li { margin: 4px 0; }
+  code { background: #e8f0ec; padding: 2px 6px; border-radius: 4px; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<h1>Processing Fee Split User Guide</h1>
+<p class="subtitle">Farm Fresh Montana — Location & Producer Setup — December 2026</p>
+
+<div class="note">
+  <strong>Purpose:</strong> This guide covers how locations and producers set up and use the processing fee split. The customer may be charged a portion of the card processing fee at checkout. The remainder is absorbed by the producer.
+</div>
+
+<h2>1. Overview</h2>
+<p>When a customer pays by card, Stripe charges a fee (approximately 2.9% + 30¢). Farm Fresh Montana can pass part or all of that fee to the customer as a Processing Fee line at checkout. The producer chooses how much is passed through.</p>
+
+<table>
+  <tr><th>Option</th><th>Customer Pays</th><th>Producer Absorbs</th></tr>
+  <tr><td>0%</td><td>Nothing</td><td>Full percentage + fixed fee</td></tr>
+  <tr><td>50%</td><td>50% of percentage + 100% of fixed fee</td><td>50% of percentage</td></tr>
+  <tr><td>100%</td><td>100% of percentage + 100% of fixed fee</td><td>Nothing</td></tr>
+</table>
+
+<div class="warn">
+  <strong>Fixed fee:</strong> The 30¢ fixed portion is charged to the customer only when at least one producer in the cart has a pass-through greater than 0%. If all producers are set to 0%, the customer pays no surcharge.
+</div>
+
+<h2>2. Location Setup</h2>
+<h3>2.1 Location Commission</h3>
+<p>Each location sets a commission percentage for each producer. This is configured in <strong>Location Admin → Producers</strong>.</p>
+<ol>
+  <li>Log in as the location admin.</li>
+  <li>Open the Producers tab.</li>
+  <li>Enter the fee percent for each producer (e.g. 15%, 10%, 5%).</li>
+  <li>The percentage is applied to the producer’s sale amount before the processing fee is calculated.</li>
+</ol>
+
+<h3>2.2 What the Location Sees</h3>
+<p>Location commissions appear in:</p>
+<ul>
+  <li><strong>Admin → Disbursements</strong> — “Loc Fee” column</li>
+  <li><strong>Producer Payouts</strong> — “Loc Fee” column (what was deducted)</li>
+</ul>
+<p>The location does not collect or remit the Stripe fee. The Stripe fee is handled between the customer and the producer. The location only receives its commission from the producer’s sale.</p>
+
+<h2>3. Producer Setup</h2>
+<h3>3.1 Set the Fee Pass-Through</h3>
+<ol>
+  <li>Log in as the producer.</li>
+  <li>Go to <strong>Settings</strong>.</li>
+  <li>Find <strong>Processing Fee Charged to Customer</strong>.</li>
+  <li>Select one of:
+    <ul>
+      <li><strong>0% — Producer absorbs all</strong></li>
+      <li><strong>50% of % fee + 100% of fixed</strong></li>
+      <li><strong>100% of % fee + 100% of fixed</strong></li>
+    </ul>
+  </li>
+  <li>Click <strong>Save</strong>.</li>
+</ol>
+
+<div class="note">
+  The setting applies to all of that producer’s products at every location. It takes effect on the next checkout.
+</div>
+
+<h3>3.2 What the Customer Sees</h3>
+<p>At location checkout, if any producer in the cart has a pass-through greater than 0%, a <strong>Processing Fee</strong> line appears above the Pickup Total. The fee is calculated from the items in the cart and the producers’ settings.</p>
+
+<h2>4. Producer Reporting</h2>
+<p>Producers can review the fee split in two places:</p>
+
+<h3>4.1 Payouts Tab</h3>
+<p>Shows pending and paid disbursements with columns:</p>
+<ul>
+  <li><strong>Gross</strong> — sale amount before fees</li>
+  <li><strong>Loc Fee</strong> — location commission deducted</li>
+  <li><strong>Proc Fee</strong> — processing fee share the producer absorbs</li>
+  <li><strong>Net</strong> — amount the producer receives</li>
+</ul>
+
+<h3>4.2 Disbursements Tab</h3>
+<p>Same breakdown, plus status (Open / Received) and date.</p>
+
+<h2>5. Admin Reporting</h2>
+<p>System admins see the full picture in <strong>Admin → Disbursements</strong>:</p>
+<ul>
+  <li>Date, Producer, Location</li>
+  <li>Gross, Loc Fee, Proc Fee, Net Due</li>
+  <li>Action to mark a disbursement as Received</li>
+</ul>
+
+<h2>6. Example</h2>
+<p>Three producers, each with a $25 sale. Location commissions are 15%, 10%, and 5%. Fee pass settings are 50%, 0%, and 100%.</p>
+
+<table>
+  <tr><th>Producer</th><th>Pass</th><th>Sale</th><th>Loc Fee</th><th>Proc Fee</th><th>Net</th></tr>
+  <tr><td>Producer 1</td><td>50%</td><td>$25.00</td><td>$3.75</td><td>$0.36</td><td>$20.89</td></tr>
+  <tr><td>Producer 2</td><td>0%</td><td>$25.00</td><td>$2.50</td><td>$0.73</td><td>$21.77</td></tr>
+  <tr><td>Producer 3</td><td>100%</td><td>$25.00</td><td>$1.25</td><td>$0.00</td><td>$23.75</td></tr>
+</table>
+
+<p>Customer is charged an additional <strong>$1.39</strong> Processing Fee. Customer total: <strong>$76.39</strong>.</p>
+
+<h2>7. Quick Reference</h2>
+<table>
+  <tr><th>Who</th><th>Where</th><th>Action</th></tr>
+  <tr><td>Location</td><td>Location Admin → Producers</td><td>Set commission % per producer</td></tr>
+  <tr><td>Producer</td><td>Settings</td><td>Choose 0% / 50% / 100% fee pass</td></tr>
+  <tr><td>Producer</td><td>Payouts / Disbursements</td><td>Review Gross, Loc Fee, Proc Fee, Net</td></tr>
+  <tr><td>Admin</td><td>Disbursements</td><td>Review all splits, mark received</td></tr>
+  <tr><td>Customer</td><td>Location Checkout</td><td>Sees Processing Fee line if applicable</td></tr>
+</table>
+
+<div class="footer">
+  Farm Fresh Montana — Processing Fee Split User Guide — December 2026
+</div>
+</body>
+</html>
