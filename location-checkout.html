@@ -448,7 +448,7 @@ async function completeSale(total, method, sale) {
       await api('cash_disbursements', { method: 'POST', body: JSON.stringify({
         sale_id: saleId, vendor_id: parseInt(vid), location_id: parseInt(locationId),
         gross_amount: gross, location_fee: fee, net_amount: net, status: 'open',
-        producer_fee_share: producerFeeShare
+        product_fee_share: producerFeeShare
       })});
     }
   }
