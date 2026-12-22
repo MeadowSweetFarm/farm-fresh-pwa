@@ -86,7 +86,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
       <div class="totals" id="totals"></div>
       <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;margin-bottom:10px;cursor:pointer">
         <input type="checkbox" id="ack" style="width:18px;height:18px">
-        <span>Customer understands all sales are final</span>
+        <span>Customer understands this food has not been licensed or inspected</span>
       </label>
       <div class="pay-btns">
         <button class="btn-cash" onclick="payCash()">Cash</button>
@@ -302,7 +302,7 @@ function renderTotals() {
 
 async function payCash() {
   if (!cart.length) return show('Cart is empty', 'err');
-  if (!document.getElementById('ack').checked) return show('Customer must acknowledge sales are final', 'err');
+  if (!document.getElementById('ack').checked) return show('Customer must acknowledge food is not licensed or inspected', 'err');
   const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
   const isWhitefish = locationAddress.toLowerCase().includes('whitefish');
   const taxable = isWhitefish ? cart.filter(i => i.taxable).reduce((s, i) => s + i.price * i.qty, 0) : 0;
@@ -363,7 +363,7 @@ async function completeSale(total, method, sale) {
 
 async function payCard() {
   if (!cart.length) return show('Cart is empty', 'err');
-  if (!document.getElementById('ack').checked) return show('Customer must acknowledge sales are final', 'err');
+  if (!document.getElementById('ack').checked) return show('Customer must acknowledge food is not licensed or inspected', 'err');
   const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
   const isWhitefish = locationAddress.toLowerCase().includes('whitefish');
   const taxable = isWhitefish ? cart.filter(i => i.taxable).reduce((s, i) => s + i.price * i.qty, 0) : 0;
