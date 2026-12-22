@@ -87,9 +87,20 @@ async function loadFiles() {
     const res = await fetch(`${SUPABASE_URL}/storage/v1/object/list/${BUCKET}`, {
       method: 'POST',
       headers: { ...headers, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prefix: '', limit: 100 })
+      body: JSON.stringify({ prefix: '', limit: 100, sortBy: { column: 'created_at', order: 'desc' } })
     });
-    const files = await res.json();
+    let files = await res.json();
+    // Also list docs/ folder
+    const docsRes = await fetch(`${SUPABASE_URL}/storage/v1/object/list/${BUCKET}`, {
+      method: 'POST',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prefix: 'docs/', limit: 100 })
+    });
+    const docs = await docsRes.json();
+    if (Array.isArray(docs)) {
+      docs.forEach(d => { if (d.name && !d.name.endsWith('/')) d.name = 'docs/' + d.name; });
+      files = (Array.isArray(files) ? files : []).concat(docs);
+    }
     
     const container = document.getElementById('fileList');
     
