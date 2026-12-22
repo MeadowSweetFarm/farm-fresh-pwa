@@ -377,11 +377,16 @@ async function payCard() {
     sessionStorage.setItem('ffm_pending_sale', JSON.stringify({ cart, total, customer: currentCustomer, location_id: locationId }));
     const res = await fetch(URL + '/functions/v1/stripe-checkout', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'apikey': KEY,
+        'Authorization': 'Bearer ' + KEY
+      },
       body: JSON.stringify({
-        items: cart.map(i => ({ name: i.name, price: i.price, qty: i.qty })),
+        items: cart,
         success_url: window.location.origin + '/location-checkout.html?success=true',
-        cancel_url: window.location.origin + '/location-checkout.html?cancelled=true'
+        cancel_url: window.location.origin + '/location-checkout.html?cancelled=true',
+        metadata: { location_id: locationId }
       })
     });
     const data = await res.json();
