@@ -60,7 +60,26 @@
 </ul>
 <p>The location does not collect or remit the Stripe fee. The Stripe fee is handled between the customer and the producer. The location only receives its commission from the producer’s sale.</p>
 
-<h2>3. Producer Setup</h2>
+<h2>3. Two Location Commission Rates</h2>
+<p>Each location can set a different commission for walk-up checkout versus predelivery orders. These are stored on the location–producer relationship.</p>
+
+<table>
+  <tr><th>Order Type</th><th>Column</th><th>Used By</th></tr>
+  <tr><td>Location pickup / walk-up</td><td><code>fee_percent</code></td><td>Location Checkout</td></tr>
+  <tr><td>Predelivery order</td><td><code>predelivery_fee_percent</code></td><td>Predelivery flow</td></tr>
+</table>
+
+<div class="note">
+  <strong>Processing fee split is the same.</strong> The producer’s 0% / 50% / 100% setting applies to both order types. Only the location commission percentage can differ.
+</div>
+
+<h3>3.1 Where to Set the Rates</h3>
+<ul>
+  <li><strong>Location Admin → Producers</strong> — location sets both percentages for each producer</li>
+  <li><strong>Producer → Markets</strong> — producer can view (and in some cases edit) both rates</li>
+</ul>
+
+<h2>4. Producer Setup</h2>
 <h3>3.1 Set the Fee Pass-Through</h3>
 <ol>
   <li>Log in as the producer.</li>
@@ -83,10 +102,10 @@
 <h3>3.2 What the Customer Sees</h3>
 <p>At location checkout, if any producer in the cart has a pass-through greater than 0%, a <strong>Processing Fee</strong> line appears above the Pickup Total. The fee is calculated from the items in the cart and the producers’ settings.</p>
 
-<h2>4. Producer Reporting</h2>
+<h2>5. Producer Reporting</h2>
 <p>Producers can review the fee split in two places:</p>
 
-<h3>4.1 Payouts Tab</h3>
+<h3>5.1 Payouts Tab</h3>
 <p>Shows pending and paid disbursements with columns:</p>
 <ul>
   <li><strong>Gross</strong> — sale amount before fees</li>
@@ -95,10 +114,10 @@
   <li><strong>Net</strong> — amount the producer receives</li>
 </ul>
 
-<h3>4.2 Disbursements Tab</h3>
+<h3>5.2 Disbursements Tab</h3>
 <p>Same breakdown, plus status (Open / Received) and date.</p>
 
-<h2>5. Admin Reporting</h2>
+<h2>6. Admin Reporting</h2>
 <p>System admins see the full picture in <strong>Admin → Disbursements</strong>:</p>
 <ul>
   <li>Date, Producer, Location</li>
@@ -106,7 +125,7 @@
   <li>Action to mark a disbursement as Received</li>
 </ul>
 
-<h2>6. Example</h2>
+<h2>7. Example</h2>
 <p>Three producers, each with a $25 sale. Location commissions are 15%, 10%, and 5%. Fee pass settings are 50%, 0%, and 100%.</p>
 
 <table>
@@ -118,7 +137,7 @@
 
 <p>Customer is charged an additional <strong>$1.39</strong> Processing Fee. Customer total: <strong>$76.39</strong>.</p>
 
-<h2>7. Quick Reference</h2>
+<h2>8. Quick Reference</h2>
 <table>
   <tr><th>Who</th><th>Where</th><th>Action</th></tr>
   <tr><td>Location</td><td>Location Admin → Producers</td><td>Set commission % per producer</td></tr>
