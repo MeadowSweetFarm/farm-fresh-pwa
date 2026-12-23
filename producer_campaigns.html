@@ -135,23 +135,19 @@ function generatePoster() {
 function drawRest(ctx) {
   ctx.textAlign = 'center';
   
-  // Location name - burgundy
-  ctx.fillStyle = BURGUNDY;
-  ctx.font = 'bold 22px sans-serif';
-  ctx.fillText('PLOW GIRL FARM', 400, 165);
-  
   // Producer name - green
   ctx.fillStyle = GREEN;
-  ctx.font = 'bold 28px sans-serif';
-  ctx.fillText('MeadowSweet Farm', 400, 210);
+  ctx.font = 'bold 26px sans-serif';
+  ctx.fillText('MeadowSweet Farm', 400, 165);
   
   ctx.fillStyle = '#555';
   ctx.font = '15px sans-serif';
-  ctx.fillText('is offering this week at', 400, 245);
+  ctx.fillText('is offering the below special at', 400, 200);
   
+  // Location name - burgundy, same size as producer
   ctx.fillStyle = BURGUNDY;
-  ctx.font = 'bold 22px sans-serif';
-  ctx.fillText('Plow Girl Farm', 400, 280);
+  ctx.font = 'bold 26px sans-serif';
+  ctx.fillText('Plow Girl Farm', 400, 240);
   
   // Dates
   ctx.fillStyle = '#555';
