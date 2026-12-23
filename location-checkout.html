@@ -163,6 +163,7 @@ function printReceipt(total, method) {
   }
   html += `<div class="total-row"><span>TOTAL</span><span>$${total.toFixed(2)}</span></div>
     <div class="payment"><span>Payment Type:</span><span>${method.charAt(0).toUpperCase()+method.slice(1)}</span></div>
+    <div style="margin-top:14px;padding:10px;background:#f5f5f5;border-left:3px solid #1B4D3E;font-size:0.78rem;color:#444;line-height:1.35"><strong>Informed Consumer Disclosure (MCA 50-49-203):</strong> This product was produced in a home kitchen that is not subject to state licensure or inspection. This product is not intended for resale.</div>
     <div class="thanks">Thank you for stopping by ${loc}</div>
     </body></html>`;
   w.document.write(html);
@@ -444,7 +445,7 @@ async function completeSale(total, method, sale) {
     // Producer's share of processing fee (the part not passed to customer)
     const STRIPE_PCT = 0.029;
     const pass = byProducer[vid].items[0]?.fee_pass_percent || 0;
-    const producerFeeShare = gross * STRIPE_PCT * (1 - pass / 100);
+    const producerFeeShare = method === 'card' ? gross * STRIPE_PCT * (1 - pass / 100) : 0;
     const net = gross - fee - producerFeeShare;
     
     // Both cash and card create disbursements
@@ -457,6 +458,20 @@ async function completeSale(total, method, sale) {
       product_fee_share: producerFeeShare,
       payment_method: method
     })});
+
+    // Auto-log statutory MCA 50-50-121 market registration record
+    try {
+      const prodList = byProducer[vid].items.map(i => i.name + ' x' + i.qty).join(', ');
+      const catList = [...new Set(byProducer[vid].items.map(i => i.category).filter(Boolean))].join(', ');
+      await api('market_registration_log', { method: 'POST', body: JSON.stringify({
+        location_id: parseInt(locationId),
+        vendor_id: parseInt(vid),
+        sale_date: new Date().toISOString().slice(0, 10),
+        products_sold: prodList,
+        product_categories: catList || 'Walk-In Market',
+        notes: 'Sale #' + saleId + ' (' + method + ')'
+      })});
+    } catch (e) { console.warn('market_registration_log skipped:', e); }
   }
   show('Sale complete: $' + total.toFixed(2), 'ok');
   printReceipt(total, method);
@@ -508,11 +523,29 @@ window.addEventListener('load', async () => {
           disclosure_timestamp: new Date().toISOString()
         })});
         if (sale && sale[0]) {
+          const byVendor = {};
           for (const i of data.cart) {
+            const vid = i.vendor_id || 1;
             await api('sale_items', { method: 'POST', body: JSON.stringify({
-              sale_id: sale[0].id, product_id: i.id, vendor_id: i.vendor_id || 1,
+              sale_id: sale[0].id, product_id: i.id, vendor_id: vid,
               quantity: i.qty, unit_price: i.price, line_total: i.price * i.qty
             })});
+            if (!byVendor[vid]) byVendor[vid] = [];
+            byVendor[vid].push(i);
+          }
+          for (const vid of Object.keys(byVendor)) {
+            try {
+              const prodList = byVendor[vid].map(i => i.name + ' x' + i.qty).join(', ');
+              const catList = [...new Set(byVendor[vid].map(i => i.category).filter(Boolean))].join(', ');
+              await api('market_registration_log', { method: 'POST', body: JSON.stringify({
+                location_id: parseInt(data.location_id),
+                vendor_id: parseInt(vid),
+                sale_date: new Date().toISOString().slice(0, 10),
+                products_sold: prodList,
+                product_categories: catList || 'Walk-In Market',
+                notes: 'Card Sale #' + sale[0].id
+              })});
+            } catch (e) { console.warn('market_registration_log skipped:', e); }
           }
         }
         sessionStorage.removeItem('ffm_pending_sale');

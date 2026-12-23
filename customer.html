@@ -191,9 +191,12 @@ async function login() {
   const locId = document.getElementById('location-select').value;
   if (!email || !password) { alert('Enter email and password'); return; }
   if (!locId) { alert('Select a location'); return; }
-  const users = await api('customers?email=eq.' + encodeURIComponent(email) + '&password_hash=eq.' + encodeURIComponent(password));
-  if (!users || !users.length) { alert('Invalid credentials'); return; }
-  currentUser = users[0];
+  const authRes = await api('rpc/verify_ffm_login', {
+    method: 'POST',
+    body: JSON.stringify({ p_role: 'customer', p_email: email.trim().toLowerCase(), p_password: password })
+  });
+  if (!authRes || !authRes.ok || !authRes.user) { alert(authRes?.error || 'Invalid credentials'); return; }
+  currentUser = authRes.user;
   currentLocation = locId;
   localStorage.setItem('ffm_customer', JSON.stringify(currentUser));
   localStorage.setItem('ffm_location', locId);

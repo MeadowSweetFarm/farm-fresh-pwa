@@ -94,130 +94,188 @@ function showMsg(text, type) {
 }
 
 let records = [];
+let locationMap = {};
 
 async function loadLocations() {
   try {
     const locs = await api('locations?select=id,name&order=name');
     const sel = document.getElementById('location');
-    sel.innerHTML = '<option value="">— Select location —</option>';
+    sel.innerHTML = '<option value="">— All Locations —</option>';
     locs.forEach(l => {
+      locationMap[l.id] = l.name;
       const opt = document.createElement('option');
       opt.value = l.id;
       opt.textContent = l.name;
       sel.appendChild(opt);
     });
-    // Default dates: last 30 days
     const to = new Date();
     const from = new Date();
     from.setDate(from.getDate() - 30);
-    document.getElementById('to').value = to.toISOString().slice(0,10);
-    document.getElementById('from').value = from.toISOString().slice(0,10);
+    document.getElementById('to').value = to.toISOString().slice(0, 10);
+    document.getElementById('from').value = from.toISOString().slice(0, 10);
+
+    const urlLoc = new URLSearchParams(location.search).get('location') || localStorage.getItem('ffm_location_id') || localStorage.getItem('location_id');
+    if (urlLoc && sel.querySelector('option[value="' + urlLoc + '"]')) {
+      sel.value = urlLoc;
+    }
   } catch (e) {
     showMsg('Could not load locations', 'err');
   }
+}
+
+function formatLicense(v) {
+  if (!v) return '—';
+  const parts = [];
+  if (v.license_number) parts.push('Lic: ' + v.license_number);
+  if (v.cottage_food_registration) parts.push('Cottage: ' + v.cottage_food_registration);
+  return parts.length ? parts.join(' / ') : '—';
 }
 
 async function loadRecords() {
   const locId = document.getElementById('location').value;
   const from = document.getElementById('from').value;
   const to = document.getElementById('to').value;
-  if (!locId) { showMsg('Select a location', 'err'); return; }
 
   document.getElementById('results').innerHTML = 'Loading…';
   try {
-    // Pull orders for this location in the date range
-    let path = 'orders?location_id=eq.' + locId + '&select=id,created_at,total,payment_type';
-    if (from) path += '&created_at=gte.' + from;
-    if (to) path += '&created_at=lte.' + to + 'T23:59:59';
-    path += '&order=created_at.desc';
-    const orders = await api(path);
+    // 1. Load non-secret vendor & location lookups
+    const [vendorsList, locsList] = await Promise.all([
+      api('vendors?select=id,name,address,phone,producer_type,license_number,cottage_food_registration'),
+      api('locations?select=id,name')
+    ]);
+    const vendorMap = {};
+    (vendorsList || []).forEach(v => vendorMap[v.id] = v);
+    (locsList || []).forEach(l => locationMap[l.id] = l.name);
 
-    if (!orders.length) {
-      document.getElementById('results').innerHTML = '<p>No sales found for this period.</p>';
-      records = [];
+    const rows = [];
+    const seenKeys = new Set();
+
+    // 2. Pull statutory market_registration_log entries first
+    try {
+      let mrlPath = 'market_registration_log?select=id,location_id,vendor_id,sale_date,products_sold,product_categories,notes&order=sale_date.desc&limit=500';
+      if (locId) mrlPath += '&location_id=eq.' + locId;
+      if (from) mrlPath += '&sale_date=gte.' + from;
+      if (to) mrlPath += '&sale_date=lte.' + to;
+      const mrl = await api(mrlPath);
+      (mrl || []).forEach(r => {
+        const v = vendorMap[r.vendor_id] || {};
+        const saleDate = (r.sale_date || '').slice(0, 10);
+        const locName = locationMap[r.location_id] || ('Location ' + r.location_id);
+        const dedup = saleDate + '|' + r.location_id + '|' + r.vendor_id + '|' + (r.products_sold || '');
+        seenKeys.add(dedup);
+        rows.push({
+          name: v.name || ('Producer ' + r.vendor_id),
+          address: v.address || '—',
+          phone: v.phone || '—',
+          producer_type: v.producer_type || '—',
+          license: formatLicense(v),
+          products: r.products_sold || r.product_categories || '—',
+          sale_date: saleDate,
+          location: locName
+        });
+      });
+    } catch (e) {
+      console.warn('market_registration_log query skipped:', e);
+    }
+
+    // 3. Also pull live sales + sale_items so walk-in POS sales are always represented
+    let salesPath = 'sales?select=id,location_id,sale_date,total_amount,payment_method&order=sale_date.desc&limit=500';
+    if (locId) salesPath += '&location_id=eq.' + locId;
+    if (from) salesPath += '&sale_date=gte.' + from;
+    if (to) salesPath += '&sale_date=lte.' + to + 'T23:59:59';
+    const sales = await api(salesPath);
+
+    if (Array.isArray(sales) && sales.length > 0) {
+      const saleIds = sales.map(s => s.id);
+      const saleById = {};
+      sales.forEach(s => saleById[s.id] = s);
+
+      const [items, prods] = await Promise.all([
+        api('sale_items?sale_id=in.(' + saleIds.join(',') + ')&select=sale_id,product_id,vendor_id,quantity,line_total'),
+        api('products?select=id,name,vendor_id')
+      ]);
+      const prodMap = {};
+      (prods || []).forEach(p => prodMap[p.id] = p);
+
+      const grouped = {};
+      (items || []).forEach(it => {
+        const s = saleById[it.sale_id];
+        if (!s) return;
+        const prod = prodMap[it.product_id] || {};
+        const vid = it.vendor_id || prod.vendor_id;
+        const saleDate = (s.sale_date || '').slice(0, 10);
+        const key = saleDate + '|' + s.location_id + '|' + vid;
+        if (!grouped[key]) {
+          grouped[key] = { sale_date: saleDate, location_id: s.location_id, vendor_id: vid, products: new Set() };
+        }
+        grouped[key].products.add((prod.name || ('Product #' + it.product_id)) + ' x' + (it.quantity || 1));
+      });
+
+      Object.values(grouped).forEach(g => {
+        const v = vendorMap[g.vendor_id] || {};
+        const prodStr = [...g.products].join(', ');
+        const dedup = g.sale_date + '|' + g.location_id + '|' + g.vendor_id + '|' + prodStr;
+        if (seenKeys.has(dedup)) return;
+        rows.push({
+          name: v.name || ('Producer ' + g.vendor_id),
+          address: v.address || '—',
+          phone: v.phone || '—',
+          producer_type: v.producer_type || '—',
+          license: formatLicense(v),
+          products: prodStr || '—',
+          sale_date: g.sale_date,
+          location: locationMap[g.location_id] || ('Location ' + g.location_id)
+        });
+      });
+    }
+
+    records = rows;
+    if (!records.length) {
+      document.getElementById('results').innerHTML = '<p>No sales or market registration records found for this period.</p>';
       return;
     }
 
-    // For each order, try to get line items (order_items or similar)
-    // Fallback: if no order_items table, show order-level summary
-    const sellerMap = {};
-
-    for (const o of orders) {
-      let items = [];
-      try {
-        items = await api('order_items?order_id=eq.' + o.id + '&select=product_id,quantity,products(name,vendor_id,vendors(name,address,phone))');
-      } catch (e) {
-        // table may not exist or different name — continue
-      }
-
-      if (items.length) {
-        items.forEach(it => {
-          const v = it.products?.vendors;
-          if (!v) return;
-          const key = v.name || 'Unknown';
-          if (!sellerMap[key]) {
-            sellerMap[key] = {
-              name: v.name || '—',
-              address: v.address || '—',
-              phone: v.phone || '—',
-              products: new Set(),
-              dates: new Set()
-            };
-          }
-          if (it.products?.name) sellerMap[key].products.add(it.products.name);
-          sellerMap[key].dates.add(new Date(o.created_at).toLocaleDateString());
-        });
-      } else {
-        // Fallback: mark as location-level if no line items
-        const key = 'Location Sales';
-        if (!sellerMap[key]) {
-          sellerMap[key] = { name: key, address: '—', phone: '—', products: new Set(['See order detail']), dates: new Set() };
-        }
-        sellerMap[key].dates.add(new Date(o.created_at).toLocaleDateString());
-      }
-    }
-
-    records = Object.values(sellerMap).map(s => ({
-      ...s,
-      products: [...s.products].join(', '),
-      dates: [...s.dates].sort().join('; ')
-    }));
-
-    renderTable();
+    let html = '<p style="font-size:0.85rem;color:#555;margin-bottom:10px"><strong>MCA 50-50-121 Market Registration Report</strong> (' + records.length + ' entries)</p>';
+    html += '<div style="overflow-x:auto"><table><thead><tr>'
+      + '<th>Seller Name</th><th>Address</th><th>Telephone</th><th>Producer Type</th>'
+      + '<th>License / Registration</th><th>Products Sold</th><th>Sale Date</th><th>Location</th>'
+      + '</tr></thead><tbody>';
+    records.forEach(r => {
+      html += '<tr>'
+        + '<td><strong>' + r.name + '</strong></td>'
+        + '<td>' + r.address + '</td>'
+        + '<td>' + r.phone + '</td>'
+        + '<td>' + r.producer_type + '</td>'
+        + '<td>' + r.license + '</td>'
+        + '<td>' + r.products + '</td>'
+        + '<td>' + r.sale_date + '</td>'
+        + '<td>' + r.location + '</td>'
+        + '</tr>';
+    });
+    html += '</tbody></table></div>';
+    document.getElementById('results').innerHTML = html;
   } catch (e) {
-    console.error(e);
-    document.getElementById('results').innerHTML = '<p>Error loading records. Check console.</p>';
-    showMsg('Error generating report', 'err');
+    document.getElementById('results').innerHTML = '<p style="color:#c0392b">Error loading records: ' + e.message + '</p>';
   }
-}
-
-function renderTable() {
-  if (!records.length) {
-    document.getElementById('results').innerHTML = '<p>No seller records found.</p>';
-    return;
-  }
-  let html = '<table><thead><tr><th>Seller Name</th><th>Address</th><th>Phone</th><th>Products Sold</th><th>Date(s) Sold</th></tr></thead><tbody>';
-  records.forEach(r => {
-    html += `<tr><td>${esc(r.name)}</td><td>${esc(r.address)}</td><td>${esc(r.phone)}</td><td>${esc(r.products)}</td><td>${esc(r.dates)}</td></tr>`;
-  });
-  html += '</tbody></table>';
-  document.getElementById('results').innerHTML = html;
-}
-
-function esc(s) {
-  return String(s || '').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>');
 }
 
 function exportCSV() {
-  if (!records.length) { showMsg('Generate the report first', 'err'); return; }
-  const headers = ['Seller Name','Address','Phone','Products Sold','Date(s) Sold'];
-  const rows = records.map(r => [r.name, r.address, r.phone, r.products, r.dates]);
-  const csv = [headers, ...rows].map(row => row.map(c => '"' + String(c||'').replace(/"/g,'""') + '"').join(',')).join('\n');
-  const blob = new Blob([csv], { type: 'text/csv' });
+  if (!records.length) { showMsg('Generate a report first', 'err'); return; }
+  const esc = v => '"' + String(v || '').replace(/"/g, '""') + '"';
+  const header = ['Seller Name', 'Address', 'Telephone', 'Producer Type', 'License / Registration', 'Products Sold', 'Sale Date', 'Location'];
+  const lines = [header.map(esc).join(',')];
+  records.forEach(r => {
+    lines.push([r.name, r.address, r.phone, r.producer_type, r.license, r.products, r.sale_date, r.location].map(esc).join(','));
+  });
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'market-registration-records.csv';
+  const objUrl = window.URL.createObjectURL(blob);
+  a.href = objUrl;
+  a.download = 'market_registration_report_' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a);
   a.click();
+  document.body.removeChild(a);
+  setTimeout(() => window.URL.revokeObjectURL(objUrl), 1000);
 }
 
 loadLocations();

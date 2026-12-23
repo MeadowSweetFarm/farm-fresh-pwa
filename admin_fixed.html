@@ -99,15 +99,15 @@ async function api(path, opts = {}) {
 async function checkExpiringDocs() {
   const today = new Date();
   const in30 = new Date(today.getTime() + 30*24*60*60*1000);
-  const docs = await api('producer_documents?select=*,vendors(name)&expiration_date=lte.' + in30.toISOString().split('T')[0] + '&order=expiration_date');
+  const docs = await api('producer_documents?select=id,vendor_id,document_type,document_name,expires_on,vendors(name)&expires_on=lte.' + in30.toISOString().split('T')[0] + '&order=expires_on');
   if (!docs || !docs.length) return '';
   let html = '<div class="card" style="background:#fff3cd;border-left:4px solid #856404"><h3 style="color:#856404;margin:0 0 10px">⚠️ Expiring Documents</h3>';
   docs.forEach(d => {
-    const exp = new Date(d.expiration_date);
+    const exp = new Date(d.expires_on);
     const days = Math.ceil((exp - today) / (1000*60*60*24));
     const status = days < 0 ? 'EXPIRED' : days + ' days';
     const color = days < 0 ? '#c0392b' : days < 7 ? '#e67e22' : '#856404';
-    html += `<div style="padding:6px 0;border-bottom:1px solid #eee"><strong>${d.vendors?.name || 'Unknown'}</strong> — ${d.doc_type}: ${d.file_name} <span style="color:${color};font-weight:600">(${status})</span></div>`;
+    html += `<div style="padding:6px 0;border-bottom:1px solid #eee"><strong>${d.vendors?.name || 'Unknown'}</strong> — ${d.document_type || 'Document'}: ${d.document_name || ''} <span style="color:${color};font-weight:600">(${status})</span></div>`;
   });
   html += '</div>';
   return html;
@@ -146,9 +146,9 @@ async function loadAudit() {
 }
 
 async function load() {
-  data.locs = await api('locations?select=*&order=name') || [];
-  data.prods = await api('vendors?select=*&order=name') || [];
-  data.custs = await api('customers?select=*&order=name') || [];
+  data.locs = await api('locations?select=id,name,address,phone,email,website,stripe_account,logo_url,photo1_url,photo2_url,photo3_url,photo4_url,about_story,predelivery_only,monday_open,monday_close,tuesday_open,tuesday_close,wednesday_open,wednesday_close,thursday_open,thursday_close,friday_open,friday_close,saturday_open,saturday_close,sunday_open,sunday_close&order=name') || [];
+  data.prods = await api('vendors?select=id,name,contact_name,email,phone,address,website,stripe_account,logo_url,photo1_url,photo2_url,photo3_url,photo4_url,about_story,fee_pass_percent,allow_predelivery,producer_type,license_number,cottage_food_registration,informed_consumer_disclosure,disclosure_date,compliance_notes,suspended&order=name') || [];
+  data.custs = await api('customers?select=id,name,email,phone,created_at&order=name') || [];
   data.cats = await api('categories?select=*&order=name') || [];
   data.products = await api('products?select=id,name&order=name') || [];
   data.disb = await api('cash_disbursements?select=*,vendors(name),locations(name)&order=created_at.desc') || [];
@@ -260,10 +260,10 @@ async function delCat(id) { if (!confirm('Delete?')) return; await api('categori
 function editLoc(id) {
   const l = data.locs.find(x=>x.id===id); const el = document.getElementById('edit-loc-'+id);
   el.style.display = el.style.display==='none'?'block':'none';
-  if (el.style.display==='block') { el.innerHTML = `<input id="eln-${id}" value="${l.name||''}" placeholder="Name"><input id="ela-${id}" value="${l.address||''}" placeholder="Address"><input id="elp-${id}" value="${l.phone||''}" placeholder="Phone"><input id="ele-${id}" value="${l.email||''}" placeholder="Email"><input id="elw-${id}" value="${l.website||''}" placeholder="Website"><input id="elpw-${id}" value="${l.password_hash||''}" placeholder="Password"><input id="elst-${id}" value="${l.stripe_account||''}" placeholder="Stripe Account ID"><div style="margin:8px 0"><label style="font-size:0.85rem;color:#666">Logo</label><input type="file" id="ellogo-${id}" accept="image/*" style="margin-top:4px">${l.logo_url?'<img src="'+l.logo_url+'" style="width:60px;height:60px;object-fit:cover;border-radius:6px;margin-top:8px">':''}</div><button class="btn" onclick="saveLoc(${id})">Save</button>`; }
+  if (el.style.display==='block') { el.innerHTML = `<input id="eln-${id}" value="${l.name||''}" placeholder="Name"><input id="ela-${id}" value="${l.address||''}" placeholder="Address"><input id="elp-${id}" value="${l.phone||''}" placeholder="Phone"><input id="ele-${id}" value="${l.email||''}" placeholder="Email"><input id="elw-${id}" value="${l.website||''}" placeholder="Website"><input id="elpw-${id}" type="password" value="" placeholder="New password (leave blank to keep)"><input id="elst-${id}" value="${l.stripe_account||''}" placeholder="Stripe Account ID"><div style="margin:8px 0"><label style="font-size:0.85rem;color:#666">Logo</label><input type="file" id="ellogo-${id}" accept="image/*" style="margin-top:4px">${l.logo_url?'<img src="'+l.logo_url+'" style="width:60px;height:60px;object-fit:cover;border-radius:6px;margin-top:8px">':''}</div><button class="btn" onclick="saveLoc(${id})">Save</button>`; }
 }
 async function saveLoc(id) {
-  const body = {name:document.getElementById('eln-'+id).value,address:document.getElementById('ela-'+id).value,phone:document.getElementById('elp-'+id).value,email:document.getElementById('ele-'+id).value,website:document.getElementById('elw-'+id).value,password_hash:document.getElementById('elpw-'+id).value,stripe_account:document.getElementById('elst-'+id).value};
+  const body = {name:document.getElementById('eln-'+id).value,address:document.getElementById('ela-'+id).value,phone:document.getElementById('elp-'+id).value,email:document.getElementById('ele-'+id).value,website:document.getElementById('elw-'+id).value,stripe_account:document.getElementById('elst-'+id).value}; const newLocPw = document.getElementById('elpw-'+id).value.trim(); if (newLocPw) body.password_hash = newLocPw;
   const file = document.getElementById('ellogo-'+id).files[0];
   if (file) {
     const reader = new FileReader();
@@ -280,7 +280,7 @@ function editProd(id) {
     <input id="epe-${id}" value="${p.email||''}" placeholder="Email">
     <input id="epp-${id}" value="${p.phone||''}" placeholder="Phone">
     <input id="epa-${id}" value="${p.address||''}" placeholder="Address">
-    <input id="eppw-${id}" value="${p.password_hash||''}" placeholder="Password">
+    <input id="eppw-${id}" type="password" value="" placeholder="New password (leave blank to keep)">
     <input id="epst-${id}" value="${p.stripe_account||''}" placeholder="Stripe Account ID">
     <div class="check-row"><input type="checkbox" id="eppd-${id}" ${p.allow_predelivery?'checked':''}><label>Allow Predelivery</label></div>
     <hr style="margin:12px 0;border:none;border-top:1px solid #ddd">
@@ -318,7 +318,6 @@ async function saveProd(id) {
     email: document.getElementById('epe-'+id).value,
     phone: document.getElementById('epp-'+id).value,
     address: document.getElementById('epa-'+id).value,
-    password_hash: document.getElementById('eppw-'+id).value,
     stripe_account: document.getElementById('epst-'+id).value,
     allow_predelivery: document.getElementById('eppd-'+id).checked,
     producer_type: document.getElementById('ept-'+id).value,
@@ -328,6 +327,8 @@ async function saveProd(id) {
     disclosure_date: document.getElementById('epdd-'+id).value || null,
     compliance_notes: document.getElementById('epcn-'+id).value
   };
+  const newProdPw = document.getElementById('eppw-'+id).value.trim();
+  if (newProdPw) body.password_hash = newProdPw;
   const res = await api('vendors?id=eq.'+id,{method:'PATCH',body:JSON.stringify(body)});
   if (res && res.message) showMsg('Error: '+res.message, 'err');
   else { showMsg('Saved','ok'); load(); }
@@ -512,7 +513,7 @@ function renderDisbursements() {
     </div>
     <h3>Awaiting Disbursement</h3>
     <table style="width:100%;border-collapse:collapse;margin-bottom:20px">
-      <tr style="background:#1B4D3E;color:white"><th style="padding:8px;text-align:left">Date</th><th>Producer</th><th>Location</th><th>Gross</th><th>Fee</th><th>Net Due</th><th>Action</th></tr>`;
+      <tr style="background:#1B4D3E;color:white"><th style="padding:8px;text-align:left">Date</th><th>Producer</th><th>Location</th><th>Gross</th><th>Fee</th><th>Net Due</th><th>Status</th></tr>`;
   
   if (open.length === 0) html += '<tr><td colspan="7" style="padding:12px;text-align:center">No open disbursements</td></tr>';
   open.forEach(x => {
@@ -526,7 +527,7 @@ function renderDisbursements() {
       <td>$${parseFloat(x.gross_amount).toFixed(2)}</td>
       <td>$${parseFloat(x.location_fee).toFixed(2)}</td>
       <td style="font-weight:600">$${parseFloat(x.net_amount).toFixed(2)}</td>
-      <td><button onclick="markReceived(${x.id})" style="background:#28a745;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer">Mark Received</button></td>
+      <td><span style="color:#856404;font-size:0.85rem">${x.payment_method === 'card' ? 'Card payout pending' : 'Awaiting producer pickup'}</span></td>
     </tr>`;
   });
   html += '</table>';

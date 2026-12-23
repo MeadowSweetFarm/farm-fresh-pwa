@@ -14,9 +14,10 @@
   .order-info p { margin: 6px 0; color: #444; }
   .order-info strong { color: #1B4D3E; }
   .total { font-size: 1.4rem; font-weight: 700; text-align: right; margin: 16px 0; color: #1B4D3E; }
-  .disclosure { background: #e8f0ec; padding: 12px; border-radius: 8px; margin: 16px 0; font-size: 0.85rem; }
+  .disclosure { background: #e8f0ec; padding: 12px; border-radius: 8px; margin: 16px 0; font-size: 0.85rem; line-height: 1.4; }
   .disclosure label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
   .disclosure input { margin-top: 3px; }
+  .receipt-disclosure { background: #f5f5f5; border-left: 3px solid #1B4D3E; padding: 10px 12px; margin-top: 14px; font-size: 0.8rem; color: #444; line-height: 1.4; }
   button { background: #1B4D3E; color: white; border: none; padding: 14px 24px; border-radius: 8px; cursor: pointer; font-size: 1rem; width: 100%; margin-top: 12px; }
   button:disabled { background: #999; cursor: not-allowed; }
   .error { color: #c62828; margin-top: 10px; }
@@ -39,6 +40,7 @@ const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZi
 
 const params = new URLSearchParams(location.search);
 const orderNum = params.get('order');
+let currentOrder = null;
 
 async function api(path, opts = {}) {
   const res = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
@@ -50,17 +52,21 @@ async function api(path, opts = {}) {
 
 async function load() {
   if (!orderNum) { document.getElementById('content').innerHTML = '<p class="error">No order specified</p>'; return; }
-  const orders = await api('predelivery_orders?order_number=eq.' + orderNum + '&select=*');
-  if (!orders || !orders.length) { document.getElementById('content').innerHTML = '<p class="error">Order not found</p>'; return; }
+  const orders = await api('predelivery_orders?order_number=eq.' + encodeURIComponent(orderNum) + '&select=*');
+  if (!Array.isArray(orders) || !orders.length) { document.getElementById('content').innerHTML = '<p class="error">Order not found</p>'; return; }
   const o = orders[0];
+  currentOrder = o;
   const items = await api('predelivery_order_items?order_id=eq.' + o.id + '&select=*');
   const prods = await api('products?select=id,name') || [];
-  const prodMap = {}; prods.forEach(p => prodMap[p.id] = p.name);
+  const prodMap = {};
+  if (Array.isArray(prods)) prods.forEach(p => prodMap[p.id] = p.name);
 
   let itemsHtml = '';
-  (items || []).forEach(i => {
-    itemsHtml += '<p>' + (prodMap[i.product_id] || 'Item') + ' × ' + i.quantity + ' — $' + (i.unit_price * i.quantity).toFixed(2) + '</p>';
+  (Array.isArray(items) ? items : []).forEach(i => {
+    itemsHtml += '<p>' + (prodMap[i.product_id] || 'Item') + ' × ' + i.quantity + ' — $' + (Number(i.unit_price || 0) * Number(i.quantity || 1)).toFixed(2) + '</p>';
   });
+
+  const alreadyPaid = o.status === 'paid' || o.status === 'ready for delivery' || o.status === 'Picked Up';
 
   document.getElementById('content').innerHTML = `
     <div class="order-info">
@@ -69,34 +75,66 @@ async function load() {
       ${itemsHtml}
     </div>
     <div class="total">Total: $${Number(o.total || 0).toFixed(2)}</div>
-    <div class="disclosure">
-      <label>
-        <input type="checkbox" id="ack" onchange="document.getElementById('payBtn').disabled = !this.checked">
-        <span>I understand this product was produced in a home kitchen that is not subject to state licensure or inspection. This product is not intended for resale.</span>
-      </label>
-    </div>
-    <button id="payBtn" disabled onclick="pay(${o.id}, ${o.total})">Pay Now</button>
-    <div id="msg"></div>
+    ${alreadyPaid ? `
+      <p class="success">This order has already been paid.</p>
+      <div class="receipt-disclosure">
+        <strong>Informed Consumer Disclosure (MCA 50-49-203):</strong> This product was produced in a home kitchen that is not subject to state licensure or inspection. This product is not intended for resale.
+      </div>
+    ` : `
+      <div class="disclosure">
+        <label>
+          <input type="checkbox" id="ack" onchange="document.getElementById('payBtn').disabled = !this.checked">
+          <span><strong>Informed Consumer Disclosure (MCA 50-49-203):</strong> I understand this product was produced in a home kitchen that is not subject to state licensure or inspection. This product is not intended for resale.</span>
+        </label>
+      </div>
+      <button id="payBtn" disabled onclick="pay()">Pay with Card</button>
+      <div id="msg"></div>
+    `}
   `;
 }
 
-async function pay(orderId, total) {
+async function pay() {
+  if (!currentOrder) return;
+  if (!document.getElementById('ack').checked) {
+    document.getElementById('msg').innerHTML = '<p class="error">Please acknowledge the Informed Consumer Disclosure first.</p>';
+    return;
+  }
   const btn = document.getElementById('payBtn');
   btn.disabled = true;
-  btn.textContent = 'Processing...';
+  btn.textContent = 'Redirecting to Stripe...';
   try {
-    // Record disclosure acknowledgment
-    await api('predelivery_orders?id=eq.' + orderId, { method: 'PATCH', body: JSON.stringify({
-      disclosure_acknowledged: true,
-      disclosure_timestamp: new Date().toISOString(),
-      status: 'paid'
-    })});
-    document.getElementById('msg').innerHTML = '<p class="success">Payment recorded. Thank you!</p>';
-    btn.textContent = 'Paid';
+    // Record disclosure acknowledgment ONLY (status updates only after verified Stripe payment)
+    await api('predelivery_orders?id=eq.' + currentOrder.id, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        disclosure_acknowledged: true,
+        disclosure_timestamp: new Date().toISOString()
+      })
+    });
+
+    const res = await fetch('/.netlify/functions/create-checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        total: currentOrder.total,
+        locationId: currentOrder.location_id,
+        locationName: 'Pre-delivery Order #' + currentOrder.order_number,
+        customerEmail: currentOrder.customer_email,
+        orderNumber: currentOrder.order_number,
+        successUrl: location.origin + '/confirm.html?order=' + encodeURIComponent(currentOrder.order_number) + '&session_id={CHECKOUT_SESSION_ID}',
+        cancelUrl: location.origin + '/pay.html?order=' + encodeURIComponent(currentOrder.order_number)
+      })
+    });
+    const data = await res.json();
+    if (data.url) {
+      location.href = data.url;
+    } else {
+      throw new Error(data.error || 'Could not start Stripe Checkout');
+    }
   } catch (e) {
     document.getElementById('msg').innerHTML = '<p class="error">' + e.message + '</p>';
     btn.disabled = false;
-    btn.textContent = 'Pay Now';
+    btn.textContent = 'Pay with Card';
   }
 }
 

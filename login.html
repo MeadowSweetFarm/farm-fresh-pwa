@@ -131,33 +131,45 @@ async function searchProducts() {
   document.getElementById('products').innerHTML = filtered.slice(0,10).map(p => `<div class="item"><a href="product.html?id=${p.id}">${p.name}</a><br><span style="font-size:0.85rem;color:#666">${p.category||''} · $${Number(p.price||0).toFixed(2)}</span></div>`).join('') || '<p style="color:#888;text-align:center">No products found</p>';
 }
 async function login() {
-  const email = document.getElementById('email').value.trim();
+  const email = document.getElementById('email').value.trim().toLowerCase();
   const pw = document.getElementById('pw').value;
   const role = document.getElementById('role').value;
   if (!email || !pw) { show('Enter email and password', 'err'); return; }
-  if (role === 'admin' && email === 'admin@farmfreshmt.com' && pw === '1234') {
-    localStorage.setItem('ffm_user', JSON.stringify({ id: 1, name: 'Admin', email, role: 'admin' }));
-    location.href = 'admin.html';
-    return;
+  try {
+    const result = await api('rpc/verify_ffm_login', {
+      method: 'POST',
+      body: JSON.stringify({ p_role: role, p_email: email, p_password: pw })
+    });
+    if (!result || !result.ok || !result.user) {
+      show(result?.error || result?.message || 'Invalid credentials', 'err');
+      return;
+    }
+    const u = result.user;
+    localStorage.setItem('ffm_user', JSON.stringify({ id: u.id, name: u.name, email: u.email, role }));
+    localStorage.setItem('ffm_customer', JSON.stringify({ id: u.id, name: u.name, email: u.email }));
+
+    if (role === 'admin') {
+      location.href = 'admin.html';
+      return;
+    }
+    if (role === 'producer') {
+      localStorage.setItem('ffm_vendor_id', String(u.id));
+      localStorage.setItem('ffm_vendor_email', u.email || '');
+      localStorage.setItem('producer', JSON.stringify(u));
+    } else if (role === 'location') {
+      localStorage.setItem('ffm_location_id', String(u.id));
+      localStorage.setItem('location_id', String(u.id));
+      localStorage.setItem('ffm_location_name', u.name || '');
+    } else if (role === 'customer') {
+      localStorage.setItem('ffm_customer_id', String(u.id));
+      localStorage.setItem('customer', JSON.stringify(u));
+    }
+
+    const dest = role === 'customer' ? 'customer.html' : role === 'producer' ? 'producer.html' : role === 'location' ? 'location-admin.html' : 'products.html';
+    location.href = dest;
+  } catch (e) {
+    show('Login error: ' + e.message, 'err');
   }
-  const table = role === 'customer' ? 'customers' : role === 'producer' ? 'vendors' : role === 'location' ? 'locations' : 'settings';
-  const rows = await api(table + '?email=eq.' + encodeURIComponent(email) + '&select=id,name,email,password_hash');
-  if (!Array.isArray(rows) || rows.length === 0) { show('Account not found', 'err'); return; }
-  if (rows[0].password_hash && rows[0].password_hash !== pw) { show('Incorrect password', 'err'); return; }
-  localStorage.setItem('ffm_user', JSON.stringify({ id: rows[0].id, name: rows[0].name, email: rows[0].email, role }));
-  localStorage.setItem('ffm_customer', JSON.stringify({ id: rows[0].id, name: rows[0].name, email: rows[0].email }));
-  
-  // Role-specific keys expected by dashboards
-  if (role === 'producer') {
-    localStorage.setItem('ffm_vendor_id', String(rows[0].id));
-    localStorage.setItem('ffm_vendor_email', rows[0].email);
-  } else if (role === 'location') {
-    localStorage.setItem('ffm_location_id', String(rows[0].id));
-    localStorage.setItem('location_id', String(rows[0].id));
-  }
-  
-  const dest = role === 'customer' ? 'home.html' : role === 'producer' ? 'producer.html' : role === 'location' ? 'location-admin.html' : 'products.html';
-  location.href = dest;
 }
 
 // Invitation token handling

@@ -68,7 +68,7 @@ async function loadCampaign() {
     document.getElementById('content').innerHTML = '<p class="empty">No promotion specified</p>';
     return;
   }
-  const camps = await api(`marketing_campaigns?id=eq.${campaignId}&select=*,producers(name),campaign_templates(name,icon,header_color)`);
+  const camps = await api(`marketing_campaigns?id=eq.${campaignId}&select=*,vendors(name),campaign_templates(name,icon,header_color)`);
   if (!camps || !camps.length) {
     document.getElementById('content').innerHTML = '<p class="empty">Promotion not found</p>';
     return;
@@ -98,7 +98,7 @@ function renderCampaign() {
     <div class="card">
       ${templateBadge}
       <h2 style="margin-top:10px;">${campaign.headline || 'Special Offer'}</h2>
-      <div class="meta">${campaign.producers?.name || 'Producer'}</div>
+      <div class="meta">${campaign.vendors?.name || 'Producer'}</div>
       <div class="desc">${campaign.message || ''}</div>
       ${campaign.discount_value ? `<div style="font-weight:600;color:#c0392b;">${campaign.discount_value}${campaign.discount_type === 'percent' ? '%' : '$'} off!</div>` : ''}
     </div>

@@ -77,7 +77,7 @@
 </div>
 
 <script>
-const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
+const SUPA_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
 
 // Get producer ID from localStorage
@@ -88,48 +88,55 @@ let customers = [];
 
 function downloadTemplate() {
   const csv = 'name,email,phone\nJohn Smith,john@example.com,406-555-1234\nJane Doe,jane@example.com,406-555-5678';
-  const blob = new Blob([csv], { type: 'text/csv' });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
+  const objUrl = window.URL.createObjectURL(blob);
+  a.href = objUrl;
   a.download = 'customer_import_template.csv';
+  document.body.appendChild(a);
   a.click();
+  document.body.removeChild(a);
+  setTimeout(() => window.URL.revokeObjectURL(objUrl), 1000);
+}
+
+function parseCustomerCsv(text) {
+  const lines = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim());
+  if (lines.length < 2) return { error: 'CSV must have a header row and at least one customer', rows: [] };
+
+  const headers = lines[0].toLowerCase().split(',').map(h => h.replace(/^"|"$/g, '').trim());
+  const nameIdx = headers.indexOf('name');
+  const emailIdx = headers.indexOf('email');
+  const phoneIdx = headers.indexOf('phone');
+
+  if (emailIdx === -1) return { error: 'CSV must have an email column', rows: [] };
+
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
+    const email = (cols[emailIdx] || '').toLowerCase();
+    if (email && email.includes('@')) {
+      rows.push({
+        name: nameIdx >= 0 ? (cols[nameIdx] || '') : '',
+        email,
+        phone: phoneIdx >= 0 ? (cols[phoneIdx] || '') : ''
+      });
+    }
+  }
+  return { error: null, rows };
 }
 
 function previewFile() {
   const file = document.getElementById('csvFile').files[0];
   if (!file) return;
-  
+
   const reader = new FileReader();
   reader.onload = function(e) {
-    const lines = e.target.result.split('\n').filter(l => l.trim());
-    if (lines.length < 2) {
-      showMsg('CSV must have a header row and at least one customer', 'err');
+    const parsed = parseCustomerCsv(e.target.result);
+    if (parsed.error) {
+      showMsg(parsed.error, 'err');
       return;
     }
-    
-    const headers = lines[0].toLowerCase().split(',').map(h => h.trim());
-    const nameIdx = headers.indexOf('name');
-    const emailIdx = headers.indexOf('email');
-    const phoneIdx = headers.indexOf('phone');
-    
-    if (emailIdx === -1) {
-      showMsg('CSV must have an email column', 'err');
-      return;
-    }
-    
-    customers = [];
-    for (let i = 1; i < lines.length; i++) {
-      const cols = lines[i].split(',').map(c => c.trim());
-      const email = cols[emailIdx];
-      if (email && email.includes('@')) {
-        customers.push({
-          name: nameIdx >= 0 ? cols[nameIdx] : '',
-          email: email,
-          phone: phoneIdx >= 0 ? cols[phoneIdx] : ''
-        });
-      }
-    }
-    
+    customers = parsed.rows;
     document.getElementById('rowCount').textContent = customers.length;
     document.getElementById('preview').style.display = 'block';
     document.getElementById('importBtn').disabled = customers.length === 0;
@@ -138,92 +145,130 @@ function previewFile() {
 }
 
 async function api(path, opts = {}) {
-  const r = await fetch(URL + '/rest/v1/' + path, {
+  const r = await fetch(SUPA_URL + '/rest/v1/' + path, {
     ...opts,
     headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...(opts.headers||{}) }
   });
   return r.json();
 }
 
+async function sendInviteEmail(cust, producerName, token, isExisting) {
+  const inviteUrl = 'https://farmfreshmt.com/login.html?invite=' + encodeURIComponent(token);
+  const subject = isExisting
+    ? producerName + ' wants to connect with you on Farm Fresh Montana'
+    : 'You are invited to Farm Fresh Montana by ' + producerName;
+  const html = '<div style="font-family:sans-serif;max-width:520px;margin:0 auto">'
+    + '<h2 style="color:#1B4D3E">Farm Fresh Montana</h2>'
+    + '<p>Hi ' + (cust.name || 'there') + ',</p>'
+    + '<p><strong>' + producerName + '</strong> has invited you to connect on Farm Fresh Montana for local farm products and pre-delivery updates.</p>'
+    + '<p style="margin:20px 0"><a href="' + inviteUrl + '" style="background:#1B4D3E;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;display:inline-block">Accept Invitation</a></p>'
+    + '<p style="font-size:12px;color:#666">Or copy this link: ' + inviteUrl + '</p></div>';
+  try {
+    const res = await fetch('/.netlify/functions/send-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ to: cust.email, subject, html })
+    });
+    return res.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
 async function processImport() {
   const btn = document.getElementById('importBtn');
   btn.disabled = true;
   btn.textContent = 'Processing...';
-  
+
+  let producerName = 'a Farm Fresh Montana Producer';
+  try {
+    const pRows = await api('vendors?id=eq.' + producerId + '&select=id,name');
+    if (Array.isArray(pRows) && pRows[0]?.name) producerName = pRows[0].name;
+  } catch (e) {}
+
   let newCount = 0, existingCount = 0, connectedCount = 0;
   const results = [];
-  
+
   for (const cust of customers) {
     try {
-      // Check if customer exists
       const existing = await api('customers?email=eq.' + encodeURIComponent(cust.email) + '&select=id,name,email');
-      
-      if (existing && existing.length > 0) {
+
+      if (Array.isArray(existing) && existing.length > 0) {
         const existingCust = existing[0];
-        
-        // Check if already connected to this producer
         const connection = await api('customer_connections?customer_id=eq.' + existingCust.id + '&producer_id=eq.' + producerId + '&select=id,status');
-        
-        if (connection && connection.length > 0) {
+
+        if (Array.isArray(connection) && connection.length > 0) {
           connectedCount++;
           results.push({ ...cust, status: 'connected', message: 'Already connected' });
         } else {
-          // Create connection invitation
           const token = crypto.randomUUID();
           await api('customer_connections', {
             method: 'POST',
             body: JSON.stringify({
               customer_id: existingCust.id,
-              producer_id: producerId,
+              producer_id: parseInt(producerId),
               status: 'invited',
               invite_token: token
             })
           });
-          
-          // Send email (would call email service here)
+          const sent = await sendInviteEmail(cust, producerName, token, true);
           existingCount++;
-          results.push({ ...cust, status: 'existing', message: 'Connection request sent', existingName: existingCust.name });
+          results.push({ ...cust, status: 'existing', message: sent ? 'Connection invite emailed' : 'Connection created (email pending)', existingName: existingCust.name });
         }
       } else {
-        // New customer - create pending invitation record (customer_id null until signup)
-        const token = crypto.randomUUID();
-        await api('customer_connections', {
+        // Save new customer contact record first so name, email, phone are persisted
+        let newCustomerId = null;
+        const created = await api('customers', {
           method: 'POST',
           body: JSON.stringify({
-            producer_id: producerId,
-            status: 'invited',
-            invite_token: token
+            name: cust.name || cust.email.split('@')[0],
+            email: cust.email,
+            phone: cust.phone || ''
           })
         });
+        if (Array.isArray(created) && created[0]?.id) {
+          newCustomerId = created[0].id;
+        }
+
+        const token = crypto.randomUUID();
+        const connBody = {
+          producer_id: parseInt(producerId),
+          status: 'invited',
+          invite_token: token
+        };
+        if (newCustomerId) connBody.customer_id = newCustomerId;
+        await api('customer_connections', {
+          method: 'POST',
+          body: JSON.stringify(connBody)
+        });
+        const sent = await sendInviteEmail(cust, producerName, token, false);
         newCount++;
-        results.push({ ...cust, status: 'new', message: 'Signup invitation created', token: token });
+        results.push({ ...cust, status: 'new', message: sent ? 'Customer saved & invite emailed' : 'Customer saved (email pending)', token });
       }
     } catch (err) {
       results.push({ ...cust, status: 'error', message: err.message || 'Error processing' });
     }
   }
-  
-  // Update summary
+
   document.getElementById('newCount').textContent = newCount;
   document.getElementById('existingCount').textContent = existingCount;
   document.getElementById('connectedCount').textContent = connectedCount;
-  
-  // Show results
+
   const list = document.getElementById('resultsList');
   list.innerHTML = results.map(r => `
     <div class="result-row">
       <div>
         <strong>${r.name || r.email}</strong>
-        <div style="font-size:0.8rem;color:#666">${r.email}</div>
+        <div style="font-size:0.8rem;color:#666">${r.email}${r.phone ? ' · ' + r.phone : ''}</div>
         ${r.existingName ? '<div style="font-size:0.8rem;color:#e65100">Registered as: ' + r.existingName + '</div>' : ''}
       </div>
       <span class="badge ${r.status}">${r.message}</span>
     </div>
   `).join('');
-  
+
   document.getElementById('resultsCard').style.display = 'block';
   btn.textContent = 'Import Complete';
-  showMsg('Import complete. ' + newCount + ' new invites, ' + existingCount + ' connection requests sent.', 'ok');
+  showMsg('Import complete. ' + newCount + ' new invites, ' + existingCount + ' connection requests processed.', 'ok');
 }
 
 function showMsg(text, type) {
