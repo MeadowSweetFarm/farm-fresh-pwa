@@ -39,6 +39,14 @@
   .cta a { display: inline-block; background: #1B4D3E; color: white; text-decoration: none; padding: 16px 40px; border-radius: 10px; font-size: 1.1rem; font-weight: 600; }
   .cta a:hover { background: #163d32; }
   .footer { text-align: center; padding: 16px; font-size: 0.8rem; color: #666; }
+
+  .graphic-wrap { position: relative; max-width: 700px; margin: 0 auto; padding: 10px 16px; text-align: center; }
+  .gap-img { width: 100%; border-radius: 12px; display: block; }
+  .enter-btn { display: inline-block; margin-top: 16px; background: #1B4D3E; color: white; text-decoration: none; padding: 14px 32px; border-radius: 10px; font-size: 1.05rem; font-weight: 600; }
+  .enter-btn:hover { background: #163d32; }
+  @media (min-width: 800px) {
+    .enter-btn { position: absolute; bottom: 40px; right: 40px; }
+  }
 </style>
 </head>
 <body>
@@ -51,9 +59,9 @@
   <p>Demand for fresh, organic, healthy food is growing. Quality small producers want to sell. Customers want to buy. What’s been missing is a reliable way to connect them.</p>
 </div>
 
-<div style="text-align:center;padding:10px 16px;">
-  <img src="gap-graphic.jpg" alt="The connection gap between producers and customers" style="width:100%;max-width:700px;border-radius:12px;">
-  <a href="market.html" style="display:inline-block;margin-top:16px;background:#1B4D3E;color:white;text-decoration:none;padding:14px 32px;border-radius:10px;font-size:1.05rem;font-weight:600;">Enter the Market</a>
+<div class="graphic-wrap">
+  <img src="gap-graphic.jpg" alt="The connection gap between producers and customers" class="gap-img">
+  <a href="market.html" class="enter-btn">Enter the Market</a>
 </div>
 
 <img class="photo" src="market-hero.jpg" alt="Montana farmers market">
