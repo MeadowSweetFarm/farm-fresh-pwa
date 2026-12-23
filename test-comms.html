@@ -54,6 +54,11 @@ input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ddd; borde
 <div id="result"></div>
 
 <script>
+// Auth check
+const user = localStorage.getItem('ffm_user') || localStorage.getItem('ffm_admin');
+if (!user) { location.href = 'login.html'; }
+</script>
+<script>
 async function testEmail(template) {
   const email = document.getElementById('email').value;
   showResult('Sending ' + template + ' email...');
