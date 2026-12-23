@@ -550,7 +550,7 @@ async function confirmOrder(id) {
   
   // Send confirmation email to customer
   if (order && order.customer_email) {
-    const payLink = 'https://www.farmfreshmt.com/pay.html?order=' + order.order_number;
+    const payLink = 'https://www.farmfreshmt.com/confirm.html?order=' + order.order_number;
     await fetch('https://hypkxnzjljqlryxsixyp.supabase.co/functions/v1/resend-email', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY }, body: JSON.stringify({
       to: order.customer_email,
       subject: 'Order ' + order.order_number + ' Confirmed',
@@ -789,8 +789,12 @@ async function loadDisbursements() {
   document.getElementById('disb-metrics').innerHTML = '<div class="metric"><div class="metric-num">$' + totalOpen.toFixed(2) + '</div><div class="metric-label">Open</div></div><div class="metric"><div class="metric-num">$' + totalReceived.toFixed(2) + '</div><div class="metric-label">Received</div></div>';
   let html = '<h3>Awaiting Pickup</h3>';
   if (open.length) {
-    html += '<table><tr><th>Date</th><th>Gross</th><th>Fee</th><th>Net</th></tr>';
-    open.forEach(x => { html += '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>$' + Number(x.gross_amount||0).toFixed(2) + '</td><td>$' + Number(x.location_fee||0).toFixed(2) + '</td><td>$' + Number(x.net_amount||0).toFixed(2) + '</td></tr>'; });
+    html += '<table><tr><th>Date</th><th>Method</th><th>Gross</th><th>Fee</th><th>Net</th><th>Action</th></tr>';
+    open.forEach(x => { 
+      const method = x.payment_method || 'cash';
+      const action = method === 'cash' ? '<button class="btn sm" onclick="verifyCashPickup(' + x.id + ')">Verify Pickup</button>' : '<span style="color:#888">Card</span>';
+      html += '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>' + method + '</td><td>$' + Number(x.gross_amount||0).toFixed(2) + '</td><td>$' + Number(x.location_fee||0).toFixed(2) + '</td><td>$' + Number(x.net_amount||0).toFixed(2) + '</td><td>' + action + '</td></tr>'; 
+    });
     html += '</table>';
   } else { html += '<p class="empty">None</p>'; }
   html += '<h3>History</h3>';
@@ -802,6 +806,12 @@ async function loadDisbursements() {
   document.getElementById('disb-list').innerHTML = html;
 }
 
+
+async function verifyCashPickup(id) {
+  if (!confirm('Confirm cash was picked up?')) return;
+  await api('cash_disbursements?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'received', received_at: new Date().toISOString() }) });
+  loadDisbursements();
+}
 function initReport() {
   const today = new Date();
   const start = new Date(today.getFullYear(), today.getMonth(), 1);
