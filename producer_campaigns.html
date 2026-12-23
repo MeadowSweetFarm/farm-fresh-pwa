@@ -86,7 +86,25 @@ button.primary:hover { background: #143d31; }
     </div>
   </div>
   
-  <button class="primary" onclick="generatePoster()">Generate Poster</button>
+  <div class="form-group">
+  <label>Template</label>
+  <select id="template">
+    <option value="standard">Standard</option>
+    <option value="valentines">Valentine's Day</option>
+    <option value="stpatricks">St. Patrick's Day</option>
+    <option value="easter">Easter</option>
+    <option value="mothers">Mother's Day</option>
+    <option value="fathers">Father's Day</option>
+    <option value="july4">Fourth of July</option>
+    <option value="halloween">Halloween</option>
+    <option value="thanksgiving">Thanksgiving</option>
+    <option value="christmas">Christmas</option>
+    <option value="newyear" selected>New Year</option>
+    <option value="presidents">President's Day</option>
+    <option value="veterans">Veterans Day</option>
+  </select>
+</div>
+<button class="primary" onclick="generatePoster()">Generate Poster</button>
   
   <div id="preview" class="hidden">
     <h2 style="margin-top:30px">Poster Preview</h2>
