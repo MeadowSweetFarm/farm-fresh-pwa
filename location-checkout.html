@@ -491,9 +491,35 @@ async function payCard() {
   } catch(e) { show('Error: ' + e.message, 'err'); }
 }
 
-window.addEventListener('load', () => {
+window.addEventListener('load', async () => {
   const params = new URLSearchParams(window.location.search);
-  if (params.get('success') === 'true') show('Payment successful!', 'ok');
+  if (params.get('success') === 'true') {
+    const pending = sessionStorage.getItem('ffm_pending_sale');
+    if (pending) {
+      try {
+        const data = JSON.parse(pending);
+        const sale = await api('sales', { method: 'POST', body: JSON.stringify({
+          total_amount: data.total,
+          payment_method: 'card',
+          location_id: parseInt(data.location_id),
+          disclosure_acknowledged: true,
+          disclosure_timestamp: new Date().toISOString()
+        })});
+        if (sale && sale[0]) {
+          for (const i of data.cart) {
+            await api('sale_items', { method: 'POST', body: JSON.stringify({
+              sale_id: sale[0].id, product_id: i.id, vendor_id: i.vendor_id || 1,
+              quantity: i.qty, unit_price: i.price, line_total: i.price * i.qty
+            })});
+          }
+        }
+        sessionStorage.removeItem('ffm_pending_sale');
+        show('Payment successful! Sale recorded.', 'ok');
+      } catch(e) { show('Payment successful but sale record failed: ' + e.message, 'err'); }
+    } else {
+      show('Payment successful!', 'ok');
+    }
+  }
   if (params.get('cancelled') === 'true') show('Payment cancelled', 'err');
 });
 
