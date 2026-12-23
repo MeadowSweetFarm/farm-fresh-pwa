@@ -203,7 +203,7 @@ async function runSystemTest() {
   // 6. Low Inventory
   html += '<h4 style="margin-top:16px;color:#1B5E20">Low Inventory Alert</h4>';
   try {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/location_inventory?quantity=lt.5&select=id,product_id,quantity', {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/location_inventory?inventory=lt.5&select=id,product_id,inventory', {
       headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
     });
     if (res.ok) {
@@ -221,12 +221,12 @@ async function runSystemTest() {
   // 7. Unpaid Cash
   html += '<h4 style="margin-top:16px;color:#1B5E20">Unpaid Cash Disbursements</h4>';
   try {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/cash_disbursements?paid=eq.false&select=id,amount', {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/cash_disbursements?status=eq.open&select=id,status,gross_amount,net_amount', {
       headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
     });
     if (res.ok) {
       const items = await res.json();
-      const total = items.reduce((sum, i) => sum + (parseFloat(i.amount) || 0), 0);
+      const total = items.reduce((sum, i) => sum + (parseFloat(i.net_amount) || 0), 0);
       if (items.length === 0) {
         html += '<p style="color:#1B5E20">All disbursements paid</p>';
       } else {

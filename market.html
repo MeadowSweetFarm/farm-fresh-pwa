@@ -224,55 +224,55 @@ async function doLogin() {
   const pass = document.getElementById('password').value;
   const role = document.getElementById('role').value;
   if (!email || !pass) { alert('Enter email and password'); return; }
-  
-  const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
-  
-  if (role === 'admin') {
-    if (email === 'admin@farmfreshmt.com' && pass === '1234') {
-      localStorage.setItem('ffm_user', JSON.stringify({ role: 'admin', email: email }));
+  if (!role) { alert('Please select a role'); return; }
+
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/verify_ffm_login', {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ p_role: role, p_email: email, p_password: pass })
+    });
+    const result = await res.json();
+    if (!res.ok || !result || !result.ok || !result.user) {
+      alert(result?.error || result?.message || 'Invalid credentials');
+      return;
+    }
+    const u = result.user;
+    if (role === 'admin') {
+      localStorage.setItem('ffm_user', JSON.stringify({ role: 'admin', id: u.id, name: u.name || 'Admin', email: u.email }));
       location.href = 'admin.html';
       return;
     }
-    alert('Invalid admin credentials');
-    return;
+    if (role === 'producer') {
+      localStorage.setItem('ffm_vendor_id', String(u.id));
+      localStorage.setItem('ffm_user', JSON.stringify({ role: 'producer', id: u.id, email: u.email, name: u.name }));
+      localStorage.setItem('producer', JSON.stringify(u));
+      location.href = 'producer.html';
+      return;
+    }
+    if (role === 'location') {
+      localStorage.setItem('ffm_location_id', String(u.id));
+      localStorage.setItem('location_id', String(u.id));
+      localStorage.setItem('ffm_user', JSON.stringify({ role: 'location', id: u.id, name: u.name, email: u.email }));
+      localStorage.setItem('ffm_location_name', u.name || '');
+      location.href = 'location-admin.html';
+      return;
+    }
+    if (role === 'customer') {
+      localStorage.setItem('ffm_customer_id', String(u.id));
+      localStorage.setItem('ffm_user', JSON.stringify({ role: 'customer', id: u.id, email: u.email, name: u.name }));
+      localStorage.setItem('customer', JSON.stringify(u));
+      localStorage.setItem('ffm_customer', JSON.stringify(u));
+      location.href = 'customer.html';
+      return;
+    }
+  } catch (e) {
+    alert('Login error: ' + e.message);
   }
-  
-  if (role === 'producer') {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/vendors?email=eq.' + encodeURIComponent(email) + '&select=id,name,email,password_hash', { headers });
-    const data = await res.json();
-    if (!data.length) { alert('Producer not found'); return; }
-    if (data[0].password_hash !== pass) { alert('Wrong password'); return; }
-    localStorage.setItem('ffm_vendor_id', data[0].id);
-    localStorage.setItem('ffm_user', JSON.stringify({ role: 'producer', id: data[0].id, email: data[0].email, name: data[0].name }));
-    localStorage.setItem('producer', JSON.stringify(data[0]));
-    location.href = 'producer.html';
-    return;
-  }
-  
-  if (role === 'location') {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/locations?email=eq.' + encodeURIComponent(email) + '&select=id,name,password_hash', { headers });
-    const data = await res.json();
-    if (!data.length) { alert('Location not found'); return; }
-    if (data[0].password_hash !== pass) { alert('Wrong password'); return; }
-    localStorage.setItem('ffm_location_id', data[0].id);
-    localStorage.setItem('ffm_user', JSON.stringify({ role: 'location', id: data[0].id, name: data[0].name }));
-    localStorage.setItem('ffm_location_name', data[0].name);
-    location.href = 'location-admin.html';
-    return;
-  }
-  
-  if (role === 'customer') {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/customers?email=eq.' + encodeURIComponent(email) + '&select=id,name,email,password_hash', { headers });
-    const data = await res.json();
-    if (!data.length) { alert('Customer not found'); return; }
-    if (data[0].password_hash !== pass) { alert('Wrong password'); return; }
-    localStorage.setItem('ffm_customer_id', data[0].id);
-    localStorage.setItem('customer', JSON.stringify(data[0]));
-    location.href = 'customer.html';
-    return;
-  }
-  
-  alert('Please select a role');
 }
 </script>
 </body>

@@ -833,10 +833,11 @@ async function runReport() {
 async function loadSettings() {
   const vendorId = localStorage.getItem('ffm_vendor_id');
   if (!vendorId) { document.getElementById('settings-form').innerHTML = '<p class="empty">Please log in</p>'; return; }
-  const data = await api('vendors?id=eq.' + vendorId + '&select=*');
+  const data = await api('vendors?id=eq.' + vendorId + '&select=id,name,contact_name,email,phone,address,website,stripe_account,about_story,logo_url,photo1_url,photo2_url,photo3_url,photo4_url,fee_pass_percent,allow_predelivery,producer_type,license_number,cottage_food_registration,informed_consumer_disclosure,disclosure_date,compliance_notes');
   if (!data || !data.length) { document.getElementById('settings-form').innerHTML = '<p class="empty">Not found</p>'; return; }
   const v = data[0];
-  document.getElementById('settings-form').innerHTML = '<div style="max-width:500px"><div class="form-group"><label>Company Name</label><input id="set-name" value="' + (v.name||'') + '" style="width:100%"></div><div class="form-group"><label>Contact Name</label><input id="set-contact" value="' + (v.contact_name||'') + '" style="width:100%"></div><div class="form-group"><label>Email</label><input id="set-email" type="email" value="' + (v.email||'') + '" style="width:100%"></div><div class="form-group"><label>Phone</label><input id="set-phone" value="' + (v.phone||'') + '" style="width:100%"></div><div class="form-group"><label>Address</label><input id="set-address" value="' + (v.address||'') + '" style="width:100%"></div><div class="form-group"><label>Website</label><input id="set-website" value="' + (v.website||'') + '" style="width:100%"></div><div class="form-group"><label>Stripe Account ID</label><input id="set-stripe" value="' + (v.stripe_account||'') + '" placeholder="acct_..." style="width:100%"></div><div class="form-group"><label>About / Story</label><textarea id="set-story" style="width:100%;min-height:80px;padding:10px;border:1px solid #ddd;border-radius:8px">' + (v.about_story||'') + '</textarea></div><div class="form-group"><label>Logo</label><input type="file" id="set-logo" accept="image/*" style="width:100%">' + (v.logo_url ? '<img src="' + v.logo_url + '" style="width:80px;height:80px;object-fit:cover;border-radius:8px;margin-top:8px">' : '') + '</div><div class="form-group"><label>Header Photo</label><input type="file" id="set-photo1" accept="image/*" style="width:100%">' + (v.photo1_url ? '<img src="' + v.photo1_url + '" style="width:120px;height:60px;object-fit:cover;border-radius:4px;margin-top:8px">' : '') + '</div><div class="form-group"><label>Body Photos</label><input type="file" id="set-photo2" accept="image/*" style="width:100%">' + (v.photo2_url ? '<img src="' + v.photo2_url + '" style="width:60px;height:60px;object-fit:cover;border-radius:4px;margin:4px">' : '') + '<input type="file" id="set-photo3" accept="image/*" style="width:100%;margin-top:4px">' + (v.photo3_url ? '<img src="' + v.photo3_url + '" style="width:60px;height:60px;object-fit:cover;border-radius:4px;margin:4px">' : '') + '<input type="file" id="set-photo4" accept="image/*" style="width:100%;margin-top:4px">' + (v.photo4_url ? '<img src="' + v.photo4_url + '" style="width:60px;height:60px;object-fit:cover;border-radius:4px;margin:4px">' : '') + '</div><div class="form-group"><label>Password</label><input id="set-password" type="password" placeholder="Leave blank to keep" style="width:100%"></div><div class="form-group"><label>Processing Fee Charged to Customer</label><select id="set-fee-pass" style="width:100%"><option value="0"' + (v.fee_pass_percent==0?' selected':'') + '>0% — Producer absorbs all</option><option value="50"' + (v.fee_pass_percent==50?' selected':'') + '>50% of % fee + 100% of fixed</option><option value="100"' + (v.fee_pass_percent==100?' selected':'') + '>100% of % fee + 100% of fixed</option></select></div><div class="form-group"><input type="checkbox" id="set-predelivery" ' + (v.allow_predelivery ? 'checked' : '') + '> <label style="display:inline">Allow Pre-Delivery</label></div><button class="btn" onclick="saveSettings()">Save</button></div>';
+  document.getElementById('settings-form').innerHTML = '<div style="max-width:500px"><div class="form-group"><label>Company Name</label><input id="set-name" value="' + (v.name||'') + '" style="width:100%"></div><div class="form-group"><label>Contact Name</label><input id="set-contact" value="' + (v.contact_name||'') + '" style="width:100%"></div><div class="form-group"><label>Email</label><input id="set-email" type="email" value="' + (v.email||'') + '" style="width:100%"></div><div class="form-group"><label>Phone</label><input id="set-phone" value="' + (v.phone||'') + '" style="width:100%"></div><div class="form-group"><label>Address</label><input id="set-address" value="' + (v.address||'') + '" style="width:100%"></div><div class="form-group"><label>Website</label><input id="set-website" value="' + (v.website||'') + '" style="width:100%"></div><div class="form-group"><label>Stripe Account ID</label><input id="set-stripe" value="' + (v.stripe_account||'') + '" placeholder="acct_..." style="width:100%"></div><div class="form-group"><label>About / Story</label><textarea id="set-story" style="width:100%;min-height:80px;padding:10px;border:1px solid #ddd;border-radius:8px">' + (v.about_story||'') + '</textarea></div><div class="form-group"><label>Logo</label><input type="file" id="set-logo" accept="image/*" style="width:100%">' + (v.logo_url ? '<img src="' + v.logo_url + '" style="width:80px;height:80px;object-fit:cover;border-radius:8px;margin-top:8px">' : '') + '</div><div class="form-group"><label>Header Photo</label><input type="file" id="set-photo1" accept="image/*" style="width:100%">' + (v.photo1_url ? '<img src="' + v.photo1_url + '" style="width:120px;height:60px;object-fit:cover;border-radius:4px;margin-top:8px">' : '') + '</div><div class="form-group"><label>Body Photos</label><input type="file" id="set-photo2" accept="image/*" style="width:100%">' + (v.photo2_url ? '<img src="' + v.photo2_url + '" style="width:60px;height:60px;object-fit:cover;border-radius:4px;margin:4px">' : '') + '<input type="file" id="set-photo3" accept="image/*" style="width:100%;margin-top:4px">' + (v.photo3_url ? '<img src="' + v.photo3_url + '" style="width:60px;height:60px;object-fit:cover;border-radius:4px;margin:4px">' : '') + '<input type="file" id="set-photo4" accept="image/*" style="width:100%;margin-top:4px">' + (v.photo4_url ? '<img src="' + v.photo4_url + '" style="width:60px;height:60px;object-fit:cover;border-radius:4px;margin:4px">' : '') + '</div><div class="form-group"><label>Password</label><input id="set-password" type="password" placeholder="Leave blank to keep" style="width:100%"></div><div class="form-group"><label>Processing Fee Charged to Customer</label><select id="set-fee-pass" style="width:100%"><option value="0"' + (v.fee_pass_percent==0?' selected':'') + '>0% — Producer absorbs all</option><option value="50"' + (v.fee_pass_percent==50?' selected':'') + '>50% of % fee + 100% of fixed</option><option value="100"' + (v.fee_pass_percent==100?' selected':'') + '>100% of % fee + 100% of fixed</option></select></div><div class="form-group"><input type="checkbox" id="set-predelivery" ' + (v.allow_predelivery ? 'checked' : '') + '> <label style="display:inline">Allow Pre-Delivery</label></div><hr style="margin:18px 0;border:none;border-top:1px solid #ddd"><h3 style="color:#1B4D3E;margin-bottom:10px">Compliance (MCA 50-50-121 &amp; MLFCA)</h3><div class="form-group"><label>Producer Type</label><select id="set-producer-type" style="width:100%"><option value="grower"' + (v.producer_type==='grower'?' selected':'') + '>Grower (Raw Agricultural)</option><option value="cottage_food"' + (v.producer_type==='cottage_food'?' selected':'') + '>Cottage Food Operation</option><option value="mlfca_homemade"' + (v.producer_type==='mlfca_homemade'?' selected':'') + '>MLFCA Homemade Food</option><option value="licensed"' + (v.producer_type==='licensed'?' selected':'') + '>Licensed Food Processor</option><option value="other"' + (v.producer_type==='other'?' selected':'') + '>Other</option></select></div><div class="form-group"><label>License Number</label><input id="set-license" value="' + (v.license_number||'') + '" style="width:100%"></div><div class="form-group"><label>Cottage Food Registration</label><input id="set-cottage" value="' + (v.cottage_food_registration||'') + '" style="width:100%"></div><div class="form-group"><input type="checkbox" id="set-disclosure" ' + (v.informed_consumer_disclosure ? 'checked' : '') + '> <label style="display:inline">Informed Consumer Disclosure Acknowledged</label></div><div class="form-group"><label>Disclosure Date</label><input id="set-disclosure-date" type="date" value="' + (v.disclosure_date||'') + '" style="width:100%"></div><div class="form-group"><label>Compliance Notes</label><textarea id="set-compliance-notes" style="width:100%;min-height:60px;padding:10px;border:1px solid #ddd;border-radius:8px">' + (v.compliance_notes||'') + '</textarea></div><button class="btn" onclick="saveSettings()">Save</button><hr style="margin:20px 0;border:none;border-top:1px solid #ddd"><h3 style="color:#1B4D3E;margin-bottom:10px">Compliance Documents</h3><div class="form-group"><label>Document Type</label><select id="doc-type" style="width:100%"><option value="license">Food License</option><option value="cottage_food">Cottage Food Registration</option><option value="insurance">Liability Insurance</option><option value="inspection">Inspection Certificate</option><option value="other">Other</option></select></div><div class="form-group"><label>Document Name</label><input id="doc-name" placeholder="e.g. 2026 Cottage Food Permit" style="width:100%"></div><div class="form-group"><label>Expiration Date (optional)</label><input id="doc-expires" type="date" style="width:100%"></div><div class="form-group"><label>Upload File (PDF or Image)</label><input type="file" id="doc-file" accept=".pdf,image/*" style="width:100%"></div><button class="btn" type="button" onclick="uploadProducerDoc()">Upload Document</button><div id="producer-docs-list" style="margin-top:14px">Loading documents...</div></div>';
+  loadProducerDocs();
 }
 
 async function resizeImage(file, maxSize) {
@@ -872,7 +873,13 @@ async function saveSettings() {
     stripe_account: document.getElementById('set-stripe').value,
     about_story: document.getElementById('set-story').value,
     allow_predelivery: document.getElementById('set-predelivery').checked,
-    fee_pass_percent: parseInt(document.getElementById('set-fee-pass').value) || 0
+    fee_pass_percent: parseInt(document.getElementById('set-fee-pass').value) || 0,
+    producer_type: document.getElementById('set-producer-type')?.value || 'grower',
+    license_number: document.getElementById('set-license')?.value || '',
+    cottage_food_registration: document.getElementById('set-cottage')?.value || '',
+    informed_consumer_disclosure: !!document.getElementById('set-disclosure')?.checked,
+    disclosure_date: document.getElementById('set-disclosure-date')?.value || null,
+    compliance_notes: document.getElementById('set-compliance-notes')?.value || ''
   };
   const pw = document.getElementById('set-password').value;
   if (pw) data.password_hash = pw;
@@ -928,6 +935,62 @@ function exportExcel() {
   a.click();
 }
 
+
+async function loadProducerDocs() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  const el = document.getElementById('producer-docs-list');
+  if (!vendorId || !el) return;
+  try {
+    const docs = await api('producer_documents?vendor_id=eq.' + vendorId + '&select=id,document_type,document_name,file_url,file_data,expires_on,notes,uploaded_at&order=uploaded_at.desc');
+    if (!Array.isArray(docs) || !docs.length) {
+      el.innerHTML = '<p style="color:#666;font-size:0.85rem">No compliance documents uploaded yet.</p>';
+      return;
+    }
+    let html = '<table><tr><th>Type</th><th>Name</th><th>Expires</th><th>File</th></tr>';
+    docs.forEach(d => {
+      const href = d.file_url || d.file_data || '';
+      const link = href ? '<a href="' + href + '" target="_blank" style="color:#1B4D3E">View</a>' : '—';
+      html += '<tr><td>' + (d.document_type || '') + '</td><td>' + (d.document_name || '') + '</td><td>' + (d.expires_on || '—') + '</td><td>' + link + '</td></tr>';
+    });
+    html += '</table>';
+    el.innerHTML = html;
+  } catch (e) {
+    el.innerHTML = '<p style="color:#c0392b">Error loading documents</p>';
+  }
+}
+
+async function uploadProducerDoc() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  const docType = document.getElementById('doc-type').value;
+  const docName = document.getElementById('doc-name').value.trim();
+  const expiresOn = document.getElementById('doc-expires').value || null;
+  const file = document.getElementById('doc-file').files[0];
+  if (!docName || !file) { showMsg('Enter document name and choose a file', 'err'); return; }
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      await api('producer_documents', {
+        method: 'POST',
+        body: {
+          vendor_id: parseInt(vendorId),
+          document_type: docType,
+          document_name: docName,
+          file_data: reader.result,
+          expires_on: expiresOn,
+          uploaded_at: new Date().toISOString()
+        }
+      });
+      showMsg('Document uploaded');
+      document.getElementById('doc-name').value = '';
+      document.getElementById('doc-file').value = '';
+      loadProducerDocs();
+    } catch (e) {
+      showMsg('Upload error: ' + e.message, 'err');
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
 async function importExcel(input) {
   const file = input.files[0];
   if (!file) return;
@@ -945,7 +1008,7 @@ async function importExcel(input) {
       name: name,
       price: parseFloat(parts[1]) || 0,
       inventory: parseInt(parts[2]) || 0,
-      barcode: parts[3] ? parts[3].split(String.fromCharCode(34)).join("").trim() : "FFM" + Date.now(),
+      barcode: ((parts[3] || "").split(String.fromCharCode(34)).join("").trim()) || ("FFM" + Date.now() + count),
       category: parts[4] ? parts[4].split(String.fromCharCode(34)).join("").trim() : ""
     };
     await api("products", { method: "POST", body: data });

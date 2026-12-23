@@ -73,7 +73,7 @@ async function api(q, opts={}) {
 
 async function load() {
   if (!id) return;
-  const rows = await api('locations?id=eq.' + id + '&select=*');
+  const rows = await api('locations?id=eq.' + id + '&select=id,name,address,phone,website,predelivery_only,monday_open,monday_close,tuesday_open,tuesday_close,wednesday_open,wednesday_close,thursday_open,thursday_close,friday_open,friday_close,saturday_open,saturday_close,sunday_open,sunday_close,photo1_url,photo2_url,photo3_url,photo4_url,about_story');
   if (!Array.isArray(rows) || !rows[0]) return;
   const l = rows[0];
   
@@ -81,8 +81,8 @@ async function load() {
   document.getElementById('address').innerHTML = l.address ? `<a href="https://maps.google.com/?q=${encodeURIComponent(l.address)}" target="_blank">📍 ${l.address}</a>` : '';
   document.getElementById('phone').innerHTML = l.phone ? `<a href="tel:${l.phone}">📞 ${l.phone}</a>` : '';
   // Order type badge - clickable link to order
-  const orderType = l.predelivery_enabled ? '🚚 Pick Up & Pre-Delivery' : '🛒 Pick Up Only';
-  const orderLink = l.predelivery_enabled ? 'predelivery.html?location=' + id : 'checkout.html?location=' + id;
+  const orderType = l.predelivery_only ? '🚚 Pre-Delivery Only' : '🛒 Pick Up & Pre-Delivery';
+  const orderLink = l.predelivery_only ? 'predelivery.html?location=' + id : 'checkout.html?location=' + id;
   document.getElementById('phone').innerHTML += `<div style="margin-top:10px"><a href="${orderLink}" style="background:#e8f5e9;color:#1B4D3E;padding:6px 14px;border-radius:20px;font-size:0.85rem;font-weight:500;text-decoration:none;display:inline-block">${orderType}</a></div>`;
   document.getElementById('website').innerHTML = l.website ? `<a href="${l.website}" target="_blank">🌐 Website</a>` : '';
   

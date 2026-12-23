@@ -10,168 +10,266 @@
   .header { background: #1B4D3E; color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
   .header a { color: white; text-decoration: none; margin-right: 12px; }
   .header button { background: #c0392b; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
-  .container { max-width: 500px; margin: 0 auto; padding: 16px; }
-  .card { background: white; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
-  .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #fafafa; border-radius: 8px; margin-bottom: 8px; }
-  .btn { padding: 8px 14px; background: #1B4D3E; color: white; border: none; border-radius: 6px; cursor: pointer; }
+  .container { max-width: 560px; margin: 0 auto; padding: 16px; }
+  .card { background: white; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #fafafa; border-radius: 8px; margin-bottom: 8px; border: 1px solid #eee; }
+  .btn { padding: 8px 14px; background: #1B4D3E; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; }
+  .btn.sec { background: #4a6b5f; }
   input { width: 100%; padding: 10px; margin-bottom: 8px; border: 1px solid #ddd; border-radius: 6px; }
-  .edit-form { background: #f5f5f5; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
   .msg { padding: 10px; border-radius: 6px; margin-bottom: 12px; display: none; }
   .msg.ok { background: #d4edda; color: #155724; display: block; }
-  h2 { color: #1B4D3E; margin-bottom: 12px; }
+  h2 { color: #1B4D3E; margin: 20px 0 10px; font-size: 1.15rem; }
+  .cash-summary { background: #fff3cd; border: 1px solid #ffeeba; color: #856404; padding: 12px; border-radius: 8px; margin-bottom: 10px; font-weight: 600; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+  .badge.open { background: #fff3cd; color: #856404; }
+  .badge.ok { background: #d4edda; color: #155724; }
+  .badge.warn { background: #f8d7da; color: #721c24; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid #eee; text-align: left; }
+  th { color: #1B4D3E; font-weight: 600; }
 </style>
 </head>
 <body>
 <div class="header">
-  <div><a href="products.html">← Products</a></div>
+  <div><a href="products.html">← Products</a> <a href="location-checkout.html">Walk-In POS</a></div>
   <button onclick="logout()">Logout</button>
 </div>
 <div class="container">
   <div id="msg" class="msg"></div>
-  <h2>Location Settings</h2>
+  <h2 style="margin-top:4px">Location Settings</h2>
   <div class="card" id="loc-settings">
+    <div id="loc-title" style="font-weight:600;color:#1B4D3E;margin-bottom:8px;"></div>
     <label style="display:flex;align-items:center;gap:10px;font-size:0.95rem;">
-      <input type="checkbox" id="predelivery-only" style="width:20px;height:20px;" onchange="saveLocationType()">
+      <input type="checkbox" id="predelivery-only" style="width:20px;height:20px;margin:0;" onchange="saveLocationType()">
       Pre-Delivery Only
     </label>
     <p style="font-size:0.8rem;color:#666;margin-top:6px;">When checked, location only accepts pre-delivery orders (no walk-in checkout)</p>
   </div>
+
+  <h2>Cash Pickup Owed to Producers</h2>
+  <div class="card" id="cash-pickup-panel">
+    <p style="font-size:0.85rem;color:#666">Loading cash pickup balances...</p>
+  </div>
+
   <h2>Producers</h2>
   <div id="list"></div>
-  <h2 style="margin-top:24px">Active Promotions</h2>
+
+  <h2>Producer Compliance Documents</h2>
+  <div class="card" id="compliance-docs">
+    <p style="font-size:0.85rem;color:#666">Loading producer documents...</p>
+  </div>
+
+  <h2>Active Promotions</h2>
   <div class="card">
     <p style="font-size:0.9rem;margin-bottom:10px;">Promotions from producers for this location. Print posters for walk-in customers.</p>
     <a href="location-promotions.html" class="btn" style="display:inline-block;text-decoration:none;">View Promotions</a>
   </div>
-  <h2 style="margin-top:24px">Reports</h2>
+
+  <h2>Reports</h2>
   <div class="card">
     <input type="date" id="rfrom" style="margin-bottom:8px"><input type="date" id="rto" style="margin-bottom:8px">
-    <button class="btn" onclick="genReport()">Sales Report</button>
-    <button class="btn" onclick="genInv()" style="margin-top:8px">Inventory Report</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="genReport()">Sales Report</button>
+      <button class="btn" onclick="genInv()">Inventory Report</button>
+      <button class="btn sec" onclick="openMarketRecords()">Market Registration (MCA 50-50-121)</button>
+    </div>
   </div>
   <div id="report-out"></div>
 </div>
 <script>
-// Auth check - redirect if not logged in
-const user = localStorage.getItem('ffm_user') || localStorage.getItem('ffm_vendor_id') || localStorage.getItem('ffm_location_id') || localStorage.getItem('producer_id') || localStorage.getItem('vendor_id');
+const user = localStorage.getItem('ffm_user') || localStorage.getItem('ffm_vendor_id') || localStorage.getItem('ffm_location_id') || localStorage.getItem('location_id') || localStorage.getItem('producer_id') || localStorage.getItem('vendor_id');
 if (!user) location.href = 'login.html';
 </script>
 <script>
-const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
+const SUPA_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
 let prods = [];
+let vendorMap = {};
+
+function getLocId() {
+  return localStorage.getItem('ffm_location_id') || localStorage.getItem('location_id') || '1';
+}
 
 async function api(path, opts = {}) {
-  const r = await fetch(URL + '/rest/v1/' + path, { ...opts, headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...(opts.headers||{}) } });
+  const r = await fetch(SUPA_URL + '/rest/v1/' + path, { ...opts, headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...(opts.headers||{}) } });
   return r.json();
 }
 
 async function load() {
-  const locId = localStorage.getItem('location_id') || 1;
-  // Load location settings
-  const loc = await api('locations?id=eq.'+locId+'&select=id,name,predelivery_only');
+  const locId = getLocId();
+  const [loc, lvRows, vendorsList] = await Promise.all([
+    api('locations?id=eq.' + locId + '&select=id,name,predelivery_only'),
+    api('location_vendors?location_id=eq.' + locId + '&select=id,location_id,vendor_id,fee_percent,predelivery_fee_percent'),
+    api('vendors?select=id,name,email,allow_predelivery,producer_type,license_number,cottage_food_registration')
+  ]);
+
   if (Array.isArray(loc) && loc[0]) {
-    document.getElementById('predelivery-only').checked = loc[0].predelivery_only || false;
+    document.getElementById('loc-title').textContent = loc[0].name || ('Location #' + locId);
+    document.getElementById('predelivery-only').checked = !!loc[0].predelivery_only;
   }
-  prods = await api('producer_locations?location_id=eq.'+locId+'&select=*,vendors(name,email)') || [];
-  if (!Array.isArray(prods)) prods = [];
+
+  vendorMap = {};
+  if (Array.isArray(vendorsList)) vendorsList.forEach(v => vendorMap[v.id] = v);
+
+  prods = Array.isArray(lvRows) ? lvRows.map(lv => ({ ...lv, vendor: vendorMap[lv.vendor_id] || {} })) : [];
   render();
+  await Promise.all([loadCashPickup(locId), loadComplianceDocs()]);
+}
+
+async function loadCashPickup(locId) {
+  const panel = document.getElementById('cash-pickup-panel');
+  try {
+    const rows = await api('cash_disbursements?location_id=eq.' + locId + '&select=id,vendor_id,status,payment_method,gross_amount,location_fee,net_amount,created_at&order=created_at.desc');
+    const all = Array.isArray(rows) ? rows : [];
+    const openCash = all.filter(x => x.status === 'open' && (!x.payment_method || x.payment_method === 'cash'));
+    const totalOwed = openCash.reduce((s, x) => s + (parseFloat(x.net_amount) || 0), 0);
+
+    let html = '<div class="cash-summary">Total Cash Pickup Owed to Producers: $' + totalOwed.toFixed(2) + '</div>';
+    html += '<p style="font-size:0.8rem;color:#666;margin-bottom:10px;">Read-only for Location. Only the Producer can verify cash pickup in the Producer Portal.</p>';
+    if (!openCash.length) {
+      html += '<p style="font-size:0.9rem;color:#155724">No open cash pickups owed right now.</p>';
+    } else {
+      html += '<table><tr><th>Date</th><th>Producer</th><th>Gross</th><th>Net Owed</th><th>Status</th></tr>';
+      openCash.forEach(x => {
+        const vName = vendorMap[x.vendor_id]?.name || ('Producer #' + x.vendor_id);
+        html += '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>' + vName + '</td><td>$' + Number(x.gross_amount || 0).toFixed(2) + '</td><td style="font-weight:600">$' + Number(x.net_amount || 0).toFixed(2) + '</td><td><span class="badge open">Awaiting Producer Pickup</span></td></tr>';
+      });
+      html += '</table>';
+    }
+    panel.innerHTML = html;
+  } catch (e) {
+    panel.innerHTML = '<p style="color:#c0392b">Error loading cash pickup data</p>';
+  }
+}
+
+async function loadComplianceDocs() {
+  const el = document.getElementById('compliance-docs');
+  try {
+    const vendorIds = prods.map(p => p.vendor_id).filter(Boolean);
+    if (!vendorIds.length) {
+      el.innerHTML = '<p style="font-size:0.85rem;color:#666">No producers connected to this location yet.</p>';
+      return;
+    }
+    const docs = await api('producer_documents?vendor_id=in.(' + vendorIds.join(',') + ')&select=id,vendor_id,document_type,document_name,file_url,file_data,expires_on,notes,uploaded_at&order=expires_on.asc');
+    if (!Array.isArray(docs) || !docs.length) {
+      el.innerHTML = '<p style="font-size:0.85rem;color:#666">No compliance documents uploaded yet for connected producers.</p>';
+      return;
+    }
+    const today = new Date().toISOString().slice(0, 10);
+    let html = '<table><tr><th>Producer</th><th>Document</th><th>Expires</th><th>View</th></tr>';
+    docs.forEach(d => {
+      const vName = vendorMap[d.vendor_id]?.name || ('Producer #' + d.vendor_id);
+      const expired = d.expires_on && d.expires_on < today;
+      const expBadge = d.expires_on
+        ? '<span class="badge ' + (expired ? 'warn' : 'ok') + '">' + d.expires_on + '</span>'
+        : '—';
+      const href = d.file_url || d.file_data || '';
+      const link = href ? '<a href="' + href + '" target="_blank" style="color:#1B4D3E">Open</a>' : '—';
+      html += '<tr><td>' + vName + '</td><td>' + (d.document_name || d.document_type || 'Document') + '</td><td>' + expBadge + '</td><td>' + link + '</td></tr>';
+    });
+    html += '</table>';
+    el.innerHTML = html;
+  } catch (e) {
+    el.innerHTML = '<p style="color:#c0392b">Error loading compliance documents</p>';
+  }
 }
 
 async function saveLocationType() {
-  const locId = localStorage.getItem('location_id') || 1;
+  const locId = getLocId();
   const isPredeliveryOnly = document.getElementById('predelivery-only').checked;
-  await api('locations?id=eq.'+locId, { method: 'PATCH', body: JSON.stringify({ predelivery_only: isPredeliveryOnly }) });
+  await api('locations?id=eq.' + locId, { method: 'PATCH', body: JSON.stringify({ predelivery_only: isPredeliveryOnly }) });
   showMsg(isPredeliveryOnly ? 'Set to Pre-Delivery Only' : 'Set to Full Service');
 }
 
 function render() {
   let html = '';
   prods.forEach(p => {
-    const name = p.vendors?.name || 'Producer';
-    const email = p.vendors?.email || '';
+    const name = p.vendor?.name || ('Producer #' + p.vendor_id);
+    const email = p.vendor?.email || '';
+    const allowPre = !!p.vendor?.allow_predelivery;
     html += `<div class="list-item" style="flex-direction:column;align-items:stretch;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div><strong>${name}</strong><div style="font-size:0.8rem;color:#666">${email}</div></div>
-        <span class="status ${p.status}">${p.status}</span>
+        <span style="font-size:0.75rem;color:#1B4D3E">${p.vendor?.producer_type || 'producer'}</span>
       </div>
-      <div style="display:flex;gap:12px;align-items:center;margin-top:8px;font-size:0.85rem;">
-        <label>Fee %:</label>
-        <input type="number" value="${p.fee_percent||0}" style="width:50px;padding:6px;" id="fee-${p.id}" onchange="updateFee(${p.id})" title="Pickup fee %">
-        <input type="number" value="${p.predelivery_fee_percent||10}" style="width:50px;padding:6px;margin-left:4px;" id="prefee-${p.id}" onchange="updateFee(${p.id})" title="Predelivery fee %">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:0.85rem;">
+        <label>Pickup %:</label>
+        <input type="number" value="${p.fee_percent ?? 0}" style="width:58px;padding:6px;margin:0;" id="fee-${p.id}" onchange="updateFee(${p.id})" title="Pickup fee %">
+        <label>Pre-Del %:</label>
+        <input type="number" value="${p.predelivery_fee_percent ?? 10}" style="width:58px;padding:6px;margin:0;" id="prefee-${p.id}" onchange="updateFee(${p.id})" title="Predelivery fee %">
         <label style="display:flex;align-items:center;gap:4px;">
-          <input type="checkbox" ${p.predelivery_enabled?'checked':''} id="pre-${p.id}" onchange="updatePre(${p.id})">
+          <input type="checkbox" ${allowPre ? 'checked' : ''} style="width:16px;height:16px;margin:0;" id="pre-${p.vendor_id}" onchange="updatePre(${p.vendor_id})">
           Predelivery
         </label>
       </div>
     </div>`;
   });
-  document.getElementById('list').innerHTML = html || '<p>No producers connected</p>';
+  document.getElementById('list').innerHTML = html || '<p style="color:#666;font-size:0.9rem">No producers connected</p>';
 }
 
 async function updateFee(id) {
-  const fee = document.getElementById('fee-'+id).value;
-  const prefee = document.getElementById('prefee-'+id)?.value;
-await api('location_vendors?id=eq.'+id, { method: 'PATCH', body: JSON.stringify({ fee_percent: parseFloat(fee)||0, predelivery_fee_percent: parseFloat(prefee)||0 }) });
+  const fee = document.getElementById('fee-' + id).value;
+  const prefee = document.getElementById('prefee-' + id)?.value;
+  await api('location_vendors?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ fee_percent: parseFloat(fee) || 0, predelivery_fee_percent: parseFloat(prefee) || 0 }) });
   showMsg('Fee updated');
 }
 
-async function updatePre(id) {
-  const enabled = document.getElementById('pre-'+id).checked;
-  await api('producer_locations?id=eq.'+id, { method: 'PATCH', body: JSON.stringify({ predelivery_enabled: enabled }) });
+async function updatePre(vendorId) {
+  const enabled = document.getElementById('pre-' + vendorId).checked;
+  await api('vendors?id=eq.' + vendorId, { method: 'PATCH', body: JSON.stringify({ allow_predelivery: enabled }) });
   showMsg('Predelivery updated');
 }
 
-function edit(id) {
-  const p = prods.find(x => x.id === id);
-  const el = document.getElementById('edit-'+id);
-  el.style.display = el.style.display === 'none' ? 'block' : 'none';
-  if (el.style.display === 'block') {
-    el.innerHTML = `<input id="n-${id}" value="${p.name||''}" placeholder="Name">
-      <input id="e-${id}" value="${p.email||''}" placeholder="Email">
-      <input id="p-${id}" value="${p.phone||''}" placeholder="Phone">
-      <input id="a-${id}" value="${p.address||''}" placeholder="Address">
-      <input id="w-${id}" value="${p.website||''}" placeholder="Website">
-      <input id="pw-${id}" value="${p.password_hash||''}" placeholder="Password">
-      <button class="btn" onclick="save(${id})">Save</button>`;
-  }
-}
-
-async function save(id) {
-  const body = {
-    name: document.getElementById('n-'+id).value,
-    email: document.getElementById('e-'+id).value,
-    phone: document.getElementById('p-'+id).value,
-    address: document.getElementById('a-'+id).value,
-    website: document.getElementById('w-'+id).value,
-    password_hash: document.getElementById('pw-'+id).value
-  };
-  await api('vendors?id=eq.'+id, { method: 'PATCH', body: JSON.stringify(body) });
-  showMsg('Saved');
-  load();
-}
-
 async function genReport() {
+  const locId = getLocId();
   const from = document.getElementById('rfrom').value;
   const to = document.getElementById('rto').value;
-  let q = 'sales?select=id,sale_date,total_amount,payment_method&order=sale_date.desc&limit=50';
+  let q = 'sales?location_id=eq.' + locId + '&select=id,sale_date,total_amount,payment_method&order=sale_date.desc&limit=100';
   if (from) q += '&sale_date=gte.' + from;
   if (to) q += '&sale_date=lte.' + to + 'T23:59:59';
   const sales = await api(q) || [];
   let total = 0;
-  let html = '<div class="card"><h3>Sales</h3>';
-  if (Array.isArray(sales)) sales.forEach(s => { const t = Number(s.total_amount||0); total += t; html += `<div style="padding:6px 0;border-bottom:1px solid #eee">${(s.sale_date||'').slice(0,10)} · $${t.toFixed(2)} · ${s.payment_method||''}</div>`; });
+  let html = '<div class="card"><h3>Location Sales Report</h3>';
+  if (Array.isArray(sales) && sales.length) {
+    sales.forEach(s => {
+      const t = Number(s.total_amount || 0);
+      total += t;
+      html += `<div style="padding:6px 0;border-bottom:1px solid #eee">${(s.sale_date||'').slice(0,10)} · $${t.toFixed(2)} · ${s.payment_method||''}</div>`;
+    });
+  } else {
+    html += '<p style="color:#666">No sales found for this location in the selected range.</p>';
+  }
   html += `<div style="font-weight:bold;margin-top:8px">Total: $${total.toFixed(2)}</div></div>`;
   document.getElementById('report-out').innerHTML = html;
 }
+
 async function genInv() {
-  const products = await api('products?select=name,category,inventory&order=category,name') || [];
-  let html = '<div class="card"><h3>Inventory</h3>';
-  if (Array.isArray(products)) products.forEach(p => { html += `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span>${p.name}</span><span>${p.inventory||0}</span></div>`; });
+  const locId = getLocId();
+  const [invRows, products] = await Promise.all([
+    api('location_inventory?location_id=eq.' + locId + '&select=product_id,inventory'),
+    api('products?select=id,name,category')
+  ]);
+  const prodMap = {};
+  if (Array.isArray(products)) products.forEach(p => prodMap[p.id] = p);
+  let html = '<div class="card"><h3>Location Inventory Report</h3>';
+  if (Array.isArray(invRows) && invRows.length) {
+    invRows.forEach(r => {
+      const p = prodMap[r.product_id];
+      if (!p) return;
+      html += `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span>${p.name} <small style="color:#666">(${p.category||'General'})</small></span><span>${r.inventory||0}</span></div>`;
+    });
+  } else {
+    html += '<p style="color:#666">No location inventory records found.</p>';
+  }
   html += '</div>';
   document.getElementById('report-out').innerHTML = html;
 }
-function showMsg(text) { const m = document.getElementById('msg'); m.textContent = text; m.className = 'msg ok'; setTimeout(() => m.className = 'msg', 2000); }
+
+function openMarketRecords() {
+  location.href = 'market-records.html?location=' + encodeURIComponent(getLocId());
+}
+
+function showMsg(text) { const m = document.getElementById('msg'); m.textContent = text; m.className = 'msg ok'; setTimeout(() => m.className = 'msg', 2500); }
 function logout() { localStorage.clear(); location.href = 'index.html'; }
 load();
 </script>
