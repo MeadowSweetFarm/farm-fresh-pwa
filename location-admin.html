@@ -97,7 +97,8 @@ function render() {
       </div>
       <div style="display:flex;gap:12px;align-items:center;margin-top:8px;font-size:0.85rem;">
         <label>Fee %:</label>
-        <input type="number" value="${p.fee_percent||0}" style="width:60px;padding:6px;" id="fee-${p.id}" onchange="updateFee(${p.id})">
+        <input type="number" value="${p.fee_percent||0}" style="width:50px;padding:6px;" id="fee-${p.id}" onchange="updateFee(${p.id})" title="Pickup fee %">
+        <input type="number" value="${p.predelivery_fee_percent||10}" style="width:50px;padding:6px;margin-left:4px;" id="prefee-${p.id}" onchange="updateFee(${p.id})" title="Predelivery fee %">
         <label style="display:flex;align-items:center;gap:4px;">
           <input type="checkbox" ${p.predelivery_enabled?'checked':''} id="pre-${p.id}" onchange="updatePre(${p.id})">
           Predelivery
@@ -110,7 +111,8 @@ function render() {
 
 async function updateFee(id) {
   const fee = document.getElementById('fee-'+id).value;
-  await api('producer_locations?id=eq.'+id, { method: 'PATCH', body: JSON.stringify({ fee_percent: parseFloat(fee)||0 }) });
+  const prefee = document.getElementById('prefee-'+id)?.value;
+await api('location_vendors?id=eq.'+id, { method: 'PATCH', body: JSON.stringify({ fee_percent: parseFloat(fee)||0, predelivery_fee_percent: parseFloat(prefee)||0 }) });
   showMsg('Fee updated');
 }
 
