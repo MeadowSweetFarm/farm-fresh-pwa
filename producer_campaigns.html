@@ -115,25 +115,17 @@ function logout() {
 function generatePoster() {
   const canvas = document.getElementById('posterCanvas');
   const ctx = canvas.getContext('2d');
+  const template = document.getElementById('template') ? document.getElementById('template').value : 'newyear';
   
-  // Background
-  ctx.fillStyle = CREAM;
-  ctx.fillRect(0, 0, 800, 1100);
-  
-  // Load logo and draw
-  const logo = new Image();
-  logo.src = 'plowgirl_logo_correct.png';
-  logo.onload = () => {
-    ctx.drawImage(logo, 300, 25, 200, 100);
+  const bg = new Image();
+  bg.src = 'template_' + template + '.jpg';
+  bg.onload = () => {
+    ctx.drawImage(bg, 0, 0, 800, 1100);
     drawRest(ctx);
   };
-  logo.onerror = () => {
-    ctx.strokeStyle = GREEN;
-    ctx.strokeRect(300, 25, 200, 100);
-    ctx.fillStyle = '#888';
-    ctx.font = '12px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('[LOCATION LOGO]', 400, 75);
+  bg.onerror = () => {
+    ctx.fillStyle = CREAM;
+    ctx.fillRect(0, 0, 800, 1100);
     drawRest(ctx);
   };
   
@@ -176,11 +168,11 @@ function drawRest(ctx) {
   let y = 400;
   if (document.getElementById('p1').checked) {
     drawProduct(ctx, y, 'Hard Red Winter Wheat Flour', '3 lb bag', 8.00, document.getElementById('d1').value, document.getElementById('v1').value || 10);
-    y += 105;
+    y += 52;
   }
   if (document.getElementById('p2').checked) {
     drawProduct(ctx, y, 'Fresh Eggs', 'dozen', 6.00, document.getElementById('d2').value, document.getElementById('v2').value || 1);
-    y += 105;
+    y += 52;
   }
   
   y += 20;
@@ -215,30 +207,27 @@ function drawRest(ctx) {
 
 function drawProduct(ctx, y, name, size, price, discountType, discountValue) {
   ctx.fillStyle = 'white';
-  ctx.fillRect(40, y, 720, 90);
+  ctx.fillRect(40, y, 720, 45);
   ctx.strokeStyle = '#ddd';
-  ctx.strokeRect(40, y, 720, 90);
+  ctx.strokeRect(40, y, 720, 45);
   
   ctx.beginPath();
-  ctx.arc(90, y + 45, 35, 0, Math.PI * 2);
+  ctx.arc(65, y + 22, 18, 0, Math.PI * 2);
   ctx.fillStyle = '#f0f0f0';
   ctx.fill();
   ctx.strokeStyle = GREEN;
   ctx.stroke();
-  ctx.fillStyle = '#888';
-  ctx.font = '12px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('[IMG]', 90, y + 50);
   
   ctx.textAlign = 'left';
   ctx.fillStyle = '#333';
-  ctx.font = 'bold 18px sans-serif';
-  ctx.fillText(name, 145, y + 30);
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText(name, 95, y + 16);
   ctx.fillStyle = '#666';
-  ctx.font = '13px sans-serif';
-  ctx.fillText('(' + size + ')', 145, y + 50);
+  ctx.font = '11px sans-serif';
+  ctx.fillText('(' + size + ')', 95, y + 30);
   ctx.fillStyle = '#999';
-  ctx.fillText('Was $' + price.toFixed(2), 145, y + 70);
+  ctx.font = '11px sans-serif';
+  ctx.fillText('Was $' + price.toFixed(2), 280, y + 16);
   
   // Badge
   let badgeColor = BURGUNDY;
