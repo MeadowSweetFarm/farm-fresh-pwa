@@ -70,6 +70,11 @@
 </div>
 
 <script>
+// Auth check
+const user = localStorage.getItem('ffm_user') || localStorage.getItem('ffm_admin');
+if (!user) { location.href = 'login.html'; }
+</script>
+<script>
 const SUPABASE_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
 const BUCKET = 'system-files';
