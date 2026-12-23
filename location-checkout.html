@@ -395,8 +395,7 @@ async function payCash() {
   const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
   const isWhitefish = locationAddress.toLowerCase().includes('whitefish');
   const taxable = isWhitefish ? cart.filter(i => i.taxable).reduce((s, i) => s + i.price * i.qty, 0) : 0;
-  const surcharge = calcSurcharge();
-  const total = subtotal + taxable * TAX_RATE + surcharge;
+  const total = subtotal + taxable * TAX_RATE;
   try {
     const body = { 
       total_amount: total, 
