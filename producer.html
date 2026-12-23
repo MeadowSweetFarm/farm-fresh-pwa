@@ -1119,14 +1119,19 @@ function bulkEsc(v) {
   return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
+// Products hidden on the Products tab (active === false) stay hidden and are never changed by Bulk Price Change
+function bulkVisibleProducts() {
+  return products.filter(p => p.active !== false);
+}
+
 function showBulkPrice() {
-  if (!products.length) return alert('No products');
+  if (!bulkVisibleProducts().length) return alert('No products');
   let html = '<div class="card"><h3>Bulk Price Change</h3>';
   html += '<div style="margin-bottom:12px"><label>Adjust by:</label> ';
   html += '<select id="bulk-type" onchange="onBulkTypeChange()" style="padding:8px;margin:0 8px"><option value="percent">Percent</option><option value="fixed">Fixed Amount</option><option value="manual">Set Individual Prices</option></select>';
   html += '<input id="bulk-amount" type="number" step="0.01" inputmode="decimal" placeholder="e.g. 10 or -5" style="padding:8px;width:100px"></div>';
   html += '<div id="bulk-auto-wrap"><table><tr><th>Product</th><th>Current</th><th>New</th></tr>';
-  products.forEach(p => {
+  bulkVisibleProducts().forEach(p => {
     html += '<tr><td>' + bulkEsc(p.name) + '</td><td>$' + Number(p.price||0).toFixed(2) + '</td><td id="new-price-' + p.id + '">-</td></tr>';
   });
   html += '</table></div>';
@@ -1135,9 +1140,9 @@ function showBulkPrice() {
   html += '<p id="bulk-changed-count" style="font-size:0.9rem;font-weight:600;color:#1e7e34;margin-bottom:6px">0 changed</p>';
   html += '<div id="bulk-manual-scroll" style="max-height:55vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid #e0e0e0;border-radius:8px">';
   html += '<table style="margin:0"><thead><tr><th style="position:sticky;top:0;background:#fff">Product</th><th style="position:sticky;top:0;background:#fff">Current</th><th style="position:sticky;top:0;background:#fff">New</th></tr></thead><tbody>';
-  products.forEach(p => {
+  bulkVisibleProducts().forEach(p => {
     const cur = Number(p.price||0).toFixed(2);
-    html += '<tr class="bulk-manual-row" data-id="' + p.id + '"><td>' + bulkEsc(p.name) + (p.active === false ? ' <span style="color:#999;font-size:0.75rem">(hidden)</span>' : '') + '</td><td>$' + cur + '</td>';
+    html += '<tr class="bulk-manual-row" data-id="' + p.id + '"><td>' + bulkEsc(p.name) + '</td><td>$' + cur + '</td>';
     html += '<td><input type="number" step="0.01" min="0" inputmode="decimal" class="bulk-manual-input" data-id="' + p.id + '" data-current="' + cur + '" value="' + cur + '" oninput="onBulkManualInput(this)" style="width:90px;padding:8px;font-size:16px;border:1px solid #ccc;border-radius:6px"></td></tr>';
   });
   html += '</tbody></table></div></div>';
@@ -1198,6 +1203,7 @@ async function saveManualBulk() {
     if (!st.changed) return;
     const id = input.getAttribute('data-id');
     const prod = products.find(p => String(p.id) === String(id));
+    if (prod && prod.active === false) return;
     if (!st.valid) { invalid.push(prod ? prod.name : id); return; }
     changes.push({ id: id, price: st.value });
   });
@@ -1226,7 +1232,7 @@ function previewBulk() {
   const type = document.getElementById('bulk-type').value;
   if (type === 'manual') return;
   const amount = parseFloat(document.getElementById('bulk-amount').value) || 0;
-  products.forEach(p => {
+  bulkVisibleProducts().forEach(p => {
     let newPrice = p.price || 0;
     if (type === 'percent') newPrice = newPrice * (1 + amount / 100);
     else newPrice = newPrice + amount;
@@ -1241,7 +1247,7 @@ async function applyBulk() {
   const amount = parseFloat(document.getElementById('bulk-amount').value) || 0;
   if (!amount) return alert('Enter an amount');
   if (!confirm('Apply price changes to all products?')) return;
-  for (const p of products) {
+  for (const p of bulkVisibleProducts()) {
     let newPrice = p.price || 0;
     if (type === 'percent') newPrice = newPrice * (1 + amount / 100);
     else newPrice = newPrice + amount;
