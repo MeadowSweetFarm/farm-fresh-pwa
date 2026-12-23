@@ -192,13 +192,6 @@ async function addItem() {
   document.getElementById('barcode').value = '';
   render();
 }
-  const p = products[0];
-  const existing = cart.find(i => i.id === p.id);
-  if (existing) existing.qty++;
-  else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
-  document.getElementById('barcode').value = '';
-  render();
-}
 
 function render() {
   const el = document.getElementById('cart');
