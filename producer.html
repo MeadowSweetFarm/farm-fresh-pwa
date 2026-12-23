@@ -1115,50 +1115,116 @@ async function saveTransfer() {
 }
 
 
+function bulkEsc(v) {
+  return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
 function showBulkPrice() {
   if (!products.length) return alert('No products');
   let html = '<div class="card"><h3>Bulk Price Change</h3>';
   html += '<div style="margin-bottom:12px"><label>Adjust by:</label> ';
-  html += '<select id="bulk-type" style="padding:8px;margin:0 8px"><option value="percent">Percent</option><option value="fixed">Fixed Amount</option></select>';
-  html += '<input id="bulk-amount" type="number" step="0.01" placeholder="e.g. 10 or -5" style="padding:8px;width:100px"></div>';
-  html += '<table><tr><th>Product</th><th>Current</th><th>New</th></tr>';
+  html += '<select id="bulk-type" onchange="onBulkTypeChange()" style="padding:8px;margin:0 8px"><option value="percent">Percent</option><option value="fixed">Fixed Amount</option><option value="manual">Set Individual Prices</option></select>';
+  html += '<input id="bulk-amount" type="number" step="0.01" inputmode="decimal" placeholder="e.g. 10 or -5" style="padding:8px;width:100px"></div>';
+  html += '<div id="bulk-auto-wrap"><table><tr><th>Product</th><th>Current</th><th>New</th></tr>';
   products.forEach(p => {
-    html += `<tr><td>${p.name}</td><td>$${Number(p.price||0).toFixed(2)}</td><td id="new-price-${p.id}">-</td></tr>`;
+    html += '<tr><td>' + bulkEsc(p.name) + '</td><td>$' + Number(p.price||0).toFixed(2) + '</td><td id="new-price-' + p.id + '">-</td></tr>';
   });
-  html += '</table>';
-  html += '<button class="btn" onclick="previewBulk()" style="margin-top:12px">Preview</button> ';
-  html += '<button class="btn" onclick="applyBulk()" style="margin-top:12px;background:#27ae60">Apply Changes</button> ';
+  html += '</table></div>';
+  html += '<div id="bulk-manual-wrap" style="display:none">';
+  html += '<p style="font-size:0.85rem;color:#666;margin-bottom:8px">Edit any prices below, then tap Save All. Only the prices you change are updated.</p>';
+  html += '<p id="bulk-changed-count" style="font-size:0.9rem;font-weight:600;color:#1e7e34;margin-bottom:6px">0 changed</p>';
+  html += '<div id="bulk-manual-scroll" style="max-height:55vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid #e0e0e0;border-radius:8px">';
+  html += '<table style="margin:0"><thead><tr><th style="position:sticky;top:0;background:#fff">Product</th><th style="position:sticky;top:0;background:#fff">Current</th><th style="position:sticky;top:0;background:#fff">New</th></tr></thead><tbody>';
+  products.forEach(p => {
+    const cur = Number(p.price||0).toFixed(2);
+    html += '<tr class="bulk-manual-row" data-id="' + p.id + '"><td>' + bulkEsc(p.name) + (p.active === false ? ' <span style="color:#999;font-size:0.75rem">(hidden)</span>' : '') + '</td><td>$' + cur + '</td>';
+    html += '<td><input type="number" step="0.01" min="0" inputmode="decimal" class="bulk-manual-input" data-id="' + p.id + '" data-current="' + cur + '" value="' + cur + '" oninput="onBulkManualInput(this)" style="width:90px;padding:8px;font-size:16px;border:1px solid #ccc;border-radius:6px"></td></tr>';
+  });
+  html += '</tbody></table></div></div>';
+  html += '<button class="btn" id="bulk-preview-btn" onclick="previewBulk()" style="margin-top:12px">Preview</button> ';
+  html += '<button class="btn" id="bulk-apply-btn" onclick="applyBulk()" style="margin-top:12px;background:#27ae60">Apply Changes</button> ';
   html += '<button class="btn" onclick="loadProducts()" style="margin-top:12px;background:#666">Cancel</button>';
   html += '</div>';
   document.getElementById('product-list').innerHTML = html;
   checkLowStock();
 }
 
-async function checkLowStock() {
-  const vendorId = localStorage.getItem('ffm_vendor_id');
-  if (!vendorId) return;
-  const data = await api('products?vendor_id=eq.' + vendorId + '&select=id,name,inventory,min_stock&order=inventory');
-  const alerts = document.getElementById('low-stock-alerts');
-  if (!data || !data.length) { alerts.style.display = 'none'; return; }
-  // Filter to only items below their threshold (default 5)
-  const low = data.filter(p => {
-    const threshold = p.min_stock || 5;
-    return (p.inventory || 0) < threshold;
+function onBulkTypeChange() {
+  const manual = document.getElementById('bulk-type').value === 'manual';
+  const show = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
+  show('bulk-amount', !manual);
+  show('bulk-preview-btn', !manual);
+  show('bulk-auto-wrap', !manual);
+  show('bulk-manual-wrap', manual);
+  const btn = document.getElementById('bulk-apply-btn');
+  if (btn) btn.textContent = manual ? 'Save All' : 'Apply Changes';
+  if (manual) updateBulkChangedCount();
+}
+
+function bulkManualChanged(input) {
+  const raw = String(input.value == null ? '' : input.value).trim();
+  const cur = Math.round((parseFloat(input.getAttribute('data-current')) || 0) * 100) / 100;
+  if (raw === '') return { changed: true, valid: false };
+  const val = parseFloat(raw);
+  if (!isFinite(val)) return { changed: true, valid: false };
+  const rounded = Math.round(val * 100) / 100;
+  if (rounded === cur) return { changed: false, valid: true, value: rounded };
+  return { changed: true, valid: val >= 0, value: rounded };
+}
+
+function onBulkManualInput(input) {
+  const st = bulkManualChanged(input);
+  const row = input.closest ? input.closest('tr') : null;
+  if (row) {
+    row.style.background = st.changed ? (st.valid ? '#e3f6e8' : '#fdecea') : '';
+  }
+  updateBulkChangedCount();
+}
+
+function updateBulkChangedCount() {
+  const inputs = Array.from(document.querySelectorAll('#bulk-manual-wrap .bulk-manual-input'));
+  const n = inputs.filter(i => bulkManualChanged(i).changed).length;
+  const el = document.getElementById('bulk-changed-count');
+  if (el) el.textContent = n + ' changed';
+  return n;
+}
+
+async function saveManualBulk() {
+  const inputs = Array.from(document.querySelectorAll('#bulk-manual-wrap .bulk-manual-input'));
+  const changes = [];
+  const invalid = [];
+  inputs.forEach(input => {
+    const st = bulkManualChanged(input);
+    if (!st.changed) return;
+    const id = input.getAttribute('data-id');
+    const prod = products.find(p => String(p.id) === String(id));
+    if (!st.valid) { invalid.push(prod ? prod.name : id); return; }
+    changes.push({ id: id, price: st.value });
   });
-  if (!low.length) { alerts.style.display = 'none'; return; }
-  let html = '<strong style="color:#856404">Low Stock Alert (' + low.length + ' items)</strong><ul style="margin:8px 0 0 20px">';
-  low.slice(0, 5).forEach(p => {
-    const color = p.inventory === 0 ? '#c0392b' : p.inventory < 5 ? '#e67e22' : '#856404';
-    html += '<li style="color:' + color + '">' + p.name + ' - ' + p.inventory + ' units</li>';
-  });
-  if (low.length > 5) html += '<li>...and ' + (low.length - 5) + ' more</li>';
-  html += '</ul>';
-  alerts.innerHTML = html;
-  alerts.style.display = 'block';
+  if (invalid.length) {
+    showMsg('Invalid price for: ' + invalid.slice(0, 3).join(', ') + (invalid.length > 3 ? ' and ' + (invalid.length - 3) + ' more' : '') + '. Enter a price of $0.00 or more.', 'err');
+    return;
+  }
+  if (!changes.length) { showMsg('No price changes to save', 'err'); return; }
+  if (!confirm('Save ' + changes.length + ' changed price' + (changes.length === 1 ? '' : 's') + '?')) return;
+  let saved = 0;
+  try {
+    for (const c of changes) {
+      await api('products?id=eq.' + encodeURIComponent(c.id), { method: 'PATCH', body: { price: c.price } });
+      saved++;
+    }
+  } catch (e) {
+    showMsg('Error saving prices after ' + saved + ' update' + (saved === 1 ? '' : 's') + ': ' + e.message, 'err');
+    await loadProducts();
+    return;
+  }
+  showMsg('Updated ' + saved + ' product price' + (saved === 1 ? '' : 's'));
+  await loadProducts();
 }
 
 function previewBulk() {
   const type = document.getElementById('bulk-type').value;
+  if (type === 'manual') return;
   const amount = parseFloat(document.getElementById('bulk-amount').value) || 0;
   products.forEach(p => {
     let newPrice = p.price || 0;
@@ -1171,6 +1237,7 @@ function previewBulk() {
 
 async function applyBulk() {
   const type = document.getElementById('bulk-type').value;
+  if (type === 'manual') return saveManualBulk();
   const amount = parseFloat(document.getElementById('bulk-amount').value) || 0;
   if (!amount) return alert('Enter an amount');
   if (!confirm('Apply price changes to all products?')) return;
