@@ -447,13 +447,16 @@ async function completeSale(total, method, sale) {
     const producerFeeShare = gross * STRIPE_PCT * (1 - pass / 100);
     const net = gross - fee - producerFeeShare;
     
-    if (method === 'cash') {
-      await api('cash_disbursements', { method: 'POST', body: JSON.stringify({
-        sale_id: saleId, vendor_id: parseInt(vid), location_id: parseInt(locationId),
-        gross_amount: gross, location_fee: fee, net_amount: net, status: 'open',
-        product_fee_share: producerFeeShare
-      })});
-    }
+    // Both cash and card create disbursements
+    // Cash: status 'open' means awaiting pickup verification by producer
+    // Card: status 'pending' means awaiting Stripe payout
+    await api('cash_disbursements', { method: 'POST', body: JSON.stringify({
+      sale_id: saleId, vendor_id: parseInt(vid), location_id: parseInt(locationId),
+      gross_amount: gross, location_fee: fee, net_amount: net, 
+      status: method === 'cash' ? 'open' : 'pending',
+      product_fee_share: producerFeeShare,
+      payment_method: method
+    })});
   }
   show('Sale complete: $' + total.toFixed(2), 'ok');
   printReceipt(total, method);
