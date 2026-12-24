@@ -898,12 +898,21 @@ async function payCard() {
         total: total,
         locationId: locationId,
         locationName: locName,
-        successUrl: window.location.origin + '/location-checkout.html?success=true',
+        successUrl: window.location.origin + '/location-checkout.html?success=true&session_id={CHECKOUT_SESSION_ID}',
         cancelUrl: window.location.origin + '/location-checkout.html?cancelled=true'
       })
     });
     const data = await res.json();
-    if (data.url) { window.location.href = data.url; return; }
+    if (data.url) {
+      // Remember which Stripe session this cart started, so the return can be matched to it
+      if (data.sessionId) {
+        try {
+          const pend = JSON.parse(sessionStorage.getItem('ffm_pending_sale') || 'null');
+          if (pend) { pend.session_id = data.sessionId; sessionStorage.setItem('ffm_pending_sale', JSON.stringify(pend)); }
+        } catch(e) {}
+      }
+      window.location.href = data.url; return;
+    }
     show('Payment error: ' + (data.error || 'Unknown'), 'err');
   } catch(e) { show('Error: ' + e.message, 'err'); }
   setProcessing(false);
@@ -950,8 +959,65 @@ function stripReturnParams() {
     const u = new window.URL(window.location.href);
     u.searchParams.delete('success');
     u.searchParams.delete('cancelled');
+    u.searchParams.delete('session_id');
     history.replaceState(null, '', u.pathname + (u.search || '') + (u.hash || ''));
   } catch(e) {}
+}
+
+/* Stripe card-return helpers.
+   Sales are only recorded after /.netlify/functions/verify-checkout confirms the
+   Stripe Checkout Session is paid. Recorded session IDs are remembered in this
+   browser so a refresh, back button, or replayed return URL cannot record twice. */
+const RECORDED_SESSIONS_KEY = 'ffm_recorded_stripe_sessions';
+
+function readPendingSale() {
+  try {
+    const raw = sessionStorage.getItem('ffm_pending_sale');
+    return raw ? JSON.parse(raw) : null;
+  } catch(e) { return null; }
+}
+
+function restorePendingSale(pending) {
+  if (!pending || !Array.isArray(pending.cart)) return false;
+  cart = pending.cart;
+  if (pending.customer) currentCustomer = pending.customer;
+  renderCustomerPill();
+  renderCart();
+  return true;
+}
+
+function getRecordedSessions() {
+  try {
+    const list = JSON.parse(localStorage.getItem(RECORDED_SESSIONS_KEY) || '[]');
+    return Array.isArray(list) ? list : [];
+  } catch(e) { return []; }
+}
+
+function isSessionRecorded(sessionId) {
+  return getRecordedSessions().includes(sessionId);
+}
+
+function markSessionRecorded(sessionId) {
+  try {
+    const list = getRecordedSessions().filter(id => id !== sessionId);
+    list.push(sessionId);
+    localStorage.setItem(RECORDED_SESSIONS_KEY, JSON.stringify(list.slice(-200)));
+  } catch(e) {}
+}
+
+async function verifyStripeSession(sessionId) {
+  try {
+    const vRes = await fetch('/.netlify/functions/verify-checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId })
+    });
+    let vData = {};
+    try { vData = await vRes.json(); } catch(e) { vData = {}; }
+    return { ok: vRes.ok, status: vRes.status, data: vData || {} };
+  } catch(e) {
+    return { ok: false, status: 0, data: { error: e.message } };
+  }
 }
 
 async function recordCardReturn(data) {
@@ -1015,31 +1081,81 @@ async function recordCardReturn(data) {
 async function handleReturn() {
   const params = new URLSearchParams(window.location.search);
   if (params.get('success') === 'true') {
-    const pending = sessionStorage.getItem('ffm_pending_sale');
-    // Remove pending + strip query first so a refresh can never double-record
+    const sessionId = (params.get('session_id') || '').trim();
+    const pending = readPendingSale();
+
+    // 1. A bare ?success=true is not proof of payment
+    if (!sessionId || !sessionId.startsWith('cs_') || sessionId.includes('{')) {
+      stripReturnParams();
+      restorePendingSale(pending);
+      show('Payment could not be verified \u2014 no Stripe session ID was returned. The sale was not recorded; your cart is unchanged.', 'err');
+      return;
+    }
+
+    // 2. Refresh / replay of a session that was already recorded
+    if (isSessionRecorded(sessionId)) {
+      stripReturnParams();
+      if (pending && pending.session_id === sessionId) sessionStorage.removeItem('ffm_pending_sale');
+      show('This card payment was already recorded. No duplicate sale was created.', 'ok');
+      return;
+    }
+
+    // 3. The session must belong to the checkout this register started
+    if (pending && pending.session_id && pending.session_id !== sessionId) {
+      stripReturnParams();
+      restorePendingSale(pending);
+      show('Payment could not be verified \u2014 the Stripe session does not match this sale. The sale was not recorded; your cart is unchanged.', 'err');
+      return;
+    }
+
+    // 4. Verify with Stripe on the server
+    show('Verifying card payment with Stripe...', 'ok');
+    const v = await verifyStripeSession(sessionId);
+    const d = v.data || {};
+    const status = d.paymentStatus || d.payment_status;
+    let confirmed = v.ok && d.paid === true && (status == null || status === 'paid');
+    let reason = '';
+    if (!confirmed) {
+      reason = d.error ? d.error : (status && status !== 'paid' ? 'payment status: ' + status : (v.ok ? 'payment not completed' : 'verification service error (HTTP ' + v.status + ')'));
+    }
+    // Optional amount sanity check (only if the verifier reports the charged amount, in cents)
+    if (confirmed && d.amount_total != null && pending && pending.total != null) {
+      const charged = Number(d.amount_total) / 100;
+      if (Number.isFinite(charged) && Math.abs(charged - Number(pending.total)) > 0.05) {
+        confirmed = false;
+        reason = 'amount charged (' + money(charged) + ') does not match this sale (' + money(pending.total) + ')';
+      }
+    }
+    if (!confirmed) {
+      stripReturnParams();
+      restorePendingSale(pending);
+      show('Card payment was not confirmed by Stripe (' + reason + '). The sale was not recorded; your cart is unchanged. Retry the card payment or take cash.', 'err');
+      return;
+    }
+
+    // 5. Paid. Nothing to record if the pending cart is gone (e.g. opened on another device)
+    if (!pending || !Array.isArray(pending.cart) || !pending.cart.length) {
+      stripReturnParams();
+      show('Stripe confirmed this card payment, but the pending sale was not found on this register, so nothing was recorded. Please check the sales records before charging again.', 'err');
+      return;
+    }
+
+    // Mark recorded + clear pending + strip URL BEFORE writing so a refresh cannot double-record
+    markSessionRecorded(sessionId);
     sessionStorage.removeItem('ffm_pending_sale');
     stripReturnParams();
-    if (pending) {
-      try {
-        const data = JSON.parse(pending);
-        await recordCardReturn(data);
-        cart = [];
-        renderCart();
-        showSaleComplete({ total: data.total, method: 'card', cart: data.cart || [] });
-      } catch(e) { show('Payment successful but sale record failed: ' + e.message, 'err'); }
-    } else {
-      show('Payment successful!', 'ok');
-    }
+    try {
+      await recordCardReturn(pending);
+      cart = [];
+      currentCustomer = null;
+      renderCustomerPill();
+      renderCart();
+      showSaleComplete({ total: pending.total, method: 'card', cart: pending.cart || [] });
+    } catch(e) { show('Payment verified by Stripe, but the sale record failed: ' + e.message, 'err'); }
   } else if (params.get('cancelled') === 'true') {
     stripReturnParams();
     // Restore the cart so the customer can retry
-    try {
-      const pending = sessionStorage.getItem('ffm_pending_sale');
-      if (pending) {
-        const data = JSON.parse(pending);
-        if (Array.isArray(data.cart)) { cart = data.cart; renderCart(); }
-      }
-    } catch(e) {}
+    restorePendingSale(readPendingSale());
     show('Payment cancelled', 'err');
   }
 }
