@@ -368,15 +368,25 @@ function renderTotals() {
     customerPct += linePct * (pass / 100);
   });
   const customerFixed = customerPct > 0 ? STRIPE_FIXED : 0;
-  const surcharge = customerPct + customerFixed;
-  const total = subtotal + tax + surcharge;
+  const serviceFee = customerPct + customerFixed;
+  const cashTotal = subtotal + tax;
+  const cardTotal = cashTotal + serviceFee;
 
-  document.getElementById('totals').innerHTML = `
-    <div><span>Subtotal</span><span>$${subtotal.toFixed(2)}</span></div>
-    <div><span>Tax</span><span>$${tax.toFixed(2)}</span></div>
-    ${surcharge > 0 ? '<div><span>Processing Fee</span><span>$' + surcharge.toFixed(2) + '</span></div>' : ''}
-    <div class="pickup"><span>Pickup Total</span><span>$${total.toFixed(2)}</span></div>
-  `;
+  if (serviceFee > 0) {
+    document.getElementById('totals').innerHTML = `
+      <div><span>Subtotal</span><span>$${subtotal.toFixed(2)}</span></div>
+      <div><span>Tax</span><span>$${tax.toFixed(2)}</span></div>
+      <div><span>Service Fee</span><span>$${serviceFee.toFixed(2)}</span></div>
+      <div class="pickup"><span>Cash Total</span><span>$${cashTotal.toFixed(2)}</span></div>
+      <div class="pickup"><span>Card Total</span><span>$${cardTotal.toFixed(2)}</span></div>
+    `;
+  } else {
+    document.getElementById('totals').innerHTML = `
+      <div><span>Subtotal</span><span>$${subtotal.toFixed(2)}</span></div>
+      <div><span>Tax</span><span>$${tax.toFixed(2)}</span></div>
+      <div class="pickup"><span>Pickup Total</span><span>$${cashTotal.toFixed(2)}</span></div>
+    `;
+  }
 }
 
 function calcSurcharge() {
