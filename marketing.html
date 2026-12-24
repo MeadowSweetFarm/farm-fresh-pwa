@@ -5,100 +5,151 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Marketing — Farm Fresh Montana</title>
 <style>
+  :root {
+    --green: #1B4D3E;
+    --green-dark: #13382D;
+    --burgundy: #6B2D3C;
+    --cream: #FAF6F0;
+    --gold: #C9A227;
+  }
   * { box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f5; margin: 0; color: #1a1a1a; }
-  .header { background: #1B4D3E; color: white; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #F4F1EA; margin: 0; color: #1E2421; }
+  .header { background: var(--green); color: #fff; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .header-left { display: flex; align-items: center; gap: 10px; }
-  .header img { width: 40px; height: 40px; border-radius: 50%; background: #e8f0ec; }
-  .header h1 { font-size: 1.05rem; margin: 0; font-weight: 600; }
-  .logout { background: #c0392b; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-  .nav { background: white; padding: 0 12px; display: flex; gap: 0; overflow-x: auto; border-bottom: 1px solid #eee; }
-  .nav button { background: transparent; border: none; padding: 14px 16px; font-size: 0.9rem; font-weight: 500; color: #666; cursor: pointer; white-space: nowrap; border-bottom: 3px solid transparent; }
-  .nav button.active { color: #1B4D3E; border-bottom-color: #1B4D3E; font-weight: 600; }
-  .container { max-width: 560px; margin: 0 auto; padding: 16px; }
-  h2 { font-size: 1.25rem; color: #1B4D3E; margin: 0 0 14px; }
-  .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
-  label { display: block; font-size: 0.85rem; font-weight: 600; margin: 10px 0 4px; color: #333; }
-  input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; }
-  textarea { min-height: 80px; resize: vertical; }
-  .btn { background: #1B4D3E; color: white; border: none; padding: 12px 18px; border-radius: 10px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 12px; }
-  .btn-sm { padding: 7px 12px; font-size: 0.85rem; border-radius: 6px; width: auto; margin: 0; }
-  .btn-outline { background: white; color: #1B4D3E; border: 1px solid #1B4D3E; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .row > * { flex: 1; min-width: 140px; }
-  .product-pick { border: 1px solid #eee; border-radius: 8px; padding: 8px; margin: 4px 0; display: flex; align-items: center; gap: 10px; }
-  .product-pick input { width: auto; }
-  .campaign { border-left: 4px solid #1B4D3E; }
-  .status { font-size: 0.8rem; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: #e8f0ec; color: #1B4D3E; }
+  .header img { width: 36px; height: 36px; border-radius: 50%; background: #e8f0ec; }
+  .header h1 { font-size: 1.05rem; margin: 0; font-weight: 700; }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .header-link { color: #fff; text-decoration: none; font-size: 0.84rem; padding: 7px 12px; border-radius: 7px; background: rgba(255,255,255,0.15); font-weight: 600; }
+  .logout { background: #c0392b; color: #fff; border: none; padding: 7px 13px; border-radius: 7px; font-weight: 600; cursor: pointer; font-size: 0.84rem; }
+
+  .nav { background: #fff; padding: 0 12px; display: flex; gap: 0; overflow-x: auto; border-bottom: 1px solid #E5DDD0; }
+  .nav button { background: transparent; border: none; padding: 14px 18px; font-size: 0.92rem; font-weight: 600; color: #666; cursor: pointer; white-space: nowrap; border-bottom: 3px solid transparent; }
+  .nav button.active { color: var(--green); border-bottom-color: var(--green); }
+
+  .container { max-width: 720px; margin: 0 auto; padding: 16px 14px 40px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  h2 { font-size: 1.2rem; color: var(--green); margin: 0 0 12px; }
+  .card { background: #fff; border-radius: 12px; padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #EAE4D9; }
+  label { display: block; font-size: 0.84rem; font-weight: 700; margin: 12px 0 5px; color: #333; }
+  label:first-child { margin-top: 0; }
+  input, select, textarea { width: 100%; padding: 10px; border: 1px solid #D8D2C6; border-radius: 8px; font-size: 0.96rem; font-family: inherit; }
+  textarea { min-height: 76px; resize: vertical; }
+  .btn { background: var(--green); color: #fff; border: none; padding: 12px 18px; border-radius: 10px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 12px; font-size: 0.95rem; }
+  .btn:hover { background: var(--green-dark); }
+  .btn-sm { padding: 7px 12px; font-size: 0.84rem; border-radius: 7px; width: auto; margin: 0; }
+  .btn-outline { background: #fff; color: var(--green); border: 1.5px solid var(--green); }
+  .btn-burgundy { background: var(--burgundy); color: #fff; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row > * { flex: 1; min-width: 150px; }
+
+  .product-pick { border: 1px solid #EFEAE0; border-radius: 8px; padding: 8px 10px; margin: 5px 0; display: flex; align-items: center; gap: 10px; background: #FCFBF8; }
+  .product-pick input { width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+  .loc-box { max-height: 160px; overflow-y: auto; border: 1px solid #E5DDD0; border-radius: 8px; padding: 8px; background: #FCFBF8; }
+  .loc-box label { display: flex; align-items: center; gap: 8px; font-weight: 500; margin: 4px 0; cursor: pointer; }
+  .loc-box input { width: 17px; height: 17px; accent-color: var(--green); }
+
+  /* 13-template visual picker */
+  .tpl-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 7px; margin-top: 6px; }
+  .tpl-chip { border: 2px solid #E5DDD0; border-radius: 9px; padding: 6px 7px; background: #fff; cursor: pointer; text-align: left; }
+  .tpl-chip.active { border-color: var(--green); box-shadow: 0 0 0 2px rgba(27,77,62,0.2); }
+  .tpl-chip-bar { display: flex; height: 12px; border-radius: 4px; overflow: hidden; margin-bottom: 4px; }
+  .tpl-chip-bar span:nth-child(1) { flex: 3; }
+  .tpl-chip-bar span:nth-child(2) { flex: 1.4; }
+  .tpl-chip-bar span:nth-child(3) { flex: 0.8; }
+  .tpl-chip-name { font-size: 0.74rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #222; }
+
+  .campaign { border-left: 5px solid var(--green); }
+  .badge { display: inline-block; font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; letter-spacing: 0.03em; }
+  .badge-type { background: #F5E9EC; color: var(--burgundy); }
+  .status { font-size: 0.76rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #e8f0ec; color: var(--green); text-transform: uppercase; }
   .status.sent { background: #d4edda; color: #155724; }
   .status.draft { background: #fff3cd; color: #856404; }
-  .msg { padding: 10px; border-radius: 8px; margin-bottom: 12px; display: none; }
+
+  .msg { padding: 11px 14px; border-radius: 9px; margin-bottom: 12px; display: none; font-weight: 600; font-size: 0.9rem; }
   .msg.ok { background: #d4edda; color: #155724; display: block; }
   .msg.err { background: #f8d7da; color: #721c24; display: block; }
-  .empty { text-align: center; color: #888; padding: 30px 0; }
+  .empty { text-align: center; color: #777; padding: 26px 0; font-size: 0.92rem; }
+  .channel-check { display: flex; align-items: center; gap: 8px; font-weight: 500; margin: 6px 0; cursor: pointer; }
+  .channel-check input { width: 17px; height: 17px; accent-color: var(--green); }
+
+  /* Preview & Share Modal */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.68); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 14px; }
+  .modal-box { background: #fff; border-radius: 14px; max-width: 720px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 18px; position: relative; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .modal-close { background: #c0392b; color: #fff; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-size: 18px; font-weight: 700; }
+  .modal-tabs { display: flex; gap: 6px; background: #EFECE5; padding: 4px; border-radius: 9px; margin-bottom: 12px; }
+  .modal-tab { flex: 1; border: none; background: transparent; padding: 8px; border-radius: 7px; font-weight: 700; font-size: 0.84rem; color: #555; cursor: pointer; }
+  .modal-tab.active { background: var(--green); color: #fff; }
+  .modal-stage { background: #E9E4DA; border-radius: 10px; padding: 14px 10px; overflow-x: auto; }
+  .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 </style>
 </head>
 <body>
 <div class="header">
   <div class="header-left">
-    <img src="icon.png" alt="Logo">
-    <h1>Farm Fresh Montana</h1>
+    <img src="icon.png" alt="Logo" onerror="this.style.display='none'">
+    <h1>Producer Marketing</h1>
   </div>
-  <button class="logout" onclick="location.href='index.html'">Logout</button>
+  <div class="header-right">
+    <a class="header-link" href="producer_campaigns.html">Design Studio</a>
+    <a class="header-link" href="producer.html">Dashboard</a>
+    <button class="logout" onclick="location.href='index.html'">Logout</button>
+  </div>
 </div>
 
 <div class="nav">
-  <button class="active" onclick="showTab('create', this)">Create Promotion</button>
-  <button onclick="showTab('campaigns', this)">My Campaigns</button>
+  <button class="active" id="nav-create" onclick="showTab('create', this)">Create Promotion</button>
+  <button id="nav-campaigns" onclick="showTab('campaigns', this)">My Campaigns</button>
 </div>
 
 <div class="container">
   <div id="msg" class="msg"></div>
 
   <div id="create" class="section active">
-    <h2>Create Promotion</h2>
+    <h2 id="form-title">Create Promotion</h2>
     <div class="card">
-      <label>Pickup Locations (select all that apply)</label>
-      <div id="location-list" style="max-height:150px;overflow-y:auto;border:1px solid #eee;border-radius:8px;padding:8px;margin-bottom:10px;">
-        <p class="empty">Loading locations...</p>
+      <label for="promo-type">Fulfillment Type (Where does this offer apply?)</label>
+      <select id="promo-type">
+        <option value="both">Both — Pre-Delivery &amp; Location Pick-Up</option>
+        <option value="location_only">Location Pick-Up Only</option>
+        <option value="predelivery_only">Pre-Delivery Only</option>
+      </select>
+
+      <div id="location-picker-wrap">
+        <label>Pickup Locations (select all that apply)</label>
+        <div id="location-list" class="loc-box">
+          <p class="empty">Loading locations...</p>
+        </div>
       </div>
 
-      <label>Where does this offer apply?</label>
-      <select id="promo-type">
-        <option value="both">Both (location and pre-delivery)</option>
-        <option value="location_only">Location only (walk-in / checkout)</option>
-        <option value="predelivery_only">Pre-delivery only</option>
-      </select>
+      <label>Seasonal / Holiday Template (13 Themes)</label>
+      <select id="template" style="display:none;"></select>
+      <div id="template-picker" class="tpl-picker"></div>
 
-      <label>Campaign Template</label>
-      <select id="template">
-        <option value="">Loading templates...</option>
-      </select>
-      <div id="template-preview" style="margin-top:8px;padding:8px;border-radius:8px;display:none;"></div>
-
-      <div class="row">
+      <div class="row" style="margin-top:8px;">
         <div>
-          <label>Orders Open Date</label>
+          <label for="open-date">Available From (Orders Open)</label>
           <input id="open-date" type="date">
         </div>
         <div>
-          <label>Orders Close Date (Cutoff)</label>
+          <label for="close-date">Available Through (Cutoff)</label>
           <input id="close-date" type="date">
         </div>
       </div>
 
       <label>Select Products</label>
-      <div id="product-list"><p class="empty">Select a location first</p></div>
+      <div id="product-list"><p class="empty">Loading products...</p></div>
 
-      <label>Headline</label>
-      <input id="headline" placeholder="This week’s special">
+      <label for="headline">Headline</label>
+      <input id="headline" placeholder="Winter Harvest Special">
 
-      <label>Message</label>
+      <label for="message">Message</label>
       <textarea id="message" placeholder="Tell customers about the offer..."></textarea>
 
       <div class="row">
         <div>
-          <label>Discount Type</label>
+          <label for="discount-type">Discount Type</label>
           <select id="discount-type">
             <option value="none">None</option>
             <option value="percent">Percent off</option>
@@ -106,29 +157,30 @@
           </select>
         </div>
         <div>
-          <label>Discount Value</label>
-          <input id="discount-value" type="number" step="0.01" value="0">
+          <label for="discount-value">Discount Value</label>
+          <input id="discount-value" type="number" step="0.01" value="0" min="0">
         </div>
       </div>
 
-
-
-      <label>Audience</label>
+      <label for="audience">Email / SMS Audience</label>
       <select id="audience">
         <option value="previous_customers">Customers who bought from me</option>
-        <option value="location_customers">Customers at this location</option>
+        <option value="location_customers">Customers at selected location(s)</option>
         <option value="all">All customers</option>
       </select>
 
       <label>Channels</label>
-      <div style="font-size:0.9rem; margin:6px 0;">
-        <label style="font-weight:normal;"><input type="checkbox" id="ch-email" checked> Email</label><br>
-        <label style="font-weight:normal;"><input type="checkbox" id="ch-sms"> SMS / Text</label><br>
-        <label style="font-weight:normal;"><input type="checkbox" id="ch-social"> Farm Fresh social share</label><br>
-        <label style="font-weight:normal;"><input type="checkbox" id="ch-own"> My own social share pack</label>
+      <div>
+        <label class="channel-check"><input type="checkbox" id="ch-email" checked> Email (600px responsive template)</label>
+        <label class="channel-check"><input type="checkbox" id="ch-sms"> SMS / Text</label>
+        <label class="channel-check"><input type="checkbox" id="ch-social"> Farm Fresh social share</label>
+        <label class="channel-check"><input type="checkbox" id="ch-own"> My own social share pack (PNG + caption)</label>
       </div>
 
-      <button class="btn" onclick="createCampaign()">Create Promotion</button>
+      <div class="row" style="margin-top:8px;">
+        <button class="btn" id="save-campaign-btn" onclick="saveCampaign()">Save Promotion &amp; Preview</button>
+        <button class="btn btn-outline" id="cancel-edit-btn" style="display:none;" onclick="cancelEdit()">Cancel Edit</button>
+      </div>
     </div>
   </div>
 
@@ -138,31 +190,33 @@
   </div>
 </div>
 
+<script src="marketing-templates.js"></script>
 <script>
-// Auth check - redirect if not logged in
-const user = localStorage.getItem('ffm_user') || localStorage.getItem('ffm_vendor_id') || localStorage.getItem('ffm_location_id') || localStorage.getItem('producer_id') || localStorage.getItem('vendor_id');
-if (!user) location.href = 'index.html';
-</script>
-<script>
-const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
-const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
+const authUser = localStorage.getItem('ffm_user') || localStorage.getItem('ffm_vendor_id') || localStorage.getItem('ffm_location_id') || localStorage.getItem('producer_id') || localStorage.getItem('vendor_id');
+if (!authUser) location.href = 'index.html';
+
+const SB_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
 const producerId = localStorage.getItem('ffm_vendor_id') || localStorage.getItem('producer_id') || localStorage.getItem('vendor_id');
 
+let editingCampaignId = null;
+let selectedTemplateId = 1;
+let vendorInfo = { id: producerId, name: 'Local Producer', logo_url: '' };
+let allLocations = [];
+let allProducts = [];
+
 async function api(path, opts = {}) {
-  const r = await fetch(URL + '/rest/v1/' + path, {
+  const r = await fetch(SB_URL + '/rest/v1/' + path, {
     ...opts,
     headers: {
-      'apikey': KEY,
-      'Authorization': 'Bearer ' + KEY,
+      'apikey': SB_KEY,
+      'Authorization': 'Bearer ' + SB_KEY,
       'Content-Type': 'application/json',
       'Prefer': 'return=representation',
       ...(opts.headers || {})
     }
   });
-  if (!r.ok) {
-    const err = await r.text();
-    throw new Error(err || r.statusText);
-  }
+  if (!r.ok) throw new Error(await r.text() || r.statusText);
   return r.json();
 }
 
@@ -178,430 +232,430 @@ function showMsg(text, ok = true) {
   const m = document.getElementById('msg');
   m.textContent = text;
   m.className = 'msg ' + (ok ? 'ok' : 'err');
-  setTimeout(() => m.className = 'msg', 4000);
+  clearTimeout(m._t);
+  m._t = setTimeout(() => { m.className = 'msg'; }, 4500);
 }
 
-let templates = [];
-async function loadTemplates() {
-  try {
-    templates = await api('campaign_templates?select=id,name,description,header_color,accent_color,icon&active=eq.true&order=id');
-    const sel = document.getElementById('template');
-    if (!templates || !templates.length) {
-      sel.innerHTML = '<option value="">No templates available</option>';
-      return;
-    }
-    sel.innerHTML = templates.map(t => `<option value="${t.id}">${t.icon||''} ${t.name}</option>`).join('');
-    showTemplatePreview();
-  } catch (e) {
-    document.getElementById('template').innerHTML = '<option value="">Templates not available</option>';
-  }
-}
-function showTemplatePreview() {
+function renderTemplatePicker() {
   const sel = document.getElementById('template');
-  const preview = document.getElementById('template-preview');
-  const t = templates.find(x => x.id == sel.value);
-  if (!t) { preview.style.display = 'none'; return; }
-  preview.style.display = 'block';
-  preview.style.background = t.accent_color || '#f5f5f5';
-  preview.style.borderLeft = '4px solid ' + (t.header_color || '#1B4D3E');
-  preview.innerHTML = `<strong style="color:${t.header_color}">${t.icon||''} ${t.name}</strong><br><span style="font-size:0.85rem;color:#666">${t.description||''}</span>`;
+  sel.innerHTML = FFMMarketing.TEMPLATES.map(t => '<option value="' + t.id + '">' + t.name + '</option>').join('');
+  sel.value = String(selectedTemplateId);
+
+  const picker = document.getElementById('template-picker');
+  picker.innerHTML = FFMMarketing.TEMPLATES.map(t =>
+    '<button type="button" class="tpl-chip' + (Number(t.id) === Number(selectedTemplateId) ? ' active' : '') + '" data-id="' + t.id + '">'
+    + '<div class="tpl-chip-bar"><span style="background:' + t.headerBg + '"></span><span style="background:' + t.accent + '"></span><span style="background:' + t.gold + '"></span></div>'
+    + '<div class="tpl-chip-name">' + t.name + '</div></button>'
+  ).join('');
+  picker.querySelectorAll('.tpl-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedTemplateId = Number(btn.dataset.id);
+      sel.value = String(selectedTemplateId);
+      picker.querySelectorAll('.tpl-chip').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
 }
-document.getElementById('template').addEventListener('change', showTemplatePreview);
+
+async function loadVendorInfo() {
+  try {
+    const pObj = JSON.parse(localStorage.getItem('producer') || localStorage.getItem('ffm_user') || '{}');
+    if (pObj.name) vendorInfo.name = pObj.name;
+  } catch {}
+  if (!producerId) return;
+  try {
+    const rows = await api('vendors?id=eq.' + encodeURIComponent(producerId) + '&select=id,name,logo_url');
+    if (rows && rows[0]) vendorInfo = rows[0];
+  } catch {}
+}
 
 async function loadLocations() {
+  const list = document.getElementById('location-list');
   try {
-    const locs = await api('locations?select=id,name&order=name');
-    const box = document.getElementById('location-list');
-    if (!locs || !locs.length) {
-      box.innerHTML = '<p class="empty">No locations found</p>';
+    const rows = await api('location_vendors?vendor_id=eq.' + encodeURIComponent(producerId) + '&select=location_id,locations(id,name,address)');
+    allLocations = (rows || []).map(r => r.locations).filter(Boolean);
+    if (!allLocations.length) {
+      list.innerHTML = '<p class="empty" style="padding:10px 0;">No locations assigned to your account.</p>';
       return;
     }
-    box.innerHTML = '<table style="width:100%;border-collapse:collapse">' + locs.map(l => 
-      `<tr><td style="width:28px;padding:4px 0;vertical-align:middle">
-        <input type="checkbox" class="loc-check" value="${l.id}" onchange="loadProducts()">
-      </td><td style="padding:4px 0 4px 4px;color:#1a1a1a;font-size:0.95rem">
-        ${l.name || 'Location ' + l.id}
-      </td></tr>`
-    ).join('') + '</table>';
+    list.innerHTML = allLocations.map((l, idx) =>
+      '<label><input type="checkbox" class="loc-check" value="' + l.id + '"' + (idx === 0 ? ' checked' : '') + '> '
+      + '<span><strong>' + l.name + '</strong>' + (l.address ? ' <span style="color:#666;font-size:0.82rem;">— ' + l.address + '</span>' : '') + '</span></label>'
+    ).join('');
   } catch (e) {
-    document.getElementById('location-list').innerHTML = '<p class="empty">Could not load locations</p>';
+    list.innerHTML = '<p class="empty" style="padding:10px 0;">Could not load locations.</p>';
   }
 }
 
 async function loadProducts() {
-  const checks = document.querySelectorAll('.loc-check:checked');
-  const locId = checks.length ? checks[0].value : null;
   const box = document.getElementById('product-list');
-  if (!locId || !producerId) {
-    box.innerHTML = '<p class="empty">Select a location first</p>';
-    return;
-  }
   try {
-    // Get products for this producer, then check location inventory
-    const prods = await api(`products?vendor_id=eq.${producerId}&select=id,name,price,image_url,active&order=name`);
-    if (!prods || !prods.length) {
-      box.innerHTML = '<p class="empty">No products found for this producer</p>';
+    allProducts = await api('products?vendor_id=eq.' + encodeURIComponent(producerId) + '&active=eq.true&select=id,name,price,image_url,unit_type&order=name') || [];
+    if (!allProducts.length) {
+      box.innerHTML = '<p class="empty" style="padding:10px 0;">No active products found.</p>';
       return;
     }
-    const activeProds = prods.filter(p => p.active !== false);
-    const prodIds = activeProds.map(p => p.id).join(',');
-    let inv = [];
-    if (prodIds) {
-      inv = await api(`location_inventory?location_id=eq.${locId}&product_id=in.(${prodIds})&select=product_id,inventory`) || [];
-    }
-    const invMap = {};
-    inv.forEach(i => { invMap[i.product_id] = i.inventory || 0; });
-    box.innerHTML = activeProds.map(p => {
-      const avail = invMap[p.id] || 0;
-      return `<div class="product-pick">
-        <input type="checkbox" value="${p.id}" data-name="${p.name || ''}">
-        <div>
-          <strong>${p.name || 'Product'}</strong><br>
-          <span style="font-size:0.85rem;color:#666;">$${Number(p.price||0).toFixed(2)} · Available: ${avail}</span>
-        </div>
-      </div>`;
-    }).join('');
+    box.innerHTML = allProducts.map(p =>
+      '<label class="product-pick"><input type="checkbox" class="prod-check" value="' + p.id + '">'
+      + '<span style="flex:1"><strong>' + p.name + '</strong>' + (p.unit_type ? ' (' + p.unit_type + ')' : '') + '</span>'
+      + '<span style="font-weight:700;color:#1B4D3E;">$' + Number(p.price || 0).toFixed(2) + '</span></label>'
+    ).join('');
   } catch (e) {
-    console.error(e);
-    box.innerHTML = '<p class="empty">Could not load products</p>';
+    box.innerHTML = '<p class="empty" style="padding:10px 0;">Could not load products.</p>';
   }
 }
 
-async function createCampaign() {
+function syncPromoTypeUI() {
+  const val = document.getElementById('promo-type').value;
+  const wrap = document.getElementById('location-picker-wrap');
+  wrap.style.opacity = val === 'predelivery_only' ? '0.55' : '1';
+}
+
+function buildPayload() {
+  const promoType = document.getElementById('promo-type').value;
   const locChecks = [...document.querySelectorAll('.loc-check:checked')];
-  if (!locChecks.length) return showMsg('Select at least one pickup location', false);
-  if (!producerId) return showMsg('Producer not identified. Log in again.', false);
-
-  const checked = [...document.querySelectorAll('#product-list input:checked')];
-  if (!checked.length) return showMsg('Select at least one product', false);
-
-  const productIds = checked.map(c => c.value);
-  const locationIds = locChecks.map(c => c.value);
+  const prodChecks = [...document.querySelectorAll('.prod-check:checked')];
   const channels = [];
   if (document.getElementById('ch-email').checked) channels.push('email');
   if (document.getElementById('ch-sms').checked) channels.push('sms');
   if (document.getElementById('ch-social').checked) channels.push('farmfresh_social');
   if (document.getElementById('ch-own').checked) channels.push('producer_social');
 
-  const payload = {
+  const locationIds = locChecks.map(c => c.value);
+  return {
     vendor_id: producerId,
-    location_id: locationIds[0],
+    location_id: locationIds[0] || null,
     location_ids: locationIds,
-    product_ids: productIds,
-    headline: document.getElementById('headline').value || 'Special Offer',
-    message: document.getElementById('message').value,
+    product_ids: prodChecks.map(c => c.value),
+    headline: document.getElementById('headline').value.trim() || 'Special Offer',
+    message: document.getElementById('message').value.trim(),
     discount_type: document.getElementById('discount-type').value,
     discount_value: parseFloat(document.getElementById('discount-value').value) || 0,
     orders_open_date: document.getElementById('open-date').value || null,
     orders_close_date: document.getElementById('close-date').value || null,
     end_date: document.getElementById('close-date').value || null,
     audience_type: document.getElementById('audience').value,
-    channels,
-    promotion_type: document.getElementById('promo-type').value,
-    template_id: document.getElementById('template').value || null,
-    status: 'draft'
+    channels: channels,
+    promotion_type: promoType,
+    template_id: Number(selectedTemplateId) || 1
   };
+}
+
+async function saveCampaign() {
+  if (!producerId) return showMsg('Producer not identified. Log in again.', false);
+  const payload = buildPayload();
+  if (payload.promotion_type !== 'predelivery_only' && !payload.location_ids.length) {
+    return showMsg('Select at least one pickup location (or choose Pre-Delivery Only).', false);
+  }
+  if (!payload.product_ids.length) {
+    return showMsg('Select at least one product.', false);
+  }
 
   try {
-    const res = await api('marketing_campaigns', { method: 'POST', body: JSON.stringify(payload) });
-    const campaignId = res[0]?.id;
-    showMsg('Promotion created. Sending to customers...');
-    
-    // Auto-send to customers
-    if (campaignId && channels.length) {
-      await sendToCustomers(campaignId, channels, payload);
+    let saved;
+    if (editingCampaignId) {
+      const res = await api('marketing_campaigns?id=eq.' + editingCampaignId, { method: 'PATCH', body: JSON.stringify(payload) });
+      saved = (res && res[0]) || { id: editingCampaignId, ...payload };
+      showMsg('Promotion updated! Review your Social, Email & Print assets below.');
+      cancelEdit(false);
+    } else {
+      payload.status = 'draft';
+      const res = await api('marketing_campaigns', { method: 'POST', body: JSON.stringify(payload) });
+      saved = (res && res[0]) || payload;
+      showMsg('Promotion saved as draft (not sent yet). Preview & share below, or click Send when ready.');
     }
-    
-    document.getElementById('headline').value = '';
-    document.getElementById('message').value = '';
-    loadCampaigns();
-    showTab('campaigns', document.querySelectorAll('.nav button')[1]);
+    openShareModal(saved.id, saved);
   } catch (e) {
-    showMsg('Error creating promotion: ' + e.message, false);
+    showMsg('Error saving promotion: ' + e.message, false);
+  }
+}
+
+function cancelEdit(clearMsg = true) {
+  editingCampaignId = null;
+  document.getElementById('form-title').textContent = 'Create Promotion';
+  document.getElementById('save-campaign-btn').textContent = 'Save Promotion & Preview';
+  document.getElementById('cancel-edit-btn').style.display = 'none';
+  if (clearMsg) showMsg('Edit cancelled.');
+}
+
+async function hydrateCampaignData(c) {
+  let vendor = vendorInfo;
+  if (c.vendor_id && (!vendor.name || String(vendor.id) !== String(c.vendor_id))) {
+    try {
+      const v = await api('vendors?id=eq.' + c.vendor_id + '&select=id,name,logo_url');
+      if (v && v[0]) vendor = v[0];
+    } catch {}
+  }
+  let locs = [];
+  const locIds = (Array.isArray(c.location_ids) && c.location_ids.length) ? c.location_ids : (c.location_id ? [c.location_id] : []);
+  if (locIds.length) {
+    try {
+      locs = await api('locations?id=in.(' + locIds.join(',') + ')&select=id,name,address') || [];
+    } catch {
+      locs = allLocations.filter(l => locIds.map(String).includes(String(l.id)));
+    }
+  }
+  let prods = [];
+  const prodIds = Array.isArray(c.product_ids) ? c.product_ids : [];
+  if (prodIds.length) {
+    try {
+      prods = await api('products?id=in.(' + prodIds.join(',') + ')&select=id,name,price,image_url,unit_type') || [];
+    } catch {
+      prods = allProducts.filter(p => prodIds.map(String).includes(String(p.id)));
+    }
+  }
+  return {
+    campaignId: c.id,
+    template: c.template_id || 1,
+    fulfillment: c.promotion_type || 'both',
+    producerName: vendor.name || 'Local Producer',
+    producerLogo: vendor.logo_url || '',
+    headline: c.headline || 'Special Offer',
+    message: c.message || '',
+    startDate: c.orders_open_date || '',
+    endDate: c.orders_close_date || c.end_date || '',
+    discountType: c.discount_type || 'none',
+    discountValue: c.discount_value || 0,
+    locations: locs,
+    products: prods
+  };
+}
+
+async function openShareModal(id, preloadedCampaign) {
+  try {
+    const c = preloadedCampaign || (await api('marketing_campaigns?id=eq.' + id + '&select=*'))[0];
+    if (!c) return showMsg('Campaign not found', false);
+    const data = await hydrateCampaignData(c);
+
+    let modal = document.getElementById('share-modal');
+    if (modal) modal.remove();
+    modal = document.createElement('div');
+    modal.id = 'share-modal';
+    modal.className = 'modal-backdrop';
+    modal.innerHTML = '<div class="modal-box">'
+      + '<div class="modal-head"><strong style="font-size:1.05rem;color:#1B4D3E;">Preview &amp; Share: ' + (c.headline || 'Promotion') + '</strong>'
+      + '<button class="modal-close" onclick="document.getElementById(\'share-modal\').remove()">×</button></div>'
+      + '<div class="modal-tabs">'
+      + '<button type="button" class="modal-tab active" data-t="social">Social Post</button>'
+      + '<button type="button" class="modal-tab" data-t="email">Email (600px)</button>'
+      + '<button type="button" class="modal-tab" data-t="print">Print Flyer</button>'
+      + '</div>'
+      + '<div id="modal-stage" class="modal-stage"></div>'
+      + '<div id="modal-actions" class="modal-actions"></div>'
+      + '</div>';
+    document.body.appendChild(modal);
+
+    function renderModalTab(tab) {
+      const stage = document.getElementById('modal-stage');
+      const actions = document.getElementById('modal-actions');
+      modal.querySelectorAll('.modal-tab').forEach(b => b.classList.toggle('active', b.dataset.t === tab));
+      if (tab === 'social') {
+        stage.innerHTML = FFMMarketing.renderSocialHTML(data, 'social_4x5');
+        actions.innerHTML =
+          '<button class="btn btn-sm" id="m-dl-45">Download 4:5 PNG</button>'
+          + '<button class="btn btn-sm btn-outline" id="m-dl-sq">Download 1:1 PNG</button>'
+          + '<button class="btn btn-sm btn-outline" id="m-copy-cap">Copy Caption &amp; Link</button>'
+          + '<a class="btn btn-sm btn-outline" style="text-decoration:none;" href="producer_campaigns.html?c=' + encodeURIComponent(c.id) + '">Open Full Studio</a>';
+        document.getElementById('m-dl-45').onclick = () => FFMMarketing.downloadPNG('social_4x5', data);
+        document.getElementById('m-dl-sq').onclick = () => FFMMarketing.downloadPNG('social_1x1', data);
+        document.getElementById('m-copy-cap').onclick = async () => {
+          const cap = FFMMarketing.buildSocialCaption(data);
+          try { await navigator.clipboard.writeText(cap); showMsg('Social caption copied!'); } catch { prompt('Copy caption:', cap); }
+        };
+      } else if (tab === 'email') {
+        const html = FFMMarketing.renderEmailHTML(data);
+        stage.innerHTML = '<iframe id="m-email-frame" style="width:100%;height:520px;border:1px solid #ddd;border-radius:8px;background:#EFECE6;"></iframe>';
+        document.getElementById('m-email-frame').srcdoc = html;
+        actions.innerHTML =
+          '<button class="btn btn-sm" id="m-send-now">Send to Audience</button>'
+          + '<button class="btn btn-sm btn-outline" id="m-copy-html">Copy Email HTML</button>';
+        document.getElementById('m-send-now').onclick = () => { modal.remove(); sendCampaign(c.id); };
+        document.getElementById('m-copy-html').onclick = async () => {
+          try { await navigator.clipboard.writeText(html); showMsg('Email HTML copied!'); } catch { prompt('Copy HTML:', html); }
+        };
+      } else {
+        stage.innerHTML = FFMMarketing.renderPrintHTML(data, 'print_flyer');
+        actions.innerHTML =
+          '<button class="btn btn-sm" id="m-print-flyer">Print 8.5×11 Flyer / PDF</button>'
+          + '<button class="btn btn-sm btn-outline" id="m-print-tent">Print 4×6 Table Tent</button>'
+          + '<button class="btn btn-sm btn-outline" id="m-dl-flyer">Download Flyer PNG</button>';
+        document.getElementById('m-print-flyer').onclick = () => FFMMarketing.openPrintWindow('print_flyer', data);
+        document.getElementById('m-print-tent').onclick = () => FFMMarketing.openPrintWindow('print_tent', data);
+        document.getElementById('m-dl-flyer').onclick = () => FFMMarketing.downloadPNG('print_flyer', data);
+      }
+    }
+
+    modal.querySelectorAll('.modal-tab').forEach(b => b.addEventListener('click', () => renderModalTab(b.dataset.t)));
+    renderModalTab('social');
+  } catch (e) {
+    showMsg('Preview error: ' + e.message, false);
   }
 }
 
 async function loadCampaigns() {
   const box = document.getElementById('campaign-list');
-  if (!producerId) {
-    box.innerHTML = '<p class="empty">Log in as a producer to see campaigns</p>';
-    return;
-  }
   try {
-    const camps = await api(`marketing_campaigns?vendor_id=eq.${producerId}&select=*,locations(name),campaign_templates(name,icon,header_color)&order=created_at.desc`);
+    const camps = await api('marketing_campaigns?vendor_id=eq.' + encodeURIComponent(producerId) + '&select=*&order=created_at.desc');
     if (!camps || !camps.length) {
-      box.innerHTML = '<p class="empty">No promotions yet</p>';
+      box.innerHTML = '<p class="empty">No promotions yet. Create your first one!</p>';
       return;
     }
     box.innerHTML = camps.map(c => {
-      const typeLabel = { location_only: 'Location only', predelivery_only: 'Pre-delivery only', both: 'Both' }[c.promotion_type] || c.promotion_type;
-      return `<div class="card campaign">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-          <div>
-            <strong>${c.headline || 'Promotion'}</strong><br>
-            <span style="font-size:0.85rem;color:#666;">${c.locations?.name || 'Location'} · ${typeLabel}</span>
-            ${c.campaign_templates ? `<br><span style="font-size:0.8rem;color:${c.campaign_templates.header_color||'#666'}">${c.campaign_templates.icon||''} ${c.campaign_templates.name}</span>` : ''}
-          </div>
-          <span class="status ${c.status}">${c.status}</span>
-        </div>
-        <div style="font-size:0.85rem;margin-top:8px;color:#444;">${c.message || ''}</div>
-        <div style="margin-top:10px;font-size:0.8rem;color:#888;">
-          Channels: ${(c.channels || []).join(', ') || 'none'}<br>
-          Created: ${new Date(c.created_at).toLocaleDateString()}
-        </div>
-        <div style="margin-top:10px;display:flex;gap:8px;">
-          <button class="btn-sm" onclick="editCampaign('${c.id}')">Edit</button>
-          <button class="btn-sm btn-outline" onclick="previewPoster('${c.id}')">Preview Poster</button>
-          <button class="btn-sm btn-outline" onclick="sendCampaign('${c.id}')">Send</button>
-        </div>
-      </div>`;
+      const f = FFMMarketing.getFulfillmentMeta(c.promotion_type);
+      const tpl = FFMMarketing.resolveTemplate(c.template_id);
+      const dates = FFMMarketing.formatDateRange(c.orders_open_date, c.orders_close_date || c.end_date);
+      const audLabel = { previous_customers: 'Previous customers', location_customers: 'Location customers', all: 'All customers' }[c.audience_type] || 'All customers';
+      return '<div class="card campaign" style="border-left-color:' + tpl.headerBg + ';">'
+        + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">'
+        + '<div><strong style="font-size:1.02rem;">' + (c.headline || 'Promotion') + '</strong>'
+        + '<div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">'
+        + '<span class="badge badge-type">' + f.badgeText + '</span>'
+        + '<span style="font-size:0.78rem;color:#555;">' + tpl.name + ' · ' + audLabel + '</span>'
+        + '</div></div>'
+        + '<span class="status ' + (c.status || 'draft') + '">' + (c.status || 'draft') + '</span>'
+        + '</div>'
+        + '<div style="font-size:0.84rem;font-weight:600;color:#1B4D3E;margin-top:8px;">' + dates + '</div>'
+        + (c.message ? '<div style="font-size:0.88rem;color:#444;margin-top:5px;">' + c.message + '</div>' : '')
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">'
+        + '<button class="btn btn-sm" onclick="openShareModal(\'' + c.id + '\')">Preview &amp; Share</button>'
+        + '<button class="btn btn-sm btn-outline" onclick="editCampaign(\'' + c.id + '\')">Edit</button>'
+        + '<button class="btn btn-sm btn-burgundy" onclick="sendCampaign(\'' + c.id + '\')">Send</button>'
+        + '</div></div>';
     }).join('');
   } catch (e) {
-    box.innerHTML = '<p class="empty">Could not load campaigns (table may not exist yet)</p>';
-  }
-}
-
-async function previewPoster(id) {
-  try {
-    const camps = await api(`marketing_campaigns?id=eq.${id}&select=*`);
-    if (!camps || !camps.length) return alert('Campaign not found');
-    const c = camps[0];
-    
-    // Get location
-    let loc = { name: 'Location', address: '', website: '', logo_url: '' };
-    if (c.location_id) {
-      const locs = await api(`locations?id=eq.${c.location_id}&select=name,address,website,logo_url`);
-      if (locs && locs.length) loc = locs[0];
-    }
-    
-    // Get vendor
-    let vendor = { name: 'Producer' };
-    if (c.vendor_id) {
-      const vends = await api(`vendors?id=eq.${c.vendor_id}&select=name,logo_url`);
-      if (vends && vends.length) vendor = vends[0];
-    }
-    
-    // Get products
-    let products = [];
-    if (c.product_ids && c.product_ids.length) {
-      products = await api(`products?id=in.(${c.product_ids.join(',')})&select=id,name,price,image_url`) || [];
-    }
-    
-    const discount = Number(c.discount_value || 0);
-    const dtype = c.discount_type || 'none';
-    
-    // Build product rows
-    let productHTML = '';
-    products.slice(0, 4).forEach(prod => {
-      const regPrice = Number(prod.price || 0);
-      let salePrice = regPrice;
-      let badge = '';
-      if (dtype === 'percent') {
-        salePrice = regPrice * (1 - discount/100);
-        badge = `<div style="background:#6b2d3c;color:white;border-radius:50%;width:60px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold"><div>${discount}%</div><div style="font-size:0.7rem">Off</div></div>`;
-      } else if (dtype === 'fixed') {
-        salePrice = Math.max(0, regPrice - discount);
-        badge = `<div style="background:#1B4D3E;color:white;border-radius:50%;width:60px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold"><div>$${discount.toFixed(0)}</div><div style="font-size:0.7rem">Off</div></div>`;
-      }
-      const img = prod.image_url ? `<img src="${prod.image_url}" style="width:60px;height:60px;object-fit:cover;border-radius:8px">` : '<div style="width:60px;height:60px;background:#f0f0f0;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#888;font-size:0.7rem">IMG</div>';
-      productHTML += `<div style="display:flex;align-items:center;gap:10px;background:white;border:1px solid #ddd;border-radius:8px;padding:10px;margin:8px 0">
-        ${img}
-        <div style="flex:1">
-          <div style="font-weight:600">${prod.name}</div>
-          <div style="font-size:0.8rem;color:#999;text-decoration:line-through">Was $${regPrice.toFixed(2)}</div>
-          <div style="font-weight:bold;color:#1B4D3E">Now $${salePrice.toFixed(2)}</div>
-        </div>
-        ${badge}
-      </div>`;
-    });
-    
-    const startDate = c.orders_open_date || 'Now';
-    const endDate = c.orders_close_date || c.end_date || 'Limited time';
-    const locLogo = loc.logo_url ? `<img src="${loc.logo_url}" style="max-width:150px;max-height:60px">` : `<div style="background:#e8e0d8;border:2px solid #1B4D3E;padding:10px 20px;border-radius:4px;color:#888">[LOGO]</div>`;
-    
-    // Build poster HTML
-    const posterHTML = `
-      <div style="width:100%;max-width:400px;background:#faf6f0;font-family:system-ui;text-align:center">
-        <div style="padding:20px">
-          ${locLogo}
-          <div style="color:#6b2d3c;font-weight:bold;font-size:1.1rem;margin-top:12px">${(loc.name || '').toUpperCase()}</div>
-          <div style="color:#1B4D3E;font-weight:bold;font-size:1.3rem;margin-top:8px">${vendor.name}</div>
-          <div style="color:#555;font-size:0.9rem">is offering this week at</div>
-          <div style="color:#6b2d3c;font-weight:bold;font-size:1.1rem">${loc.name}</div>
-          <div style="color:#555;font-size:0.85rem;margin-top:16px">Special offering good from</div>
-          <div style="color:#1B4D3E;font-weight:bold">${startDate} – ${endDate}</div>
-        </div>
-        <div style="padding:0 16px">
-          ${productHTML || '<p style="color:#888">No products selected</p>'}
-        </div>
-        <div style="padding:16px;color:#1B4D3E;font-size:0.9rem">
-          Available for pickup at ${loc.name}<br>or predelivery orders
-        </div>
-        ${loc.address ? '<div style="font-size:0.8rem;color:#555">' + loc.address + '</div>' : ''}
-        ${loc.website ? '<div style="font-size:0.8rem;color:#1B4D3E">' + loc.website + '</div>' : ''}
-        <div style="background:#1B4D3E;color:white;padding:12px;margin-top:16px;font-size:0.9rem">www.farmfreshmt.com</div>
-      </div>`;
-    
-    // Show modal
-    let modal = document.getElementById('poster-modal');
-    if (modal) modal.remove();
-    modal = document.createElement('div');
-    modal.id = 'poster-modal';
-    modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px';
-    modal.innerHTML = `<div style="background:white;border-radius:12px;max-width:420px;width:100%;max-height:90vh;overflow:auto;position:relative">
-      <button onclick="document.getElementById('poster-modal').remove()" style="position:absolute;top:8px;right:8px;background:#c0392b;color:white;border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:16px;z-index:10">×</button>
-      ${posterHTML}
-    </div>`;
-    document.body.appendChild(modal);
-  } catch(e) {
-    alert('Poster error: ' + e.message);
+    box.innerHTML = '<p class="empty">Could not load campaigns.</p>';
   }
 }
 
 async function editCampaign(id) {
   try {
-  const camps = await api(`marketing_campaigns?id=eq.${id}&select=*`);
-  if (!camps || !camps.length) return alert('Campaign not found');
-  const c = camps[0];
-  
-  // Switch to create tab
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
-  document.getElementById('create').classList.add('active');
-  document.querySelectorAll('.nav button')[0].classList.add('active');
-  window.scrollTo(0, 0);
-  document.getElementById('headline').value = c.headline || '';
-  document.getElementById('message').value = c.message || '';
-  document.getElementById('discount-type').value = c.discount_type || 'percent';
-  document.getElementById('discount-value').value = c.discount_value || 0;
-  document.getElementById('promo-type').value = c.promotion_type || 'both';
-  document.getElementById('audience').value = c.audience_type || 'all';
-  if (c.template_id) document.getElementById('template').value = c.template_id;
-  if (c.orders_open_date) document.getElementById('open-date').value = c.orders_open_date.split('T')[0];
-  if (c.orders_close_date) document.getElementById('close-date').value = c.orders_close_date.split('T')[0];
-  
-  // Set channels
-  document.getElementById('ch-email').checked = (c.channels || []).includes('email');
-  document.getElementById('ch-sms').checked = (c.channels || []).includes('sms');
-  document.getElementById('ch-social').checked = (c.channels || []).includes('farmfresh_social');
-  document.getElementById('ch-own').checked = (c.channels || []).includes('producer_social');
-  
-  // Store campaign ID for update
-  document.getElementById('create-campaign').setAttribute('data-edit-id', id);
-  document.querySelector('#create-campaign .btn').textContent = 'Update Promotion';
-  document.querySelector('#create-campaign .btn').onclick = () => updateCampaign(id);
-  showMsg('Editing campaign - make changes and click Update');
-  } catch(e) { alert('Edit error: ' + e.message); }
-}
+    const camps = await api('marketing_campaigns?id=eq.' + id + '&select=*');
+    if (!camps || !camps.length) return showMsg('Campaign not found', false);
+    const c = camps[0];
+    editingCampaignId = c.id;
 
-async function updateCampaign(id) {
-  const locChecks = [...document.querySelectorAll('.loc-check:checked')];
-  const checked = [...document.querySelectorAll('#product-list input:checked')];
-  const channels = [];
-  if (document.getElementById('ch-email').checked) channels.push('email');
-  if (document.getElementById('ch-sms').checked) channels.push('sms');
-  if (document.getElementById('ch-social').checked) channels.push('farmfresh_social');
-  if (document.getElementById('ch-own').checked) channels.push('producer_social');
+    showTab('create', document.getElementById('nav-create'));
+    window.scrollTo(0, 0);
+    document.getElementById('form-title').textContent = 'Edit Promotion';
+    document.getElementById('save-campaign-btn').textContent = 'Update Promotion & Preview';
+    document.getElementById('cancel-edit-btn').style.display = 'block';
 
-  const payload = {
-    headline: document.getElementById('headline').value || 'Special Offer',
-    message: document.getElementById('message').value,
-    discount_type: document.getElementById('discount-type').value,
-    discount_value: parseFloat(document.getElementById('discount-value').value) || 0,
-    orders_open_date: document.getElementById('open-date').value || null,
-    orders_close_date: document.getElementById('close-date').value || null,
-    end_date: document.getElementById('close-date').value || null,
-    audience_type: document.getElementById('audience').value,
-    channels,
-    promotion_type: document.getElementById('promo-type').value,
-    template_id: document.getElementById('template').value || null
-  };
-  if (locChecks.length) payload.location_ids = locChecks.map(c => c.value);
-  if (checked.length) payload.product_ids = checked.map(c => c.value);
+    document.getElementById('headline').value = c.headline || '';
+    document.getElementById('message').value = c.message || '';
+    document.getElementById('discount-type').value = c.discount_type || 'none';
+    document.getElementById('discount-value').value = c.discount_value || 0;
+    document.getElementById('promo-type').value = c.promotion_type || 'both';
+    syncPromoTypeUI();
+    document.getElementById('audience').value = c.audience_type || 'all';
+    selectedTemplateId = Number(c.template_id) || 1;
+    renderTemplatePicker();
+    document.getElementById('open-date').value = c.orders_open_date ? String(c.orders_open_date).split('T')[0] : '';
+    document.getElementById('close-date').value = (c.orders_close_date || c.end_date) ? String(c.orders_close_date || c.end_date).split('T')[0] : '';
 
-  try {
-    await api(`marketing_campaigns?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(payload) });
-    showMsg('Promotion updated');
-    document.querySelector('#create-campaign .btn').textContent = 'Create Promotion';
-    document.querySelector('#create-campaign .btn').onclick = createCampaign;
-    document.getElementById('create-campaign').removeAttribute('data-edit-id');
-    loadCampaigns();
-    showTab('campaigns', document.querySelectorAll('.nav button')[1]);
+    const ch = Array.isArray(c.channels) ? c.channels : [];
+    document.getElementById('ch-email').checked = ch.includes('email');
+    document.getElementById('ch-sms').checked = ch.includes('sms');
+    document.getElementById('ch-social').checked = ch.includes('farmfresh_social');
+    document.getElementById('ch-own').checked = ch.includes('producer_social');
+
+    const locIds = (Array.isArray(c.location_ids) && c.location_ids.length ? c.location_ids : (c.location_id ? [c.location_id] : [])).map(String);
+    document.querySelectorAll('.loc-check').forEach(cb => { cb.checked = locIds.includes(String(cb.value)); });
+    const prodIds = (Array.isArray(c.product_ids) ? c.product_ids : []).map(String);
+    document.querySelectorAll('.prod-check').forEach(cb => { cb.checked = prodIds.includes(String(cb.value)); });
+
+    showMsg('Editing promotion — make your changes and click Update Promotion.');
   } catch (e) {
-    showMsg('Error updating: ' + e.message, false);
+    showMsg('Edit error: ' + e.message, false);
   }
 }
 
+async function resolveAudienceEmails(c) {
+  const aud = c.audience_type || 'all';
+  if (aud === 'previous_customers') {
+    const orders = await api('orders?vendor_id=eq.' + encodeURIComponent(c.vendor_id || producerId) + '&select=customer_id&customer_id=not.is.null').catch(() => []);
+    const ids = [...new Set((orders || []).map(o => o.customer_id).filter(Boolean))];
+    if (!ids.length) return [];
+    return await api('customers?id=in.(' + ids.join(',') + ')&select=email&email=not.is.null') || [];
+  }
+  if (aud === 'location_customers') {
+    const locIds = (Array.isArray(c.location_ids) && c.location_ids.length) ? c.location_ids : (c.location_id ? [c.location_id] : []);
+    if (!locIds.length) return [];
+    const orders = await api('orders?location_id=in.(' + locIds.join(',') + ')&select=customer_id&customer_id=not.is.null').catch(() => []);
+    const ids = [...new Set((orders || []).map(o => o.customer_id).filter(Boolean))];
+    if (!ids.length) return [];
+    return await api('customers?id=in.(' + ids.join(',') + ')&select=email&email=not.is.null') || [];
+  }
+  return await api('customers?select=email&email=not.is.null') || [];
+}
+
 async function sendCampaign(id) {
-  if (!confirm('Send this campaign via email and SMS?')) return;
-  showMsg('Sending...');
   try {
     const camps = await api('marketing_campaigns?id=eq.' + id + '&select=*');
     if (!camps || !camps.length) return showMsg('Campaign not found', false);
     const c = camps[0];
+    const channels = Array.isArray(c.channels) && c.channels.length ? c.channels : ['email'];
+    const audLabel = { previous_customers: 'customers who bought from you', location_customers: 'customers at selected location(s)', all: 'all customers' }[c.audience_type] || 'all customers';
+    const wantEmail = channels.includes('email');
+    const wantSms = channels.includes('sms');
+    if (!wantEmail && !wantSms) {
+      return showMsg('This campaign has no Email or SMS channels enabled. Use Preview & Share for Social/Print.', false);
+    }
+    const chSummary = [wantEmail ? 'Email' : '', wantSms ? 'SMS' : ''].filter(Boolean).join(' & ');
+    if (!confirm('Send "' + (c.headline || 'Promotion') + '" via ' + chSummary + ' to ' + audLabel + '?')) return;
+
+    showMsg('Sending campaign...');
     let emailCount = 0, smsCount = 0;
-    
-    // Send SMS
-    const smsRes = await fetch(URL + '/functions/v1/send-campaign', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY },
-      body: JSON.stringify({ campaign_id: id, channels: ['sms'], headline: c.headline || 'Special', message: c.message || '', audience: 'all' })
-    });
-    const smsData = await smsRes.json();
-    smsCount = smsData.sent?.sms || 0;
-    
-    // Send emails
-    const custs = await api('customers?select=email&email=not.is.null') || [];
-    const discount = c.discount_type === 'percent' ? c.discount_value + '% off' : c.discount_type === 'fixed' ? '$' + Number(c.discount_value||0).toFixed(2) + ' off' : '';
-    const html = '<div style="font-family:sans-serif;max-width:500px"><div style="background:#1B4D3E;color:white;padding:20px;text-align:center"><h1 style="margin:0">' + (c.headline || 'Special Offer') + '</h1></div><div style="padding:20px;background:#faf8f5"><p>' + (c.message || '') + '</p>' + (discount ? '<p style="font-size:1.5rem;font-weight:bold;color:#1B4D3E">' + discount + '</p>' : '') + '<p>Farm Fresh Montana - Buy Local. Buy Fresh.</p></div></div>';
-    for (const cust of custs) {
-      if (cust.email) {
-        await fetch(URL + '/functions/v1/resend-email', {
+
+    if (wantSms) {
+      const smsRes = await fetch(SB_URL + '/functions/v1/send-campaign', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + SB_KEY },
+        body: JSON.stringify({
+          campaign_id: id,
+          channels: ['sms'],
+          headline: c.headline || 'Special Offer',
+          message: c.message || '',
+          audience: c.audience_type || 'all'
+        })
+      });
+      const smsData = await smsRes.json().catch(() => ({}));
+      smsCount = smsData.sent?.sms || 0;
+    }
+
+    if (wantEmail) {
+      const data = await hydrateCampaignData(c);
+      const html = FFMMarketing.renderEmailHTML(data);
+      const custs = await resolveAudienceEmails(c);
+      const seen = new Set();
+      for (const cust of custs) {
+        const email = (cust.email || '').trim().toLowerCase();
+        if (!email || seen.has(email)) continue;
+        seen.add(email);
+        await fetch(SB_URL + '/functions/v1/resend-email', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY },
-          body: JSON.stringify({ to: cust.email, subject: (c.headline || 'Special Offer') + ' - Farm Fresh Montana', html: html })
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + SB_KEY },
+          body: JSON.stringify({
+            to: email,
+            subject: (c.headline || 'Special Offer') + ' — ' + data.producerName,
+            html: html
+          })
         });
         emailCount++;
       }
     }
-    
+
     await api('marketing_campaigns?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'sent' }) });
-    showMsg('Sent: ' + emailCount + ' emails, ' + smsCount + ' texts');
+    showMsg('Sent to ' + audLabel + ': ' + emailCount + ' emails, ' + smsCount + ' texts.');
     loadCampaigns();
-  } catch(e) {
-    showMsg('Error: ' + e.message, false);
-  }
-}
-
-async function sendToCustomers(campaignId, channels, payload) {
-  try {
-    const res = await fetch(SUPABASE_URL + '/functions/v1/send-campaign', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + SUPABASE_KEY },
-      body: JSON.stringify({
-        campaign_id: campaignId,
-        channels: channels,
-        headline: payload.headline,
-        message: payload.message,
-        audience: payload.audience_type
-      })
-    });
-    const data = await res.json();
-    if (data.sent) {
-      showMsg(`Sent: ${data.sent.email || 0} emails, ${data.sent.sms || 0} texts`);
-    } else {
-      showMsg('Campaign created. Edge Function not deployed yet.');
-    }
   } catch (e) {
-    showMsg('Campaign created. Sending will work once Edge Function is deployed.');
+    showMsg('Send error: ' + e.message, false);
   }
 }
 
+document.getElementById('promo-type').addEventListener('change', syncPromoTypeUI);
+renderTemplatePicker();
+loadVendorInfo();
 loadLocations();
-loadTemplates();
-  document.addEventListener('change', e => {
-    if (e.target.classList.contains('loc-check')) loadProducts();
-  });
+loadProducts();
 </script>
 </body>
 </html>

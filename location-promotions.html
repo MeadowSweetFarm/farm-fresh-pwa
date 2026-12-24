@@ -5,61 +5,86 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Active Promotions — Farm Fresh Montana</title>
 <style>
+  :root { --green: #1B4D3E; --burgundy: #6B2D3C; --gold: #C9A227; }
   * { box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f5; margin: 0; color: #1a1a1a; }
-  .header { background: #1B4D3E; color: white; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #F4F1EA; margin: 0; color: #1E2421; }
+  .header { background: var(--green); color: #fff; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .header-left { display: flex; align-items: center; gap: 10px; }
-  .header img { width: 40px; height: 40px; border-radius: 50%; background: #e8f0ec; }
-  .header h1 { font-size: 1.05rem; margin: 0; font-weight: 600; }
-  .logout { background: #c0392b; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-  .container { max-width: 560px; margin: 0 auto; padding: 16px; }
-  h2 { font-size: 1.25rem; color: #1B4D3E; margin: 0 0 14px; }
-  .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
-  .btn { background: #1B4D3E; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-  .btn-sm { padding: 7px 12px; font-size: 0.85rem; border-radius: 6px; margin-right: 6px; }
-  .btn-outline { background: white; color: #1B4D3E; border: 1px solid #1B4D3E; }
-  .status { font-size: 0.8rem; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: #e8f0ec; color: #1B4D3E; }
-  .posted { background: #d4edda; color: #155724; }
-  .empty { text-align: center; color: #888; padding: 40px 0; }
-  .msg { padding: 10px; border-radius: 8px; margin-bottom: 12px; display: none; }
+  .header img { width: 36px; height: 36px; border-radius: 50%; background: #e8f0ec; }
+  .header h1 { font-size: 1.05rem; margin: 0; font-weight: 700; }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .header-link { color: #fff; text-decoration: none; font-size: 0.84rem; padding: 7px 12px; border-radius: 7px; background: rgba(255,255,255,0.15); font-weight: 600; }
+  .logout { background: #c0392b; color: #fff; border: none; padding: 7px 13px; border-radius: 7px; font-weight: 600; cursor: pointer; font-size: 0.84rem; }
+
+  .container { max-width: 820px; margin: 0 auto; padding: 16px 14px 40px; }
+  h2 { font-size: 1.25rem; color: var(--green); margin: 0 0 8px; }
+  .subtitle { font-size: 0.9rem; color: #555; margin: 0 0 16px; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #EAE4D9; }
+  .btn { background: var(--green); color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
+  .btn-outline { background: #fff; color: var(--green); border: 1.5px solid var(--green); }
+  .btn-posted { background: #2D6A4F; color: #fff; }
+  .badge { display: inline-block; font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+  .badge-type { background: #F5E9EC; color: var(--burgundy); }
+  .status { font-size: 0.76rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #e8f0ec; color: var(--green); text-transform: uppercase; }
+  .status.posted { background: #d4edda; color: #155724; }
+  .empty { text-align: center; color: #777; padding: 40px 0; }
+  .msg { padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; display: none; font-weight: 600; }
   .msg.ok { background: #d4edda; color: #155724; display: block; }
-  .poster-preview { background: #fafafa; border: 1px dashed #ccc; border-radius: 8px; padding: 20px; margin-top: 12px; text-align: center; }
+  .msg.err { background: #f8d7da; color: #721c24; display: block; }
+
+  .actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .poster-preview-wrap { background: #E9E4DA; border-radius: 12px; padding: 14px 10px; margin-top: 14px; display: none; }
+  .format-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; justify-content: center; }
+  .format-pill { border: 1px solid #C9C1B4; background: #fff; color: #333; padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+  .format-pill.active { background: var(--green); color: #fff; border-color: var(--green); }
 </style>
 </head>
 <body>
 <div class="header">
   <div class="header-left">
-    <img src="icon.png" alt="Logo">
-    <h1>Farm Fresh Montana</h1>
+    <img src="icon.png" alt="Logo" onerror="this.style.display='none'">
+    <h1>Location Promotions &amp; Display</h1>
   </div>
-  <button class="logout" onclick="location.href='index.html'">Logout</button>
+  <div class="header-right">
+    <a class="header-link" href="location-admin.html">Location Admin</a>
+    <button class="logout" onclick="location.href='index.html'">Logout</button>
+  </div>
 </div>
 
 <div class="container">
   <div id="msg" class="msg"></div>
   <h2>Active Promotions</h2>
-  <p style="font-size:0.9rem;color:#555;margin-top:-8px;">Promotions created by producers for this location. Print the poster and post it for walk-in customers.</p>
+  <p class="subtitle">Promotions created by producers for this location. Preview or print crisp 8.5×11 Flyers, 5.5×8.5 Signs, or 4×6 Table Tents for display.</p>
   <div id="list"><p class="empty">Loading...</p></div>
 </div>
 
+<script src="marketing-templates.js"></script>
 <script>
-// Auth check - redirect if not logged in
-const user = localStorage.getItem('ffm_user') || localStorage.getItem('ffm_vendor_id') || localStorage.getItem('ffm_location_id') || localStorage.getItem('producer_id') || localStorage.getItem('vendor_id');
-if (!user) location.href = 'index.html';
-</script>
-<script>
-const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
-const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
-const locationId = localStorage.getItem('location_id');
+const authUser = localStorage.getItem('ffm_user') || localStorage.getItem('ffm_vendor_id') || localStorage.getItem('ffm_location_id') || localStorage.getItem('producer_id') || localStorage.getItem('vendor_id');
+if (!authUser) location.href = 'index.html';
+
+const SB_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
+const locationId = localStorage.getItem('ffm_location_id') || localStorage.getItem('location_id');
+
+const campaignDataMap = new Map();
+const selectedFormatMap = new Map();
+const postedKey = 'ffm_posted_campaigns_' + (locationId || 'loc');
+
+function getPostedSet() {
+  try { return new Set(JSON.parse(localStorage.getItem(postedKey) || '[]')); } catch { return new Set(); }
+}
+function savePostedSet(set) {
+  localStorage.setItem(postedKey, JSON.stringify([...set]));
+}
 
 async function api(path, opts = {}) {
-  const r = await fetch(URL + '/rest/v1/' + path, {
+  const r = await fetch(SB_URL + '/rest/v1/' + path, {
     ...opts,
     headers: {
-      'apikey': KEY,
-      'Authorization': 'Bearer ' + KEY,
+      'apikey': SB_KEY,
+      'Authorization': 'Bearer ' + SB_KEY,
       'Content-Type': 'application/json',
-      'Prefer': 'return=representation',
       ...(opts.headers || {})
     }
   });
@@ -71,7 +96,8 @@ function showMsg(text, ok = true) {
   const m = document.getElementById('msg');
   m.textContent = text;
   m.className = 'msg ' + (ok ? 'ok' : 'err');
-  setTimeout(() => m.className = 'msg', 3500);
+  clearTimeout(m._t);
+  m._t = setTimeout(() => { m.className = 'msg'; }, 3500);
 }
 
 async function load() {
@@ -81,69 +107,140 @@ async function load() {
     return;
   }
   try {
-    const camps = await api(`marketing_campaigns?location_id=eq.${locationId}&status=neq.cancelled&select=*,producers(name),locations(name)&order=created_at.desc`);
+    // Load location details + campaigns matching either location_id or location_ids
+    let locObj = { id: locationId, name: localStorage.getItem('ffm_location_name') || 'Location', address: '' };
+    try {
+      const locs = await api('locations?id=eq.' + encodeURIComponent(locationId) + '&select=id,name,address');
+      if (locs && locs[0]) locObj = locs[0];
+    } catch {}
+
+    let camps = [];
+    try {
+      camps = await api('marketing_campaigns?or=(location_id.eq.' + encodeURIComponent(locationId) + ',location_ids.cs.{' + encodeURIComponent(locationId) + '})&status=neq.cancelled&select=*,vendors(id,name,logo_url)&order=created_at.desc');
+    } catch {
+      camps = await api('marketing_campaigns?location_id=eq.' + encodeURIComponent(locationId) + '&status=neq.cancelled&select=*,vendors(id,name,logo_url)&order=created_at.desc');
+    }
+
     if (!camps || !camps.length) {
-      box.innerHTML = '<p class="empty">No active promotions for this location</p>';
+      box.innerHTML = '<p class="empty">No active promotions for this location yet.</p>';
       return;
     }
+
+    // Batch-load all referenced products
+    const allProdIds = [...new Set(camps.flatMap(c => Array.isArray(c.product_ids) ? c.product_ids : []).filter(Boolean))];
+    let prodMap = new Map();
+    if (allProdIds.length) {
+      try {
+        const prods = await api('products?id=in.(' + allProdIds.join(',') + ')&select=id,name,price,image_url,unit_type');
+        (prods || []).forEach(p => prodMap.set(String(p.id), p));
+      } catch {}
+    }
+
+    const postedSet = getPostedSet();
+
     box.innerHTML = camps.map(c => {
-      const typeLabel = { location_only: 'Location only', predelivery_only: 'Pre-delivery only', both: 'Both' }[c.promotion_type] || c.promotion_type;
-      const posted = c.posted_at_location ? '<span class="status posted">Posted</span>' : '';
-      return `<div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-          <div>
-            <strong>${c.headline || 'Promotion'}</strong><br>
-            <span style="font-size:0.85rem;color:#666;">${c.producers?.name || 'Producer'} · ${typeLabel}</span>
-          </div>
-          <div>${posted} <span class="status">${c.status}</span></div>
-        </div>
-        <div style="font-size:0.9rem;margin:8px 0;color:#333;">${c.message || ''}</div>
-        <div style="font-size:0.8rem;color:#888;margin-bottom:10px;">
-          Valid through: ${c.end_date ? new Date(c.end_date).toLocaleDateString() : 'No end date'}
-        </div>
-        <div>
-          <button class="btn-sm btn-outline" onclick="previewPoster('${c.id}')">Preview Poster</button>
-          <button class="btn-sm" onclick="downloadPoster('${c.id}')">Download PDF</button>
-          ${!c.posted_at_location ? `<button class="btn-sm" style="background:#2d6a4f;" onclick="markPosted('${c.id}')">Mark as Posted</button>` : ''}
-        </div>
-        <div id="preview-${c.id}" class="poster-preview" style="display:none;"></div>
-      </div>`;
+      const id = String(c.id);
+      const prods = (Array.isArray(c.product_ids) ? c.product_ids : []).map(pid => prodMap.get(String(pid))).filter(Boolean);
+      const data = {
+        campaignId: c.id,
+        template: c.template_id || 1,
+        fulfillment: c.promotion_type || 'both',
+        producerName: (c.vendors && c.vendors.name) || 'Local Producer',
+        producerLogo: (c.vendors && c.vendors.logo_url) || '',
+        headline: c.headline || 'Special Offer',
+        message: c.message || '',
+        startDate: c.orders_open_date || '',
+        endDate: c.orders_close_date || c.end_date || '',
+        discountType: c.discount_type || 'none',
+        discountValue: c.discount_value || 0,
+        locations: [locObj],
+        products: prods
+      };
+      campaignDataMap.set(id, data);
+      selectedFormatMap.set(id, 'print_flyer');
+
+      const f = FFMMarketing.getFulfillmentMeta(data.fulfillment);
+      const tpl = FFMMarketing.resolveTemplate(data.template);
+      const dates = FFMMarketing.formatDateRange(data.startDate, data.endDate);
+      const isPosted = postedSet.has(id);
+
+      return '<div class="card" style="border-left:5px solid ' + tpl.headerBg + ';">'
+        + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">'
+        + '<div><strong style="font-size:1.05rem;">' + data.headline + '</strong>'
+        + '<div style="font-size:0.86rem;color:#555;margin-top:2px;">' + data.producerName + ' · ' + tpl.name + '</div>'
+        + '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">'
+        + '<span class="badge badge-type">' + f.badgeText + '</span>'
+        + '<span style="font-size:0.82rem;font-weight:600;color:#1B4D3E;">' + dates + '</span>'
+        + '</div></div>'
+        + '<div style="display:flex;gap:6px;align-items:center;">'
+        + (isPosted ? '<span class="status posted">Posted</span>' : '')
+        + '<span class="status">' + (c.status || 'active') + '</span>'
+        + '</div></div>'
+        + (data.message ? '<div style="font-size:0.9rem;margin:10px 0 0;color:#333;">' + data.message + '</div>' : '')
+        + '<div class="actions-row">'
+        + '<button class="btn btn-outline" onclick="togglePreview(\'' + id + '\')">Preview Poster</button>'
+        + '<button class="btn" onclick="printPoster(\'' + id + '\')">Print / Save PDF</button>'
+        + '<button class="btn btn-outline" onclick="downloadPosterPng(\'' + id + '\')">Download PNG</button>'
+        + (!isPosted ? '<button class="btn btn-posted" onclick="markPosted(\'' + id + '\')">Mark as Posted</button>' : '')
+        + '</div>'
+        + '<div id="preview-' + id + '" class="poster-preview-wrap"></div>'
+        + '</div>';
     }).join('');
   } catch (e) {
-    box.innerHTML = '<p class="empty">Could not load promotions (table may not exist yet)</p>';
+    box.innerHTML = '<p class="empty">Could not load promotions: ' + e.message + '</p>';
   }
 }
 
-function previewPoster(id) {
-  const el = document.getElementById('preview-' + id);
-  el.style.display = el.style.display === 'none' ? 'block' : 'none';
-  if (el.style.display === 'block') {
-    el.innerHTML = `<div style="font-size:0.9rem;color:#555;">
-      <strong>Poster Preview</strong><br><br>
-      Farm Fresh Montana<br>
-      Location Name<br><br>
-      <em>Promotion headline and products will appear here</em><br><br>
-      Valid dates · Producer name<br>
-      QR code area
-    </div>`;
+function renderPreviewInCard(id) {
+  const wrap = document.getElementById('preview-' + id);
+  const data = campaignDataMap.get(id);
+  const fmt = selectedFormatMap.get(id) || 'print_flyer';
+  const formats = [
+    { id: 'print_flyer', label: '8.5×11 Flyer' },
+    { id: 'print_half', label: '5.5×8.5 Sign' },
+    { id: 'print_tent', label: '4×6 Table Tent' }
+  ];
+  wrap.innerHTML = '<div class="format-pills">'
+    + formats.map(f => '<button type="button" class="format-pill' + (f.id === fmt ? ' active' : '') + '" onclick="switchFormat(\'' + id + '\', \'' + f.id + '\')">' + f.label + '</button>').join('')
+    + '</div>'
+    + FFMMarketing.renderPrintHTML(data, fmt);
+}
+
+function togglePreview(id) {
+  const wrap = document.getElementById('preview-' + id);
+  if (wrap.style.display === 'block') {
+    wrap.style.display = 'none';
+  } else {
+    wrap.style.display = 'block';
+    renderPreviewInCard(id);
   }
 }
 
-function downloadPoster(id) {
-  alert('Poster PDF for campaign ' + id + ' will download once the generator is connected.');
+function switchFormat(id, fmt) {
+  selectedFormatMap.set(id, fmt);
+  renderPreviewInCard(id);
 }
 
-async function markPosted(id) {
-  try {
-    await api(`marketing_campaigns?id=eq.${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ posted_at_location: new Date().toISOString() })
-    });
-    showMsg('Marked as posted');
-    load();
-  } catch (e) {
-    showMsg('Could not update', false);
-  }
+function printPoster(id) {
+  const data = campaignDataMap.get(id);
+  const fmt = selectedFormatMap.get(id) || 'print_flyer';
+  FFMMarketing.openPrintWindow(fmt, data);
+}
+
+async function downloadPosterPng(id) {
+  const data = campaignDataMap.get(id);
+  const fmt = selectedFormatMap.get(id) || 'print_flyer';
+  showMsg('Rendering high-res PNG...');
+  const fname = await FFMMarketing.downloadPNG(fmt, data);
+  showMsg('Downloaded ' + fname);
+}
+
+function markPosted(id) {
+  const set = getPostedSet();
+  set.add(id);
+  savePostedSet(set);
+  showMsg('Marked as posted at this location.');
+  load();
 }
 
 load();

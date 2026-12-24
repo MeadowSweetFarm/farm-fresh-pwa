@@ -1,5 +1,5 @@
-const CACHE = "ffm-v107";
-const FILES = ["/", "/index.html", "/market.html", "/login.html", "/producer.html", "/admin.html", "/marketing.html", "/customer.html", "/checkout.html", "/account.html", "/system-files.html"];
+const CACHE = "ffm-v108";
+const FILES = ["/", "/index.html", "/market.html", "/login.html", "/producer.html", "/admin.html", "/marketing.html", "/producer_campaigns.html", "/location-promotions.html", "/marketing-templates.js", "/customer.html", "/checkout.html", "/account.html", "/system-files.html"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
