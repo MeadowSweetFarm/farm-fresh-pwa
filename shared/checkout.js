@@ -101,10 +101,13 @@ const FarmFreshCheckout = (function() {
   function renderTotals() {
     const el = document.getElementById('totals');
     if (!el) return 0;
-    const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
-    const tax = config.taxRules ? config.taxRules(locationAddress, cart) : 0;
-    const surcharge = calcSurcharge();
-    const total = subtotal + tax + surcharge;
+    // Round money to exact cents so displayed and recorded amounts always agree
+    // (same rounding as location-checkout.html)
+    const roundCents = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+    const subtotal = roundCents(cart.reduce((s, i) => s + i.price * i.qty, 0));
+    const tax = roundCents(config.taxRules ? config.taxRules(locationAddress, cart) : 0);
+    const surcharge = roundCents(calcSurcharge());
+    const total = roundCents(subtotal + tax + surcharge);
 
     let html = '<div class="total-line">Subtotal <span>$' + subtotal.toFixed(2) + '</span></div>';
     if (tax > 0) html += '<div class="total-line">Tax <span>$' + tax.toFixed(2) + '</span></div>';

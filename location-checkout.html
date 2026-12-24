@@ -973,6 +973,7 @@ function stripReturnParams() {
    Stripe Checkout Session is paid. Recorded session IDs are remembered in this
    browser so a refresh, back button, or replayed return URL cannot record twice. */
 const RECORDED_SESSIONS_KEY = 'ffm_recorded_stripe_sessions';
+const ALREADY_RECORDED_MSG = 'This card payment was already recorded. No duplicate sale was created.';
 
 function readPendingSale() {
   try {
@@ -1024,7 +1025,7 @@ async function verifyStripeSession(sessionId) {
   }
 }
 
-async function recordCardReturn(data) {
+async function recordCardReturn(data, sessionId) {
   const saleLocationId = data.location_id || locationId;
   const saleBody = {
     total_amount: data.total,
@@ -1034,7 +1035,9 @@ async function recordCardReturn(data) {
     disclosure_timestamp: new Date().toISOString()
   };
   if (data.customer?.id) saleBody.customer_id = data.customer.id;
-  const sale = await api('sales', { method: 'POST', body: JSON.stringify(saleBody) });
+  const ins = await insertCardSale(saleBody, sessionId);
+  if (ins.alreadyRecorded) return { alreadyRecorded: true, saleId: ins.saleId || null };
+  const sale = ins.sale;
   if (!sale || !sale[0] || !sale[0].id) throw new Error('sale could not be recorded');
   const saleId = sale[0].id;
   const byVendor = {};
@@ -1079,7 +1082,82 @@ async function recordCardReturn(data) {
       })});
     } catch (e) { console.warn('market_registration_log skipped:', e); }
   }
-  return saleId;
+  return { alreadyRecorded: false, saleId };
+}
+
+/* Database-level duplicate protection for Stripe card sales.
+   sales.stripe_session_id (added by sql/SUPABASE_STRIPE_SESSION_ID_2026-12-24.sql,
+   with a partial unique index) lets any browser/device see that a Stripe Checkout
+   Session was already recorded. Until that migration is run, PostgREST reports the
+   missing column (42703 / PGRST204) and we fall back to the per-browser
+   localStorage check so live card checkouts keep working. */
+async function apiResult(path, opts = {}) {
+  try {
+    const r = await fetch(URL + '/rest/v1/' + path, {
+      ...opts,
+      headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...(opts.headers||{}) }
+    });
+    let data = null;
+    try { data = await r.json(); } catch(e) { data = null; }
+    return { ok: r.ok, status: r.status, data };
+  } catch(e) {
+    return { ok: false, status: 0, data: { error: e.message } };
+  }
+}
+
+function isMissingStripeSessionColumn(res) {
+  if (!res || res.ok || !res.data || typeof res.data !== 'object') return false;
+  const code = String(res.data.code || '');
+  const text = [res.data.message, res.data.details, res.data.hint].filter(Boolean).join(' ');
+  if (!/stripe_session_id/i.test(text)) return false;
+  return code === '42703' || code === 'PGRST204' || /does not exist|could not find|schema cache/i.test(text);
+}
+
+function isDuplicateStripeSession(res) {
+  if (!res || res.ok) return false;
+  const code = String((res.data && res.data.code) || '');
+  const text = res.data ? [res.data.message, res.data.details].filter(Boolean).join(' ') : '';
+  if (code === '23505') return /stripe_session_id/i.test(text) || !text;
+  return res.status === 409 && /stripe_session_id/i.test(text);
+}
+
+// Returns { state: 'found'|'none'|'missing_column'|'error', saleId }
+async function findSaleByStripeSession(sessionId) {
+  if (!sessionId) return { state: 'error' };
+  const res = await apiResult('sales?select=id,stripe_session_id&stripe_session_id=eq.' + encodeURIComponent(sessionId) + '&limit=1');
+  if (res.ok && Array.isArray(res.data)) {
+    return res.data.length ? { state: 'found', saleId: res.data[0].id } : { state: 'none' };
+  }
+  if (isMissingStripeSessionColumn(res)) return { state: 'missing_column' };
+  return { state: 'error', status: res.status };
+}
+
+// Returns { alreadyRecorded, saleId } or { sale } (inserted rows)
+async function insertCardSale(saleBody, sessionId) {
+  if (sessionId) {
+    const pre = await findSaleByStripeSession(sessionId);
+    if (pre.state === 'found') return { alreadyRecorded: true, saleId: pre.saleId };
+    if (pre.state !== 'missing_column') {
+      const res = await apiResult('sales', { method: 'POST', body: JSON.stringify({ ...saleBody, stripe_session_id: sessionId }) });
+      if (res.ok) return { sale: res.data };
+      if (isDuplicateStripeSession(res)) {
+        const again = await findSaleByStripeSession(sessionId);
+        return { alreadyRecorded: true, saleId: again.saleId || null };
+      }
+      if (!isMissingStripeSessionColumn(res)) {
+        const msg = res.data && (res.data.message || res.data.error);
+        throw new Error(msg || ('sale could not be recorded (HTTP ' + res.status + ')'));
+      }
+      // Column disappeared from the schema cache between check and insert: fall through
+    }
+  }
+  // Fallback (no session id, or stripe_session_id column not added yet): legacy insert
+  const res = await apiResult('sales', { method: 'POST', body: JSON.stringify(saleBody) });
+  if (!res.ok) {
+    const msg = res.data && (res.data.message || res.data.error);
+    throw new Error(msg || 'sale could not be recorded');
+  }
+  return { sale: res.data };
 }
 
 async function handleReturn() {
@@ -1100,7 +1178,7 @@ async function handleReturn() {
     if (isSessionRecorded(sessionId)) {
       stripReturnParams();
       if (pending && pending.session_id === sessionId) sessionStorage.removeItem('ffm_pending_sale');
-      show('This card payment was already recorded. No duplicate sale was created.', 'ok');
+      show(ALREADY_RECORDED_MSG, 'ok');
       return;
     }
 
@@ -1137,7 +1215,18 @@ async function handleReturn() {
       return;
     }
 
-    // 5. Paid. Nothing to record if the pending cart is gone (e.g. opened on another device)
+    // 5. Database check: this Stripe session may already be recorded (another browser,
+    //    cleared storage, or a replay). Skip before touching the pending cart.
+    const dbCheck = await findSaleByStripeSession(sessionId);
+    if (dbCheck.state === 'found') {
+      markSessionRecorded(sessionId);
+      if (pending && pending.session_id === sessionId) sessionStorage.removeItem('ffm_pending_sale');
+      stripReturnParams();
+      show(ALREADY_RECORDED_MSG, 'ok');
+      return;
+    }
+
+    // 6. Paid. Nothing to record if the pending cart is gone (e.g. opened on another device)
     if (!pending || !Array.isArray(pending.cart) || !pending.cart.length) {
       stripReturnParams();
       show('Stripe confirmed this card payment, but the pending sale was not found on this register, so nothing was recorded. Please check the sales records before charging again.', 'err');
@@ -1149,11 +1238,12 @@ async function handleReturn() {
     sessionStorage.removeItem('ffm_pending_sale');
     stripReturnParams();
     try {
-      await recordCardReturn(pending);
+      const rec = await recordCardReturn(pending, sessionId);
       cart = [];
       currentCustomer = null;
       renderCustomerPill();
       renderCart();
+      if (rec && rec.alreadyRecorded) { show(ALREADY_RECORDED_MSG, 'ok'); return; }
       showSaleComplete({ total: pending.total, method: 'card', cart: pending.cart || [] });
     } catch(e) { show('Payment verified by Stripe, but the sale record failed: ' + e.message, 'err'); }
   } else if (params.get('cancelled') === 'true') {
