@@ -139,6 +139,7 @@ function renderLocations() {
   let html = `<h2>Locations</h2><div class="card"><h3>Add Location</h3>
     <input id="ln" placeholder="Name"><input id="la" placeholder="Address"><input id="lp" placeholder="Phone"><input id="le" placeholder="Email">
     <button class="btn" onclick="addLoc()">Add Location</button></div>`;
+  html += `<div class="ql-share" data-role="location" style="background:#E8F2EE;border:1px solid #CFE3DA;border-radius:10px;padding:12px;margin:0 0 14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong style="color:#1B4D3E;font-size:.92rem">Location Quick Launch Link</strong><span id="ql-status-location" style="font-size:.8rem;color:#1E7E4C;font-weight:600"></span></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input readonly id="ql-url-location" value="https://farmfreshmt.com/quick-launch.html?type=location" onclick="this.select()" style="flex:1;min-width:220px;margin:0;padding:8px 10px;font-size:.85rem;background:#fff"><button class="btn sm" type="button" onclick="qlCopy('location', false)">Copy Link</button><a class="btn sm" href="mailto:?subject=Farm%20Fresh%20Montana%20Location%20Quick%20Launch&body=Launch%20your%20Montana%20market%20location%20on%20Farm%20Fresh%20Montana%21%20Set%20up%20your%20market%20in%20a%20few%20minutes%20with%20our%20Quick%20Launch%20guide%3A%20https%3A//farmfreshmt.com/quick-launch.html%3Ftype%3Dlocation" style="text-decoration:none;display:inline-block;background:#1B4D3E;color:#fff;border-radius:8px;padding:6px 12px;font-size:.8rem;font-weight:600">Email Link</a><button class="btn sm sec" type="button" onclick="qlCopy('location', true)">Copy Social Post</button></div><div style="font-size:.78rem;color:#52606D;margin-top:6px">Share by email or in a social media post. The link opens the guided location setup, and their Setup User Guide is emailed as soon as they create their account.</div></div>`;
   data.locs.forEach(l => {
     html += `<div class="list-item"><div class="info"><strong>${l.name}</strong><span>${l.address||''}</span></div>
       <div class="actions"><button class="btn sm" onclick="editLoc(${l.id})">Edit</button></div></div>
@@ -185,6 +186,7 @@ function renderProducers() {
       <button class="btn" style="width:auto;white-space:nowrap" onclick="toggleAddProdForm()">+ Add Producer</button>
       <input id="psearch" placeholder="Search for producer..." oninput="filterProds()" style="flex:1;min-width:200px;margin:0">
     </div>
+    <div class="ql-share" data-role="producer" style="background:#E8F2EE;border:1px solid #CFE3DA;border-radius:10px;padding:12px;margin:0 0 14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong style="color:#1B4D3E;font-size:.92rem">Producer Quick Launch Link</strong><span id="ql-status-producer" style="font-size:.8rem;color:#1E7E4C;font-weight:600"></span></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input readonly id="ql-url-producer" value="https://farmfreshmt.com/quick-launch.html?type=producer" onclick="this.select()" style="flex:1;min-width:220px;margin:0;padding:8px 10px;font-size:.85rem;background:#fff"><button class="btn sm" type="button" onclick="qlCopy('producer', false)">Copy Link</button><a class="btn sm" href="mailto:?subject=Farm%20Fresh%20Montana%20Producer%20Quick%20Launch&body=Join%20Farm%20Fresh%20Montana%20as%20a%20producer%21%20Set%20up%20your%20account%20in%20a%20few%20minutes%20with%20our%20Quick%20Launch%20guide%3A%20https%3A//farmfreshmt.com/quick-launch.html%3Ftype%3Dproducer" style="text-decoration:none;display:inline-block;background:#1B4D3E;color:#fff;border-radius:8px;padding:6px 12px;font-size:.8rem;font-weight:600">Email Link</a><button class="btn sm sec" type="button" onclick="qlCopy('producer', true)">Copy Social Post</button></div><div style="font-size:.78rem;color:#52606D;margin-top:6px">Share by email or in a social media post. The link opens the guided producer setup, and their Setup User Guide is emailed as soon as they create their account.</div></div>
     <div id="add-prod-form" class="card" style="display:none;margin-bottom:16px">
       <h3 style="margin-bottom:10px">Add Producer</h3>
       <label style="font-size:0.85rem;color:#666">Name</label><input id="pn" placeholder="Enter producer name">
@@ -769,6 +771,22 @@ async function markReceived(id) {
   data.disb = await api('cash_disbursements?select=*,vendors(name),locations(name)&order=created_at.desc') || [];
   renderDisbursements();
 }
+
+const QL_SOCIAL_POSTS = {
+  producer: 'Join Farm Fresh Montana as a producer! Set up your account in a few minutes with our Quick Launch guide: https://farmfreshmt.com/quick-launch.html?type=producer',
+  location: 'Launch your Montana market location on Farm Fresh Montana! Set up your market in a few minutes with our Quick Launch guide: https://farmfreshmt.com/quick-launch.html?type=location'
+};
+async function qlCopy(role, social) {
+  const url = 'https://farmfreshmt.com/quick-launch.html?type=' + role;
+  const text = social ? QL_SOCIAL_POSTS[role] : url;
+  const status = document.getElementById('ql-status-' + role);
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    try { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e2) { ok = false; }
+  }
+  if (status) { status.textContent = ok ? (social ? 'Social post copied!' : 'Link copied!') : 'Copy failed - select the link and copy it'; setTimeout(() => { status.textContent = ''; }, 2500); }
+}
+
 function showMsg(text, type) { const m = document.getElementById('msg'); m.textContent = text; m.className = 'msg '+type; setTimeout(()=>m.className='msg', 2000); }
 function logout() { localStorage.clear(); location.href = 'index.html'; }
 load();

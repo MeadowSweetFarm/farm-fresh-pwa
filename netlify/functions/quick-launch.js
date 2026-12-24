@@ -1,0 +1,642 @@
+// Farm Fresh Montana — Quick Launch onboarding for Producers and Locations.
+// Public (not-yet-logged-in) visitors create their initial account here, so every
+// database write goes through this function with SUPABASE_SERVICE_KEY (RLS stays strict).
+// Includes email validation (syntax + DNS MX) with a 6-digit verification code carried
+// as an HMAC hash inside the signed setup token (no schema change), and physical
+// address validation (no PO Boxes, US Census Geocoder with rural fallback).
+const crypto = require('crypto');
+const dns = require('dns').promises;
+
+const DEFAULT_SUPABASE_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
+const SITE_URL = 'https://farmfreshmt.com';
+const EMAIL_FROM = 'Farm Fresh Montana <info@farmfreshmt.com>';
+const SETUP_TOKEN_TTL_SEC = 24 * 60 * 60; // 24 hours
+const CENSUS_URL = 'https://geocoding.geo.census.gov/geocoder/locations/address';
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const US_STATES = new Set(['AL','AK','AZ','AR','CA','CO','CT','DE','DC','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY']);
+
+const CORS_HEADERS = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Cache-Control': 'no-store'
+};
+
+function jsonResponse(statusCode, payload) {
+  return { statusCode, headers: CORS_HEADERS, body: JSON.stringify(payload) };
+}
+
+// Same header rule as auth-login.js: Supabase "sb_secret_..." Secret keys must be sent
+// only as "apikey" (they are not JWTs, so a Bearer header is rejected).
+function serviceHeaders(serviceKey, extra) {
+  const headers = { apikey: serviceKey, 'Content-Type': 'application/json', ...(extra || {}) };
+  if (!String(serviceKey).startsWith('sb_secret_')) {
+    headers.Authorization = 'Bearer ' + serviceKey;
+  }
+  return headers;
+}
+
+function clean(v, max) {
+  return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max || 300);
+}
+
+function escapeHtml(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// Strict-ish email syntax: one @, no spaces, valid local part chars, dotted domain with 2+ letter TLD.
+const EMAIL_RE = /^[A-Za-z0-9!#$%&'*+/=?^_\x60{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_\x60{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,24}$/;
+
+function isValidEmailSyntax(email) {
+  return typeof email === 'string' && email.length <= 254 && !email.includes('..') && EMAIL_RE.test(email);
+}
+
+function withTimeout(promise, ms) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => { const e = new Error('timeout'); e.code = 'ETIMEOUT'; reject(e); }, ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+// Returns { ok, reason }. Rejects only when DNS definitively says the domain can't receive mail.
+async function checkEmailDomain(email, timeoutMs) {
+  const domain = email.split('@')[1];
+  const ms = timeoutMs || 2000;
+  const notFound = code => code === 'ENOTFOUND' || code === 'ENODATA' || code === 'NXDOMAIN';
+  try {
+    const mx = await withTimeout(dns.resolveMx(domain), ms);
+    if (Array.isArray(mx) && mx.some(r => r && r.exchange)) return { ok: true, reason: 'mx' };
+  } catch (e) {
+    if (e && e.code === 'ETIMEOUT') return { ok: true, reason: 'dns-timeout' };
+    if (!(e && notFound(e.code))) return { ok: true, reason: 'dns-unavailable' };
+  }
+  try {
+    const a = await withTimeout(dns.resolve4(domain), ms);
+    if (Array.isArray(a) && a.length) return { ok: true, reason: 'a' };
+    return { ok: false, reason: 'no-records' };
+  } catch (e) {
+    if (e && e.code === 'ETIMEOUT') return { ok: true, reason: 'dns-timeout' };
+    if (e && notFound(e.code)) {
+      try {
+        const a6 = await withTimeout(dns.resolve6(domain), ms);
+        if (Array.isArray(a6) && a6.length) return { ok: true, reason: 'aaaa' };
+      } catch (_) {}
+      return { ok: false, reason: 'domain-not-found' };
+    }
+    return { ok: true, reason: 'dns-unavailable' };
+  }
+}
+
+function b64url(buf) {
+  return Buffer.from(buf).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function generateCode() {
+  return String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+}
+
+function hashCode(secret, id, role, code) {
+  return b64url(crypto.createHmac('sha256', secret).update('ffm-ql-code-v1:' + role + ':' + String(id) + ':' + String(code)).digest());
+}
+
+function signSetupToken(secret, id, role, codeHash, nowSec) {
+  const payload = {
+    id: Number(id), role, purpose: 'quick-launch',
+    codeHash: codeHash || null,
+    exp: (nowSec || Math.floor(Date.now() / 1000)) + SETUP_TOKEN_TTL_SEC
+  };
+  const body = b64url(JSON.stringify(payload));
+  const sig = b64url(crypto.createHmac('sha256', secret).update('ffm-quick-launch-v1:' + body).digest());
+  return body + '.' + sig;
+}
+
+function verifySetupToken(secret, token, nowSec) {
+  if (typeof token !== 'string' || token.length > 1500) return null;
+  const parts = token.split('.');
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
+  const expected = b64url(crypto.createHmac('sha256', secret).update('ffm-quick-launch-v1:' + parts[0]).digest());
+  const a = Buffer.from(parts[1]);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  let payload;
+  try {
+    payload = JSON.parse(Buffer.from(parts[0].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
+  } catch (_) {
+    return null;
+  }
+  if (!payload || payload.purpose !== 'quick-launch') return null;
+  if (!['producer', 'location'].includes(payload.role)) return null;
+  if (!Number.isInteger(payload.id) || payload.id <= 0) return null;
+  if (!payload.exp || payload.exp < (nowSec || Math.floor(Date.now() / 1000))) return null;
+  return payload;
+}
+
+function checkVerificationCode(secret, payload, code) {
+  const entered = String(code == null ? '' : code).replace(/\s+/g, '');
+  if (!/^\d{6}$/.test(entered) || !payload || !payload.codeHash) return false;
+  const a = Buffer.from(hashCode(secret, payload.id, payload.role, entered));
+  const b = Buffer.from(String(payload.codeHash));
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+async function sbFetch(ctx, path, opts) {
+  const o = opts || {};
+  const res = await fetch(ctx.url + '/rest/v1/' + path, {
+    method: o.method || 'GET',
+    headers: serviceHeaders(ctx.key, o.prefer ? { Prefer: o.prefer } : {}),
+    body: o.body !== undefined ? JSON.stringify(o.body) : undefined
+  });
+  let data = null;
+  const text = await res.text();
+  try { data = text ? JSON.parse(text) : null; } catch (_) { data = text; }
+  return { ok: res.ok, status: res.status, data };
+}
+
+function missingColumn(result) {
+  if (result.ok || !result.data || typeof result.data !== 'object') return null;
+  const msg = String(result.data.message || '');
+  let m = msg.match(/Could not find the '([^']+)' column/);
+  if (m) return m[1];
+  m = msg.match(/column "?([A-Za-z0-9_]+)"? .*does not exist/);
+  if (m) return m[1];
+  return null;
+}
+
+// Insert/update while gracefully dropping optional columns that don't exist in the schema.
+async function writeWithOptionalColumns(ctx, path, method, payload, requiredKeys) {
+  const body = { ...payload };
+  const dropped = [];
+  for (let i = 0; i < 16; i++) {
+    const res = await sbFetch(ctx, path, { method, body, prefer: 'return=representation' });
+    if (res.ok) return { res, dropped, body };
+    const col = missingColumn(res);
+    if (col && col in body && !(requiredKeys || []).includes(col)) {
+      delete body[col];
+      dropped.push(col);
+      continue;
+    }
+    return { res, dropped, body };
+  }
+  return { res: { ok: false, status: 500, data: { message: 'Too many schema retries' } }, dropped, body };
+}
+
+function ilikeExact(value) {
+  return encodeURIComponent(String(value).replace(/([\\%_])/g, '\\$1'));
+}
+
+async function findByEmail(ctx, table, email) {
+  const res = await sbFetch(ctx, table + '?email=ilike.' + ilikeExact(email) + '&select=id,email&limit=5');
+  if (!res.ok) throw new Error('lookup failed ' + res.status);
+  const rows = Array.isArray(res.data) ? res.data : [];
+  return rows.find(r => String(r.email || '').trim().toLowerCase() === email) || null;
+}
+
+// ---------- Address validation ----------
+const PO_BOX_RE = /\b(p\.?\s*o\.?\s*box|post\s+office\s+box|pmb|rural\s+route|r\.?\s*r\.?\s*\d|hc\s*\d*\s*box)\b/i;
+const PO_BOX_MSG = 'A physical street address is required (PO Boxes cannot be used).';
+
+function validateAddressStructure(addr) {
+  const a = addr && typeof addr === 'object' ? addr : {};
+  const street = clean(a.street, 200);
+  const city = clean(a.city, 100);
+  const state = (clean(a.state, 20) || 'MT').toUpperCase();
+  const zip = clean(a.zip, 12);
+  if (!street || !city || !zip) {
+    return { ok: false, error: 'Please enter your street address, city, state, and ZIP code.' };
+  }
+  if (PO_BOX_RE.test(street)) return { ok: false, error: PO_BOX_MSG };
+  if (!US_STATES.has(state)) return { ok: false, error: 'Please enter a valid 2-letter state (e.g. MT).' };
+  if (!/^\d{5}(-\d{4})?$/.test(zip)) return { ok: false, error: 'Please enter a valid 5-digit ZIP code.' };
+  if (!/^\d+[A-Za-z]?\s+\S+/.test(street) || !/[A-Za-z]/.test(street)) {
+    return { ok: false, error: 'Please enter a street address with a street number and street name (e.g. 123 Main St).' };
+  }
+  return { ok: true, address: { street, city, state, zip } };
+}
+
+function formatAddress(a) {
+  return a.street + ', ' + a.city + ', ' + a.state + ' ' + a.zip;
+}
+
+async function censusLookup(a, timeoutMs) {
+  const qs = new URLSearchParams({
+    street: a.street, city: a.city, state: a.state, zip: a.zip.slice(0, 5),
+    benchmark: 'Public_AR_Current', format: 'json'
+  });
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs || 4000) : null;
+  try {
+    const res = await withTimeout(fetch(CENSUS_URL + '?' + qs.toString(), controller ? { signal: controller.signal } : {}), (timeoutMs || 4000) + 250);
+    if (!res.ok) return { status: 'error' };
+    const data = await res.json();
+    const matches = data && data.result && Array.isArray(data.result.addressMatches) ? data.result.addressMatches : null;
+    if (!matches) return { status: 'error' };
+    if (!matches.length) return { status: 'unmatched' };
+    return { status: 'matched', matchedAddress: String(matches[0].matchedAddress || '').trim() };
+  } catch (_) {
+    return { status: 'error' };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+// Returns { ok, address, matchedAddress, formatted, verified, source } or { ok:false, error, code }
+async function validatePhysicalAddress(addr, ruralConfirmed) {
+  const s = validateAddressStructure(addr);
+  if (!s.ok) return { ok: false, error: s.error, code: PO_BOX_RE.test(clean((addr || {}).street, 200)) ? 'po_box' : 'invalid_address' };
+  const a = s.address;
+  const lookup = await censusLookup(a, 4000);
+  if (lookup.status === 'matched') {
+    const matched = lookup.matchedAddress || formatAddress(a);
+    return { ok: true, address: a, matchedAddress: matched, formatted: matched, verified: true, source: 'census' };
+  }
+  if (lookup.status === 'unmatched') {
+    if (ruralConfirmed === true) {
+      return { ok: true, address: a, matchedAddress: null, formatted: formatAddress(a), verified: false, source: 'rural-confirmed' };
+    }
+    return {
+      ok: false,
+      code: 'address_unmatched',
+      allowRuralConfirm: true,
+      error: "We couldn't verify this address. Please check your street number, street name, city, and ZIP. If this is a rural Montana address that may not be listed, check \"Confirm this is a valid rural physical address\"."
+    };
+  }
+  // Geocoder unavailable: strict structured validation already passed.
+  return { ok: true, address: a, matchedAddress: null, formatted: formatAddress(a), verified: false, source: 'structured-fallback' };
+}
+
+// ---------- Emails ----------
+function emailShell(title, greetingName, intro, code, steps, footerNote) {
+  const stepHtml = steps.map((s, i) =>
+    '<tr><td style="vertical-align:top;padding:10px 12px 10px 0;width:34px">' +
+    '<div style="width:30px;height:30px;border-radius:50%;background:#1B4D3E;color:#fff;font-weight:700;text-align:center;line-height:30px">' + (i + 1) + '</div></td>' +
+    '<td style="vertical-align:top;padding:10px 0;border-bottom:1px solid #eee">' +
+    '<div style="font-weight:700;color:#1B4D3E;margin-bottom:4px">' + s.title + '</div>' +
+    '<div style="color:#333;line-height:1.55">' + s.body + '</div></td></tr>'
+  ).join('');
+  const link = (href, label) => '<a href="' + href + '" style="color:#1B4D3E;font-weight:600">' + label + '</a>';
+  const codeBlock = code
+    ? '<div style="background:#F7F6F2;border:2px dashed #1B4D3E;border-radius:12px;text-align:center;padding:16px;margin:0 0 18px">' +
+      '<div style="font-size:13px;color:#52606D;letter-spacing:.5px;font-weight:600">YOUR EMAIL VERIFICATION CODE</div>' +
+      '<div style="font-size:36px;font-weight:800;letter-spacing:10px;color:#1B4D3E;margin:6px 0">' + escapeHtml(code) + '</div>' +
+      '<div style="font-size:13px;color:#52606D">Enter this 6-digit code in Step 2 of Quick Launch to verify your email.</div></div>'
+    : '';
+  return '<div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;background:#F7F6F2;padding:20px">' +
+    '<div style="max-width:600px;margin:0 auto;background:#fff;border-radius:14px;overflow:hidden;border:1px solid #e6e2da">' +
+    '<div style="background:#1B4D3E;color:#fff;padding:22px 24px">' +
+    '<div style="font-size:13px;letter-spacing:1px;opacity:.85">FARM FRESH MONTANA</div>' +
+    '<div style="font-size:22px;font-weight:700;margin-top:4px">' + title + '</div></div>' +
+    '<div style="padding:24px">' +
+    codeBlock +
+    '<p style="font-size:16px;margin:0 0 10px">Hi ' + escapeHtml(greetingName) + ',</p>' +
+    '<p style="color:#333;line-height:1.55;margin:0 0 14px">' + intro + '</p>' +
+    '<table style="width:100%;border-collapse:collapse">' + stepHtml + '</table>' +
+    '<div style="margin-top:20px;text-align:center">' +
+    '<a href="' + SITE_URL + '/login.html" style="display:inline-block;background:#1B4D3E;color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:700">Log In to Farm Fresh Montana</a></div>' +
+    '<p style="color:#555;font-size:14px;margin:20px 0 0;line-height:1.6">Helpful links: ' +
+    link(SITE_URL + '/docs.html', 'Full User Guide') + ' &middot; ' +
+    link(SITE_URL + '/stripe-setup-guide.html', 'Stripe Setup Guide') + ' &middot; ' +
+    link(SITE_URL + '/login.html', 'Login') + '</p>' +
+    (footerNote ? '<p style="color:#777;font-size:13px;margin:14px 0 0">' + footerNote + '</p>' : '') +
+    '</div>' +
+    '<div style="background:#F7F6F2;color:#777;font-size:12px;text-align:center;padding:14px">Farm Fresh Montana &middot; farmfreshmt.com</div>' +
+    '</div></div>';
+}
+
+function buildGuideEmail(role, name, contactName, code) {
+  const greet = contactName || name;
+  if (role === 'producer') {
+    return {
+      subject: (code ? 'Verification code ' + code + ' — ' : '') + 'Your Farm Fresh Montana Producer Setup User Guide',
+      html: emailShell(
+        'Producer Setup User Guide',
+        greet,
+        'Welcome to Farm Fresh Montana! Your producer account for <strong>' + escapeHtml(name) + '</strong> has been created. Here is your step-by-step guide to getting set up and selling.',
+        code,
+        [
+          { title: 'Finish your profile &amp; add products', body: 'Open your <a href="' + SITE_URL + '/producer.html" style="color:#1B4D3E">Producer Dashboard</a> to complete your farm story, logo and photos, and add your products with prices, inventory and categories.' },
+          { title: 'Connect your Stripe payout account', body: 'Follow the <a href="' + SITE_URL + '/stripe-setup-guide.html" style="color:#1B4D3E">Stripe Setup Guide</a> and enter your Stripe Account ID in Producer Dashboard &rarr; Settings so card sales pay out to you automatically.' },
+          { title: 'Montana Farmers Market &amp; Cottage Food compliance', body: 'Keep your producer type, license or cottage food registration up to date in Settings. Seller registration records required under <strong>MCA 50-50-121</strong> are logged automatically on each sale.' },
+          { title: 'How payouts &amp; the 0.25% platform fee work', body: 'Cash sales have <strong>zero processing fee</strong> and are settled at cash pickup. Card sales are split and transferred to your Stripe account automatically. A 0.25% admin fee applies to each sale, shared proportionally between the producer and the location.' },
+          { title: 'Marketing templates &amp; customer promotions', body: 'Use Marketing Templates and promotions in your dashboard to share seasonal graphics and announce products to your customers.' }
+        ],
+        'Questions? Just reply to this email and the Farm Fresh Montana team will help.'
+      )
+    };
+  }
+  return {
+    subject: (code ? 'Verification code ' + code + ' — ' : '') + 'Your Farm Fresh Montana Location Setup User Guide',
+    html: emailShell(
+      'Location Setup User Guide',
+      greet,
+      'Welcome to Farm Fresh Montana! Your market location account for <strong>' + escapeHtml(name) + '</strong> has been created. Here is your step-by-step guide to launching your market.',
+      code,
+      [
+        { title: 'Complete market details, hours &amp; location fee %', body: 'Open <a href="' + SITE_URL + '/location-admin.html" style="color:#1B4D3E">Location Admin</a> to finish your market profile, schedule and hours, and set each producer\'s location fee %.' },
+        { title: 'Approve &amp; link producers', body: 'Review producer requests to join your market and link approved producers so their products appear at your Location Checkout.' },
+        { title: 'Run Location Checkout', body: 'Use <a href="' + SITE_URL + '/location-checkout.html" style="color:#1B4D3E">Location Checkout</a> on a tablet, desktop or phone to ring up cash and card sales.' },
+        { title: 'Cash pickup tracking &amp; monthly admin fee billing', body: 'Producers verify cash pickups in the system. A 0.25% admin fee applies to each sale, shared proportionally between producers and the location; cash-sale admin fees are billed monthly by invoice for admin review.' },
+        { title: 'Stripe setup', body: 'Follow the <a href="' + SITE_URL + '/stripe-setup-guide.html" style="color:#1B4D3E">Stripe Setup Guide</a> so your location fee from card sales is paid to your Stripe account.' }
+      ],
+      'Questions? Just reply to this email and the Farm Fresh Montana team will help.'
+    )
+  };
+}
+
+async function sendGuideEmail(role, to, name, contactName, code) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return { sent: false, error: 'RESEND_API_KEY not configured' };
+  const mail = buildGuideEmail(role, name, contactName, code);
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: EMAIL_FROM, to: [to], subject: mail.subject, html: mail.html })
+    });
+    if (!res.ok) {
+      let detail = '';
+      try { const d = await res.json(); detail = (d && (d.message || d.error)) || ''; } catch (_) {}
+      return { sent: false, error: 'Email provider returned HTTP ' + res.status + (detail ? ': ' + String(detail).slice(0, 160) : '') };
+    }
+    return { sent: true, error: null };
+  } catch (e) {
+    return { sent: false, error: 'Email provider unavailable' };
+  }
+}
+
+// ---------- Actions ----------
+async function listLocations(ctx) {
+  const res = await sbFetch(ctx, 'locations?select=id,name,address&order=name');
+  if (!res.ok) return jsonResponse(502, { ok: false, error: 'Could not load locations' });
+  const rows = (Array.isArray(res.data) ? res.data : []).map(l => ({ id: l.id, name: l.name, address: l.address || '' }));
+  return jsonResponse(200, { ok: true, locations: rows });
+}
+
+async function listCategories(ctx) {
+  const res = await sbFetch(ctx, 'categories?select=id,name&order=name');
+  const rows = res.ok && Array.isArray(res.data) ? res.data.map(c => c.name).filter(Boolean) : [];
+  return jsonResponse(200, { ok: true, categories: rows });
+}
+
+async function start(ctx, body) {
+  const role = String(body.role || '').trim().toLowerCase();
+  const name = clean(body.name, 150);
+  const contactName = clean(body.contactName, 150);
+  const email = clean(body.email, 254).toLowerCase();
+  const phone = clean(body.phone, 40);
+  const password = String(body.password || '');
+
+  if (role !== 'producer' && role !== 'location') return jsonResponse(400, { ok: false, error: 'Please choose Producer or Location.' });
+  if (!name) return jsonResponse(400, { ok: false, error: 'Business or location name is required.' });
+  if (!contactName) return jsonResponse(400, { ok: false, error: 'Contact name is required.' });
+  if (!isValidEmailSyntax(email)) return jsonResponse(400, { ok: false, code: 'invalid_email', error: 'Please enter a valid email address.' });
+  if (password.length < 6) return jsonResponse(400, { ok: false, error: 'Password must be at least 6 characters.' });
+  if (password.length > 200) return jsonResponse(400, { ok: false, error: 'Password is too long.' });
+
+  const domainCheck = await checkEmailDomain(email, 2000);
+  if (!domainCheck.ok) {
+    return jsonResponse(400, { ok: false, code: 'email_domain_invalid', error: "We couldn't find a mail server for that email domain. Please check your email address." });
+  }
+
+  const table = role === 'producer' ? 'vendors' : 'locations';
+  const existing = await findByEmail(ctx, table, email);
+  if (existing) {
+    return jsonResponse(409, {
+      ok: false,
+      code: 'email_exists',
+      error: 'An account with this email already exists. Please log in at ' + SITE_URL + '/login.html instead.',
+      loginUrl: SITE_URL + '/login.html'
+    });
+  }
+
+  // verify_ffm_login compares password_hash directly to the entered password (same as existing accounts).
+  const row = { name, email, phone: phone || null, password_hash: password };
+  if (role === 'producer') row.contact_name = contactName;
+
+  const ins = await writeWithOptionalColumns(ctx, table, 'POST', row, ['name', 'email', 'password_hash']);
+  if (!ins.res.ok || !Array.isArray(ins.res.data) || !ins.res.data[0]) {
+    if (ins.res.status === 409) {
+      return jsonResponse(409, { ok: false, code: 'email_exists', error: 'An account with this email already exists. Please log in instead.', loginUrl: SITE_URL + '/login.html' });
+    }
+    return jsonResponse(500, { ok: false, error: 'Could not create your account. Please try again.' });
+  }
+  const created = ins.res.data[0];
+
+  const code = generateCode();
+  const setupToken = signSetupToken(ctx.key, created.id, role, hashCode(ctx.key, created.id, role, code));
+  const mail = await sendGuideEmail(role, email, name, contactName, code);
+
+  return jsonResponse(200, {
+    ok: true,
+    id: created.id,
+    role,
+    name: created.name || name,
+    email,
+    contactName,
+    setupToken,
+    emailVerificationRequired: true,
+    guideEmailSent: mail.sent,
+    guideEmailError: mail.error
+  });
+}
+
+function tokenFromBody(ctx, body) {
+  const token = verifySetupToken(ctx.key, body.setupToken);
+  if (!token) return { error: jsonResponse(401, { ok: false, error: 'Your setup session has expired or is invalid. Please log in to finish setup.' }) };
+  const role = String(body.role || token.role).trim().toLowerCase();
+  const id = body.id != null ? Number(body.id) : token.id;
+  if (role !== token.role || id !== token.id) {
+    return { error: jsonResponse(401, { ok: false, error: 'Setup session does not match this account.' }) };
+  }
+  return { token };
+}
+
+async function resendCode(ctx, body) {
+  const t = tokenFromBody(ctx, body);
+  if (t.error) return t.error;
+  const { id, role } = t.token;
+  const table = role === 'producer' ? 'vendors' : 'locations';
+  const cols = role === 'producer' ? 'id,name,email,contact_name' : 'id,name,email';
+  let res = await sbFetch(ctx, table + '?id=eq.' + id + '&select=' + cols);
+  if (!res.ok && role === 'producer') res = await sbFetch(ctx, table + '?id=eq.' + id + '&select=id,name,email');
+  if (!res.ok || !Array.isArray(res.data) || !res.data[0] || !res.data[0].email) {
+    return jsonResponse(404, { ok: false, error: 'Account not found.' });
+  }
+  const acct = res.data[0];
+  const code = generateCode();
+  const setupToken = signSetupToken(ctx.key, id, role, hashCode(ctx.key, id, role, code));
+  const mail = await sendGuideEmail(role, String(acct.email).trim().toLowerCase(), acct.name || '', acct.contact_name || clean(body.contactName, 150), code);
+  return jsonResponse(200, {
+    ok: true, id, role, email: acct.email, setupToken,
+    guideEmailSent: mail.sent, guideEmailError: mail.error
+  });
+}
+
+async function validateAddressAction(body) {
+  const r = await validatePhysicalAddress(body.address || body, body.ruralConfirmed === true);
+  if (!r.ok) return jsonResponse(400, r);
+  return jsonResponse(200, r);
+}
+
+function buildSchedule(details) {
+  const hours = details.hours && typeof details.hours === 'object' ? details.hours : null;
+  const notes = clean(details.scheduleNotes || (typeof details.schedule === 'string' ? details.schedule : ''), 500);
+  if (!hours && !notes) return null;
+  const out = {};
+  for (const d of DAYS) {
+    const h = hours && hours[d] ? hours[d] : {};
+    const open = clean(h.open, 5);
+    const close = clean(h.close, 5);
+    const valid = t => /^\d{2}:\d{2}$/.test(t);
+    out[d] = { open: valid(open) ? open : null, close: valid(close) ? close : null };
+  }
+  if (notes) out.notes = notes;
+  return out;
+}
+
+async function saveDetails(ctx, body) {
+  const t = tokenFromBody(ctx, body);
+  if (t.error) return t.error;
+  const token = t.token;
+  const id = token.id;
+  const role = token.role;
+
+  if (!checkVerificationCode(ctx.key, token, body.verificationCode)) {
+    return jsonResponse(400, { ok: false, code: 'invalid_verification_code', error: 'Invalid verification code — check your Setup User Guide email' });
+  }
+
+  const d = body.details && typeof body.details === 'object' ? body.details : {};
+  const addrInput = d.address && typeof d.address === 'object'
+    ? d.address
+    : { street: d.street, city: d.city, state: d.state, zip: d.zip };
+  const ruralConfirmed = d.ruralConfirmed === true || body.ruralConfirmed === true;
+  const addr = await validatePhysicalAddress(addrInput, ruralConfirmed);
+  if (!addr.ok) return jsonResponse(400, addr);
+
+  const saved = { profile: false, emailVerified: true, address: addr.formatted, addressVerified: addr.verified, addressSource: addr.source, locationRequests: [], product: null, notes: [] };
+
+  if (role === 'producer') {
+    const patch = { address: addr.formatted };
+    const bio = clean(d.bio, 3000);
+    if (bio) patch.about_story = bio;
+    if (d.allowPredelivery === true || d.allowPredelivery === false) patch.allow_predelivery = d.allowPredelivery;
+    if (d.feePassPercent != null && [0, 50, 100].includes(Number(d.feePassPercent))) patch.fee_pass_percent = Number(d.feePassPercent);
+    const ptype = clean(d.producerType, 40);
+    if (['grower', 'cottage_food', 'mlfca_homemade', 'licensed', 'other'].includes(ptype)) patch.producer_type = ptype;
+    if (d.complianceAcknowledged === true) {
+      patch.informed_consumer_disclosure = true;
+      patch.disclosure_date = new Date().toISOString().slice(0, 10);
+    }
+    const up = await writeWithOptionalColumns(ctx, 'vendors?id=eq.' + id, 'PATCH', patch, []);
+    if (!up.res.ok) return jsonResponse(500, { ok: false, error: 'Could not save your profile details.' });
+    if (up.dropped.length) saved.notes.push('Skipped unavailable fields: ' + up.dropped.join(', '));
+    saved.profile = true;
+
+    // Market location: create a pending join request (the location approves and links it), matching the Producer Dashboard flow.
+    const locIds = Array.isArray(d.locationIds) ? d.locationIds : (d.locationId ? [d.locationId] : []);
+    for (const raw of locIds.slice(0, 10)) {
+      const locId = Number(raw);
+      if (!Number.isInteger(locId) || locId <= 0) continue;
+      const loc = await sbFetch(ctx, 'locations?id=eq.' + locId + '&select=id,name');
+      if (!loc.ok || !Array.isArray(loc.data) || !loc.data[0]) continue;
+      const ex = await sbFetch(ctx, 'vendor_location_requests?vendor_id=eq.' + id + '&location_id=eq.' + locId + '&select=id,status');
+      if (ex.ok && Array.isArray(ex.data) && ex.data.length) {
+        saved.locationRequests.push({ locationId: locId, name: loc.data[0].name, status: ex.data[0].status || 'pending', existing: true });
+        continue;
+      }
+      const rq = await writeWithOptionalColumns(ctx, 'vendor_location_requests', 'POST', {
+        vendor_id: id, location_id: locId, status: 'pending', message: 'Requested during Quick Launch setup'
+      }, ['vendor_id', 'location_id']);
+      if (rq.res.ok) saved.locationRequests.push({ locationId: locId, name: loc.data[0].name, status: 'pending' });
+      else saved.notes.push('Could not send join request to ' + loc.data[0].name);
+    }
+
+    const p = d.product && typeof d.product === 'object' ? d.product : null;
+    const pname = p ? clean(p.name, 150) : '';
+    if (pname) {
+      const price = Math.round((Number(p.price) || 0) * 100) / 100;
+      if (price <= 0 || price > 100000) return jsonResponse(400, { ok: false, error: 'Please enter a valid product price.' });
+      const unit = clean(p.unit, 30).toLowerCase() || 'each';
+      const product = {
+        vendor_id: id,
+        name: pname,
+        price,
+        category: clean(p.category, 60) || null,
+        unit_type: unit,
+        inventory: Math.max(0, parseInt(p.inventory, 10) || 0),
+        min_stock: 5,
+        taxable: true,
+        active: true,
+        barcode: 'FFM' + Date.now() + Math.floor(Math.random() * 1000)
+      };
+      const pi = await writeWithOptionalColumns(ctx, 'products', 'POST', product, ['vendor_id', 'name', 'price']);
+      if (pi.res.ok && Array.isArray(pi.res.data) && pi.res.data[0]) {
+        saved.product = { id: pi.res.data[0].id, name: pname, price, category: product.category, unit };
+      } else {
+        saved.notes.push('Could not add your first product; you can add it in your Producer Dashboard.');
+      }
+    }
+    return jsonResponse(200, { ok: true, id, role, saved });
+  }
+
+  // Location
+  const patch = { address: addr.formatted };
+  const desc = clean(d.description, 3000);
+  if (desc) patch.about_story = desc;
+  const sched = buildSchedule(d);
+  if (sched) {
+    patch.schedule = JSON.stringify(sched);
+    for (const day of DAYS) {
+      patch[day.toLowerCase() + '_open'] = sched[day].open;
+      patch[day.toLowerCase() + '_close'] = sched[day].close;
+    }
+  }
+  if (/whitefish/i.test(addr.address.city + ' ' + addr.formatted)) patch.tax_rate = 0.06;
+  const up = await writeWithOptionalColumns(ctx, 'locations?id=eq.' + id, 'PATCH', patch, []);
+  if (!up.res.ok) return jsonResponse(500, { ok: false, error: 'Could not save your location details.' });
+  if (up.dropped.length) saved.notes.push('Skipped unavailable fields: ' + up.dropped.join(', '));
+  saved.profile = true;
+  if (d.feePercent != null && d.feePercent !== '') {
+    const fee = Number(d.feePercent);
+    if (Number.isFinite(fee) && fee >= 0 && fee <= 100) {
+      // locations has no default fee column; the fee % is set per producer in Location Admin.
+      saved.defaultFeePercent = fee;
+      saved.notes.push('Set this default location fee % for each producer in Location Admin → Producers.');
+    }
+  }
+  return jsonResponse(200, { ok: true, id, role, saved });
+}
+
+exports.handler = async (event) => {
+  if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: CORS_HEADERS, body: '' };
+  if (event.httpMethod !== 'POST') return jsonResponse(405, { ok: false, error: 'Method not allowed' });
+
+  let body;
+  try {
+    body = JSON.parse(event.body || '{}');
+  } catch (_) {
+    return jsonResponse(400, { ok: false, error: 'Invalid JSON body' });
+  }
+
+  const serviceKey = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+  if (!serviceKey) return jsonResponse(503, { ok: false, error: 'Quick Launch is not configured yet. Please contact Farm Fresh Montana.' });
+  const ctx = { url: (process.env.SUPABASE_URL || DEFAULT_SUPABASE_URL).replace(/\/+$/, ''), key: serviceKey };
+
+  const action = String(body.action || '').trim().toLowerCase();
+  try {
+    if (action === 'list-locations') return await listLocations(ctx);
+    if (action === 'list-categories') return await listCategories(ctx);
+    if (action === 'start') return await start(ctx, body);
+    if (action === 'resend-code') return await resendCode(ctx, body);
+    if (action === 'validate-address') return await validateAddressAction(body);
+    if (action === 'save-details') return await saveDetails(ctx, body);
+    return jsonResponse(400, { ok: false, error: 'Unknown action' });
+  } catch (err) {
+    return jsonResponse(500, { ok: false, error: 'Quick Launch service error. Please try again.' });
+  }
+};
+
+exports._test = { signSetupToken, verifySetupToken, serviceHeaders, buildGuideEmail, hashCode, checkEmailDomain, validateAddressStructure, isValidEmailSyntax };

@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quick Launch - Farm Fresh Montana</title>
+<meta name="description" content="Join Farm Fresh Montana in minutes. Producers and market locations can set up their account step by step and get a Setup User Guide by email.">
+<link rel="canonical" href="https://farmfreshmt.com/quick-launch.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Farm Fresh Montana">
+<meta property="og:title" content="Quick Launch - Join Farm Fresh Montana">
+<meta property="og:description" content="Producers and market locations: click to start your guided setup. Create your account, add your details, and get your Setup User Guide by email.">
+<meta property="og:url" content="https://farmfreshmt.com/quick-launch.html">
+<meta property="og:image" content="https://farmfreshmt.com/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Quick Launch - Join Farm Fresh Montana">
+<meta name="twitter:description" content="Producers and market locations: start your guided setup in minutes and get your Setup User Guide by email.">
+<meta name="twitter:image" content="https://farmfreshmt.com/icon-512.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="ffm-ui.css">
+<script src="shared/category-icons.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #F7F6F2; color: #1F2933; min-height: 100vh; }
+.header { background: #1B4D3E; color: white; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; color: white; text-decoration: none; }
+.brand img { width: 38px; height: 38px; border-radius: 50%; background: white; }
+.brand span { font-weight: 700; letter-spacing: .3px; }
+.header a.login { color: white; font-size: .9rem; text-decoration: none; border: 1px solid rgba(255,255,255,.5); padding: 6px 12px; border-radius: 6px; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+.hero { text-align: center; margin-bottom: 20px; }
+.hero h1 { color: #1B4D3E; font-size: 1.7rem; margin-bottom: 6px; }
+.hero p { color: #52606D; line-height: 1.5; }
+.card { background: #fff; border: 1px solid #E6E2DA; border-radius: 14px; padding: 24px; box-shadow: 0 2px 10px rgba(31,41,51,.06); margin-bottom: 16px; }
+.chooser { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.choice { background: #fff; border: 2px solid #E6E2DA; border-radius: 14px; padding: 26px 20px; text-align: center; cursor: pointer; transition: border-color .15s, transform .15s; font: inherit; color: inherit; }
+.choice:hover, .choice:focus { border-color: #1B4D3E; transform: translateY(-2px); outline: none; }
+.choice .ico { width: 64px; height: 64px; border-radius: 50%; background: #E8F2EE; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+.choice .ico svg { width: 32px; height: 32px; stroke: #1B4D3E; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.choice h2 { color: #1B4D3E; font-size: 1.15rem; margin-bottom: 6px; }
+.choice p { color: #52606D; font-size: .9rem; line-height: 1.45; margin-bottom: 14px; }
+.choice .go { display: inline-block; background: #1B4D3E; color: #fff; padding: 9px 16px; border-radius: 8px; font-weight: 600; font-size: .9rem; }
+.steps { display: flex; align-items: flex-start; justify-content: space-between; margin: 4px 0 20px; position: relative; }
+.steps::before { content: ''; position: absolute; top: 17px; left: 12%; right: 12%; height: 3px; background: #E0DCD3; z-index: 0; }
+.steps .bar { position: absolute; top: 17px; left: 12%; height: 3px; background: #1B4D3E; z-index: 0; transition: width .25s; width: 0; }
+.step { flex: 1; text-align: center; position: relative; z-index: 1; }
+.step .dot { width: 36px; height: 36px; border-radius: 50%; background: #fff; border: 3px solid #E0DCD3; color: #7B8794; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px; }
+.step .lbl { font-size: .8rem; color: #7B8794; font-weight: 600; }
+.step.active .dot { border-color: #1B4D3E; color: #1B4D3E; }
+.step.active .lbl { color: #1B4D3E; }
+.step.done .dot { background: #1B4D3E; border-color: #1B4D3E; color: #fff; }
+.step.done .lbl { color: #1B4D3E; }
+.card h2 { color: #1B4D3E; font-size: 1.25rem; margin-bottom: 4px; }
+.card .sub { color: #52606D; font-size: .92rem; margin-bottom: 16px; line-height: 1.5; }
+.section-title { font-size: .95rem; font-weight: 700; color: #1B4D3E; margin: 18px 0 10px; padding-top: 14px; border-top: 1px solid #EFECE5; display: flex; align-items: center; gap: 8px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-csz { display: grid; grid-template-columns: 2fr 1fr 1.2fr; gap: 12px; }
+.fg { margin-bottom: 12px; }
+.fg label { display: block; font-size: .85rem; color: #3E4C59; margin-bottom: 5px; font-weight: 600; }
+.fg input, .fg select, .fg textarea { width: 100%; padding: 11px 12px; border: 1px solid #D9E2EC; border-radius: 8px; font-size: 1rem; background: #fff; font-family: inherit; color: inherit; }
+.fg textarea { min-height: 80px; resize: vertical; }
+.fg input:focus, .fg select:focus, .fg textarea:focus { outline: none; border-color: #1B4D3E; box-shadow: 0 0 0 3px rgba(27,77,62,.18); }
+.hint { font-size: .8rem; color: #7B8794; margin-top: 4px; line-height: 1.4; }
+.req { color: #9B1C2E; }
+.note { background: #E8F2EE; border-left: 4px solid #1B4D3E; padding: 10px 12px; border-radius: 8px; font-size: .88rem; color: #1B4D3E; margin: 6px 0 16px; line-height: 1.45; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: .9rem; line-height: 1.45; color: #3E4C59; margin: 8px 0; }
+.check input { width: 18px; height: 18px; margin-top: 2px; accent-color: #1B4D3E; flex-shrink: 0; }
+.cat-row { display: flex; gap: 10px; align-items: center; }
+.cat-row select { flex: 1; }
+.hours { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.hours td { padding: 4px 4px; }
+.hours td.day { width: 100px; font-weight: 600; color: #3E4C59; }
+.hours input { width: 100%; padding: 8px; border: 1px solid #D9E2EC; border-radius: 6px; font-size: .95rem; }
+.btn { display: inline-block; background: #1B4D3E; color: #fff; border: none; padding: 13px 18px; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; font-family: inherit; }
+.btn:hover { background: #143A2E; }
+.btn:disabled { background: #9AA5A0; cursor: not-allowed; }
+.btn.block { width: 100%; }
+.btn.sec { background: #fff; color: #1B4D3E; border: 1.5px solid #1B4D3E; }
+.btn.sec:hover { background: #E8F2EE; }
+.btn.gold { background: #C9A227; color: #1F2933; }
+.actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.actions .btn { flex: 1; min-width: 160px; }
+.linkbtn { background: none; border: none; color: #1B4D3E; font-weight: 600; cursor: pointer; font-size: .9rem; text-decoration: underline; padding: 8px 0; font-family: inherit; }
+.msg { padding: 12px 14px; border-radius: 8px; margin-bottom: 14px; display: none; font-size: .92rem; line-height: 1.45; }
+.msg.ok { background: #E6F4EC; color: #1E7E4C; display: block; border: 1px solid #BFE3CD; font-weight: 600; }
+.msg.err { background: #FDECEF; color: #9B1C2E; display: block; border: 1px solid #F3C2CB; }
+.msg.warn { background: #FEF7E0; color: #8A5A00; display: block; border: 1px solid #F1DFA5; }
+.msg a { color: inherit; }
+.banner-ok { background: #E6F4EC; color: #1E7E4C; border: 1px solid #BFE3CD; padding: 12px 14px; border-radius: 8px; font-weight: 600; margin-bottom: 16px; font-size: .92rem; }
+.banner-warn { background: #FEF7E0; color: #8A5A00; border: 1px solid #F1DFA5; padding: 12px 14px; border-radius: 8px; margin-bottom: 16px; font-size: .92rem; }
+.verify-box { background: #F7F6F2; border: 1px solid #E0DCD3; border-radius: 12px; padding: 16px; margin-bottom: 6px; }
+.verify-box input { text-align: center; font-size: 1.6rem; letter-spacing: 10px; font-weight: 700; color: #1B4D3E; }
+.rural { background: #FEF7E0; border: 1px solid #F1DFA5; border-radius: 8px; padding: 10px 12px; margin-top: 4px; }
+.summary { list-style: none; margin: 8px 0 16px; }
+.summary li { padding: 10px 0; border-bottom: 1px solid #EFECE5; display: flex; gap: 10px; align-items: flex-start; line-height: 1.45; }
+.summary li .tick { color: #1E7E4C; font-weight: 700; }
+.next-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.done-ico { width: 64px; height: 64px; border-radius: 50%; background: #E6F4EC; color: #1E7E4C; font-size: 2rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+.center { text-align: center; }
+.foot { text-align: center; color: #7B8794; font-size: .85rem; margin-top: 18px; }
+.foot a { color: #1B4D3E; font-weight: 600; }
+.hidden { display: none !important; }
+@media (max-width: 600px) {
+  .chooser, .grid2, .next-grid { grid-template-columns: 1fr; }
+  .grid-csz { grid-template-columns: 1fr 1fr; }
+  .grid-csz .city { grid-column: 1 / -1; }
+  .card { padding: 18px 16px; }
+  .hero h1 { font-size: 1.4rem; }
+  .step .lbl { font-size: .72rem; }
+  .hours td.day { width: 84px; }
+}
+</style>
+</head>
+<body>
+<header class="header">
+  <a class="brand" href="index.html"><img src="icon.png" alt="Farm Fresh Montana logo"><span>Farm Fresh Montana</span></a>
+  <a class="login" href="login.html">Log In</a>
+</header>
+
+<main class="wrap">
+  <!-- Chooser -->
+  <section id="view-choose">
+    <div class="hero">
+      <h1>Quick Launch</h1>
+      <p>Get set up on Farm Fresh Montana in just a few minutes. Choose how you'd like to join.</p>
+    </div>
+    <div class="chooser">
+      <button type="button" class="choice" id="choose-producer" onclick="chooseRole('producer')">
+        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9"/><path d="M12 9c-3.5 0-6-2.2-6-6 3.8 0 6 2.2 6 6z"/><path d="M12 13c3.5 0 6-2.2 6-6-3.8 0-6 2.2-6 6z"/><path d="M5 21h14"/></svg></div>
+        <h2>Join as a Producer</h2>
+        <p>Farmers, ranchers, bakers and makers selling at Montana markets.</p>
+        <span class="go">Start Producer Setup</span>
+      </button>
+      <button type="button" class="choice" id="choose-location" onclick="chooseRole('location')">
+        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/></svg></div>
+        <h2>Launch a Market Location</h2>
+        <p>Farm stands, farmers markets and stores hosting local producers.</p>
+        <span class="go">Start Location Setup</span>
+      </button>
+    </div>
+    <p class="foot">Already have an account? <a href="login.html">Log in here</a></p>
+  </section>
+
+  <!-- Wizard -->
+  <section id="view-wizard" class="hidden">
+    <div class="hero">
+      <h1 id="wizard-title">Producer Quick Launch</h1>
+      <p id="wizard-sub">Three quick steps to start selling with Farm Fresh Montana.</p>
+    </div>
+
+    <div class="steps" aria-label="Setup progress">
+      <div class="bar" id="steps-bar"></div>
+      <div class="step active" data-step="1"><div class="dot">1</div><div class="lbl">Create Your Account</div></div>
+      <div class="step" data-step="2"><div class="dot">2</div><div class="lbl">Initial Setup</div></div>
+      <div class="step" data-step="3"><div class="dot">3</div><div class="lbl">Ready to Launch</div></div>
+    </div>
+
+    <!-- Step 1 -->
+    <form class="card" id="step-1" onsubmit="return submitStep1(event)" novalidate>
+      <h2>Step 1: Create Your Account</h2>
+      <p class="sub" id="step1-sub">Tell us who you are and choose a password.</p>
+      <div id="msg-1" class="msg"></div>
+      <div class="fg">
+        <label for="f-name"><span id="lbl-name">Farm / Business Name</span> <span class="req">*</span></label>
+        <input id="f-name" autocomplete="organization" required>
+      </div>
+      <div class="grid2">
+        <div class="fg">
+          <label for="f-contact">Contact Name <span class="req">*</span></label>
+          <input id="f-contact" autocomplete="name" required>
+        </div>
+        <div class="fg">
+          <label for="f-phone">Phone</label>
+          <input id="f-phone" type="tel" autocomplete="tel" placeholder="406-555-1234">
+        </div>
+      </div>
+      <div class="fg">
+        <label for="f-email">Email <span class="req">*</span></label>
+        <input id="f-email" type="email" autocomplete="email" required>
+        <div class="hint">You'll use this email to log in. We'll send a 6-digit verification code to confirm it.</div>
+      </div>
+      <div class="grid2">
+        <div class="fg">
+          <label for="f-pass">Create Password <span class="req">*</span></label>
+          <input id="f-pass" type="password" autocomplete="new-password" minlength="6" required>
+          <div class="hint">At least 6 characters.</div>
+        </div>
+        <div class="fg">
+          <label for="f-pass2">Confirm Password <span class="req">*</span></label>
+          <input id="f-pass2" type="password" autocomplete="new-password" minlength="6" required>
+        </div>
+      </div>
+      <div class="note">As soon as you complete Step 1, we'll email your complete Setup User Guide right to your inbox, with your 6-digit verification code at the top.</div>
+      <button class="btn block" type="submit" id="btn-1">Create Account &amp; Continue</button>
+      <div class="center"><button type="button" class="linkbtn" onclick="showChooser()">Not you? Choose Producer or Location</button></div>
+    </form>
+
+    <!-- Step 2 -->
+    <form class="card hidden" id="step-2" onsubmit="return submitStep2(event, false)" novalidate>
+      <div id="guide-banner"></div>
+      <h2>Step 2: Initial Setup</h2>
+      <p class="sub" id="step2-sub">Verify your email and add your physical address to finish setup.</p>
+      <div id="msg-2" class="msg"></div>
+
+      <div class="verify-box">
+        <div class="fg" style="margin-bottom:4px">
+          <label for="v-code">6-Digit Email Verification Code <span class="req">*</span></label>
+          <input id="v-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="••••••">
+          <div class="hint">Find it at the top of your Setup User Guide email.</div>
+        </div>
+        <button type="button" class="linkbtn" id="btn-resend" onclick="resendCode()">Didn't get it? Resend code &amp; guide</button>
+      </div>
+
+      <div class="section-title">Physical Address <span class="req">*</span></div>
+      <div class="fg">
+        <label for="a-street"><span id="lbl-street">Street Address</span> <span class="req">*</span></label>
+        <input id="a-street" autocomplete="street-address" placeholder="123 Main St" required>
+        <div class="hint">A physical street address is required (no PO Boxes).</div>
+      </div>
+      <div class="grid-csz">
+        <div class="fg city"><label for="a-city">City <span class="req">*</span></label><input id="a-city" autocomplete="address-level2" required></div>
+        <div class="fg"><label for="a-state">State <span class="req">*</span></label><input id="a-state" autocomplete="address-level1" value="MT" maxlength="2" required></div>
+        <div class="fg"><label for="a-zip">ZIP Code <span class="req">*</span></label><input id="a-zip" autocomplete="postal-code" inputmode="numeric" maxlength="10" placeholder="59901" required></div>
+      </div>
+      <div id="rural-wrap" class="rural hidden">
+        <label class="check" style="margin:0"><input type="checkbox" id="a-rural"><span>Confirm this is a valid rural physical address (some remote Montana farm and ranch roads aren't in national address records).</span></label>
+      </div>
+      <div class="hint" id="tax-note"></div>
+
+      <div id="producer-details">
+        <div class="fg" style="margin-top:12px"><label for="p-bio">About Your Farm / Business</label><textarea id="p-bio" placeholder="Tell customers what you grow or make..."></textarea></div>
+
+        <div class="section-title">Market Location (optional)</div>
+        <div class="fg">
+          <label for="p-location">Pick a market location to sell at</label>
+          <select id="p-location"><option value="">Loading locations...</option></select>
+          <div class="hint">We'll send a request to join. The location approves and links you.</div>
+        </div>
+
+        <div class="section-title"><span id="prod-cat-icon"></span> Your First Product (optional)</div>
+        <div class="fg"><label for="pr-name">Product Name</label><input id="pr-name" placeholder="e.g. Pasture Eggs"></div>
+        <div class="grid2">
+          <div class="fg">
+            <label for="pr-cat">Category</label>
+            <div class="cat-row"><span id="pr-cat-badge"></span><select id="pr-cat" onchange="updateCatBadge()"></select></div>
+          </div>
+          <div class="fg"><label for="pr-price">Price ($)</label><input id="pr-price" type="number" min="0" step="0.01" placeholder="0.00"></div>
+        </div>
+        <div class="fg"><label for="pr-unit">Unit</label>
+          <select id="pr-unit"><option value="each">Each</option><option value="lb">Pound (lb)</option><option value="dozen">Dozen</option><option value="bunch">Bunch</option><option value="bag">Bag</option><option value="jar">Jar</option></select>
+        </div>
+
+        <div class="section-title">Montana Farmers Market Compliance</div>
+        <label class="check"><input type="checkbox" id="p-compliance"><span>I understand I am responsible for meeting Montana cottage food / food licensing rules that apply to my products, and that seller registration records (MCA 50-50-121) are logged automatically on sales.</span></label>
+      </div>
+
+      <div id="location-details" class="hidden">
+        <div class="fg" style="margin-top:12px"><label for="l-desc">About Your Market</label><textarea id="l-desc" placeholder="A short description for customers..."></textarea></div>
+
+        <div class="section-title">Market Schedule / Hours</div>
+        <table class="hours" id="l-hours"></table>
+        <div class="fg" style="margin-top:10px"><label for="l-notes">Schedule Notes (optional)</label><input id="l-notes" placeholder="e.g. Saturdays, May through October"></div>
+
+        <div class="section-title">Default Location Fee</div>
+        <div class="fg"><label for="l-fee">Default Location Fee %</label><input id="l-fee" type="number" min="0" max="100" step="0.5" value="10">
+          <div class="hint">You can adjust the fee for each producer in Location Admin.</div></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="submit" id="btn-2">Verify &amp; Save</button>
+      </div>
+      <div class="center"><button type="button" class="linkbtn" id="btn-skip" onclick="submitStep2(null, true)">Skip optional details — verify email &amp; address only</button></div>
+    </form>
+
+    <!-- Step 3 -->
+    <div class="card hidden" id="step-3">
+      <div class="done-ico">&#10003;</div>
+      <h2 class="center">You're Ready to Launch!</h2>
+      <p class="sub center" id="done-sub"></p>
+      <ul class="summary" id="done-summary"></ul>
+      <div class="next-grid" id="done-actions"></div>
+      <p class="foot">Need help? See the <a href="docs.html">full user guide</a>.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+const QL_ENDPOINT = '/.netlify/functions/quick-launch';
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const PO_BOX_RE = /\b(p\.?\s*o\.?\s*box|post\s+office\s+box|pmb|rural\s+route|r\.?\s*r\.?\s*\d|hc\s*\d*\s*box)\b/i;
+const PO_BOX_MSG = 'A physical street address is required (PO Boxes cannot be used).';
+const state = { role: null, step: 1, account: null, details: null, skipped: false, saved: null };
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function $(id) { return document.getElementById(id); }
+function showMsg(id, text, type) { const m = $(id); m.innerHTML = text; m.className = 'msg ' + type; }
+function clearMsg(id) { const m = $(id); m.textContent = ''; m.className = 'msg'; }
+
+async function ql(payload) {
+  const res = await fetch(QL_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+  let data = null;
+  try { data = await res.json(); } catch (e) { data = null; }
+  return { status: res.status, ok: res.ok && data && data.ok, data: data || {} };
+}
+
+function setStep(n) {
+  state.step = n;
+  for (let i = 1; i <= 3; i++) $('step-' + i).classList.toggle('hidden', i !== n);
+  document.querySelectorAll('.steps .step').forEach(el => {
+    const s = Number(el.dataset.step);
+    el.classList.toggle('active', s === n);
+    el.classList.toggle('done', s < n);
+    el.querySelector('.dot').innerHTML = s < n ? '&#10003;' : String(s);
+  });
+  $('steps-bar').style.width = (n === 1 ? 0 : n === 2 ? 38 : 76) + '%';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showChooser() {
+  state.role = null;
+  $('view-choose').classList.remove('hidden');
+  $('view-wizard').classList.add('hidden');
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+}
+
+function chooseRole(role) {
+  state.role = role === 'location' ? 'location' : 'producer';
+  $('view-choose').classList.add('hidden');
+  $('view-wizard').classList.remove('hidden');
+  const isLoc = state.role === 'location';
+  $('wizard-title').textContent = isLoc ? 'Location Quick Launch' : 'Producer Quick Launch';
+  $('wizard-sub').textContent = isLoc ? 'Three quick steps to launch your market on Farm Fresh Montana.' : 'Three quick steps to start selling with Farm Fresh Montana.';
+  $('lbl-name').textContent = isLoc ? 'Market / Location Name' : 'Farm / Business Name';
+  $('lbl-street').textContent = isLoc ? 'Market Street Address' : 'Farm / Business Street Address';
+  $('tax-note').textContent = isLoc ? 'Sales tax: Whitefish 6% on taxable items; other Montana locations 0%.' : '';
+  $('producer-details').classList.toggle('hidden', isLoc);
+  $('location-details').classList.toggle('hidden', !isLoc);
+  $('btn-skip').textContent = isLoc ? 'Skip optional details — verify email & address only' : "Skip for now — I'll add products later (email & address still required)";
+  try { history.replaceState(null, '', location.pathname + '?type=' + state.role); } catch (e) {}
+  setStep(1);
+  if (isLoc) renderHours(); else { loadLocations(); loadCategories(); }
+}
+
+function renderHours() {
+  if ($('l-hours').children.length) return;
+  $('l-hours').innerHTML = DAYS.map(d => '<tr><td class="day">' + d + '</td>' +
+    '<td><input type="time" id="h-' + d + '-open" aria-label="' + d + ' open"></td>' +
+    '<td style="text-align:center;color:#7B8794">to</td>' +
+    '<td><input type="time" id="h-' + d + '-close" aria-label="' + d + ' close"></td></tr>').join('');
+}
+
+async function loadLocations() {
+  const sel = $('p-location');
+  try {
+    const r = await ql({ action: 'list-locations' });
+    const locs = r.ok && Array.isArray(r.data.locations) ? r.data.locations : [];
+    sel.innerHTML = '<option value="">No market yet — I\'ll choose later</option>' +
+      locs.map(l => '<option value="' + esc(l.id) + '">' + esc(l.name) + (l.address ? ' — ' + esc(String(l.address).replace(/\s+/g, ' ')) : '') + '</option>').join('');
+  } catch (e) {
+    sel.innerHTML = '<option value="">No market yet — I\'ll choose later</option>';
+  }
+}
+
+const DEFAULT_CATS = ['Bakery', 'Cheese', 'Dairy', 'Flour', 'Flowers', 'Fruit', 'Health', 'Meat', 'Pet Products', 'Vegetables'];
+async function loadCategories() {
+  let cats = DEFAULT_CATS;
+  try {
+    const r = await ql({ action: 'list-categories' });
+    if (r.ok && Array.isArray(r.data.categories) && r.data.categories.length) cats = r.data.categories;
+  } catch (e) {}
+  $('pr-cat').innerHTML = '<option value="">Choose a category</option>' + cats.map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('');
+  updateCatBadge();
+}
+
+function updateCatBadge() {
+  const c = $('pr-cat').value || 'New';
+  if (window.FFMCategoryIcons) {
+    $('pr-cat-badge').innerHTML = window.FFMCategoryIcons.badge(c, 40);
+    $('prod-cat-icon').innerHTML = window.FFMCategoryIcons.badge($('pr-cat').value || 'Vegetables', 26);
+  }
+}
+
+async function submitStep1(e) {
+  if (e) e.preventDefault();
+  clearMsg('msg-1');
+  const name = $('f-name').value.trim();
+  const contactName = $('f-contact').value.trim();
+  const email = $('f-email').value.trim().toLowerCase();
+  const phone = $('f-phone').value.trim();
+  const password = $('f-pass').value;
+  if (!name || !contactName || !email || !password) { showMsg('msg-1', 'Please fill in the required fields.', 'err'); return false; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { showMsg('msg-1', 'Please enter a valid email address.', 'err'); return false; }
+  if (password.length < 6) { showMsg('msg-1', 'Password must be at least 6 characters.', 'err'); return false; }
+  if (password !== $('f-pass2').value) { showMsg('msg-1', 'Passwords do not match.', 'err'); return false; }
+  const btn = $('btn-1');
+  btn.disabled = true; btn.textContent = 'Creating your account...';
+  try {
+    const r = await ql({ action: 'start', role: state.role, name, contactName, email, phone, password });
+    if (!r.ok) {
+      let msg = esc(r.data.error || 'Could not create your account. Please try again.');
+      if (r.status === 409) msg += ' <a href="login.html">Go to Login</a>';
+      showMsg('msg-1', msg, 'err');
+      return false;
+    }
+    state.account = r.data;
+    if (r.data.guideEmailSent) {
+      $('guide-banner').innerHTML = '<div class="banner-ok">&#10003; Setup User Guide emailed to ' + esc(r.data.email) + ' — enter the 6-digit code from the top of that email below.</div>';
+    } else {
+      $('guide-banner').innerHTML = '<div class="banner-warn">Your account was created, but we couldn\'t email your Setup User Guide and verification code right now. Tap "Resend code &amp; guide" below to try again, or view the guide at <a href="docs.html" style="color:inherit">docs.html</a>.</div>';
+    }
+    setStep(2);
+  } catch (err) {
+    showMsg('msg-1', 'Network error. Please check your connection and try again.', 'err');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Create Account & Continue';
+  }
+  return false;
+}
+
+async function resendCode() {
+  clearMsg('msg-2');
+  if (!state.account || !state.account.setupToken) { showMsg('msg-2', 'Please complete Step 1 first.', 'err'); return; }
+  const btn = $('btn-resend');
+  btn.disabled = true; btn.textContent = 'Sending...';
+  try {
+    const r = await ql({ action: 'resend-code', role: state.role, id: state.account.id, setupToken: state.account.setupToken, contactName: $('f-contact').value.trim() });
+    if (r.ok && r.data.setupToken) {
+      state.account.setupToken = r.data.setupToken;
+      if (r.data.guideEmailSent) showMsg('msg-2', '&#10003; A new verification code and your Setup User Guide were emailed to ' + esc(r.data.email || state.account.email) + '.', 'ok');
+      else showMsg('msg-2', 'We couldn\'t send the email right now. Please try again in a few minutes.', 'warn');
+    } else {
+      showMsg('msg-2', esc(r.data.error || 'Could not resend the code.'), 'err');
+    }
+  } catch (e) {
+    showMsg('msg-2', 'Network error. Please try again.', 'err');
+  } finally {
+    btn.disabled = false; btn.textContent = "Didn't get it? Resend code & guide";
+  }
+}
+
+function validateAddressClient() {
+  const street = $('a-street').value.trim();
+  const city = $('a-city').value.trim();
+  const st = ($('a-state').value.trim() || 'MT').toUpperCase();
+  const zip = $('a-zip').value.trim();
+  if (!street || !city || !zip) return 'Please enter your street address, city, state, and ZIP code.';
+  if (PO_BOX_RE.test(street)) return PO_BOX_MSG;
+  if (!/^[A-Z]{2}$/.test(st)) return 'Please enter a valid 2-letter state (e.g. MT).';
+  if (!/^\d{5}(-\d{4})?$/.test(zip)) return 'Please enter a valid 5-digit ZIP code.';
+  if (!/^\d+[A-Za-z]?\s+\S+/.test(street) || !/[A-Za-z]/.test(street)) return 'Please enter a street address with a street number and street name (e.g. 123 Main St).';
+  return null;
+}
+
+function collectDetails(skip) {
+  const base = {
+    address: {
+      street: $('a-street').value.trim(),
+      city: $('a-city').value.trim(),
+      state: ($('a-state').value.trim() || 'MT').toUpperCase(),
+      zip: $('a-zip').value.trim()
+    },
+    ruralConfirmed: !$('rural-wrap').classList.contains('hidden') && $('a-rural').checked
+  };
+  if (state.role === 'producer') {
+    if (skip) return base;
+    base.bio = $('p-bio').value.trim();
+    base.complianceAcknowledged = $('p-compliance').checked;
+    if ($('p-location').value) base.locationIds = [Number($('p-location').value)];
+    const pn = $('pr-name').value.trim();
+    if (pn) base.product = { name: pn, category: $('pr-cat').value, price: parseFloat($('pr-price').value) || 0, unit: $('pr-unit').value };
+    return base;
+  }
+  if (skip) return base;
+  const hours = {};
+  DAYS.forEach(day => { hours[day] = { open: ($('h-' + day + '-open') || {}).value || '', close: ($('h-' + day + '-close') || {}).value || '' }; });
+  base.description = $('l-desc').value.trim();
+  base.hours = hours;
+  base.scheduleNotes = $('l-notes').value.trim();
+  base.feePercent = $('l-fee').value === '' ? null : Number($('l-fee').value);
+  return base;
+}
+
+async function submitStep2(e, skip) {
+  if (e) e.preventDefault();
+  clearMsg('msg-2');
+  if (!state.account || !state.account.setupToken) { showMsg('msg-2', 'Please complete Step 1 first.', 'err'); setStep(1); return false; }
+  const code = $('v-code').value.replace(/\s+/g, '');
+  if (!/^\d{6}$/.test(code)) { showMsg('msg-2', 'Enter the 6-digit verification code from your Setup User Guide email.', 'err'); return false; }
+  const addrErr = validateAddressClient();
+  if (addrErr) { showMsg('msg-2', esc(addrErr), 'err'); return false; }
+  state.skipped = !!skip;
+  const details = collectDetails(skip);
+  if (!skip && state.role === 'producer' && details.product && !(details.product.price > 0)) {
+    showMsg('msg-2', 'Please enter a price greater than $0 for your first product, or clear the product name.', 'err');
+    return false;
+  }
+  state.details = details;
+  const btn = $('btn-2');
+  btn.disabled = true; btn.textContent = 'Verifying...';
+  try {
+    const r = await ql({ action: 'save-details', role: state.role, id: state.account.id, setupToken: state.account.setupToken, verificationCode: code, details });
+    if (!r.ok) {
+      if (r.data && r.data.allowRuralConfirm) $('rural-wrap').classList.remove('hidden');
+      showMsg('msg-2', esc(r.data.error || 'Could not save your details. Please try again.'), 'err');
+      return false;
+    }
+    state.saved = r.data.saved || {};
+  } catch (err) {
+    showMsg('msg-2', 'Network error. Please check your connection and try again.', 'err');
+    return false;
+  } finally {
+    btn.disabled = false; btn.innerHTML = 'Verify &amp; Save';
+  }
+  renderDone();
+  setStep(3);
+  return false;
+}
+
+function renderDone() {
+  const a = state.account || {};
+  const s = state.saved || {};
+  const d = state.details || {};
+  const isLoc = state.role === 'location';
+  $('done-sub').textContent = (a.name || 'Your account') + ' is set up on Farm Fresh Montana.';
+  const items = [];
+  items.push((isLoc ? 'Location' : 'Producer') + ' account created for <strong>' + esc(a.email || '') + '</strong>');
+  items.push('Email verified');
+  if (a.guideEmailSent) items.push('Setup User Guide emailed to <strong>' + esc(a.email || '') + '</strong>');
+  else items.push('Setup User Guide: <a href="docs.html">view the full guide online</a>');
+  if (s.address) items.push('Physical address saved: <strong>' + esc(s.address) + '</strong>' + (s.addressVerified ? ' (verified)' : s.addressSource === 'rural-confirmed' ? ' (rural address confirmed by you)' : ''));
+  if (!isLoc && d.bio) items.push('Farm / business description saved');
+  if (!isLoc && s.locationRequests && s.locationRequests.length) items.push('Request to join <strong>' + esc(s.locationRequests.map(x => x.name).join(', ')) + '</strong> sent (pending approval)');
+  if (!isLoc && s.product) items.push('First product added: <strong>' + esc(s.product.name) + '</strong> ($' + Number(s.product.price).toFixed(2) + ')');
+  if (isLoc && s.defaultFeePercent != null) items.push('Default location fee noted: <strong>' + esc(s.defaultFeePercent) + '%</strong> — set it per producer in Location Admin');
+  if (state.skipped) items.push('You skipped the optional details — you can add them anytime in your dashboard');
+  $('done-summary').innerHTML = items.map(t => '<li><span class="tick">&#10003;</span><span>' + t + '</span></li>').join('');
+
+  let btns = '';
+  if (isLoc) {
+    btns = '<a class="btn" href="location-admin.html">Open Location Admin</a>' +
+      '<a class="btn" href="location-checkout.html">Open Location Checkout</a>' +
+      '<a class="btn sec" href="stripe-setup-guide.html">Stripe Setup Guide</a>' +
+      '<a class="btn sec" href="docs.html">View Full User Guide</a>';
+  } else {
+    btns = '<a class="btn" href="producer.html">Open Producer Dashboard</a>' +
+      '<a class="btn sec" href="stripe-setup-guide.html">Stripe Payout Setup Guide</a>' +
+      '<a class="btn sec" href="docs.html">View Full User Guide</a>' +
+      '<button type="button" class="btn gold" id="btn-copy-public" onclick="copyPublicLink()">Copy My Public Producer Link</button>';
+  }
+  btns += '<a class="btn sec" href="login.html" style="grid-column:1/-1">Log In</a>';
+  $('done-actions').innerHTML = btns;
+}
+
+async function copyPublicLink() {
+  const link = 'https://farmfreshmt.com/producer-public.html?id=' + encodeURIComponent((state.account || {}).id || '');
+  const btn = $('btn-copy-public');
+  try {
+    await navigator.clipboard.writeText(link);
+    btn.textContent = 'Copied! ' + link.replace('https://', '');
+  } catch (e) {
+    window.prompt('Copy your public producer link:', link);
+  }
+}
+
+(function init() {
+  const t = (new URLSearchParams(location.search).get('type') || '').toLowerCase();
+  if (t === 'producer' || t === 'location') chooseRole(t);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
