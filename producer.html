@@ -52,6 +52,7 @@ const user = JSON.parse(localStorage.getItem('ffm_user') || 'null');
 if (!user || user.role !== 'producer') location.href = 'login.html';
 if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js")</script>
 <link rel="stylesheet" href="ffm-ui.css">
+<script src="shared/ffm-auth.js"></script>
 </head>
 <body>
 <div class="header">
@@ -216,6 +217,7 @@ const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY,
 let products = [];
 
 function logout() {
+  if (window.FFMAuth) window.FFMAuth.clearSession();
   localStorage.removeItem('ffm_vendor_id');
   location.href = 'index.html';
 }

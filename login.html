@@ -42,6 +42,7 @@
   .footer a { color: #1B4D3E; margin: 0 8px; }
 </style>
 <link rel="stylesheet" href="ffm-ui.css">
+<script src="shared/ffm-auth.js"></script>
 </head>
 <body>
 <div class="header"><h1>Farm Fresh Montana</h1></div>
@@ -137,10 +138,12 @@ async function login() {
   const role = document.getElementById('role').value;
   if (!email || !pw) { show('Enter email and password', 'err'); return; }
   try {
-    const result = await api('rpc/verify_ffm_login', {
-      method: 'POST',
-      body: JSON.stringify({ p_role: role, p_email: email, p_password: pw })
-    });
+    const result = window.FFMAuth
+      ? await window.FFMAuth.login(role, email, pw)
+      : await api('rpc/verify_ffm_login', {
+          method: 'POST',
+          body: JSON.stringify({ p_role: role, p_email: email, p_password: pw })
+        });
     if (!result || !result.ok || !result.user) {
       show(result?.error || result?.message || 'Invalid credentials', 'err');
       return;

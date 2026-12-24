@@ -1,0 +1,323 @@
+/**
+ * Farm Fresh Montana — Shared Supabase Auth (JWT) Session & Fetch Bridge
+ *
+ * - Exchanges role credentials via /.netlify/functions/auth-login for a signed Supabase JWT
+ * - Automatically upgrades Supabase /rest/v1/* and /storage/v1/* requests from the public
+ *   anon key to Authorization: Bearer <access_token> while keeping apikey: <anon_key>
+ * - Automatically refreshes tokens within 120 seconds of expiry and retries once on HTTP 401
+ */
+(function (global) {
+  'use strict';
+
+  var SUPABASE_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
+  var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
+  var STORAGE_KEY = 'ffm_auth_session';
+  var AUTH_ENDPOINT = '/.netlify/functions/auth-login';
+  var REFRESH_BUFFER_SEC = 120;
+
+  var nativeFetch = global.fetch.bind(global);
+  var refreshInFlight = null;
+
+  function nowSec() {
+    return Math.floor(Date.now() / 1000);
+  }
+
+  function decodeJwtExp(token) {
+    try {
+      var parts = String(token || '').split('.');
+      if (parts.length < 2) return 0;
+      var b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      var payload = JSON.parse(atob(b64));
+      return Number(payload.exp || 0);
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  function getSession() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || !parsed.access_token) return null;
+      return parsed;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function setSession(session, role, user) {
+    if (!session || !session.access_token) {
+      clearSession();
+      return null;
+    }
+    var exp = Number(session.expires_at || 0) || decodeJwtExp(session.access_token) || (nowSec() + 3600);
+    var record = {
+      access_token: session.access_token,
+      refresh_token: session.refresh_token || null,
+      expires_at: exp,
+      token_type: session.token_type || 'bearer',
+      role: role || (user && user.role) || null,
+      user: user || null
+    };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+    } catch (_) {}
+    return record;
+  }
+
+  function clearSession() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (_) {}
+  }
+
+  function logout() {
+    clearSession();
+    var legacyKeys = [
+      'ffm_user',
+      'ffm_admin',
+      'ffm_vendor_id',
+      'ffm_vendor_email',
+      'producer',
+      'ffm_location_id',
+      'location_id',
+      'ffm_location_name',
+      'ffm_customer_id',
+      'ffm_customer',
+      'customer'
+    ];
+    for (var i = 0; i < legacyKeys.length; i++) {
+      try { localStorage.removeItem(legacyKeys[i]); } catch (_) {}
+    }
+  }
+
+  function getAccessToken() {
+    var s = getSession();
+    if (!s || !s.access_token) return null;
+    if (s.expires_at && s.expires_at <= nowSec()) return null;
+    return s.access_token;
+  }
+
+  function isJwtActive() {
+    var s = getSession();
+    if (!s || !s.access_token) return false;
+    if (s.expires_at && s.expires_at <= nowSec() && !s.refresh_token) return false;
+    return true;
+  }
+
+  async function refreshSession() {
+    var current = getSession();
+    if (!current || !current.refresh_token) {
+      return null;
+    }
+    if (refreshInFlight) {
+      return refreshInFlight;
+    }
+
+    refreshInFlight = (async function () {
+      try {
+        var res = await nativeFetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
+          method: 'POST',
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ refresh_token: current.refresh_token })
+        });
+        if (!res.ok) {
+          if (res.status === 400 || res.status === 401) {
+            clearSession();
+          }
+          return null;
+        }
+        var data = await res.json();
+        if (!data || !data.access_token) {
+          clearSession();
+          return null;
+        }
+        var updated = setSession(
+          {
+            access_token: data.access_token,
+            refresh_token: data.refresh_token || current.refresh_token,
+            expires_at: data.expires_at || (nowSec() + Number(data.expires_in || 3600)),
+            token_type: data.token_type || 'bearer'
+          },
+          current.role,
+          current.user
+        );
+        return updated ? updated.access_token : null;
+      } catch (_) {
+        return null;
+      } finally {
+        refreshInFlight = null;
+      }
+    })();
+
+    return refreshInFlight;
+  }
+
+  async function ensureFreshToken() {
+    var s = getSession();
+    if (!s || !s.access_token) return null;
+    if (s.expires_at && s.expires_at - nowSec() <= REFRESH_BUFFER_SEC) {
+      var refreshed = await refreshSession();
+      if (refreshed) return refreshed;
+      if (s.expires_at > nowSec()) return s.access_token;
+      return null;
+    }
+    return s.access_token;
+  }
+
+  async function loginViaRpcFallback(role, email, password) {
+    var res = await nativeFetch(SUPABASE_URL + '/rest/v1/rpc/verify_ffm_login', {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: 'Bearer ' + SUPABASE_ANON_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        p_role: role,
+        p_email: email,
+        p_password: password
+      })
+    });
+    var data = null;
+    try { data = await res.json(); } catch (_) {}
+    if (!res.ok || !data || !data.ok || !data.user) {
+      return { ok: false, error: (data && (data.error || data.message)) || 'Invalid credentials' };
+    }
+    clearSession();
+    return { ok: true, mode: 'rpc-fallback', user: data.user, session: null };
+  }
+
+  async function login(role, email, password) {
+    var normRole = String(role || '').trim().toLowerCase();
+    var normEmail = String(email || '').trim().toLowerCase();
+    var pw = String(password || '');
+
+    if (!normRole || !normEmail || !pw) {
+      return { ok: false, error: 'Role, email, and password are required' };
+    }
+
+    try {
+      var res = await nativeFetch(AUTH_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: normRole, email: normEmail, password: pw })
+      });
+
+      // Fallback only when the Netlify function endpoint is unreachable (e.g. local static preview)
+      if (res.status === 404 || res.status === 502 || res.status === 503 || res.status === 504) {
+        return await loginViaRpcFallback(normRole, normEmail, pw);
+      }
+
+      var data = null;
+      try { data = await res.json(); } catch (_) {}
+
+      if (!res.ok || !data || !data.ok || !data.user) {
+        return {
+          ok: false,
+          error: (data && (data.error || data.message)) || 'Invalid credentials'
+        };
+      }
+
+      if (data.session && data.session.access_token) {
+        setSession(data.session, normRole, data.user);
+      } else {
+        clearSession();
+      }
+
+      return data;
+    } catch (_) {
+      // Network error (e.g. file:// or offline dev server without Netlify Functions)
+      return await loginViaRpcFallback(normRole, normEmail, pw);
+    }
+  }
+
+  function isSupabaseDataRequest(urlStr) {
+    if (!urlStr || typeof urlStr !== 'string') return false;
+    if (urlStr.indexOf(SUPABASE_URL + '/rest/v1/') === 0) {
+      if (urlStr.indexOf('/rest/v1/rpc/verify_ffm_login') !== -1) return false;
+      return true;
+    }
+    if (urlStr.indexOf(SUPABASE_URL + '/storage/v1/') === 0) {
+      return true;
+    }
+    return false;
+  }
+
+  function cloneHeaders(input, init) {
+    var headers = new Headers();
+    if (typeof Request !== 'undefined' && input instanceof Request) {
+      input.headers.forEach(function (v, k) { headers.set(k, v); });
+    }
+    if (init && init.headers) {
+      var extra = new Headers(init.headers);
+      extra.forEach(function (v, k) { headers.set(k, v); });
+    }
+    return headers;
+  }
+
+  function shouldUpgradeAuth(headers) {
+    var auth = headers.get('Authorization') || '';
+    if (!auth) return headers.has('apikey');
+    return auth === 'Bearer ' + SUPABASE_ANON_KEY;
+  }
+
+  if (!global.__ffmAuthFetchWrapped) {
+    global.__ffmAuthFetchWrapped = true;
+    global.fetch = async function (input, init) {
+      var urlStr = typeof input === 'string'
+        ? input
+        : (input && typeof input.url === 'string' ? input.url : '');
+
+      if (!isSupabaseDataRequest(urlStr)) {
+        return nativeFetch(input, init);
+      }
+
+      var headers = cloneHeaders(input, init);
+      if (!shouldUpgradeAuth(headers)) {
+        return nativeFetch(input, init);
+      }
+
+      var token = await ensureFreshToken();
+      if (!token) {
+        return nativeFetch(input, init);
+      }
+
+      if (!headers.has('apikey')) {
+        headers.set('apikey', SUPABASE_ANON_KEY);
+      }
+      headers.set('Authorization', 'Bearer ' + token);
+
+      var nextInit = Object.assign({}, init || {}, { headers: headers });
+      var response = await nativeFetch(input, nextInit);
+
+      if (response.status === 401) {
+        var refreshed = await refreshSession();
+        if (refreshed && refreshed !== token) {
+          var retryHeaders = new Headers(headers);
+          retryHeaders.set('Authorization', 'Bearer ' + refreshed);
+          var retryInit = Object.assign({}, init || {}, { headers: retryHeaders });
+          return nativeFetch(input, retryInit);
+        }
+      }
+
+      return response;
+    };
+  }
+
+  global.FFMAuth = {
+    login: login,
+    logout: logout,
+    getSession: getSession,
+    getAccessToken: getAccessToken,
+    ensureFreshToken: ensureFreshToken,
+    refreshSession: refreshSession,
+    isJwtActive: isJwtActive,
+    clearSession: clearSession
+  };
+})(window);

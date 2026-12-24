@@ -93,6 +93,7 @@
   .helper-note { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
 </style>
 <link rel="stylesheet" href="ffm-ui.css">
+<script src="shared/ffm-auth.js"></script>
 </head>
 <body>
 <header class="header">
@@ -229,6 +230,7 @@ const state = {
 };
 
 function logout() {
+  if (window.FFMAuth) window.FFMAuth.clearSession();
   localStorage.clear();
   location.href = 'index.html';
 }

@@ -46,6 +46,7 @@
 </style>
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js")</script>
 <link rel="stylesheet" href="ffm-ui.css">
+<script src="shared/ffm-auth.js"></script>
 </head>
 <body>
 <div class="header">
@@ -228,17 +229,21 @@ async function doLogin() {
   if (!role) { alert('Please select a role'); return; }
 
   try {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/verify_ffm_login', {
-      method: 'POST',
-      headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: 'Bearer ' + SUPABASE_KEY,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ p_role: role, p_email: email, p_password: pass })
-    });
-    const result = await res.json();
-    if (!res.ok || !result || !result.ok || !result.user) {
+    const result = window.FFMAuth
+      ? await window.FFMAuth.login(role, email, pass)
+      : await (async () => {
+          const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/verify_ffm_login', {
+            method: 'POST',
+            headers: {
+              apikey: SUPABASE_KEY,
+              Authorization: 'Bearer ' + SUPABASE_KEY,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ p_role: role, p_email: email, p_password: pass })
+          });
+          return res.json();
+        })();
+    if (!result || !result.ok || !result.user) {
       alert(result?.error || result?.message || 'Invalid credentials');
       return;
     }
