@@ -94,7 +94,7 @@
     ['cheese', /\b(cheese|cheddar|brie|gouda|mozzarella|feta|curd)\b/],
     ['dairy', /\b(dairy|milk|cream|butter|yogurt|kefir|ice cream)\b/],
     ['flour', /\b(flour|grain|wheat|oat|barley|rye|cornmeal|mill|baking mix)\b/],
-    ['flowers', /\b(flower|floral|bouquet|bloom|plant|seedling|nursery|succulent)\b/],
+    ['flowers', /\b(flowers?|floral|bouquets?|blooms?|plants?|seedlings?|nursery|succulents?)\b/],
     ['fruit', /\b(fruit|apple|berry|berries|cherry|cherries|peach|pear|plum|melon|orchard)\b/],
     ['health', /\b(health|wellness|vitamin|supplement|tincture|salve|balm|remedy|herbal|cbd)\b/],
     ['meat', /\b(meat|beef|pork|lamb|bison|elk|venison|steak|sausage|bacon|jerky|butcher)\b/],
