@@ -21,115 +21,115 @@
       gold: '#C9A227', bodyBg: '#FAF6F0', cardBg: '#FFFFFF', cardBorder: '#E5DDD0',
       textDark: '#1E2421', textMuted: '#5C645E', priceColor: '#1B4D3E',
       footerBg: '#1B4D3E', footerText: '#FAF6F0', badgeStyle: 'pill',
-      ornament: 'wheat_mountain'
+      ornament: 'wheat_mountain', stripe: ['#C9A227']
     },
     {
       id: 2, key: 'valentines', name: "Valentine's Day", shortName: "Valentine's",
-      headerBg: '#8B1E3F', headerGradEnd: '#5E1128', headerText: '#FFF8F9',
-      accent: '#B83254', accentText: '#FFFFFF',
-      gold: '#F2B8C6', bodyBg: '#FDF7F8', cardBg: '#FFFFFF', cardBorder: '#F0D9DF',
-      textDark: '#2A181D', textMuted: '#6E4C55', priceColor: '#8B1E3F',
-      footerBg: '#741734', footerText: '#FFF8F9', badgeStyle: 'pill',
-      ornament: 'hearts_roses'
+      headerBg: '#8B1E3F', headerGradEnd: '#66152F', headerText: '#FFF8FA',
+      accent: '#C2255C', accentText: '#FFFFFF',
+      gold: '#F2C3D0', trim: '#D9829B', bodyBg: '#FFF5F7', cardBg: '#FFFFFF', cardBorder: '#EFC3CF',
+      textDark: '#2E1720', textMuted: '#744E5A', priceColor: '#8B1E3F',
+      footerBg: '#8B1E3F', footerText: '#FFF8FA', badgeStyle: 'pill',
+      ornament: 'valentines', stripe: ['#D9829B', '#FBE3EA', '#C2255C']
     },
     {
       id: 3, key: 'stpatricks', name: "St. Patrick's Day", shortName: "St. Patrick's",
-      headerBg: '#125937', headerGradEnd: '#0A3B23', headerText: '#F6FBF7',
-      accent: '#1E7E4E', accentText: '#FFFFFF',
-      gold: '#D8B442', bodyBg: '#F6FAF7', cardBg: '#FFFFFF', cardBorder: '#D8E8DD',
-      textDark: '#18291F', textMuted: '#4D6656', priceColor: '#125937',
-      footerBg: '#0E482C', footerText: '#F6FBF7', badgeStyle: 'pill',
-      ornament: 'shamrocks'
+      headerBg: '#0F5C33', headerGradEnd: '#093F22', headerText: '#F4FBF6',
+      accent: '#1E824C', accentText: '#FFFFFF',
+      gold: '#E3C35A', trim: '#D4AF37', bodyBg: '#F4FAF5', cardBg: '#FFFFFF', cardBorder: '#CFE6D6',
+      textDark: '#142A1D', textMuted: '#486553', priceColor: '#0F5C33',
+      footerBg: '#0F5C33', footerText: '#F4FBF6', badgeStyle: 'pill',
+      ornament: 'stpatricks', stripe: ['#D4AF37', '#1E824C', '#D4AF37']
     },
     {
       id: 4, key: 'easter', name: 'Easter', shortName: 'Easter',
-      headerBg: '#5C4B8A', headerGradEnd: '#413366', headerText: '#FAF8FD',
-      accent: '#4A7C59', accentText: '#FFFFFF',
-      gold: '#E8C55A', bodyBg: '#FAF8FD', cardBg: '#FFFFFF', cardBorder: '#E5DFF0',
-      textDark: '#241F33', textMuted: '#635C75', priceColor: '#5C4B8A',
-      footerBg: '#4C3D75', footerText: '#FAF8FD', badgeStyle: 'pill',
-      ornament: 'spring_tulips'
+      headerBg: '#5B4B8A', headerGradEnd: '#453875', headerText: '#FDFAFF',
+      accent: '#C2447A', accentText: '#FFFFFF',
+      gold: '#F8DE8C', trim: '#E3C36A', bodyBg: '#FDFAF4', cardBg: '#FFFFFF', cardBorder: '#E6DDF0',
+      textDark: '#26203A', textMuted: '#645C7A', priceColor: '#5B4B8A',
+      footerBg: '#5B4B8A', footerText: '#FDFAFF', badgeStyle: 'pill',
+      ornament: 'easter', stripe: [], bunting: ['#F2B5C4', '#9AD1B3', '#F6D57A', '#B7AEE0', '#F7C9A3']
     },
     {
       id: 5, key: 'mothers', name: "Mother's Day", shortName: "Mother's Day",
-      headerBg: '#9B3058', headerGradEnd: '#6E1E3C', headerText: '#FFF9FB',
-      accent: '#C45379', accentText: '#FFFFFF',
-      gold: '#E8C38E', bodyBg: '#FDF8FA', cardBg: '#FFFFFF', cardBorder: '#EEDCE3',
-      textDark: '#2B1B22', textMuted: '#6E525E', priceColor: '#9B3058',
-      footerBg: '#822548', footerText: '#FFF9FB', badgeStyle: 'pill',
-      ornament: 'floral_peony'
+      headerBg: '#7C2D54', headerGradEnd: '#5C1F3D', headerText: '#FFF8FB',
+      accent: '#C05A84', accentText: '#FFFFFF',
+      gold: '#E9C77A', trim: '#C9A227', bodyBg: '#FDF6F8', cardBg: '#FFFFFF', cardBorder: '#F0D6E1',
+      textDark: '#2E1A24', textMuted: '#71525F', priceColor: '#7C2D54',
+      footerBg: '#7C2D54', footerText: '#FFF8FB', badgeStyle: 'pill',
+      ornament: 'mothers', stripe: ['#C9A227', '#F3C3D4', '#C05A84']
     },
     {
       id: 6, key: 'fathers', name: "Father's Day", shortName: "Father's Day",
-      headerBg: '#1A365D', headerGradEnd: '#10233E', headerText: '#F7F9FC',
-      accent: '#7C4D2B', accentText: '#FFFFFF',
-      gold: '#CFA448', bodyBg: '#F7F8FA', cardBg: '#FFFFFF', cardBorder: '#DCE2EB',
-      textDark: '#1A2433', textMuted: '#536073', priceColor: '#1A365D',
-      footerBg: '#152C4D', footerText: '#F7F9FC', badgeStyle: 'pill',
-      ornament: 'pines_crest'
+      headerBg: '#1C3550', headerGradEnd: '#11243A', headerText: '#F8F6F1',
+      accent: '#9A5525', accentText: '#FFFFFF',
+      gold: '#DDB85E', trim: '#C69B3A', bodyBg: '#F7F5F0', cardBg: '#FFFFFF', cardBorder: '#DED6C6',
+      textDark: '#1B2430', textMuted: '#56606D', priceColor: '#1C3550',
+      footerBg: '#1C3550', footerText: '#F8F6F1', badgeStyle: 'pill',
+      ornament: 'fathers', stripe: ['#9A5525', '#C69B3A', '#9A5525']
     },
     {
       id: 7, key: 'july4', name: 'Fourth of July', shortName: '4th of July',
-      headerBg: '#162F5B', headerGradEnd: '#0D1E3D', headerText: '#FFFFFF',
-      accent: '#A62639', accentText: '#FFFFFF',
-      gold: '#E2BE5B', bodyBg: '#F9F9FB', cardBg: '#FFFFFF', cardBorder: '#DDE1EB',
-      textDark: '#182133', textMuted: '#535D70', priceColor: '#162F5B',
-      footerBg: '#13284D', footerText: '#FFFFFF', badgeStyle: 'pill',
-      ornament: 'stars_fireworks'
+      headerBg: '#142B5C', headerGradEnd: '#0D1F45', headerText: '#FFFFFF',
+      accent: '#B22234', accentText: '#FFFFFF',
+      gold: '#F2D27A', trim: '#D8B24A', bodyBg: '#F8FAFC', cardBg: '#FFFFFF', cardBorder: '#D9E0EC',
+      textDark: '#14203A', textMuted: '#4F5A70', priceColor: '#142B5C',
+      footerBg: '#142B5C', footerText: '#FFFFFF', badgeStyle: 'pill',
+      ornament: 'july4', stripe: ['#B22234', '#FFFFFF', '#B22234', '#FFFFFF', '#142B5C']
     },
     {
       id: 8, key: 'halloween', name: 'Halloween', shortName: 'Halloween',
-      headerBg: '#2C1E35', headerGradEnd: '#1B1122', headerText: '#FFF8F0',
-      accent: '#C85A17', accentText: '#FFFFFF',
-      gold: '#EC9F2E', bodyBg: '#FCF8F3', cardBg: '#FFFFFF', cardBorder: '#EADCCF',
-      textDark: '#261C18', textMuted: '#69554C', priceColor: '#B54E10',
-      footerBg: '#2C1E35', footerText: '#FFF8F0', badgeStyle: 'pill',
-      ornament: 'autumn_pumpkin'
+      headerBg: '#22172B', headerGradEnd: '#160E1E', headerText: '#FFF6EC',
+      accent: '#D95B16', accentText: '#FFFFFF',
+      gold: '#E6A22E', trim: '#E6A22E', bodyBg: '#FDF7F0', cardBg: '#FFFFFF', cardBorder: '#EBD9C6',
+      textDark: '#261C18', textMuted: '#6A564C', priceColor: '#B8480C',
+      footerBg: '#22172B', footerText: '#FFF6EC', badgeStyle: 'pill',
+      ornament: 'halloween', stripe: ['#D95B16', '#22172B', '#E6A22E', '#22172B', '#D95B16']
     },
     {
       id: 9, key: 'thanksgiving', name: 'Thanksgiving', shortName: 'Thanksgiving',
-      headerBg: '#6B3410', headerGradEnd: '#472108', headerText: '#FFF9F0',
-      accent: '#8E2934', accentText: '#FFFFFF',
-      gold: '#DEA53B', bodyBg: '#FCF8F2', cardBg: '#FFFFFF', cardBorder: '#E8DBC8',
-      textDark: '#291D14', textMuted: '#6B5848', priceColor: '#6B3410',
-      footerBg: '#572A0C', footerText: '#FFF9F0', badgeStyle: 'pill',
-      ornament: 'harvest_leaves'
+      headerBg: '#7A2B12', headerGradEnd: '#571D0B', headerText: '#FFF8EE',
+      accent: '#C86419', accentText: '#FFFFFF',
+      gold: '#E3B24A', trim: '#D49A2A', bodyBg: '#FCF7EE', cardBg: '#FFFFFF', cardBorder: '#EAD9BF',
+      textDark: '#2C1C12', textMuted: '#6E5746', priceColor: '#7A2B12',
+      footerBg: '#7A2B12', footerText: '#FFF8EE', badgeStyle: 'pill',
+      ornament: 'thanksgiving', stripe: ['#C86419', '#D49A2A', '#7A2B12']
     },
     {
       id: 10, key: 'christmas', name: 'Christmas', shortName: 'Christmas',
-      headerBg: '#184231', headerGradEnd: '#0E2B1F', headerText: '#FAF7F0',
-      accent: '#9B1D26', accentText: '#FFFFFF',
-      gold: '#D8B24A', bodyBg: '#FAF7F2', cardBg: '#FFFFFF', cardBorder: '#E6DDD0',
-      textDark: '#1E2421', textMuted: '#5B635E', priceColor: '#184231',
-      footerBg: '#153A2B', footerText: '#FAF7F0', badgeStyle: 'pill',
-      ornament: 'holly_pine'
+      headerBg: '#12452E', headerGradEnd: '#0B2F1F', headerText: '#FCFAF5',
+      accent: '#A61C24', accentText: '#FFFFFF',
+      gold: '#E2C15A', trim: '#D4AF37', bodyBg: '#FCF9F4', cardBg: '#FFFFFF', cardBorder: '#E4DCCA',
+      textDark: '#1C2620', textMuted: '#58645C', priceColor: '#12452E',
+      footerBg: '#12452E', footerText: '#FCFAF5', badgeStyle: 'pill',
+      ornament: 'christmas', stripe: ['#A61C24', '#D4AF37', '#A61C24']
     },
     {
       id: 11, key: 'newyear', name: 'New Year', shortName: 'New Year',
-      headerBg: '#181A20', headerGradEnd: '#0D0E12', headerText: '#FBF7EC',
-      accent: '#9A7420', accentText: '#FFFFFF',
-      gold: '#E5C36B', bodyBg: '#FAF9F5', cardBg: '#FFFFFF', cardBorder: '#E6E0D0',
-      textDark: '#1B1C20', textMuted: '#5D5E66', priceColor: '#181A20',
-      footerBg: '#181A20', footerText: '#FBF7EC', badgeStyle: 'pill',
-      ornament: 'starbursts'
+      headerBg: '#111827', headerGradEnd: '#080D17', headerText: '#FBF7EC',
+      accent: '#A67C1E', accentText: '#FFFFFF',
+      gold: '#F2D27A', trim: '#C99A2E', bodyBg: '#FAF9F5', cardBg: '#FFFFFF', cardBorder: '#E6DFC9',
+      textDark: '#161A22', textMuted: '#5B5E68', priceColor: '#111827',
+      footerBg: '#111827', footerText: '#FBF7EC', badgeStyle: 'pill',
+      ornament: 'newyear', stripe: ['#C99A2E', '#F2D27A', '#C99A2E']
     },
     {
       id: 12, key: 'presidents', name: "President's Day", shortName: "President's",
-      headerBg: '#1B3258', headerGradEnd: '#10203B', headerText: '#F8FAFC',
-      accent: '#8C2332', accentText: '#FFFFFF',
-      gold: '#D0A83F', bodyBg: '#F8F9FB', cardBg: '#FFFFFF', cardBorder: '#DCE1EB',
-      textDark: '#192233', textMuted: '#556073', priceColor: '#1B3258',
-      footerBg: '#16294A', footerText: '#F8FAFC', badgeStyle: 'pill',
-      ornament: 'laurel_stars'
+      headerBg: '#1B345B', headerGradEnd: '#112341', headerText: '#FAF8F2',
+      accent: '#8F2430', accentText: '#FFFFFF',
+      gold: '#DCB85E', trim: '#C69B3A', bodyBg: '#F9F8F4', cardBg: '#FFFFFF', cardBorder: '#DEDCCF',
+      textDark: '#19223A', textMuted: '#56607A', priceColor: '#1B345B',
+      footerBg: '#1B345B', footerText: '#FAF8F2', badgeStyle: 'pill',
+      ornament: 'presidents', stripe: ['#8F2430', '#C69B3A', '#8F2430', '#C69B3A', '#8F2430']
     },
     {
       id: 13, key: 'veterans', name: 'Veterans Day', shortName: 'Veterans Day',
-      headerBg: '#172B4D', headerGradEnd: '#0D1B33', headerText: '#F8FAFC',
-      accent: '#8B1E2D', accentText: '#FFFFFF',
-      gold: '#D5AA3E', bodyBg: '#F8F9FA', cardBg: '#FFFFFF', cardBorder: '#DCE0E8',
-      textDark: '#182130', textMuted: '#545E6E', priceColor: '#172B4D',
-      footerBg: '#132442', footerText: '#F8FAFC', badgeStyle: 'pill',
-      ornament: 'honor_stars'
+      headerBg: '#162A4A', headerGradEnd: '#0D1C34', headerText: '#F9F9F6',
+      accent: '#9B1B28', accentText: '#FFFFFF',
+      gold: '#D6B363', trim: '#B8923A', bodyBg: '#F8F8F6', cardBg: '#FFFFFF', cardBorder: '#DCDCD2',
+      textDark: '#17202F', textMuted: '#545D6B', priceColor: '#162A4A',
+      footerBg: '#162A4A', footerText: '#F9F9F6', badgeStyle: 'pill',
+      ornament: 'veterans', stripe: ['#9B1B28', '#F8F8F6', '#162A4A', '#F8F8F6', '#9B1B28']
     }
   ];
 
@@ -699,6 +699,64 @@
   // =========================================================================
   // 5. BESPOKE SVG HEADER ORNAMENTS FOR ALL 13 THEMES
   // =========================================================================
+  function starPts(cx, cy, r, rot) {
+    const pts = [];
+    const a0 = (rot == null ? -Math.PI / 2 : rot);
+    for (let i = 0; i < 10; i++) {
+      const rr = i % 2 === 0 ? r : r * 0.42;
+      const a = a0 + i * Math.PI / 5;
+      pts.push((cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1));
+    }
+    return pts.join(' ');
+  }
+
+  function star(cx, cy, r, fill, opacity, stroke) {
+    return '<polygon points="' + starPts(cx, cy, r) + '" fill="' + fill + '"' + (opacity != null ? ' opacity="' + opacity + '"' : '') + (stroke ? ' stroke="' + stroke + '" stroke-width="1"' : '') + '/>';
+  }
+
+  function burst(cx, cy, r, color, opacity, rays) {
+    const n = rays || 12;
+    let s = '<g stroke="' + color + '" stroke-linecap="round" opacity="' + (opacity == null ? 1 : opacity) + '">';
+    for (let i = 0; i < n; i++) {
+      const a = i * Math.PI * 2 / n;
+      const r1 = r * 0.34, r2 = i % 2 === 0 ? r : r * 0.78;
+      s += '<line x1="' + (cx + r1 * Math.cos(a)).toFixed(1) + '" y1="' + (cy + r1 * Math.sin(a)).toFixed(1) + '" x2="' + (cx + r2 * Math.cos(a)).toFixed(1) + '" y2="' + (cy + r2 * Math.sin(a)).toFixed(1) + '" stroke-width="' + (i % 2 === 0 ? 2 : 1.3) + '"/>';
+    }
+    return s + '</g>';
+  }
+
+  function heart(cx, cy, s, fill, opacity) {
+    const d = 'M0,4.2 C0,1.4 -2.6,-1.6 -5.4,-1.6 C-8.4,-1.6 -9.6,1.2 -9.6,3.4 C-9.6,7.2 -4.6,10.4 0,13.6 C4.6,10.4 9.6,7.2 9.6,3.4 C9.6,1.2 8.4,-1.6 5.4,-1.6 C2.6,-1.6 0,1.4 0,4.2 Z';
+    return '<path d="' + d + '" transform="translate(' + cx + ',' + cy + ') scale(' + s + ')" fill="' + fill + '"' + (opacity != null ? ' opacity="' + opacity + '"' : '') + '/>';
+  }
+
+  function leaf(cx, cy, rx, ry, rot, fill, opacity) {
+    return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')" fill="' + fill + '"' + (opacity != null ? ' opacity="' + opacity + '"' : '') + '/>';
+  }
+
+  function cloverLeaf(cx, cy, rot, fill) {
+    return '<path d="M0,0 C-9,-3 -10,-13 -4.5,-15.5 C-2,-16.6 0,-14.6 0,-12.6 C0,-14.6 2,-16.6 4.5,-15.5 C10,-13 9,-3 0,0 Z" transform="translate(' + cx + ',' + cy + ') rotate(' + rot + ')" fill="' + fill + '"/>';
+  }
+
+  function snowflake(cx, cy, r, color, opacity) {
+    let s = '<g stroke="' + color + '" stroke-width="1.5" stroke-linecap="round" opacity="' + (opacity == null ? 1 : opacity) + '">';
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3;
+      const ex = cx + r * Math.cos(a), ey = cy + r * Math.sin(a);
+      s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '"/>';
+      const bx = cx + r * 0.62 * Math.cos(a), by = cy + r * 0.62 * Math.sin(a);
+      for (const sgn of [1, -1]) {
+        const ba = a + sgn * Math.PI / 4;
+        s += '<line x1="' + bx.toFixed(1) + '" y1="' + by.toFixed(1) + '" x2="' + (bx + r * 0.3 * Math.cos(ba)).toFixed(1) + '" y2="' + (by + r * 0.3 * Math.sin(ba)).toFixed(1) + '"/>';
+      }
+    }
+    return s + '</g>';
+  }
+
+  function bat(cx, cy, s, fill) {
+    return '<path d="M0,0 C-2,-3 -5,-4 -8,-3 C-7,-1 -8,1 -10,1 C-7,3 -5,2 -3,3 C-2,4 -1,3 0,2 C1,3 2,4 3,3 C5,2 7,3 10,1 C8,1 7,-1 8,-3 C5,-4 2,-3 0,0 Z" transform="translate(' + cx + ',' + cy + ') scale(' + s + ')" fill="' + fill + '"/>';
+  }
+
   function getOrnamentSVG(ornamentKey, gold, side) {
     const flip = side === 'right' ? ' transform="scale(-1,1) translate(-96,0)"' : '';
     let inner = '';
@@ -714,105 +772,166 @@
           + '<ellipse cx="64" cy="48" rx="3" ry="5.5" transform="rotate(-25 64 48)" fill="' + gold + '" opacity="0.55"/>'
           + '<ellipse cx="75" cy="35" rx="3" ry="5.5" transform="rotate(20 75 35)" fill="' + gold + '" opacity="0.6"/>';
         break;
-      case 'hearts_roses':
-        inner = '<path d="M30 50 C30 40 16 36 16 46 C16 55 30 64 30 64 C30 64 44 55 44 46 C44 36 30 40 30 50Z" fill="' + gold + '" opacity="0.9"/>'
-          + '<path d="M62 28 C62 22 53 20 53 26 C53 31 62 37 62 37 C62 37 71 31 71 26 C71 20 62 22 62 28Z" fill="' + gold + '" opacity="0.68"/>'
-          + '<path d="M12 72 Q34 56 54 20" stroke="' + gold + '" stroke-width="1.5" fill="none" opacity="0.6"/>'
-          + '<circle cx="48" cy="58" r="3" fill="' + gold + '" opacity="0.5"/>'
-          + '<circle cx="20" cy="24" r="2.5" fill="' + gold + '" opacity="0.6"/>';
+      case 'valentines':
+        inner = '<path d="M14 74 Q34 60 52 40" stroke="#6FAE7A" stroke-width="2" fill="none" stroke-linecap="round"/>'
+          + leaf(24, 66, 4.5, 9, -55, '#7FBF8A')
+          + leaf(40, 56, 4, 8, 40, '#6FAE7A')
+          + heart(30, 22, 2.0, '#F7C6D3')
+          + heart(37, 30, 2.7, '#E8557F')
+          + heart(68, 18, 1.0, '#F7C6D3', 0.9)
+          + heart(78, 40, 0.75, '#D9829B', 0.9)
+          + '<g transform="translate(62,56)">'
+          + '<circle cx="0" cy="0" r="11" fill="#E8557F"/>'
+          + '<circle cx="0" cy="0" r="7.5" fill="#F28AA6"/>'
+          + '<circle cx="0" cy="0" r="4" fill="#C2255C"/>'
+          + '<path d="M-3,-1 Q0,-4 3,-1 M-2,2 Q0,0 2,2" stroke="#FBD6E0" stroke-width="1" fill="none"/>'
+          + leaf(-11, 8, 4, 8, -50, '#7FBF8A') + leaf(11, 8, 4, 8, 50, '#7FBF8A')
+          + '</g>';
         break;
-      case 'shamrocks':
-        inner = '<g fill="' + gold + '" opacity="0.9">'
-          + '<circle cx="28" cy="36" r="9"/><circle cx="41" cy="41" r="9"/><circle cx="31" cy="50" r="9"/>'
-          + '</g><path d="M30 48 Q24 62 14 72" stroke="' + gold + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
-          + '<g fill="' + gold + '" opacity="0.55">'
-          + '<circle cx="62" cy="24" r="5.5"/><circle cx="70" cy="27" r="5.5"/><circle cx="64" cy="33" r="5.5"/>'
-          + '</g><path d="M64 32 Q60 44 54 52" stroke="' + gold + '" stroke-width="1.6" fill="none" opacity="0.55"/>';
+      case 'stpatricks':
+        inner = cloverLeaf(34, 40, 0, '#3FBF6A') + cloverLeaf(34, 40, 120, '#2FA85A') + cloverLeaf(34, 40, 240, '#3FBF6A')
+          + '<path d="M34 40 Q30 58 20 72" stroke="#2FA85A" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+          + '<circle cx="34" cy="40" r="2.2" fill="#D4AF37"/>'
+          + cloverLeaf(70, 22, 20, '#7FD89A') + cloverLeaf(70, 22, 140, '#7FD89A') + cloverLeaf(70, 22, 260, '#7FD89A')
+          + '<path d="M70 22 Q66 34 60 42" stroke="#7FD89A" stroke-width="1.6" fill="none"/>'
+          + '<path d="M56 62 C56 56 64 56 64 62 C64 68 56 68 56 62 M62 66 C68 66 68 58 62 58" stroke="#D4AF37" stroke-width="1.6" fill="none" opacity="0.9"/>';
         break;
-      case 'spring_tulips':
-        inner = '<path d="M24 72 Q26 50 32 32" stroke="' + gold + '" stroke-width="2" fill="none" stroke-linecap="round"/>'
-          + '<path d="M20 34 C20 20 32 16 32 16 C32 16 44 20 44 34 C44 41 37 44 32 44 C27 44 20 41 20 34Z" fill="' + gold + '" opacity="0.9"/>'
-          + '<path d="M26 56 Q12 50 10 38 Q22 44 26 56Z" fill="' + gold + '" opacity="0.65"/>'
-          + '<ellipse cx="62" cy="46" rx="10" ry="13" fill="none" stroke="' + gold + '" stroke-width="2" opacity="0.8"/>'
-          + '<path d="M53 44 Q62 49 71 44 M54 50 Q62 45 70 50" stroke="' + gold + '" stroke-width="1.5" fill="none" opacity="0.75"/>';
+      case 'easter':
+        inner = '<ellipse cx="30" cy="46" rx="16" ry="21" fill="#F7C9D8"/>'
+          + '<path d="M14.6 42 Q22 36 30 42 Q38 48 45.4 42 L45.4 50 Q38 56 30 50 Q22 44 14.6 50 Z" fill="#9AD1B3"/>'
+          + '<path d="M17 58 Q24 54 30 58 Q37 62 43 58" stroke="#F6D57A" stroke-width="2.4" fill="none"/>'
+          + '<circle cx="24" cy="33" r="2" fill="#FFFFFF"/><circle cx="35" cy="33" r="2" fill="#B7AEE0"/>'
+          + '<ellipse cx="64" cy="54" rx="12" ry="16" fill="#BFE3CE"/>'
+          + '<path d="M52.4 52 L56 48 L59 52 L62 48 L65 52 L68 48 L71 52 L74.5 49 L74.5 56 L71 59 L68 55 L65 59 L62 55 L59 59 L56 55 L52.4 59 Z" fill="#F6D57A"/>'
+          + '<path d="M78 30 Q70 22 74 14 Q82 20 78 30Z" fill="#F2B5C4"/>'
+          + '<path d="M80 30 L84 72" stroke="#7FB58F" stroke-width="1.6"/>'
+          + leaf(84, 52, 3.5, 8, 35, '#9AD1B3');
         break;
-      case 'floral_peony':
-        inner = '<g transform="translate(32,42)" fill="' + gold + '">'
-          + '<ellipse cx="0" cy="-12" rx="7" ry="11" opacity="0.85"/>'
-          + '<ellipse cx="11" cy="-4" rx="7" ry="11" transform="rotate(72 11 -4)" opacity="0.8"/>'
-          + '<ellipse cx="7" cy="10" rx="7" ry="11" transform="rotate(144 7 10)" opacity="0.85"/>'
-          + '<ellipse cx="-7" cy="10" rx="7" ry="11" transform="rotate(216 -7 10)" opacity="0.8"/>'
-          + '<ellipse cx="-11" cy="-4" rx="7" ry="11" transform="rotate(288 -11 -4)" opacity="0.85"/>'
-          + '<circle cx="0" cy="0" r="5" fill="#FFFFFF" opacity="0.65"/>'
+      case 'mothers':
+        inner = '<path d="M10 72 Q34 62 58 66 Q76 68 88 58" stroke="#8FBF8A" stroke-width="2" fill="none" stroke-linecap="round"/>'
+          + leaf(22, 67, 4, 9, -60, '#8FBF8A') + leaf(50, 66, 4, 8, 55, '#8FBF8A') + leaf(74, 66, 3.5, 7, -40, '#A7D0A0')
+          + '<g transform="translate(36,36)">'
+          + '<circle cx="0" cy="-11" r="9" fill="#F4A9C4"/><circle cx="10.5" cy="-3.5" r="9" fill="#E98BAE"/>'
+          + '<circle cx="6.5" cy="9" r="9" fill="#F4A9C4"/><circle cx="-6.5" cy="9" r="9" fill="#E98BAE"/>'
+          + '<circle cx="-10.5" cy="-3.5" r="9" fill="#F4A9C4"/>'
+          + '<circle cx="0" cy="0" r="8" fill="#F8C6D8"/>'
+          + '<circle cx="0" cy="0" r="3.5" fill="#E9C77A"/>'
           + '</g>'
-          + '<path d="M44 52 Q58 58 72 48" stroke="' + gold + '" stroke-width="1.8" fill="none" opacity="0.65"/>'
-          + '<ellipse cx="62" cy="30" rx="5" ry="9" transform="rotate(35 62 30)" fill="' + gold + '" opacity="0.55"/>'
-          + '<ellipse cx="70" cy="54" rx="4.5" ry="8" transform="rotate(-30 70 54)" fill="' + gold + '" opacity="0.55"/>';
+          + '<g transform="translate(72,30)">'
+          + '<circle cx="0" cy="-5.5" r="5" fill="#F8C6D8"/><circle cx="5" cy="1.5" r="5" fill="#F4A9C4"/><circle cx="-5" cy="1.5" r="5" fill="#F4A9C4"/>'
+          + '<circle cx="0" cy="-0.5" r="2.4" fill="#E9C77A"/>'
+          + '</g>';
         break;
-      case 'pines_crest':
-        inner = '<polygon points="28,14 14,42 22,42 12,64 44,64 34,42 42,42" fill="' + gold + '" opacity="0.88"/>'
-          + '<rect x="25.5" y="64" width="5" height="9" fill="' + gold + '" opacity="0.88"/>'
-          + '<polygon points="60,26 50,48 56,48 48,66 72,66 64,48 70,48" fill="' + gold + '" opacity="0.55"/>'
-          + '<rect x="58" y="66" width="4" height="7" fill="' + gold + '" opacity="0.55"/>';
+      case 'fathers':
+        inner = '<path d="M4 66 L26 26 L36 40 L48 20 L72 66 Z" fill="#8FA9C4"/>'
+          + '<path d="M26 26 L31 35 L27 33 L22.5 37 Z M48 20 L54 29 L49.5 27.5 L45 31 Z" fill="#F4F1E8"/>'
+          + '<polygon points="22,66 14,50 18,50 10,36 18,36 24,24 30,36 38,36 30,50 34,50 26,66" fill="#2F6B4A"/>'
+          + '<rect x="22" y="66" width="4" height="6" fill="#6B4A2B"/>'
+          + '<polygon points="68,66 62,54 65,54 59,42 65,42 70,32 75,42 81,42 75,54 78,54 72,66" fill="#3C7D57"/>'
+          + '<rect x="68" y="66" width="3.5" height="6" fill="#6B4A2B"/>'
+          + '<line x1="6" y1="72" x2="90" y2="72" stroke="#C69B3A" stroke-width="1.8"/>'
+          + star(80, 14, 7, '#DDB85E');
         break;
-      case 'stars_fireworks':
-        inner = '<polygon points="30,14 34,26 47,26 36,34 40,46 30,38 20,46 24,34 13,26 26,26" fill="' + gold + '" opacity="0.95"/>'
-          + '<polygon points="64,34 66.5,41 74,41 68,45.5 70,53 64,48.5 58,53 60,45.5 54,41 61.5,41" fill="' + gold + '" opacity="0.72"/>'
-          + '<polygon points="20,56 22,61 27,61 23,64 24.5,69 20,66 15.5,69 17,64 13,61 18,61" fill="' + gold + '" opacity="0.6"/>'
-          + '<line x1="48" y1="16" x2="60" y2="26" stroke="' + gold + '" stroke-width="1.5" opacity="0.5"/>'
-          + '<line x1="56" y1="14" x2="66" y2="22" stroke="' + gold + '" stroke-width="1.2" opacity="0.4"/>';
+      case 'july4':
+        inner = burst(66, 24, 22, '#F2D27A', 0.95, 14)
+          + burst(66, 24, 12, '#FF6B78', 0.9, 10)
+          + burst(20, 60, 12, '#FFFFFF', 0.75, 10)
+          + star(34, 38, 17, '#FFFFFF')
+          + star(78, 58, 8, '#FFFFFF', 0.95)
+          + star(14, 18, 5.5, '#F2D27A')
+          + star(52, 66, 5, '#FFFFFF', 0.85);
         break;
-      case 'autumn_pumpkin':
-        inner = '<ellipse cx="32" cy="48" rx="18" ry="14" fill="' + gold + '" opacity="0.88"/>'
-          + '<ellipse cx="32" cy="48" rx="10" ry="14" fill="none" stroke="#2C1E35" stroke-width="1.8" opacity="0.45"/>'
-          + '<path d="M32 34 Q34 25 40 24" stroke="' + gold + '" stroke-width="3" fill="none" stroke-linecap="round"/>'
-          + '<path d="M62 20 A12 12 0 1 0 74 36 A9 9 0 1 1 62 20Z" fill="' + gold + '" opacity="0.72"/>'
-          + '<circle cx="16" cy="22" r="2.2" fill="' + gold + '" opacity="0.65"/>';
+      case 'halloween':
+        inner = '<path d="M70 12 A13 13 0 1 0 84 30 A10 10 0 1 1 70 12 Z" fill="#F6E7B0"/>'
+          + star(54, 14, 3, '#FFF6EC', 0.85) + star(88, 50, 2.6, '#FFF6EC', 0.8)
+          + bat(58, 36, 0.8, '#0F0A14')
+          + '<ellipse cx="34" cy="50" rx="21" ry="17" fill="#E8701A"/>'
+          + '<ellipse cx="34" cy="50" rx="11" ry="17" fill="none" stroke="#B8480C" stroke-width="1.6"/>'
+          + '<path d="M34 34 Q35 24 42 22" stroke="#5E7F3A" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
+          + '<polygon points="24,46 30,46 27,41" fill="#3A2210"/><polygon points="38,46 44,46 41,41" fill="#3A2210"/>'
+          + '<path d="M23 54 L27 58 L31 54 L35 58 L39 54 L43 58 L45 54 L43 62 L25 62 Z" fill="#3A2210"/>'
+          + '<path d="M66 66 Q62 54 74 50 Q86 54 80 66 Q74 70 66 66Z" fill="#C86419"/>'
+          + '<line x1="73" y1="51" x2="75" y2="46" stroke="#5E7F3A" stroke-width="2"/>'
+          + '<path d="M12 24 Q6 16 14 10 Q22 14 18 24 Q15 26 12 24Z" fill="#D95B16"/>';
         break;
-      case 'harvest_leaves':
-        inner = '<path d="M32 16 L37 30 L50 26 L41 38 L52 48 L36 47 L32 62 L28 47 L12 48 L23 38 L14 26 L27 30 Z" fill="' + gold + '" opacity="0.9"/>'
-          + '<line x1="32" y1="60" x2="32" y2="73" stroke="' + gold + '" stroke-width="2.2" stroke-linecap="round"/>'
-          + '<ellipse cx="64" cy="30" rx="4" ry="8" transform="rotate(28 64 30)" fill="' + gold + '" opacity="0.65"/>'
-          + '<ellipse cx="70" cy="46" rx="3.5" ry="7" transform="rotate(-25 70 46)" fill="' + gold + '" opacity="0.55"/>';
+      case 'thanksgiving':
+        inner = '<path d="M40 14 L44 26 L56 22 L48 32 L60 38 L46 40 L48 54 L38 46 L30 56 L28 44 L14 44 L24 34 L16 24 L30 26 Z" fill="#D9722A"/>'
+          + '<path d="M38 18 L38 52 M24 34 L52 36" stroke="#8E3A12" stroke-width="1.2" opacity="0.7"/>'
+          + '<line x1="38" y1="52" x2="36" y2="64" stroke="#8E3A12" stroke-width="2.2" stroke-linecap="round"/>'
+          + '<path d="M66 22 Q58 30 66 40 Q74 30 66 22Z" fill="#C86419"/>'
+          + '<path d="M76 36 Q68 44 76 54 Q84 44 76 36Z" fill="#D49A2A"/>'
+          + '<path d="M62 44 Q56 52 63 60 Q70 52 62 44Z" fill="#A83A1E"/>'
+          + '<path d="M18 74 Q26 64 40 62 M22 74 Q34 68 48 68" stroke="#E3B24A" stroke-width="1.8" fill="none"/>'
+          + leaf(30, 67, 2.6, 5.5, -60, '#E3B24A') + leaf(40, 64, 2.6, 5.5, -50, '#E3B24A');
         break;
-      case 'holly_pine':
-        inner = '<path d="M14 54 Q26 32 46 36 Q38 56 14 54Z" fill="' + gold + '" opacity="0.88"/>'
-          + '<path d="M46 36 Q64 26 76 42 Q58 54 46 36Z" fill="' + gold + '" opacity="0.68"/>'
-          + '<circle cx="44" cy="38" r="4.2" fill="#E0525B"/>'
-          + '<circle cx="50" cy="44" r="4" fill="#E0525B"/>'
-          + '<circle cx="38" cy="44" r="3.8" fill="#E0525B"/>'
-          + '<polygon points="24,18 26,23 31,23 27,26 28.5,31 24,28 19.5,31 21,26 17,23 22,23" fill="' + gold + '" opacity="0.8"/>';
+      case 'christmas':
+        inner = '<path d="M10 60 Q14 40 34 36 Q30 44 38 46 Q30 56 10 60Z" fill="#2F7A4A"/>'
+          + '<path d="M38 46 Q44 30 62 28 Q56 38 64 40 Q54 50 38 46Z" fill="#3C8C57"/>'
+          + '<path d="M12 60 Q24 50 36 44 M40 44 Q50 36 60 33" stroke="#7FBF8A" stroke-width="1.2" fill="none" opacity="0.8"/>'
+          + '<circle cx="36" cy="44" r="4.6" fill="#C8232C"/><circle cx="43" cy="50" r="4.4" fill="#A61C24"/><circle cx="30" cy="51" r="4.2" fill="#C8232C"/>'
+          + '<circle cx="34.6" cy="42.6" r="1.3" fill="#F28A90"/>'
+          + snowflake(72, 22, 11, '#FFFFFF', 0.95)
+          + star(66, 56, 8, '#D4AF37')
+          + snowflake(18, 20, 6, '#FFFFFF', 0.75);
         break;
-      case 'starbursts':
-        inner = '<g stroke="' + gold + '" stroke-linecap="round">'
-          + '<line x1="32" y1="14" x2="32" y2="54" stroke-width="2.2"/>'
-          + '<line x1="12" y1="34" x2="52" y2="34" stroke-width="2.2"/>'
-          + '<line x1="18" y1="20" x2="46" y2="48" stroke-width="1.6" opacity="0.8"/>'
-          + '<line x1="46" y1="20" x2="18" y2="48" stroke-width="1.6" opacity="0.8"/>'
-          + '</g><circle cx="32" cy="34" r="4.5" fill="' + gold + '"/>'
-          + '<g stroke="' + gold + '" stroke-linecap="round" opacity="0.65">'
-          + '<line x1="66" y1="36" x2="66" y2="60" stroke-width="1.6"/>'
-          + '<line x1="54" y1="48" x2="78" y2="48" stroke-width="1.6"/>'
-          + '</g><circle cx="66" cy="48" r="2.8" fill="' + gold + '" opacity="0.7"/>'
-          + '<circle cx="58" cy="20" r="2.5" fill="' + gold + '" opacity="0.6"/>';
+      case 'newyear':
+        inner = burst(34, 34, 26, '#F2D27A', 1, 16)
+          + burst(34, 34, 14, '#FFFFFF', 0.85, 8)
+          + '<circle cx="34" cy="34" r="3.6" fill="#F2D27A"/>'
+          + burst(72, 54, 14, '#C99A2E', 0.95, 12)
+          + '<circle cx="72" cy="54" r="2.2" fill="#F2D27A"/>'
+          + star(76, 18, 5, '#F2D27A')
+          + star(14, 66, 3.5, '#FFFFFF', 0.85)
+          + '<circle cx="60" cy="14" r="1.8" fill="#F2D27A"/><circle cx="88" cy="36" r="1.6" fill="#FFFFFF" opacity="0.8"/>';
         break;
-      case 'laurel_stars':
-        inner = '<path d="M22 68 Q16 42 36 18" stroke="' + gold + '" stroke-width="2" fill="none" stroke-linecap="round"/>'
-          + '<ellipse cx="18" cy="54" rx="4" ry="7" transform="rotate(-35 18 54)" fill="' + gold + '" opacity="0.85"/>'
-          + '<ellipse cx="28" cy="52" rx="4" ry="7" transform="rotate(30 28 52)" fill="' + gold + '" opacity="0.85"/>'
-          + '<ellipse cx="20" cy="38" rx="4" ry="7" transform="rotate(-30 20 38)" fill="' + gold + '" opacity="0.9"/>'
-          + '<ellipse cx="32" cy="36" rx="4" ry="7" transform="rotate(30 32 36)" fill="' + gold + '" opacity="0.9"/>'
-          + '<polygon points="58,24 60.5,31 68,31 62,35.5 64,43 58,38.5 52,43 54,35.5 48,31 55.5,31" fill="' + gold + '" opacity="0.85"/>';
+      case 'presidents': {
+        let laurel = '<path d="M48 72 Q22 66 20 36 Q20 18 34 10" stroke="#C69B3A" stroke-width="1.8" fill="none"/>'
+          + '<path d="M48 72 Q74 66 76 36 Q76 18 62 10" stroke="#C69B3A" stroke-width="1.8" fill="none"/>';
+        const lp = [[21, 56, -30], [20, 44, -15], [23, 32, 5], [29, 21, 25], [75, 56, 30], [76, 44, 15], [73, 32, -5], [67, 21, -25],
+                    [27, 62, -60], [31, 52, 60], [69, 62, 60], [65, 52, -60]];
+        lp.forEach(p => { laurel += leaf(p[0], p[1], 3.2, 7, p[2], '#DCB85E'); });
+        inner = laurel
+          + star(48, 40, 15, '#FFFFFF')
+          + star(14, 18, 4, '#FFFFFF', 0.8) + star(84, 18, 4, '#FFFFFF', 0.8)
+          + '<path d="M40 70 L48 74 L56 70 L56 76 L48 79 L40 76 Z" fill="#8F2430"/>';
         break;
-      case 'honor_stars':
+      }
+      case 'veterans': {
+        let wreath = '<path d="M46 74 Q18 66 20 36 Q22 16 36 10" stroke="#B8923A" stroke-width="1.8" fill="none"/>'
+          + '<path d="M50 74 Q78 66 76 36 Q74 16 60 10" stroke="#B8923A" stroke-width="1.8" fill="none"/>';
+        const wp = [[21, 56, -30], [20, 44, -15], [23, 32, 5], [29, 21, 25], [75, 56, 30], [76, 44, 15], [73, 32, -5], [67, 21, -25],
+                    [27, 62, -60], [30, 50, 55], [69, 62, 60], [66, 50, -55]];
+        wp.forEach(p => { wreath += leaf(p[0], p[1], 3.2, 7.2, p[2], '#8FA36A'); });
+        inner = wreath
+          + '<path d="M36 66 L30 78 L38 75 L42 79 L46 68 Z" fill="#9B1B28"/>'
+          + '<path d="M60 66 L66 78 L58 75 L54 79 L50 68 Z" fill="#9B1B28"/>'
+          + star(48, 38, 15, '#F9F9F6')
+          + star(48, 38, 9, '#D6B363');
+        break;
+      }
       default:
-        inner = '<polygon points="32,16 36,28 49,28 38.5,35.5 42.5,48 32,40.5 21.5,48 25.5,35.5 15,28 28,28" fill="' + gold + '" opacity="0.95"/>'
-          + '<line x1="14" y1="58" x2="54" y2="58" stroke="' + gold + '" stroke-width="2.4" opacity="0.8"/>'
-          + '<line x1="14" y1="65" x2="46" y2="65" stroke="' + gold + '" stroke-width="1.6" opacity="0.55"/>'
-          + '<polygon points="66,30 68,36 74,36 69,39.5 71,45.5 66,42 61,45.5 63,39.5 58,36 64,36" fill="' + gold + '" opacity="0.65"/>';
-        break;
+        inner = star(40, 38, 16, gold);
     }
     return '<svg xmlns="http://www.w3.org/2000/svg" width="84" height="70" viewBox="0 0 96 80" aria-hidden="true"><g' + flip + '>' + inner + '</g></svg>';
+  }
+
+  // Themed accent stripe / bunting band (HTML) shared by poster + email renderers
+  function themeStripeHTML(t, h) {
+    const height = h || 9;
+    if (t.bunting && t.bunting.length) {
+      const flags = [];
+      for (let i = 0; i < 14; i++) flags.push(t.bunting[i % t.bunting.length]);
+      const w = 100 / flags.length;
+      let polys = '';
+      flags.forEach((c, i) => {
+        polys += '<polygon points="' + (i * w).toFixed(2) + ',0 ' + ((i + 1) * w).toFixed(2) + ',0 ' + ((i + 0.5) * w).toFixed(2) + ',22" fill="' + c + '"/>';
+      });
+      return '<div style="line-height:0;background:' + t.bodyBg + ';"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true" style="display:block;width:100%;height:24px;">'
+        + '<rect width="100" height="2.5" fill="' + t.trim + '"/>' + polys + '</svg></div>';
+    }
+    const stripe = (t.stripe && t.stripe.length) ? t.stripe : [t.gold];
+    if (stripe.length === 1) return '<div style="height:' + Math.max(3, Math.round(height / 3)) + 'px;background:' + stripe[0] + ';line-height:0;font-size:0;"></div>';
+    return '<div style="line-height:0;font-size:0;">' + stripe.map(c => '<div style="height:' + Math.max(2, Math.round(height / stripe.length * 1.25)) + 'px;background:' + c + ';"></div>').join('') + '</div>';
   }
 
   function getFarmEmblemSVG(color) {
@@ -917,17 +1036,18 @@
       ? '<img src="' + escHtml(data.producerLogo) + '" alt="' + escHtml(data.producerName) + '" style="max-height:38px;max-width:140px;object-fit:contain;margin-bottom:4px;border-radius:6px;background:rgba(255,255,255,0.92);padding:2px 6px;">'
       : '<div style="margin-bottom:3px;line-height:0;">' + getFarmEmblemSVG(t.gold) + '</div>';
 
-    return '<div class="ffm-tpl-card" data-template="' + t.key + '" data-fulfillment="' + f.kind + '" style="width:100%;max-width:' + maxWidth + ';margin:0 auto;background:' + t.bodyBg + ';border-radius:14px;overflow:hidden;border:1px solid ' + t.cardBorder + ';box-shadow:0 10px 28px rgba(0,0,0,0.12);font-family:-apple-system,BlinkMacSystemFont,\x27Segoe UI\x27,Roboto,sans-serif;color:' + t.textDark + ';">'
+    return '<div class="ffm-tpl-card" data-template="' + t.key + '" data-fulfillment="' + f.kind + '" style="width:100%;max-width:' + maxWidth + ';margin:0 auto;background:' + t.bodyBg + ';border-radius:14px;overflow:hidden;border:1px solid ' + t.cardBorder + ';box-shadow:0 10px 28px rgba(0,0,0,0.12);container-type:inline-size;font-family:-apple-system,BlinkMacSystemFont,\x27Segoe UI\x27,Roboto,sans-serif;color:' + t.textDark + ';">'
       // Top Producer Header Band
-      + '<div style="background:linear-gradient(135deg,' + t.headerBg + ' 0%,' + t.headerGradEnd + ' 100%);color:' + t.headerText + ';padding:' + (isTent ? '14px 12px' : '18px 16px') + ';position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:3px solid ' + t.gold + ';">'
-      + '<div style="width:' + (isTent ? '54px' : '76px') + ';flex-shrink:0;opacity:0.95;line-height:0;">' + getOrnamentSVG(t.ornament, t.gold, 'left') + '</div>'
+      + '<div style="background:linear-gradient(135deg,' + t.headerBg + ' 0%,' + t.headerGradEnd + ' 100%);color:' + t.headerText + ';padding:' + (isTent ? '14px 12px' : '18px 16px') + ';position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;">'
+      + '<div style="width:' + (isTent ? '54px' : '80px') + ';max-width:24%;flex-shrink:1;line-height:0;">' + getOrnamentSVG(t.ornament, t.gold, 'left').replace('<svg ', '<svg style="width:100%;height:auto;display:block;" ') + '</div>'
       + '<div style="flex:1;text-align:center;min-width:0;">'
       + emblem
-      + '<div style="font-family:Georgia,\x27Times New Roman\x27,serif;font-size:' + (isTent ? '16px' : isFlyer ? '23px' : '19px') + ';font-weight:700;letter-spacing:0.09em;text-transform:uppercase;line-height:1.15;word-break:break-word;">' + escHtml(data.producerName) + '</div>'
+      + '<div style="font-family:Georgia,\x27Times New Roman\x27,serif;font-size:' + (isTent ? '16px' : isFlyer ? '23px' : '19px') + ';font-weight:700;letter-spacing:0.09em;text-transform:uppercase;line-height:1.15;overflow-wrap:break-word;word-break:normal;font-size:min(' + (isTent ? '16px' : isFlyer ? '23px' : '19px') + ', ' + (isTent ? '4.3' : '4.4') + 'cqi);">' + escHtml(data.producerName) + '</div>'
       + (t.key !== 'standard' ? '<div style="font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;color:' + t.gold + ';margin-top:4px;font-weight:600;">' + escHtml(t.name) + '</div>' : '')
       + '</div>'
-      + '<div style="width:' + (isTent ? '54px' : '76px') + ';flex-shrink:0;opacity:0.95;line-height:0;">' + getOrnamentSVG(t.ornament, t.gold, 'right') + '</div>'
+      + '<div style="width:' + (isTent ? '54px' : '80px') + ';max-width:24%;flex-shrink:1;line-height:0;">' + getOrnamentSVG(t.ornament, t.gold, 'right').replace('<svg ', '<svg style="width:100%;height:auto;display:block;" ') + '</div>'
       + '</div>'
+      + themeStripeHTML(t, isTent ? 8 : 11)
       // Headline + Fulfillment + Dates
       + '<div style="padding:' + (isTent ? '14px 14px 10px' : isStory ? '24px 20px 14px' : '18px 20px 12px') + ';text-align:center;">'
       + '<div style="font-family:Georgia,\x27Times New Roman\x27,serif;font-size:' + (isTent ? '24px' : isFlyer ? '34px' : '28px') + ';font-weight:700;color:' + t.headerBg + ';line-height:1.12;margin:0 0 10px;">' + escHtml(data.headline) + '</div>'
@@ -1026,11 +1146,17 @@
       + '<tr><td align="center">'
       + '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:' + t.bodyBg + ';border-radius:12px;overflow:hidden;border:1px solid ' + t.cardBorder + ';">'
       // Header Band
-      + '<tr><td align="center" style="background:' + t.headerBg + ';padding:22px 24px;border-bottom:3px solid ' + t.gold + ';">'
+      + '<tr><td style="background:' + t.headerBg + ';padding:0;">'
+      + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
+      + '<td width="96" align="center" valign="middle" style="padding:12px 0 12px 10px;line-height:0;">' + getOrnamentSVG(t.ornament, t.gold, 'left').replace('width="84" height="70"', 'width="80" height="67"') + '</td>'
+      + '<td align="center" valign="middle" style="padding:20px 6px;">'
       + (data.producerLogo ? '<img src="' + escHtml(data.producerLogo) + '" alt="' + escHtml(data.producerName) + '" style="max-height:42px;margin-bottom:8px;border-radius:6px;background:#fff;padding:2px 6px;"><br>' : '')
       + '<div style="font-family:Georgia,\x27Times New Roman\x27,serif;font-size:22px;font-weight:bold;letter-spacing:2px;color:' + t.headerText + ';text-transform:uppercase;">' + escHtml(data.producerName) + '</div>'
       + (t.key !== 'standard' ? '<div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:' + t.gold + ';margin-top:5px;font-weight:700;">' + escHtml(t.name) + '</div>' : '')
-      + '</td></tr>'
+      + '</td>'
+      + '<td width="96" align="center" valign="middle" style="padding:12px 10px 12px 0;line-height:0;">' + getOrnamentSVG(t.ornament, t.gold, 'right').replace('width="84" height="70"', 'width="80" height="67"') + '</td>'
+      + '</tr></table></td></tr>'
+      + '<tr><td style="padding:0;line-height:0;font-size:0;">' + themeStripeHTML(t, 12) + '</td></tr>'
       // Headline + Fulfillment Badge + Dates + Message
       + '<tr><td align="center" style="padding:26px 24px 12px;">'
       + '<h1 style="margin:0 0 12px;font-family:Georgia,\x27Times New Roman\x27,serif;font-size:30px;line-height:1.15;color:' + t.headerBg + ';">' + escHtml(data.headline) + '</h1>'
@@ -1050,6 +1176,7 @@
       + '<tr><td style="padding:14px 16px;line-height:1.45;">' + fulfillmentLines + '</td></tr>'
       + '</table></td></tr>'
       // Unsubscribe + Farm Fresh Attribution Footer
+      + (t.key !== 'standard' ? '<tr><td style="padding:0;line-height:0;font-size:0;">' + themeStripeHTML(t, 8) + '</td></tr>' : '')
       + '<tr><td align="center" style="background:#F2ECE1;padding:16px 24px;border-top:1px solid ' + t.cardBorder + ';font-size:12px;color:' + t.textMuted + ';line-height:1.5;">'
       + '<div>You\x27re receiving this email because you signed up for updates from <strong>' + escHtml(data.producerName) + '</strong>. '
       + '<a href="' + escHtml(unsubUrl) + '" style="color:' + t.headerBg + ';text-decoration:underline;">Unsubscribe</a></div>'
@@ -1198,9 +1325,37 @@
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, headerH);
 
-    // Gold accent bar under header
-    ctx.fillStyle = t.gold;
-    ctx.fillRect(0, headerH - Math.round(6 * S), W, Math.round(6 * S));
+    // Themed accent stripe / bunting band under header
+    const stripeLayers = (t.stripe && t.stripe.length) ? t.stripe : [t.gold];
+    let stripeH = 0;
+    if (t.bunting && t.bunting.length) {
+      const bh = Math.round(26 * S);
+      ctx.fillStyle = t.trim || t.gold;
+      ctx.fillRect(0, headerH, W, Math.round(3 * S));
+      const n = Math.max(10, Math.round(W / (92 * S)));
+      const fw = W / n;
+      for (let i = 0; i < n; i++) {
+        ctx.fillStyle = t.bunting[i % t.bunting.length];
+        ctx.beginPath();
+        ctx.moveTo(i * fw, headerH + Math.round(3 * S));
+        ctx.lineTo((i + 1) * fw, headerH + Math.round(3 * S));
+        ctx.lineTo(i * fw + fw / 2, headerH + bh);
+        ctx.closePath();
+        ctx.fill();
+      }
+      stripeH = bh;
+    } else if (stripeLayers.length === 1) {
+      stripeH = Math.round(6 * S);
+      ctx.fillStyle = stripeLayers[0];
+      ctx.fillRect(0, headerH - stripeH, W, stripeH);
+    } else {
+      const lh = Math.round(3.2 * S);
+      stripeH = lh * stripeLayers.length;
+      stripeLayers.forEach((c, i) => {
+        ctx.fillStyle = c;
+        ctx.fillRect(0, headerH + i * lh, W, lh + 1);
+      });
+    }
 
     // Draw Left & Right Holiday Ornaments
     const [ornL, ornR, emblemImg] = await Promise.all([
@@ -1235,7 +1390,7 @@
     }
 
     // Headline + Fulfillment Pill + Available Dates
-    let curY = headerH + Math.round(52 * S);
+    let curY = headerH + (t.bunting || stripeLayers.length > 1 ? stripeH : 0) + Math.round(52 * S);
     ctx.fillStyle = t.headerBg;
     ctx.font = '700 ' + Math.round((format === 'print_flyer' ? 68 : 64) * S) + 'px Georgia, "Times New Roman", serif';
     const headLines = wrapLines(ctx, data.headline, W - Math.round(120 * S), 2);
@@ -1309,7 +1464,13 @@
       ctx.stroke();
 
       const innerPad = Math.round(20 * S);
-      const imgH = Math.round(cardH * (rows === 1 ? 0.48 : 0.44));
+      // Reserve room for name, unit and the anchored price block so they never overlap on short cards
+      const priceReserve = Math.round(80 * S);
+      const textReserve = Math.round(16 * S) + Math.round(34 * S) + Math.round(28 * S);
+      const imgH = Math.max(Math.round(56 * S), Math.min(
+        Math.round(cardH * (rows === 1 ? 0.48 : 0.44)),
+        cardH - innerPad * 2 - priceReserve - textReserve
+      ));
       const imgW = cardW - innerPad * 2;
       const imgX = cx + innerPad;
       const imgY = cy + innerPad;
@@ -1405,8 +1566,14 @@
     // Footer Band
     ctx.fillStyle = t.footerBg;
     ctx.fillRect(0, footerY, W, footerH);
-    ctx.fillStyle = t.gold;
-    ctx.fillRect(0, footerY, W, Math.round(5 * S));
+    if (stripeLayers.length === 1 && !t.bunting) {
+      ctx.fillStyle = stripeLayers[0];
+      ctx.fillRect(0, footerY, W, Math.round(5 * S));
+    } else {
+      const fl = t.bunting ? [t.trim || t.gold, t.bunting[0], t.bunting[1]] : stripeLayers;
+      const lh = Math.round(2.6 * S);
+      fl.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(0, footerY + i * lh, W, lh + 1); });
+    }
 
     // Scannable QR Code on right
     const qrBox = Math.round(Math.min(footerH * 0.48, 138 * S));
