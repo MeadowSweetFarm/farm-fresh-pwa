@@ -58,6 +58,7 @@
 </style>
 <link rel="stylesheet" href="ffm-ui.css">
 <script src="shared/ffm-auth.js"></script>
+<script src="shared/category-icons.js"></script>
 </head>
 <body>
 <div class="header">
@@ -217,9 +218,26 @@ function renderCustomers() {
   document.getElementById('customers').innerHTML = html || '<p>No customers</p>';
 }
 
+function updateCatIconPreview() {
+  const box = document.getElementById('cn-icon-preview');
+  const val = (document.getElementById('cn')?.value || '').trim();
+  if (!box || !window.FFMCategoryIcons) return;
+  box.innerHTML = val
+    ? window.FFMCategoryIcons.badge(val, 38)
+    : window.FFMCategoryIcons.badge('New', 38);
+}
+
 function renderCategories() {
-  let html = `<h2>Categories</h2><div class="card"><input id="cn" placeholder="Category name"><button class="btn" onclick="addCat()">Add</button></div>`;
-  data.cats.forEach(c => { html += `<div class="list-item"><div class="info"><strong>${c.name}</strong></div><div class="actions"><button class="btn sm sec" onclick="delCat(${c.id})">Delete</button></div></div>`; });
+  const badge = name => window.FFMCategoryIcons ? window.FFMCategoryIcons.badge(name, 36) : '';
+  let html = `<h2>Categories</h2><div class="card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <div id="cn-icon-preview" title="Checkout icon (auto-created)">${badge('New')}</div>
+      <input id="cn" placeholder="Category name (checkout icon auto-creates)" oninput="updateCatIconPreview()" style="flex:1;margin:0">
+    </div>
+    <button class="btn" onclick="addCat()">Add Category</button></div>`;
+  data.cats.forEach(c => {
+    html += `<div class="list-item"><div class="info" style="display:flex;align-items:center;gap:12px;flex-direction:row">${badge(c.name)}<strong>${c.name}</strong></div><div class="actions"><button class="btn sm sec" onclick="delCat(${c.id})">Delete</button></div></div>`;
+  });
   document.getElementById('categories').innerHTML = html;
 }
 

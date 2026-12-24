@@ -175,6 +175,7 @@ button:disabled { opacity: 0.55; cursor: default; }
 </style>
 <link rel="stylesheet" href="ffm-ui.css">
 <script src="shared/ffm-auth.js"></script>
+<script src="shared/category-icons.js"></script>
 </head>
 <body>
 <div class="header">
@@ -434,8 +435,11 @@ async function loadLocationProducts() {
 
 function renderCats() {
   const catEl = document.getElementById('cats');
+  const iconHtml = c => window.FFMCategoryIcons
+    ? '<span style="display:inline-flex;align-items:center;margin-right:6px;vertical-align:middle">' + window.FFMCategoryIcons.svg(c, 15) + '</span>'
+    : '';
   catEl.innerHTML = '<button class="' + (currentCat === null ? 'active' : '') + '" data-cat="" onclick="filterCat(null, this)">All</button>' +
-    categories.map((c, idx) => '<button class="' + (currentCat === c ? 'active' : '') + '" data-idx="' + idx + '" onclick="filterCat(categories[' + idx + '], this)">' + esc(c) + '</button>').join('');
+    categories.map((c, idx) => '<button class="' + (currentCat === c ? 'active' : '') + '" data-idx="' + idx + '" onclick="filterCat(categories[' + idx + '], this)" style="display:inline-flex;align-items:center">' + iconHtml(c) + esc(c) + '</button>').join('');
 }
 
 async function changeLocation() {
