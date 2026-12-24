@@ -1,4 +1,4 @@
-const CACHE = "ffm-v114";
+const CACHE = "ffm-v115";
 const FILES = ["/", "/index.html", "/ffm-ui.css", "/shared/ffm-auth.js", "/market.html", "/login.html", "/producer.html", "/admin.html", "/marketing.html", "/producer_campaigns.html", "/location-promotions.html", "/marketing-templates.js", "/customer.html", "/checkout.html", "/account.html", "/system-files.html"];
 
 self.addEventListener("install", e => {
