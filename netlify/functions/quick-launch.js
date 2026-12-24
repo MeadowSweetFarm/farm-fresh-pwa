@@ -103,12 +103,18 @@ function hashCode(secret, id, role, code) {
   return b64url(crypto.createHmac('sha256', secret).update('ffm-ql-code-v1:' + role + ':' + String(id) + ':' + String(code)).digest());
 }
 
-function signSetupToken(secret, id, role, codeHash, nowSec) {
+function signSetupToken(secret, id, role, codeHash, nowSec, extra) {
   const payload = {
     id: Number(id), role, purpose: 'quick-launch',
     codeHash: codeHash || null,
     exp: (nowSec || Math.floor(Date.now() / 1000)) + SETUP_TOKEN_TTL_SEC
   };
+  if (extra && typeof extra === 'object') {
+    if (extra.vendorId != null) payload.vendorId = Number(extra.vendorId);
+    if (extra.locationId != null) payload.locationId = Number(extra.locationId);
+    if (extra.email) payload.email = String(extra.email).toLowerCase();
+  }
+
   const body = b64url(JSON.stringify(payload));
   const sig = b64url(crypto.createHmac('sha256', secret).update('ffm-quick-launch-v1:' + body).digest());
   return body + '.' + sig;
@@ -129,8 +135,9 @@ function verifySetupToken(secret, token, nowSec) {
     return null;
   }
   if (!payload || payload.purpose !== 'quick-launch') return null;
-  if (!['producer', 'location'].includes(payload.role)) return null;
+  if (!['producer', 'location', 'both'].includes(payload.role)) return null;
   if (!Number.isInteger(payload.id) || payload.id <= 0) return null;
+  if (payload.role === 'both' && (!Number.isInteger(payload.vendorId) || !Number.isInteger(payload.locationId))) return null;
   if (!payload.exp || payload.exp < (nowSec || Math.floor(Date.now() / 1000))) return null;
   return payload;
 }
@@ -161,7 +168,7 @@ function missingColumn(result) {
   const msg = String(result.data.message || '');
   let m = msg.match(/Could not find the '([^']+)' column/);
   if (m) return m[1];
-  m = msg.match(/column "?([A-Za-z0-9_]+)"? .*does not exist/);
+  m = msg.match(/column "?(?:[A-Za-z0-9_]+\.)?([A-Za-z0-9_]+)"? .*does not exist/);
   if (m) return m[1];
   return null;
 }
@@ -314,16 +321,36 @@ function buildGuideEmail(role, name, contactName, code) {
       html: emailShell(
         'Producer Setup User Guide',
         greet,
-        'Welcome to Farm Fresh Montana! Your producer account for <strong>' + escapeHtml(name) + '</strong> has been created. Here is your step-by-step guide to getting set up and selling.',
+        'Welcome to Farm Fresh Montana! Your producer account for <strong>' + escapeHtml(name) + '</strong> has been created and is pending admin approval. Here is your step-by-step guide to getting set up and selling.',
         code,
         [
           { title: 'Finish your profile &amp; add products', body: 'Open your <a href="' + SITE_URL + '/producer.html" style="color:#1B4D3E">Producer Dashboard</a> to complete your farm story, logo and photos, and add your products with prices, inventory and categories.' },
           { title: 'Connect your Stripe payout account', body: 'Follow the <a href="' + SITE_URL + '/stripe-setup-guide.html" style="color:#1B4D3E">Stripe Setup Guide</a> and enter your Stripe Account ID in Producer Dashboard &rarr; Settings so card sales pay out to you automatically.' },
           { title: 'Montana Farmers Market &amp; Cottage Food compliance', body: 'Keep your producer type, license or cottage food registration up to date in Settings. Seller registration records required under <strong>MCA 50-50-121</strong> are logged automatically on each sale.' },
           { title: 'How payouts &amp; the 0.25% platform fee work', body: 'Cash sales have <strong>zero processing fee</strong> and are settled at cash pickup. Card sales are split and transferred to your Stripe account automatically. A 0.25% admin fee applies to each sale, shared proportionally between the producer and the location.' },
-          { title: 'Marketing templates &amp; customer promotions', body: 'Use Marketing Templates and promotions in your dashboard to share seasonal graphics and announce products to your customers.' }
+          { title: 'Marketing templates &amp; customer promotions', body: 'Use Marketing Templates and promotions in your dashboard to share seasonal graphics and announce products to your customers.' },
+          { title: 'Add your legal registration documents &amp; get Admin approval', body: '<strong>Do you have your legal registration documents?</strong> You will not be able to go live until your legal registration documents are added to your setup and approved by Admin. Upload them in your dashboard (for example Montana Cottage Food Registration, Retail Food License, Farmers Market Registration, or Business/Tax ID). Our team then reviews your setup and emails you when your account is approved and live.' }
         ],
         'Questions? Just reply to this email and the Farm Fresh Montana team will help.'
+      )
+    };
+  }
+  if (role === 'both') {
+    return {
+      subject: (code ? 'Verification code ' + code + ' — ' : '') + 'Your Farm Fresh Montana Producer & Location Setup User Guide',
+      html: emailShell(
+        'Producer &amp; Location Setup User Guide',
+        greet,
+        'Welcome to Farm Fresh Montana! Your combined producer and market location accounts for <strong>' + escapeHtml(name) + '</strong> have been created and linked together at a 0% location fee. Use the same email and password to log in as either Producer or Location. Here is your step-by-step guide.',
+        code,
+        [
+          { title: 'Producer: finish your profile &amp; add products', body: 'Open your <a href="' + SITE_URL + '/producer.html" style="color:#1B4D3E">Producer Dashboard</a> to complete your farm story, logo and photos, and add products with prices, inventory and categories.' },
+          { title: 'Location: market details, hours &amp; checkout', body: 'Open <a href="' + SITE_URL + '/location-admin.html" style="color:#1B4D3E">Location Admin</a> to finish your market profile and hours, approve other producers who ask to join, and run <a href="' + SITE_URL + '/location-checkout.html" style="color:#1B4D3E">Location Checkout</a> for cash and card sales.' },
+          { title: 'Connect Stripe payouts', body: 'Follow the <a href="' + SITE_URL + '/stripe-setup-guide.html" style="color:#1B4D3E">Stripe Setup Guide</a> and add your Stripe Account ID in both dashboards so card sales pay out automatically. Cash sales have zero processing fee. A 0.25% admin fee applies to each sale.' },
+          { title: 'Montana compliance', body: 'Keep your producer type, license or cottage food registration up to date. Seller registration records required under <strong>MCA 50-50-121</strong> are logged automatically on each sale.' },
+          { title: 'Add your legal registration documents &amp; get Admin approval', body: '<strong>Do you have your legal registration documents?</strong> You will not be able to go live until your legal registration documents are added to your setup and approved by Admin. Upload them in your dashboard (for example Montana Cottage Food Registration, Retail Food License, Farmers Market Registration, or Business/Tax ID). Our team then reviews your setup and emails you when your account is approved and live.' }
+        ],
+        'Your account will go live once Admin approves your setup. Questions? Just reply to this email and the Farm Fresh Montana team will help.'
       )
     };
   }
@@ -332,14 +359,15 @@ function buildGuideEmail(role, name, contactName, code) {
     html: emailShell(
       'Location Setup User Guide',
       greet,
-      'Welcome to Farm Fresh Montana! Your market location account for <strong>' + escapeHtml(name) + '</strong> has been created. Here is your step-by-step guide to launching your market.',
+      'Welcome to Farm Fresh Montana! Your market location account for <strong>' + escapeHtml(name) + '</strong> has been created and is pending admin approval. Here is your step-by-step guide to launching your market.',
       code,
       [
         { title: 'Complete market details, hours &amp; location fee %', body: 'Open <a href="' + SITE_URL + '/location-admin.html" style="color:#1B4D3E">Location Admin</a> to finish your market profile, schedule and hours, and set each producer\'s location fee %.' },
         { title: 'Approve &amp; link producers', body: 'Review producer requests to join your market and link approved producers so their products appear at your Location Checkout.' },
         { title: 'Run Location Checkout', body: 'Use <a href="' + SITE_URL + '/location-checkout.html" style="color:#1B4D3E">Location Checkout</a> on a tablet, desktop or phone to ring up cash and card sales.' },
         { title: 'Cash pickup tracking &amp; monthly admin fee billing', body: 'Producers verify cash pickups in the system. A 0.25% admin fee applies to each sale, shared proportionally between producers and the location; cash-sale admin fees are billed monthly by invoice for admin review.' },
-        { title: 'Stripe setup', body: 'Follow the <a href="' + SITE_URL + '/stripe-setup-guide.html" style="color:#1B4D3E">Stripe Setup Guide</a> so your location fee from card sales is paid to your Stripe account.' }
+        { title: 'Stripe setup', body: 'Follow the <a href="' + SITE_URL + '/stripe-setup-guide.html" style="color:#1B4D3E">Stripe Setup Guide</a> so your location fee from card sales is paid to your Stripe account.' },
+        { title: 'Add your legal registration documents &amp; get Admin approval', body: '<strong>Do you have your legal registration documents?</strong> You will not be able to go live until your legal registration documents are added to your setup and approved by Admin. Upload them in your dashboard (for example Montana Cottage Food Registration, Retail Food License, Farmers Market Registration, or Business/Tax ID). Our team then reviews your setup and emails you when your account is approved and live.' }
       ],
       'Questions? Just reply to this email and the Farm Fresh Montana team will help.'
     )
@@ -369,7 +397,8 @@ async function sendGuideEmail(role, to, name, contactName, code) {
 
 // ---------- Actions ----------
 async function listLocations(ctx) {
-  const res = await sbFetch(ctx, 'locations?select=id,name,address&order=name');
+  let res = await sbFetch(ctx, 'locations?select=id,name,address&active=not.is.false&order=name');
+  if (!res.ok && missingColumn(res) === 'active') res = await sbFetch(ctx, 'locations?select=id,name,address&order=name');
   if (!res.ok) return jsonResponse(502, { ok: false, error: 'Could not load locations' });
   const rows = (Array.isArray(res.data) ? res.data : []).map(l => ({ id: l.id, name: l.name, address: l.address || '' }));
   return jsonResponse(200, { ok: true, locations: rows });
@@ -381,6 +410,27 @@ async function listCategories(ctx) {
   return jsonResponse(200, { ok: true, categories: rows });
 }
 
+const APPROVAL_SETUP_MSG = 'Quick Launch approval is not set up yet. Please contact Farm Fresh Montana.';
+
+// Inserts a pending (active:false) row. If the "active" column is missing, the signup is
+// rolled back instead of silently going live without admin approval.
+async function insertPendingRow(ctx, table, row, required) {
+  const ins = await writeWithOptionalColumns(ctx, table, 'POST', { ...row, active: false }, [...required, 'active']);
+  if (ins.res.ok && Array.isArray(ins.res.data) && ins.res.data[0]) {
+    if (ins.res.data[0].active === false) return { ok: true, row: ins.res.data[0] };
+    // Column exists but default/trigger overrode it: force pending.
+    const fix = await sbFetch(ctx, table + '?id=eq.' + ins.res.data[0].id, { method: 'PATCH', body: { active: false }, prefer: 'return=representation' });
+    if (fix.ok) return { ok: true, row: ins.res.data[0] };
+  }
+  if (missingColumn(ins.res) === 'active') return { ok: false, approvalMissing: true };
+  if (ins.res.status === 409) return { ok: false, duplicate: true };
+  return { ok: false };
+}
+
+async function deleteRow(ctx, table, id) {
+  try { await sbFetch(ctx, table + '?id=eq.' + id, { method: 'DELETE' }); } catch (_) {}
+}
+
 async function start(ctx, body) {
   const role = String(body.role || '').trim().toLowerCase();
   const name = clean(body.name, 150);
@@ -389,7 +439,7 @@ async function start(ctx, body) {
   const phone = clean(body.phone, 40);
   const password = String(body.password || '');
 
-  if (role !== 'producer' && role !== 'location') return jsonResponse(400, { ok: false, error: 'Please choose Producer or Location.' });
+  if (!['producer', 'location', 'both'].includes(role)) return jsonResponse(400, { ok: false, error: 'Please choose Producer, Location, or Both.' });
   if (!name) return jsonResponse(400, { ok: false, error: 'Business or location name is required.' });
   if (!contactName) return jsonResponse(400, { ok: false, error: 'Contact name is required.' });
   if (!isValidEmailSyntax(email)) return jsonResponse(400, { ok: false, code: 'invalid_email', error: 'Please enter a valid email address.' });
@@ -401,43 +451,74 @@ async function start(ctx, body) {
     return jsonResponse(400, { ok: false, code: 'email_domain_invalid', error: "We couldn't find a mail server for that email domain. Please check your email address." });
   }
 
-  const table = role === 'producer' ? 'vendors' : 'locations';
-  const existing = await findByEmail(ctx, table, email);
-  if (existing) {
-    return jsonResponse(409, {
-      ok: false,
-      code: 'email_exists',
-      error: 'An account with this email already exists. Please log in at ' + SITE_URL + '/login.html instead.',
-      loginUrl: SITE_URL + '/login.html'
-    });
+  const dupResponse = () => jsonResponse(409, {
+    ok: false,
+    code: 'email_exists',
+    error: 'An account with this email already exists. Please log in at ' + SITE_URL + '/login.html instead.',
+    loginUrl: SITE_URL + '/login.html'
+  });
+
+  const tables = role === 'both' ? ['vendors', 'locations'] : [role === 'producer' ? 'vendors' : 'locations'];
+  for (const t of tables) {
+    if (await findByEmail(ctx, t, email)) return dupResponse();
   }
 
   // verify_ffm_login compares password_hash directly to the entered password (same as existing accounts).
-  const row = { name, email, phone: phone || null, password_hash: password };
-  if (role === 'producer') row.contact_name = contactName;
-
-  const ins = await writeWithOptionalColumns(ctx, table, 'POST', row, ['name', 'email', 'password_hash']);
-  if (!ins.res.ok || !Array.isArray(ins.res.data) || !ins.res.data[0]) {
-    if (ins.res.status === 409) {
-      return jsonResponse(409, { ok: false, code: 'email_exists', error: 'An account with this email already exists. Please log in instead.', loginUrl: SITE_URL + '/login.html' });
+  let vendorId = null;
+  let locationId = null;
+  if (role === 'producer' || role === 'both') {
+    const ins = await insertPendingRow(ctx, 'vendors', { name, email, phone: phone || null, password_hash: password, contact_name: contactName }, ['name', 'email', 'password_hash']);
+    if (!ins.ok) {
+      if (ins.approvalMissing) return jsonResponse(503, { ok: false, code: 'approval_not_configured', error: APPROVAL_SETUP_MSG });
+      if (ins.duplicate) return dupResponse();
+      return jsonResponse(500, { ok: false, error: 'Could not create your account. Please try again.' });
     }
-    return jsonResponse(500, { ok: false, error: 'Could not create your account. Please try again.' });
+    vendorId = ins.row.id;
   }
-  const created = ins.res.data[0];
+  if (role === 'location' || role === 'both') {
+    const ins = await insertPendingRow(ctx, 'locations', { name, email, phone: phone || null, password_hash: password }, ['name', 'email', 'password_hash']);
+    if (!ins.ok) {
+      if (vendorId != null && role === 'both') await deleteRow(ctx, 'vendors', vendorId);
+      if (ins.approvalMissing) return jsonResponse(503, { ok: false, code: 'approval_not_configured', error: APPROVAL_SETUP_MSG });
+      if (ins.duplicate) return dupResponse();
+      return jsonResponse(500, { ok: false, error: 'Could not create your account. Please try again.' });
+    }
+    locationId = ins.row.id;
+  }
+
+  let linked = false;
+  if (role === 'both') {
+    // Their own farm store: link producer to their own location at 0% location fee (editable in Location Admin).
+    const link = await writeWithOptionalColumns(ctx, 'location_vendors', 'POST', {
+      location_id: locationId, vendor_id: vendorId, fee_percent: 0, predelivery_fee_percent: 0
+    }, ['location_id', 'vendor_id']);
+    linked = !!(link.res.ok);
+  }
 
   const code = generateCode();
-  const setupToken = signSetupToken(ctx.key, created.id, role, hashCode(ctx.key, created.id, role, code));
+  let setupToken, id;
+  if (role === 'both') {
+    id = vendorId;
+    setupToken = signSetupToken(ctx.key, vendorId, 'both', hashCode(ctx.key, vendorId, 'both', code), null, { vendorId, locationId, email });
+  } else {
+    id = role === 'producer' ? vendorId : locationId;
+    setupToken = signSetupToken(ctx.key, id, role, hashCode(ctx.key, id, role, code));
+  }
   const mail = await sendGuideEmail(role, email, name, contactName, code);
 
   return jsonResponse(200, {
     ok: true,
-    id: created.id,
+    id,
     role,
-    name: created.name || name,
+    vendorId,
+    locationId,
+    linked,
+    name,
     email,
     contactName,
     setupToken,
     emailVerificationRequired: true,
+    pendingApproval: true,
     guideEmailSent: mail.sent,
     guideEmailError: mail.error
   });
@@ -448,7 +529,8 @@ function tokenFromBody(ctx, body) {
   if (!token) return { error: jsonResponse(401, { ok: false, error: 'Your setup session has expired or is invalid. Please log in to finish setup.' }) };
   const role = String(body.role || token.role).trim().toLowerCase();
   const id = body.id != null ? Number(body.id) : token.id;
-  if (role !== token.role || id !== token.id) {
+  const idOk = token.role === 'both' ? (body.id == null || id === token.vendorId || id === token.locationId) : id === token.id;
+  if (role !== token.role || !idOk) {
     return { error: jsonResponse(401, { ok: false, error: 'Setup session does not match this account.' }) };
   }
   return { token };
@@ -457,20 +539,27 @@ function tokenFromBody(ctx, body) {
 async function resendCode(ctx, body) {
   const t = tokenFromBody(ctx, body);
   if (t.error) return t.error;
-  const { id, role } = t.token;
-  const table = role === 'producer' ? 'vendors' : 'locations';
-  const cols = role === 'producer' ? 'id,name,email,contact_name' : 'id,name,email';
+  const tok = t.token;
+  const role = tok.role;
+  const id = role === 'both' ? tok.vendorId : tok.id;
+  const table = role === 'location' ? 'locations' : 'vendors';
+  const cols = role === 'location' ? 'id,name,email' : 'id,name,email,contact_name';
   let res = await sbFetch(ctx, table + '?id=eq.' + id + '&select=' + cols);
-  if (!res.ok && role === 'producer') res = await sbFetch(ctx, table + '?id=eq.' + id + '&select=id,name,email');
+  if (!res.ok && role !== 'location') res = await sbFetch(ctx, table + '?id=eq.' + id + '&select=id,name,email');
   if (!res.ok || !Array.isArray(res.data) || !res.data[0] || !res.data[0].email) {
     return jsonResponse(404, { ok: false, error: 'Account not found.' });
   }
   const acct = res.data[0];
   const code = generateCode();
-  const setupToken = signSetupToken(ctx.key, id, role, hashCode(ctx.key, id, role, code));
+  const setupToken = role === 'both'
+    ? signSetupToken(ctx.key, id, 'both', hashCode(ctx.key, id, 'both', code), null, { vendorId: tok.vendorId, locationId: tok.locationId, email: acct.email })
+    : signSetupToken(ctx.key, id, role, hashCode(ctx.key, id, role, code));
   const mail = await sendGuideEmail(role, String(acct.email).trim().toLowerCase(), acct.name || '', acct.contact_name || clean(body.contactName, 150), code);
   return jsonResponse(200, {
-    ok: true, id, role, email: acct.email, setupToken,
+    ok: true, id: tok.id, role,
+    vendorId: role === 'both' ? tok.vendorId : (role === 'producer' ? id : null),
+    locationId: role === 'both' ? tok.locationId : (role === 'location' ? id : null),
+    email: acct.email, setupToken,
     guideEmailSent: mail.sent, guideEmailError: mail.error
   });
 }
@@ -497,6 +586,48 @@ function buildSchedule(details) {
   return out;
 }
 
+const REG_MARKER_RE = /\n?\[Quick Launch legal registration:[^\]]*\]/g;
+
+function parseRegistration(d) {
+  const raw = d.hasRegistrationDocs;
+  let has = null;
+  if (raw === true || raw === 'true' || raw === 'yes') has = true;
+  else if (raw === false || raw === 'false' || raw === 'no') has = false;
+  if (has === null) return { ok: false, error: 'Please answer "Do you have your legal registration documents?" (Yes or Not yet).' };
+  return { ok: true, has, type: clean(d.registrationType, 80), number: clean(d.registrationNumber, 80) };
+}
+
+function registrationNote(reg) {
+  if (!reg.has) return '[Quick Launch legal registration: Not yet - to be added before go-live]';
+  const detail = [reg.type, reg.number ? '#' + reg.number : ''].filter(Boolean).join(' ');
+  return '[Quick Launch legal registration: Yes' + (detail ? ' - ' + detail.replace(/[\[\]]/g, '') : ' - details to be added in dashboard') + ' - pending admin review]';
+}
+
+function mergeNote(existing, note) {
+  const base = String(existing || '').replace(REG_MARKER_RE, '').trim();
+  return base ? base + '\n' + note : note;
+}
+
+async function readField(ctx, table, id, field) {
+  const res = await sbFetch(ctx, table + '?id=eq.' + id + '&select=' + field);
+  if (res.ok && Array.isArray(res.data) && res.data[0]) return res.data[0][field] || '';
+  return '';
+}
+
+async function saveVendorRegistration(ctx, vendorId, reg) {
+  const patch = { compliance_notes: mergeNote(await readField(ctx, 'vendors', vendorId, 'compliance_notes'), registrationNote(reg)) };
+  if (reg.has && reg.number) {
+    if (/cottage/i.test(reg.type)) patch.cottage_food_registration = reg.number;
+    else patch.license_number = reg.number;
+  }
+  return writeWithOptionalColumns(ctx, 'vendors?id=eq.' + vendorId, 'PATCH', patch, []);
+}
+
+async function saveLocationRegistration(ctx, locationId, reg) {
+  const patch = { about_story: mergeNote(await readField(ctx, 'locations', locationId, 'about_story'), registrationNote(reg)) };
+  return writeWithOptionalColumns(ctx, 'locations?id=eq.' + locationId, 'PATCH', patch, []);
+}
+
 async function saveDetails(ctx, body) {
   const t = tokenFromBody(ctx, body);
   if (t.error) return t.error;
@@ -516,7 +647,10 @@ async function saveDetails(ctx, body) {
   const addr = await validatePhysicalAddress(addrInput, ruralConfirmed);
   if (!addr.ok) return jsonResponse(400, addr);
 
-  const saved = { profile: false, emailVerified: true, address: addr.formatted, addressVerified: addr.verified, addressSource: addr.source, locationRequests: [], product: null, notes: [] };
+  const reg = parseRegistration({ ...d, hasRegistrationDocs: d.hasRegistrationDocs !== undefined ? d.hasRegistrationDocs : body.hasRegistrationDocs });
+  if (!reg.ok) return jsonResponse(400, { ok: false, code: 'registration_answer_required', error: reg.error });
+
+  const saved = { profile: false, pendingApproval: true, registration: { hasRegistrationDocs: reg.has, type: reg.type || null, number: reg.number || null }, emailVerified: true, address: addr.formatted, addressVerified: addr.verified, addressSource: addr.source, locationRequests: [], product: null, notes: [] };
 
   if (role === 'producer') {
     const patch = { address: addr.formatted };
@@ -532,6 +666,8 @@ async function saveDetails(ctx, body) {
     }
     const up = await writeWithOptionalColumns(ctx, 'vendors?id=eq.' + id, 'PATCH', patch, []);
     if (!up.res.ok) return jsonResponse(500, { ok: false, error: 'Could not save your profile details.' });
+    const vreg = await saveVendorRegistration(ctx, id, reg);
+    if (!vreg.res.ok) saved.notes.push('Could not record your registration status.');
     if (up.dropped.length) saved.notes.push('Skipped unavailable fields: ' + up.dropped.join(', '));
     saved.profile = true;
 
@@ -582,6 +718,59 @@ async function saveDetails(ctx, body) {
     return jsonResponse(200, { ok: true, id, role, saved });
   }
 
+  if (role === 'both') {
+    const vendorId = token.vendorId;
+    const locationId = token.locationId;
+    const vpatch = { address: addr.formatted };
+    const bio = clean(d.bio, 3000);
+    if (bio) vpatch.about_story = bio;
+    if (d.complianceAcknowledged === true) {
+      vpatch.informed_consumer_disclosure = true;
+      vpatch.disclosure_date = new Date().toISOString().slice(0, 10);
+    }
+    const vup = await writeWithOptionalColumns(ctx, 'vendors?id=eq.' + vendorId, 'PATCH', vpatch, []);
+    if (!vup.res.ok) return jsonResponse(500, { ok: false, error: 'Could not save your producer details.' });
+    const vreg = await saveVendorRegistration(ctx, vendorId, reg);
+
+    const lpatch = { address: addr.formatted };
+    const desc = clean(d.description, 3000);
+    if (desc) lpatch.about_story = desc;
+    const sched = buildSchedule(d);
+    if (sched) {
+      lpatch.schedule = JSON.stringify(sched);
+      for (const day of DAYS) {
+        lpatch[day.toLowerCase() + '_open'] = sched[day].open;
+        lpatch[day.toLowerCase() + '_close'] = sched[day].close;
+      }
+    }
+    if (/whitefish/i.test(addr.address.city + ' ' + addr.formatted)) lpatch.tax_rate = 0.06;
+    const lup = await writeWithOptionalColumns(ctx, 'locations?id=eq.' + locationId, 'PATCH', lpatch, []);
+    if (!lup.res.ok) return jsonResponse(500, { ok: false, error: 'Could not save your location details.' });
+    const lreg = await saveLocationRegistration(ctx, locationId, reg);
+    if (!vreg.res.ok || !lreg.res.ok) saved.notes.push('Could not record your registration status.');
+    const dropped = [...new Set([...vup.dropped, ...lup.dropped])];
+    if (dropped.length) saved.notes.push('Skipped unavailable fields: ' + dropped.join(', '));
+    saved.profile = true;
+    saved.vendorId = vendorId;
+    saved.locationId = locationId;
+
+    const p = d.product && typeof d.product === 'object' ? d.product : null;
+    const pname = p ? clean(p.name, 150) : '';
+    if (pname) {
+      const price = Math.round((Number(p.price) || 0) * 100) / 100;
+      if (price <= 0 || price > 100000) return jsonResponse(400, { ok: false, error: 'Please enter a valid product price.' });
+      const unit = clean(p.unit, 30).toLowerCase() || 'each';
+      const pi = await writeWithOptionalColumns(ctx, 'products', 'POST', {
+        vendor_id: vendorId, name: pname, price, category: clean(p.category, 60) || null, unit_type: unit,
+        inventory: Math.max(0, parseInt(p.inventory, 10) || 0), min_stock: 5, taxable: true, active: true,
+        barcode: 'FFM' + Date.now() + Math.floor(Math.random() * 1000)
+      }, ['vendor_id', 'name', 'price']);
+      if (pi.res.ok && Array.isArray(pi.res.data) && pi.res.data[0]) saved.product = { id: pi.res.data[0].id, name: pname, price, category: clean(p.category, 60) || null, unit };
+      else saved.notes.push('Could not add your first product; you can add it in your Producer Dashboard.');
+    }
+    return jsonResponse(200, { ok: true, id: vendorId, role, vendorId, locationId, saved });
+  }
+
   // Location
   const patch = { address: addr.formatted };
   const desc = clean(d.description, 3000);
@@ -597,6 +786,8 @@ async function saveDetails(ctx, body) {
   if (/whitefish/i.test(addr.address.city + ' ' + addr.formatted)) patch.tax_rate = 0.06;
   const up = await writeWithOptionalColumns(ctx, 'locations?id=eq.' + id, 'PATCH', patch, []);
   if (!up.res.ok) return jsonResponse(500, { ok: false, error: 'Could not save your location details.' });
+  const lreg = await saveLocationRegistration(ctx, id, reg);
+  if (!lreg.res.ok) saved.notes.push('Could not record your registration status.');
   if (up.dropped.length) saved.notes.push('Skipped unavailable fields: ' + up.dropped.join(', '));
   saved.profile = true;
   if (d.feePercent != null && d.feePercent !== '') {

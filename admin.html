@@ -55,6 +55,16 @@
   .activity-item .icon { width: 36px; height: 36px; background: #e8f5e9; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
   .activity-item .text strong { display: block; font-size: 0.9rem; }
   .activity-item .text span { font-size: 0.75rem; color: #888; }
+.ql-pending-count { display:inline-block; background:#C9A227; color:#1F2933; border-radius:999px; font-size:.7rem; font-weight:700; padding:1px 7px; margin-left:6px; vertical-align:middle; }
+  .ql-pending { background:#FFFBF0; border:1px solid #F1DFA5; border-radius:12px; padding:14px; margin-bottom:14px; }
+  .ql-pending h3 { color:#8A5A00; margin-bottom:8px; }
+  .ql-pending-row { background:#fff; border:1px solid #EFECE5; border-radius:10px; padding:12px; margin-top:8px; }
+  .ql-pending-row .meta { font-size:.8rem; color:#555; display:block; margin-top:2px; word-break:break-word; }
+  .ql-reg { display:inline-block; font-size:.78rem; border-radius:6px; padding:3px 8px; margin-top:6px; }
+  .ql-reg.yes { background:#E6F4EC; color:#1E7E4C; }
+  .ql-reg.no { background:#FDECEF; color:#9B1C2E; }
+  .ql-reg.unknown { background:#F4F1EC; color:#52606D; }
+  .ql-pending-actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
 </style>
 <link rel="stylesheet" href="ffm-ui.css">
 <script src="shared/ffm-auth.js"></script>
@@ -75,8 +85,8 @@
   <div id="msg" class="msg"></div>
   <div class="menu">
     <button onclick="showTab('dash')" class="active">Dashboard</button>
-    <button onclick="showTab('locations')">Locations</button>
-    <button onclick="showTab('producers')">Producers</button>
+    <button onclick="showTab('locations')">Locations<span class="ql-pending-count" id="pending-count-location" style="display:none"></span></button>
+    <button onclick="showTab('producers')">Producers<span class="ql-pending-count" id="pending-count-producer" style="display:none"></span></button>
     <button onclick="showTab('customers')">Customers</button>
     <button onclick="showTab('categories')">Categories</button>
     <button onclick="showTab('reports')">Reports</button>
@@ -105,12 +115,17 @@ async function api(path, opts = {}) {
 }
 
 async function load() {
-  data.locs = await api('locations?select=id,name,address,phone,email,website,stripe_account,logo_url,photo1_url,photo2_url,photo3_url,photo4_url,about_story,predelivery_only,monday_open,monday_close,tuesday_open,tuesday_close,wednesday_open,wednesday_close,thursday_open,thursday_close,friday_open,friday_close,saturday_open,saturday_close,sunday_open,sunday_close&order=name') || [];
-  data.prods = await api('vendors?select=id,name,contact_name,email,phone,address,website,stripe_account,logo_url,photo1_url,photo2_url,photo3_url,photo4_url,about_story,fee_pass_percent,allow_predelivery,producer_type,license_number,cottage_food_registration,informed_consumer_disclosure,disclosure_date,compliance_notes,suspended&order=name') || [];
+  data.locs = await api('locations?select=active,about_story,id,name,address,phone,email,website,stripe_account,logo_url,photo1_url,photo2_url,photo3_url,photo4_url,about_story,predelivery_only,monday_open,monday_close,tuesday_open,tuesday_close,wednesday_open,wednesday_close,thursday_open,thursday_close,friday_open,friday_close,saturday_open,saturday_close,sunday_open,sunday_close&order=name') || [];
+  data.prods = await api('vendors?select=active,compliance_notes,license_number,cottage_food_registration,id,name,contact_name,email,phone,address,website,stripe_account,logo_url,photo1_url,photo2_url,photo3_url,photo4_url,about_story,fee_pass_percent,allow_predelivery,producer_type,license_number,cottage_food_registration,informed_consumer_disclosure,disclosure_date,compliance_notes,suspended&order=name') || [];
   data.custs = await api('customers?select=id,name,email,phone,created_at&order=name') || [];
   data.cats = await api('categories?select=*&order=name') || [];
   data.products = await api('products?select=id,name&order=name') || [];
   data.disb = await api('cash_disbursements?select=*,vendors(name),locations(name)&order=created_at.desc') || [];
+  data.approvalReady = Array.isArray(data.locs) && Array.isArray(data.prods);
+  if (!data.approvalReady) {
+    data.locs = await api('locations?select=id,name,address,phone,email,website,stripe_account,logo_url,photo1_url,photo2_url,photo3_url,photo4_url,about_story,predelivery_only,monday_open,monday_close,tuesday_open,tuesday_close,wednesday_open,wednesday_close,thursday_open,thursday_close,friday_open,friday_close,saturday_open,saturday_close,sunday_open,sunday_close&order=name') || [];
+    data.prods = await api('vendors?select=id,name,contact_name,email,phone,address,website,stripe_account,logo_url,photo1_url,photo2_url,photo3_url,photo4_url,about_story,fee_pass_percent,allow_predelivery,producer_type,license_number,cottage_food_registration,informed_consumer_disclosure,disclosure_date,compliance_notes,suspended&order=name') || [];
+  }
   if (!Array.isArray(data.locs)) data.locs = [];
   if (!Array.isArray(data.prods)) data.prods = [];
   if (!Array.isArray(data.custs)) data.custs = [];
@@ -136,10 +151,10 @@ function renderDash() {
 }
 
 function renderLocations() {
-  let html = `<h2>Locations</h2><div class="card"><h3>Add Location</h3>
+  let html = renderPendingApproval('location') + `<h2>Locations</h2><div class="card"><h3>Add Location</h3>
     <input id="ln" placeholder="Name"><input id="la" placeholder="Address"><input id="lp" placeholder="Phone"><input id="le" placeholder="Email">
     <button class="btn" onclick="addLoc()">Add Location</button></div>`;
-  html += `<div class="ql-share" data-role="location" style="background:#E8F2EE;border:1px solid #CFE3DA;border-radius:10px;padding:12px;margin:0 0 14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong style="color:#1B4D3E;font-size:.92rem">Location Quick Launch Link</strong><span id="ql-status-location" style="font-size:.8rem;color:#1E7E4C;font-weight:600"></span></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input readonly id="ql-url-location" value="https://farmfreshmt.com/quick-launch.html?type=location" onclick="this.select()" style="flex:1;min-width:220px;margin:0;padding:8px 10px;font-size:.85rem;background:#fff"><button class="btn sm" type="button" onclick="qlCopy('location', false)">Copy Link</button><a class="btn sm" href="mailto:?subject=Farm%20Fresh%20Montana%20Location%20Quick%20Launch&body=Launch%20your%20Montana%20market%20location%20on%20Farm%20Fresh%20Montana%21%20Set%20up%20your%20market%20in%20a%20few%20minutes%20with%20our%20Quick%20Launch%20guide%3A%20https%3A//farmfreshmt.com/quick-launch.html%3Ftype%3Dlocation" style="text-decoration:none;display:inline-block;background:#1B4D3E;color:#fff;border-radius:8px;padding:6px 12px;font-size:.8rem;font-weight:600">Email Link</a><button class="btn sm sec" type="button" onclick="qlCopy('location', true)">Copy Social Post</button></div><div style="font-size:.78rem;color:#52606D;margin-top:6px">Share by email or in a social media post. The link opens the guided location setup, and their Setup User Guide is emailed as soon as they create their account.</div></div>`;
+  html += `<div class="ql-share" data-role="location" style="background:#E8F2EE;border:1px solid #CFE3DA;border-radius:10px;padding:12px;margin:0 0 14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong style="color:#1B4D3E;font-size:.92rem">Location Quick Launch Link</strong><span id="ql-status-location" style="font-size:.8rem;color:#1E7E4C;font-weight:600"></span></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input readonly id="ql-url-location" value="https://farmfreshmt.com/quick-launch.html?type=location" onclick="this.select()" style="flex:1;min-width:220px;margin:0;padding:8px 10px;font-size:.85rem;background:#fff"><button class="btn sm" type="button" onclick="qlCopy('location', false)">Copy Link</button><a class="btn sm" href="mailto:?subject=Farm%20Fresh%20Montana%20Location%20Quick%20Launch&body=Launch%20your%20Montana%20market%20location%20on%20Farm%20Fresh%20Montana%21%20Set%20up%20your%20market%20in%20a%20few%20minutes%20with%20our%20Quick%20Launch%20guide%3A%20https%3A//farmfreshmt.com/quick-launch.html%3Ftype%3Dlocation" style="text-decoration:none;display:inline-block;background:#1B4D3E;color:#fff;border-radius:8px;padding:6px 12px;font-size:.8rem;font-weight:600">Email Link</a><button class="btn sm sec" type="button" onclick="qlCopy('location', true)">Copy Social Post</button></div><div style="font-size:.78rem;color:#52606D;margin-top:6px">Share by email or in a social media post. The link opens the guided location setup, and their Setup User Guide is emailed as soon as they create their account.</div></div><div class="ql-share" data-role="both" style="background:#FBF3D9;border:1px solid #E8D58A;border-radius:10px;padding:12px;margin:0 0 14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong style="color:#1B4D3E;font-size:.92rem">Both (Producer + Location) Quick Launch Link</strong><span id="ql-status-both" style="font-size:.8rem;color:#1E7E4C;font-weight:600"></span></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input readonly id="ql-url-both" value="https://farmfreshmt.com/quick-launch.html?type=both" onclick="this.select()" style="flex:1;min-width:220px;margin:0;padding:8px 10px;font-size:.85rem;background:#fff"><button class="btn sm" type="button" onclick="qlCopy('both', false)">Copy Link</button><a class="btn sm" href="mailto:?subject=Farm%20Fresh%20Montana%20Producer%20%2B%20Location%20Quick%20Launch&body=Set%20up%20as%20both%20a%20producer%20and%20a%20market%20location%20on%20Farm%20Fresh%20Montana%20in%20one%20step%3A%20https%3A%2F%2Ffarmfreshmt.com%2Fquick-launch.html%3Ftype%3Dboth" style="text-decoration:none;display:inline-block;background:#1B4D3E;color:#fff;border-radius:8px;padding:6px 12px;font-size:.8rem;font-weight:600">Email Link</a><button class="btn sm sec" type="button" onclick="qlCopy('both', true)">Copy Social Post</button></div><div style="font-size:.78rem;color:#52606D;margin-top:6px">For farms that sell their own products AND host a market pickup location. One form sets up both, linked at a 0% location fee.</div></div>`;
   data.locs.forEach(l => {
     html += `<div class="list-item"><div class="info"><strong>${l.name}</strong><span>${l.address||''}</span></div>
       <div class="actions"><button class="btn sm" onclick="editLoc(${l.id})">Edit</button></div></div>
@@ -186,7 +201,7 @@ function renderProducers() {
       <button class="btn" style="width:auto;white-space:nowrap" onclick="toggleAddProdForm()">+ Add Producer</button>
       <input id="psearch" placeholder="Search for producer..." oninput="filterProds()" style="flex:1;min-width:200px;margin:0">
     </div>
-    <div class="ql-share" data-role="producer" style="background:#E8F2EE;border:1px solid #CFE3DA;border-radius:10px;padding:12px;margin:0 0 14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong style="color:#1B4D3E;font-size:.92rem">Producer Quick Launch Link</strong><span id="ql-status-producer" style="font-size:.8rem;color:#1E7E4C;font-weight:600"></span></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input readonly id="ql-url-producer" value="https://farmfreshmt.com/quick-launch.html?type=producer" onclick="this.select()" style="flex:1;min-width:220px;margin:0;padding:8px 10px;font-size:.85rem;background:#fff"><button class="btn sm" type="button" onclick="qlCopy('producer', false)">Copy Link</button><a class="btn sm" href="mailto:?subject=Farm%20Fresh%20Montana%20Producer%20Quick%20Launch&body=Join%20Farm%20Fresh%20Montana%20as%20a%20producer%21%20Set%20up%20your%20account%20in%20a%20few%20minutes%20with%20our%20Quick%20Launch%20guide%3A%20https%3A//farmfreshmt.com/quick-launch.html%3Ftype%3Dproducer" style="text-decoration:none;display:inline-block;background:#1B4D3E;color:#fff;border-radius:8px;padding:6px 12px;font-size:.8rem;font-weight:600">Email Link</a><button class="btn sm sec" type="button" onclick="qlCopy('producer', true)">Copy Social Post</button></div><div style="font-size:.78rem;color:#52606D;margin-top:6px">Share by email or in a social media post. The link opens the guided producer setup, and their Setup User Guide is emailed as soon as they create their account.</div></div>
+    <div class="ql-share" data-role="producer" style="background:#E8F2EE;border:1px solid #CFE3DA;border-radius:10px;padding:12px;margin:0 0 14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong style="color:#1B4D3E;font-size:.92rem">Producer Quick Launch Link</strong><span id="ql-status-producer" style="font-size:.8rem;color:#1E7E4C;font-weight:600"></span></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input readonly id="ql-url-producer" value="https://farmfreshmt.com/quick-launch.html?type=producer" onclick="this.select()" style="flex:1;min-width:220px;margin:0;padding:8px 10px;font-size:.85rem;background:#fff"><button class="btn sm" type="button" onclick="qlCopy('producer', false)">Copy Link</button><a class="btn sm" href="mailto:?subject=Farm%20Fresh%20Montana%20Producer%20Quick%20Launch&body=Join%20Farm%20Fresh%20Montana%20as%20a%20producer%21%20Set%20up%20your%20account%20in%20a%20few%20minutes%20with%20our%20Quick%20Launch%20guide%3A%20https%3A//farmfreshmt.com/quick-launch.html%3Ftype%3Dproducer" style="text-decoration:none;display:inline-block;background:#1B4D3E;color:#fff;border-radius:8px;padding:6px 12px;font-size:.8rem;font-weight:600">Email Link</a><button class="btn sm sec" type="button" onclick="qlCopy('producer', true)">Copy Social Post</button></div><div style="font-size:.78rem;color:#52606D;margin-top:6px">Share by email or in a social media post. The link opens the guided producer setup, and their Setup User Guide is emailed as soon as they create their account.</div></div><div class="ql-share" data-role="both" style="background:#FBF3D9;border:1px solid #E8D58A;border-radius:10px;padding:12px;margin:0 0 14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong style="color:#1B4D3E;font-size:.92rem">Both (Producer + Location) Quick Launch Link</strong><span id="ql-status-both" style="font-size:.8rem;color:#1E7E4C;font-weight:600"></span></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input readonly id="ql-url-both" value="https://farmfreshmt.com/quick-launch.html?type=both" onclick="this.select()" style="flex:1;min-width:220px;margin:0;padding:8px 10px;font-size:.85rem;background:#fff"><button class="btn sm" type="button" onclick="qlCopy('both', false)">Copy Link</button><a class="btn sm" href="mailto:?subject=Farm%20Fresh%20Montana%20Producer%20%2B%20Location%20Quick%20Launch&body=Set%20up%20as%20both%20a%20producer%20and%20a%20market%20location%20on%20Farm%20Fresh%20Montana%20in%20one%20step%3A%20https%3A%2F%2Ffarmfreshmt.com%2Fquick-launch.html%3Ftype%3Dboth" style="text-decoration:none;display:inline-block;background:#1B4D3E;color:#fff;border-radius:8px;padding:6px 12px;font-size:.8rem;font-weight:600">Email Link</a><button class="btn sm sec" type="button" onclick="qlCopy('both', true)">Copy Social Post</button></div><div style="font-size:.78rem;color:#52606D;margin-top:6px">For farms that sell their own products AND host a market pickup location. One form sets up both, linked at a 0% location fee.</div></div>
     <div id="add-prod-form" class="card" style="display:none;margin-bottom:16px">
       <h3 style="margin-bottom:10px">Add Producer</h3>
       <label style="font-size:0.85rem;color:#666">Name</label><input id="pn" placeholder="Enter producer name">
@@ -207,7 +222,8 @@ function renderProducers() {
       <div id="edit-prod-${p.id}" class="edit-form" style="display:none"></div>`;
   });
   html += `<p id="prod-empty" style="display:${data.prods.length ? 'none' : 'block'};color:#888;text-align:center;padding:16px">No matching producers</p>`;
-  document.getElementById('producers').innerHTML = html;
+  document.getElementById('producers').innerHTML = renderPendingApproval('producer') + html;
+  updatePendingBadges();
 }
 
 function renderCustomers() {
@@ -774,6 +790,7 @@ async function markReceived(id) {
 
 const QL_SOCIAL_POSTS = {
   producer: 'Join Farm Fresh Montana as a producer! Set up your account in a few minutes with our Quick Launch guide: https://farmfreshmt.com/quick-launch.html?type=producer',
+  both: 'Sell your own products AND host a market pickup location on Farm Fresh Montana! Set up both in one step with our Quick Launch guide: https://farmfreshmt.com/quick-launch.html?type=both',
   location: 'Launch your Montana market location on Farm Fresh Montana! Set up your market in a few minutes with our Quick Launch guide: https://farmfreshmt.com/quick-launch.html?type=location'
 };
 async function qlCopy(role, social) {
@@ -785,6 +802,69 @@ async function qlCopy(role, social) {
     try { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e2) { ok = false; }
   }
   if (status) { status.textContent = ok ? (social ? 'Social post copied!' : 'Link copied!') : 'Copy failed - select the link and copy it'; setTimeout(() => { status.textContent = ''; }, 2500); }
+}
+
+
+function qlEsc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function qlRegStatus(row, role) {
+  const text = String((role === 'producer' ? row.compliance_notes : row.about_story) || '');
+  const m = text.match(/\[Quick Launch legal registration: ([^\]]*)\]/);
+  if (m) {
+    const yes = /^Yes/i.test(m[1]);
+    return { cls: yes ? 'yes' : 'no', text: 'Legal registration: ' + m[1] };
+  }
+  if (role === 'producer' && (row.license_number || row.cottage_food_registration)) {
+    return { cls: 'yes', text: 'Legal registration on file: ' + [row.cottage_food_registration, row.license_number].filter(Boolean).join(', ') };
+  }
+  return { cls: 'unknown', text: 'Legal registration: not recorded in Quick Launch - check uploaded documents' };
+}
+function renderPendingApproval(role) {
+  if (!data.approvalReady) return role === 'producer' ? '<div class="ql-pending"><h3>Pending Approval</h3><p style="font-size:.85rem;color:#555">Run <code>sql/SUPABASE_QUICK_LAUNCH_APPROVAL_2026-12-24.sql</code> in the Supabase SQL Editor to enable Quick Launch admin approval.</p></div>' : '';
+  const rows = (role === 'producer' ? data.prods : data.locs).filter(r => r.active === false);
+  let html = '<div class="ql-pending" id="ql-pending-' + role + '"><h3>Pending Approval (' + rows.length + ')</h3>';
+  if (!rows.length) html += '<p style="font-size:.85rem;color:#777">No Quick Launch signups waiting for approval.</p>';
+  rows.forEach(r => {
+    const reg = qlRegStatus(r, role);
+    html += '<div class="ql-pending-row"><strong>' + qlEsc(r.name) + '</strong>' +
+      '<span class="meta">' + qlEsc(r.email || 'No email') + (r.phone ? ' | ' + qlEsc(r.phone) : '') + '</span>' +
+      '<span class="meta">' + qlEsc(r.address || 'No physical address yet') + '</span>' +
+      '<span class="ql-reg ' + reg.cls + '">' + qlEsc(reg.text) + '</span>' +
+      '<div class="ql-pending-actions"><button class="btn sm" onclick="approveQuickLaunch(\'' + role + '\',' + Number(r.id) + ')">Approve &amp; Go Live</button>' +
+      '<button class="btn sm sec" onclick="' + (role === 'producer' ? 'editProd(' : 'editLoc(') + Number(r.id) + ')">Review / Edit</button></div></div>';
+  });
+  return html + '</div>';
+}
+function updatePendingBadges() {
+  [['producer', data.prods], ['location', data.locs]].forEach(([role, list]) => {
+    const el = document.getElementById('pending-count-' + role);
+    if (!el) return;
+    const n = data.approvalReady ? (list || []).filter(r => r.active === false).length : 0;
+    el.textContent = n;
+    el.style.display = n ? 'inline-block' : 'none';
+  });
+}
+async function approveQuickLaunch(role, id) {
+  const row = (role === 'producer' ? data.prods : data.locs).find(r => Number(r.id) === Number(id));
+  if (!row) return;
+  const reg = qlRegStatus(row, role);
+  if (!confirm('Approve ' + row.name + ' and make it live on Farm Fresh Montana?\n\nPlease verify their legal registration documents are on file first.\n' + reg.text)) return;
+  const table = role === 'producer' ? 'vendors' : 'locations';
+  const res = await api(table + '?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ active: true }) });
+  if (!Array.isArray(res)) { showMsg('Could not approve: ' + ((res && res.message) || 'unknown error'), 'err'); return; }
+  let emailNote = '';
+  if (row.email) {
+    try {
+      const dash = role === 'producer' ? 'producer.html' : 'location-admin.html';
+      const er = await fetch('/.netlify/functions/send-email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+        to: row.email,
+        subject: "You're Approved & Live on Farm Fresh Montana!",
+        html: '<div style="font-family:sans-serif;max-width:560px;margin:0 auto"><div style="background:#1B4D3E;color:#fff;padding:20px;border-radius:12px 12px 0 0"><h2 style="margin:0">You\'re Approved &amp; Live on Farm Fresh Montana!</h2></div><div style="border:1px solid #e6e2da;border-top:none;padding:20px;border-radius:0 0 12px 12px"><p>Hi ' + qlEsc(row.contact_name || row.name) + ',</p><p>Great news - <strong>' + qlEsc(row.name) + '</strong> has been reviewed and approved by our admin team. You are now live on Farm Fresh Montana!</p><p><a href="https://farmfreshmt.com/' + dash + '" style="display:inline-block;background:#1B4D3E;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:700">Open Your Dashboard</a></p><p>Thank you for being part of Farm Fresh Montana.</p></div></div>'
+      }) });
+      emailNote = er.ok ? ' Approval email sent to ' + row.email + '.' : ' Approval email could not be sent.';
+    } catch (e) { emailNote = ' Approval email could not be sent.'; }
+  } else { emailNote = ' No email on file, so no approval email was sent.'; }
+  await load();
+  showMsg(row.name + ' approved & live.' + emailNote, 'ok');
 }
 
 function showMsg(text, type) { const m = document.getElementById('msg'); m.textContent = text; m.className = 'msg '+type; setTimeout(()=>m.className='msg', 2000); }
