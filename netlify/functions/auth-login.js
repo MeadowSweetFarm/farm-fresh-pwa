@@ -73,9 +73,11 @@ async function signInWithPassword(supabaseUrl, anonKey, email, password) {
 async function upsertAuthUser(supabaseUrl, serviceKey, canonicalEmail, derivedPassword, appMetadata, userMetadata) {
   const adminHeaders = {
     apikey: serviceKey,
-    Authorization: `Bearer ${serviceKey}`,
     'Content-Type': 'application/json'
   };
+  if (!String(serviceKey).startsWith('sb_secret_')) {
+    adminHeaders.Authorization = `Bearer ${serviceKey}`;
+  }
 
   const createRes = await fetch(`${supabaseUrl}/auth/v1/admin/users`, {
     method: 'POST',
