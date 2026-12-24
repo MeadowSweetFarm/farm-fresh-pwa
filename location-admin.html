@@ -48,6 +48,10 @@
     <p style="font-size:0.8rem;color:#666;margin-top:6px;">When checked, location only accepts pre-delivery orders (no walk-in checkout)</p>
   </div>
 
+  <h2>Social Media</h2>
+  <div id="loc-social-post"></div>
+  <div id="loc-social-links"></div>
+
   <h2>Cash Pickup Owed to Producers</h2>
   <div class="card" id="cash-pickup-panel">
     <p style="font-size:0.85rem;color:#666">Loading cash pickup balances...</p>
@@ -116,6 +120,7 @@ async function load() {
   prods = Array.isArray(lvRows) ? lvRows.map(lv => ({ ...lv, vendor: vendorMap[lv.vendor_id] || {} })) : [];
   render();
   await Promise.all([loadCashPickup(locId), loadComplianceDocs()]);
+  initLocSocial();
 }
 
 async function loadCashPickup(locId) {
@@ -281,6 +286,37 @@ function openMarketRecords() {
 function showMsg(text) { const m = document.getElementById('msg'); m.textContent = text; m.className = 'msg ok'; setTimeout(() => m.className = 'msg', 2500); }
 function logout() { localStorage.clear(); location.href = 'index.html'; }
 load();
+</script>
+<script src="shared/social-share.js"></script>
+<script>
+
+// Location Social Media links + one-tap posting (ffm-v122)
+let locSocialPanel = null;
+let locSocialInfo = null;
+function locSocialCfg() {
+  return { kind: 'location', id: getLocId(), supabaseUrl: SUPA_URL, key: KEY };
+}
+async function loadLocSocialInfo() {
+  if (locSocialInfo) return locSocialInfo;
+  const base = 'locations?id=eq.' + encodeURIComponent(getLocId()) + '&select=id,name,monday_open,monday_close,tuesday_open,tuesday_close,wednesday_open,wednesday_close,thursday_open,thursday_close,friday_open,friday_close,saturday_open,saturday_close,sunday_open,sunday_close';
+  try {
+    const rows = await api(base);
+    if (Array.isArray(rows) && rows[0]) locSocialInfo = rows[0];
+  } catch (e) {}
+  return locSocialInfo || { id: getLocId(), name: (document.getElementById('loc-title') || {}).textContent || 'our market' };
+}
+async function initLocSocial() {
+  if (!window.FFMSocial) return;
+  const cfg = locSocialCfg();
+  const info = await loadLocSocialInfo();
+  locSocialPanel = await FFMSocial.renderSharePanel('loc-social-post', Object.assign({}, cfg, {
+    name: info.name, url: FFMSocial.publicUrl('location', cfg.id),
+    caption: FFMSocial.buildCaption({ kind: 'location', name: info.name, id: cfg.id, hours: FFMSocial.hoursFromLocation(info) })
+  }));
+  FFMSocial.renderLinksForm('loc-social-links', Object.assign({}, cfg, {
+    onSaved: () => locSocialPanel && locSocialPanel.refreshLinks()
+  }));
+}
 </script>
 <script src="shared/voice-help.js" defer></script>
 </body>

@@ -186,6 +186,8 @@
     </div>
   </div>
 
+  <div id="marketing-social-post"></div>
+
   <div id="campaigns" class="section">
     <h2>My Campaigns</h2>
     <div id="campaign-list"><p class="empty">Loading...</p></div>
@@ -452,6 +454,11 @@ async function openShareModal(id, preloadedCampaign) {
       modal.querySelectorAll('.modal-tab').forEach(b => b.classList.toggle('active', b.dataset.t === tab));
       if (tab === 'social') {
         stage.innerHTML = FFMMarketing.renderSocialHTML(data, 'social_4x5');
+        setTimeout(() => mountModalSocialPanel(data), 0);
+      } else {
+        clearModalSocialPanel();
+      }
+      if (tab === 'social') {
         actions.innerHTML =
           '<button class="btn btn-sm" id="m-dl-45">Download 4:5 PNG</button>'
           + '<button class="btn btn-sm btn-outline" id="m-dl-sq">Download 1:1 PNG</button>'
@@ -658,6 +665,61 @@ renderTemplatePicker();
 loadVendorInfo();
 loadLocations();
 loadProducts();
+</script>
+<script src="shared/social-share.js"></script>
+<script>
+
+// Marketing: one-tap social posting for promotions & flyers (ffm-v122)
+let marketingSocialPanel = null;
+function marketingSocialCfg() {
+  return { kind: 'producer', id: producerId, supabaseUrl: SB_URL, key: SB_KEY };
+}
+async function initMarketingSocial() {
+  if (!window.FFMSocial || !producerId) return;
+  try { await loadVendorInfo(); } catch (e) {}
+  const name = (vendorInfo && vendorInfo.name) || 'our farm';
+  marketingSocialPanel = await FFMSocial.renderSharePanel('marketing-social-post', Object.assign({}, marketingSocialCfg(), {
+    name: name, url: FFMSocial.publicUrl('producer', producerId)
+  }));
+}
+function promoFromData(data) {
+  let discount = '';
+  if (data.discountType === 'percent' && Number(data.discountValue) > 0) discount = Number(data.discountValue) + '% off';
+  else if (data.discountType === 'fixed' && Number(data.discountValue) > 0) discount = '$' + Number(data.discountValue).toFixed(2) + ' off';
+  const dates = (window.FFMMarketing && FFMMarketing.formatDateRange) ? FFMMarketing.formatDateRange(data.startDate, data.endDate) : '';
+  return { headline: data.headline, message: data.message, discount: discount, dates: dates };
+}
+async function mountModalSocialPanel(data) {
+  if (!window.FFMSocial) return;
+  const actions = document.getElementById('modal-actions');
+  if (!actions) return;
+  let holder = document.getElementById('modal-social-post');
+  if (!holder) {
+    holder = document.createElement('div');
+    holder.id = 'modal-social-post';
+    actions.parentNode.insertBefore(holder, actions.nextSibling);
+  }
+  const name = data.producerName || (vendorInfo && vendorInfo.name) || 'our farm';
+  let getFile;
+  try {
+    getFile = async () => {
+      if (!FFMMarketing.renderToCanvas) return null;
+      const canvas = await FFMMarketing.renderToCanvas('social_4x5', data);
+      if (!canvas || !canvas.toBlob) return null;
+      const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+      return blob ? new File([blob], 'farm-fresh-montana-promotion.png', { type: 'image/png' }) : null;
+    };
+  } catch (e) {}
+  await FFMSocial.renderSharePanel(holder, Object.assign({}, marketingSocialCfg(), {
+    name: name, title: 'Post to Social Media', url: FFMSocial.publicUrl('producer', producerId), getFile: getFile,
+    caption: FFMSocial.buildCaption({ kind: 'producer', name: name, id: producerId, promo: promoFromData(data) })
+  }));
+}
+function clearModalSocialPanel() {
+  const holder = document.getElementById('modal-social-post');
+  if (holder) holder.remove();
+}
+initMarketingSocial();
 </script>
 <script src="shared/voice-help.js" defer></script>
 </body>

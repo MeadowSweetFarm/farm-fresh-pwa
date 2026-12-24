@@ -76,6 +76,7 @@ if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js")</scrip
   <button onclick="showTab('settings', this)"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Settings</button>
   <button onclick="location.href='import-customers.html'"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Import Customers</button>
   <button onclick="location.href='marketing.html'"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg> Marketing</button>
+  <button onclick="showTab('social', this)"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg> Social Media</button>
   <button onclick="location.href='producer_campaigns.html'"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Create Flyer</button>
 </div>
 <div class="container">
@@ -200,6 +201,21 @@ if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js")</scrip
       <h2>Settings</h2>
       <div id="settings-form">Loading...</div>
     </div>
+    <div id="settings-social-links"></div>
+  </div>
+
+  <div id="social" class="section">
+    <div class="card">
+      <h2>Social Media</h2>
+      <p style="color:#666;font-size:0.9rem">Save your social media pages and post your Farm Fresh Montana storefront or market specials to Facebook, Instagram, and X in one tap.</p>
+    </div>
+    <div id="social-post-panel"></div>
+    <div class="card">
+      <h3 style="margin-top:0">Post a Market Special</h3>
+      <div id="social-promo-picker"><p class="empty" style="padding:12px">Loading your promotions...</p></div>
+      <div id="social-promo-panel"></div>
+    </div>
+    <div id="social-links-form"></div>
   </div>
 </div>
 
@@ -244,7 +260,8 @@ function showTab(id, btn) {
   if (id === 'disbursements') loadDisbursements();
   if (id === 'payouts') loadPayouts();
   if (id === 'reports') initReport();
-  if (id === 'settings') loadSettings();
+  if (id === 'settings') { loadSettings(); initSettingsSocial(); }
+  if (id === 'social') loadSocialTab();
 }
 
 async function api(path, opts = {}) {
@@ -1261,6 +1278,73 @@ async function applyBulk() {
   loadProducts();
 }
 
+</script>
+<script src="shared/social-share.js"></script>
+<script>
+
+// Social Media links + one-tap posting (ffm-v122)
+let socialSharePanel = null;
+function socialCfg() {
+  return { kind: 'producer', id: localStorage.getItem('ffm_vendor_id'), supabaseUrl: SUPABASE_URL, key: SUPABASE_KEY };
+}
+async function producerName() {
+  try {
+    const rows = await api('vendors?id=eq.' + localStorage.getItem('ffm_vendor_id') + '&select=name');
+    if (rows && rows[0] && rows[0].name) return rows[0].name;
+  } catch (e) {}
+  return 'our farm';
+}
+function initSettingsSocial() {
+  const box = document.getElementById('settings-social-links');
+  if (!box || !window.FFMSocial) return;
+  FFMSocial.renderLinksForm(box, socialCfg());
+}
+async function loadSocialTab() {
+  if (!window.FFMSocial) return;
+  const cfg = socialCfg();
+  const name = await producerName();
+  socialSharePanel = await FFMSocial.renderSharePanel('social-post-panel', Object.assign({}, cfg, {
+    name: name, url: FFMSocial.publicUrl('producer', cfg.id), title: 'Post to Social Media'
+  }));
+  FFMSocial.renderLinksForm('social-links-form', Object.assign({}, cfg, {
+    onSaved: () => socialSharePanel && socialSharePanel.refreshLinks()
+  }));
+  loadSocialPromos(name);
+}
+async function loadSocialPromos(name) {
+  const pick = document.getElementById('social-promo-picker');
+  const cfg = socialCfg();
+  try {
+    const camps = await api('marketing_campaigns?vendor_id=eq.' + cfg.id + '&status=neq.cancelled&select=id,headline,message,orders_open_date,orders_close_date,end_date,discount_type,discount_value&order=created_at.desc');
+    if (!Array.isArray(camps) || !camps.length) {
+      pick.innerHTML = '<p style="color:#666;font-size:0.88rem">No promotions yet. Create one in <a href="marketing.html" style="color:#1B4D3E">Marketing</a> and it will show up here to post.</p>';
+      return;
+    }
+    window._socialPromos = camps;
+    pick.innerHTML = '<label for="social-promo-select">Choose a promotion</label><select id="social-promo-select" style="width:100%;max-width:420px" onchange="showSocialPromo(this.value)"><option value="">Select a market special...</option>'
+      + camps.map(c => '<option value="' + c.id + '">' + String(c.headline || 'Promotion').replace(/</g, '&lt;') + '</option>').join('') + '</select>';
+    pick.dataset.name = name;
+  } catch (e) {
+    pick.innerHTML = '<p style="color:#666;font-size:0.88rem">Promotions could not be loaded right now.</p>';
+  }
+}
+async function showSocialPromo(id) {
+  const panel = document.getElementById('social-promo-panel');
+  if (!id) { panel.innerHTML = ''; return; }
+  const c = (window._socialPromos || []).find(x => String(x.id) === String(id));
+  if (!c) return;
+  const cfg = socialCfg();
+  const name = document.getElementById('social-promo-picker').dataset.name || await producerName();
+  let discount = '';
+  if (c.discount_type === 'percent' && Number(c.discount_value) > 0) discount = Number(c.discount_value) + '% off';
+  else if (c.discount_type === 'fixed' && Number(c.discount_value) > 0) discount = '$' + Number(c.discount_value).toFixed(2) + ' off';
+  const end = c.orders_close_date || c.end_date;
+  const dates = [c.orders_open_date, end].filter(Boolean).map(FFMSocial.fmtDay).join(' – ');
+  await FFMSocial.renderSharePanel(panel, Object.assign({}, cfg, {
+    name: name, title: 'Post: ' + (c.headline || 'Market Special'), url: FFMSocial.publicUrl('producer', cfg.id),
+    caption: FFMSocial.buildCaption({ kind: 'producer', name: name, id: cfg.id, promo: { headline: c.headline, message: c.message, discount: discount, dates: dates } })
+  }));
+}
 </script>
 <script src="shared/voice-help.js" defer></script>
 </body>

@@ -176,6 +176,12 @@
       answer: 'Log in with the email and password for your account. If you forgot your password, open the Reset Password page, enter your email, and tap Send Reset Link to get a reset link by email. New Quick Launch accounts use the email and password created in Step 1, and they can log in while waiting for Admin approval.'
     },
     {
+      id: 'social_media', title: 'Social media links & posting',
+      phrases: [['post to social media', 10], ['social media', 7], ['social media links', 10], ['add my social media links', 10], ['where do i add my social media links', 10], ['facebook', 6], ['instagram', 6], ['tiktok', 6], ['post on facebook', 9], ['post on instagram', 9], ['share on social media', 9], ['post my storefront', 7]],
+      keywords: { social: 3, facebook: 5, instagram: 5, tiktok: 5, twitter: 4, post: 1, share: 1 },
+      answer: 'To add your social media links, producers open the Social Media tab or the Settings tab on the Producer Dashboard, and locations open Location Admin under Social Media. Enter your Facebook Page, Instagram, TikTok, X, and Website, then tap Save Social Links. To post, use the Post to Social Media card, edit the ready-to-post caption with your Farm Fresh Montana link, and tap Share, Facebook, Instagram, X, or Copy Post. Facebook and Instagram copy your caption so you can paste it into your post. Market specials and flyers can be posted the same way from the Social Media tab, Marketing, and Location Promotions.'
+    },
+    {
       id: 'help', title: 'What can I ask?',
       phrases: [['what can i ask', 10], ['what can you do', 9], ['help me', 4], ['help', 3]],
       keywords: {},
@@ -183,7 +189,7 @@
     }
   ];
 
-  var FALLBACK = 'I\'m not sure about that one yet. I can help with loading products, adding inventory, bulk price changes, market specials, preorders, marketing flyers, Quick Launch signup, legal registration, checkout, cash and card fees, sales tax, payouts, cash pickup, and month-end billing. Try one of the questions below, or ask it another way.';
+  var FALLBACK = 'I\'m not sure about that one yet. I can help with loading products, adding inventory, bulk price changes, market specials, preorders, marketing flyers, Quick Launch signup, legal registration, checkout, cash and card fees, sales tax, payouts, cash pickup, and month-end billing, and social media posting. Try one of the questions below, or ask it another way.';
 
   /* ------------------------------------------------------------------ *
    * Text normalization + synonym expansion
@@ -266,6 +272,7 @@
     if (/\bboth\b/.test(norm) && /producer|location|farm store/.test(norm)) { best = findTopic('both_setup'); bestScore = Math.max(bestScore, 12); }
     if (/go live/.test(norm) && /legal|documents?|registration/.test(norm) && /need|without|require|before/.test(norm)) { best = findTopic('legal_docs'); bestScore = Math.max(bestScore, 12); }
     if (/quick launch/.test(norm) && /link|share|invite|social/.test(norm)) { best = findTopic('quick_launch_links'); bestScore = Math.max(bestScore, 12); }
+    if (/facebook|instagram|tiktok|twitter|social media/.test(norm) && !/quick launch/.test(norm)) { best = findTopic('social_media'); bestScore = Math.max(bestScore, 12); }
     if (/approve|approval|go live/.test(norm) && !(/legal|documents?/.test(norm) || (/registration/.test(norm) && /need|without|require/.test(norm)))) {
       if (!best || ['quick_launch', 'legal_docs', 'admin_approval', 'both_setup'].indexOf(best.id) !== -1) { best = findTopic('admin_approval'); bestScore = Math.max(bestScore, 9); }
     }

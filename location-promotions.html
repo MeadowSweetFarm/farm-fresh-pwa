@@ -57,6 +57,7 @@
   <div id="msg" class="msg"></div>
   <h2>Active Promotions</h2>
   <p class="subtitle">Promotions created by producers for this location. Preview or print crisp 8.5×11 Flyers, 5.5×8.5 Signs, or 4×6 Table Tents for display.</p>
+  <div id="loc-promo-social"></div>
   <div id="list"><p class="empty">Loading...</p></div>
 </div>
 
@@ -183,9 +184,11 @@ async function load() {
         + '<button class="btn btn-outline" onclick="togglePreview(\'' + id + '\')">Preview Poster</button>'
         + '<button class="btn" onclick="printPoster(\'' + id + '\')">Print / Save PDF</button>'
         + '<button class="btn btn-outline" onclick="downloadPosterPng(\'' + id + '\')">Download PNG</button>'
+        + '<button class="btn btn-outline" onclick="postPromoSocial(\'' + id + '\')">Post to Social Media</button>'
         + (!isPosted ? '<button class="btn btn-posted" onclick="markPosted(\'' + id + '\')">Mark as Posted</button>' : '')
         + '</div>'
         + '<div id="preview-' + id + '" class="poster-preview-wrap"></div>'
+        + '<div id="social-' + id + '" style="display:none"></div>'
         + '</div>';
     }).join('');
   } catch (e) {
@@ -246,6 +249,45 @@ function markPosted(id) {
 }
 
 load();
+</script>
+<script src="shared/social-share.js"></script>
+<script>
+
+// Location promotions: one-tap social posting (ffm-v122)
+let locPromoSocial = { info: null, panels: {} };
+function locPromoSocialCfg() {
+  return { kind: 'location', id: locationId, supabaseUrl: SB_URL, key: SB_KEY };
+}
+async function initLocPromoSocial() {
+  if (!window.FFMSocial || !locationId) return;
+  let info = { id: locationId, name: localStorage.getItem('ffm_location_name') || 'our market' };
+  try {
+    const rows = await api('locations?id=eq.' + encodeURIComponent(locationId) + '&select=id,name,monday_open,monday_close,tuesday_open,tuesday_close,wednesday_open,wednesday_close,thursday_open,thursday_close,friday_open,friday_close,saturday_open,saturday_close,sunday_open,sunday_close');
+    if (Array.isArray(rows) && rows[0]) info = rows[0];
+  } catch (e) {}
+  locPromoSocial.info = info;
+  await FFMSocial.renderSharePanel('loc-promo-social', Object.assign({}, locPromoSocialCfg(), {
+    name: info.name, title: 'Post to Social Media', url: FFMSocial.publicUrl('location', locationId),
+    caption: FFMSocial.buildCaption({ kind: 'location', name: info.name, id: locationId, hours: FFMSocial.hoursFromLocation(info) })
+  }));
+}
+async function postPromoSocial(id) {
+  const wrap = document.getElementById('social-' + id);
+  if (!wrap || !window.FFMSocial) return;
+  if (wrap.style.display === 'block') { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+  const data = campaignDataMap.get(id) || {};
+  const info = locPromoSocial.info || { name: 'our market' };
+  let discount = '';
+  if (data.discountType === 'percent' && Number(data.discountValue) > 0) discount = Number(data.discountValue) + '% off';
+  else if (data.discountType === 'fixed' && Number(data.discountValue) > 0) discount = '$' + Number(data.discountValue).toFixed(2) + ' off';
+  const dates = (window.FFMMarketing && FFMMarketing.formatDateRange) ? FFMMarketing.formatDateRange(data.startDate, data.endDate) : '';
+  await FFMSocial.renderSharePanel(wrap, Object.assign({}, locPromoSocialCfg(), {
+    name: info.name, title: 'Post: ' + (data.headline || 'Promotion'), url: FFMSocial.publicUrl('location', locationId),
+    caption: FFMSocial.buildCaption({ kind: 'location', name: info.name, id: locationId, promo: { headline: data.headline, message: data.message, producerName: data.producerName, discount: discount, dates: dates } })
+  }));
+}
+initLocPromoSocial();
 </script>
 <script src="shared/voice-help.js" defer></script>
 </body>

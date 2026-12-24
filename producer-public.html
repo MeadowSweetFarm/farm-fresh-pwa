@@ -46,6 +46,7 @@
     <div id="address" class="info"></div>
     <div id="phone" class="info"></div>
     <div id="website" class="info"></div>
+    <div id="social-links"></div>
   </div>
   <div id="photos" class="photos"></div>
   <div id="story"></div>
@@ -140,6 +141,10 @@ async function load() {
 }
 
 load();
+</script>
+<script src="shared/social-share.js"></script>
+<script>
+  if (window.FFMSocial && id) FFMSocial.renderPublicLinks('social-links', { kind: 'producer', id: id, supabaseUrl: URL, key: KEY });
 </script>
 </body>
 </html>
