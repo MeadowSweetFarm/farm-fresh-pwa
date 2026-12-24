@@ -100,7 +100,7 @@ How each role connects their Stripe account so the system can split payments cor
 </ol>
 
 <div class="box">
-<strong>Important:</strong> This key creates the checkout sessions. The actual money is split to the producer and location accounts you entered above. The platform key does not receive the product payments.
+<strong>Important:</strong> This key creates the checkout sessions. The money is split to the producer and location accounts; only the 0.25% admin fee on card sales stays in the primary Stripe account.
 </div>
 
 <h2>How the Split Works</h2>
@@ -109,11 +109,16 @@ How each role connects their Stripe account so the system can split payments cor
   <li>Location fee (percentage set by the location) is sent to the location’s Stripe account</li>
   <li>Remaining amount is split among the producers whose products were purchased, based on their line totals</li>
   <li>Pre-delivery orders are paid when the customer confirms; the same split applies</li>
+  <li><strong>Card processing fee:</strong> only card payments carry a processing fee, shown to the customer as the <strong>Service Fee</strong> at checkout. <strong>Cash sales have zero processing fee.</strong></li>
+  <li><strong>0.25% admin fee:</strong> applies to both card and cash sales and is split proportionally between the producer and the location based on their cut of the sale before transaction fees.</li>
+  <li><strong>Card admin fee payout:</strong> on card sales the 0.25% stays in the primary Stripe account. Set that account’s payout schedule to <strong>Monthly</strong> in Stripe (Settings → Business → External payout accounts and scheduling) so it is paid out at month end.</li>
+  <li><strong>Cash admin fee:</strong> Stripe does not handle cash, so the cash 0.25% is totaled by producer and by location in Admin → Disbursements → Month-End Cash Fee Billing for admin review and invoicing.</li>
 </ul>
 
 <h2>Testing</h2>
 <p>Use Stripe test mode and card <code>4242 4242 4242 4242</code> with any future expiration and any CVC. Switch the platform key to a test key (<code>sk_test_</code> or <code>rk_test_</code>) before running test payments.</p>
 
 <p class="note">Farm Fresh Montana · Connecting producers and customers</p>
+<p class="note"><a href="docs.html">Back to the Farm Fresh Montana User Guide</a></p>
 </body>
 </html>

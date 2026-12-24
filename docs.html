@@ -3,19 +3,48 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Farm Fresh Montana - How It Works</title>
+<title>Farm Fresh Montana - User Guide</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f9fa; color: #333; }
-  .header { background: #1B4D3E; color: white; padding: 20px; text-align: center; }
+  html { scroll-behavior: smooth; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #F7F6F2; color: #333; }
+  .header { background: #1B4D3E; color: white; padding: 22px 20px; text-align: center; }
   .header img { width: 50px; height: 50px; vertical-align: middle; margin-right: 10px; }
   .header h1 { display: inline; font-size: 1.5rem; }
-  .container { max-width: 900px; margin: 0 auto; padding: 30px 20px; }
-  h2 { color: #1B4D3E; margin: 30px 0 15px; font-size: 1.4rem; }
-  h3 { color: #2d6a4f; margin: 20px 0 10px; }
-  p { line-height: 1.6; margin-bottom: 12px; }
-  .section { background: white; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-  .mockup { background: #f0f4f3; border-radius: 8px; padding: 15px; margin: 15px 0; }
+  .header p { margin-top: 6px; opacity: 0.9; font-size: 0.95rem; }
+  .container { max-width: 900px; margin: 0 auto; padding: 26px 20px; }
+  h2 { color: #1B4D3E; margin: 0 0 12px; font-size: 1.4rem; }
+  h3 { color: #2d6a4f; margin: 18px 0 8px; font-size: 1.08rem; }
+  h4 { color: #2d6a4f; margin: 14px 0 6px; font-size: 0.98rem; }
+  p { line-height: 1.6; margin-bottom: 10px; }
+  ul, ol { margin: 6px 0 12px 22px; line-height: 1.7; }
+  li { margin-bottom: 4px; }
+  a { color: #1B4D3E; }
+  code { background: #e8f0ec; padding: 1px 6px; border-radius: 4px; font-size: 0.88em; word-break: break-all; }
+  .section { background: white; border-radius: 12px; padding: 22px 24px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); scroll-margin-top: 16px; }
+  .intro { text-align: left; }
+  .toc { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 18px; margin-top: 10px; padding-left: 0; list-style: none; }
+  .toc li { margin: 0; }
+  .toc a { display: block; padding: 8px 12px; background: #F7F6F2; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.93rem; }
+  .toc a:hover { background: #e8f0ec; }
+  .steps { list-style: none; margin: 12px 0 14px; padding: 0; counter-reset: step; }
+  .steps li { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #eee; margin: 0; }
+  .steps li:last-child { border-bottom: none; }
+  .steps li::before { counter-increment: step; content: counter(step); flex: 0 0 30px; width: 30px; height: 30px; border-radius: 50%; background: #1B4D3E; color: #fff; font-weight: 700; text-align: center; line-height: 30px; }
+  .note { background: #e8f0ec; border-left: 4px solid #1B4D3E; padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0; line-height: 1.6; }
+  .warn { background: #fff6e5; border-left: 4px solid #d9a441; padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0; line-height: 1.6; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+  .links a { background: #1B4D3E; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; }
+  .table-wrap { overflow-x: auto; margin: 10px 0 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e6e2da; vertical-align: top; }
+  th { background: #1B4D3E; color: #fff; font-weight: 600; }
+  tr:nth-child(even) td { background: #faf9f6; }
+  .role-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .role { background: #F7F6F2; border-radius: 10px; padding: 14px 16px; }
+  .role h3 { margin-top: 0; }
+  .role ul { margin-bottom: 0; }
+  .mockup { background: #f0f4f3; border-radius: 8px; padding: 15px; margin: 12px 0; }
   .mockup-header { background: #1B4D3E; color: white; padding: 12px 15px; border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 10px; }
   .mockup-header img { width: 30px; height: 30px; }
   .mockup-body { background: white; padding: 15px; border-radius: 0 0 8px 8px; border: 1px solid #ddd; }
@@ -23,27 +52,240 @@
   .metric { flex: 1; background: #f8f9fa; padding: 12px; border-radius: 8px; text-align: center; }
   .metric .num { font-size: 1.5rem; font-weight: 700; color: #1B4D3E; }
   .metric .label { font-size: 0.8rem; color: #666; }
-  .list-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+  .list-item { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid #eee; }
   .btn { background: #1B4D3E; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 0.85rem; }
-  .footer { text-align: center; padding: 30px; color: #666; }
+  .muted { font-size: 0.85rem; color: #666; }
+  .footer { text-align: center; padding: 30px 20px; color: #666; line-height: 1.9; }
   .footer a { color: #1B4D3E; }
+  @media (max-width: 640px) {
+    .toc, .role-grid { grid-template-columns: 1fr; }
+    .section { padding: 18px 16px; }
+    .metric-row { flex-wrap: wrap; }
+    .metric { flex: 1 1 40%; }
+  }
 </style>
 </head>
 <body>
 <div class="header">
   <img src="icon.png" alt="FFM">
   <h1>Farm Fresh Montana</h1>
+  <p>User Guide for Producers, Locations, Farm Stores (Both) and Admins</p>
 </div>
 
 <div class="container">
-  <h2>How the System Works</h2>
-  <p>Farm Fresh Montana connects local producers with customers through market locations. Here's how each role uses the system.</p>
 
-  <div class="section">
-    <h3>System Admin Dashboard</h3>
-    <p>The System Admin manages all locations, producers, customers, and categories across the entire platform.</p>
+  <div class="section intro" id="overview">
+    <h2>How the System Works</h2>
+    <p>Farm Fresh Montana connects local producers with customers through market locations and farm stores. This guide covers signing up, running your products and sales, marketing, payouts, and compliance. Updated December 24, 2026.</p>
+    <ul class="toc">
+      <li><a href="#quick-launch">1. Quick Launch Onboarding</a></li>
+      <li><a href="#voice-help">2. Verbal "Ask a Question" Helper</a></li>
+      <li><a href="#social">3. Social Media Links &amp; One-Tap Posting</a></li>
+      <li><a href="#products">4. Products, Inventory &amp; Bulk Price Change</a></li>
+      <li><a href="#marketing">5. Market Specials, Flyers &amp; Pre-Delivery</a></li>
+      <li><a href="#checkout">6. Location Checkout, Sales Tax &amp; Fees</a></li>
+      <li><a href="#disbursements">7. Disbursements, Cash Pickup &amp; 0.25% Admin Fee</a></li>
+      <li><a href="#compliance">8. Montana Compliance &amp; Admin Approval</a></li>
+      <li><a href="#roles">9. Dashboards by Role</a></li>
+      <li><a href="#stripe">Stripe Setup Guide</a></li>
+    </ul>
+  </div>
+
+  <!-- 1. Quick Launch -->
+  <div class="section" id="quick-launch">
+    <h2>1. Quick Launch Onboarding (Producer, Location, or Both)</h2>
+    <p>Quick Launch is a guided sign-up that anyone can open from a link sent by email or posted on social media. Admins can share the links from the <strong>Producers</strong> and <strong>Locations</strong> tabs in Admin with <strong>Copy Link</strong>, <strong>Email Link</strong>, and <strong>Copy Social Post</strong>.</p>
+    <div class="links">
+      <a href="quick-launch.html">Quick Launch (choose)</a>
+      <a href="quick-launch.html?type=producer">Producer</a>
+      <a href="quick-launch.html?type=location">Location</a>
+      <a href="quick-launch.html?type=both">Both (Producer &amp; Location)</a>
+    </div>
+    <p>When someone opens Quick Launch for the first time, a <strong>How to Sign Up</strong> welcome popup explains the steps and what to have ready: an email address, a physical street address, and legal registration documents. It can be reopened anytime from <strong>How do I sign up?</strong> in the header. A <strong>What Happens Next</strong> roadmap stays at the top of the page.</p>
+
+    <h3>The 4-Step Process</h3>
+    <ol class="steps">
+      <li><div><strong>Fill out the form.</strong> Choose Producer, Location, or Both (Producer &amp; Location), then enter the business or location name, contact name, email, phone, and a password. The email format and email domain are checked.</div></li>
+      <li><div><strong>Verify the email.</strong> Farm Fresh Montana emails the Setup User Guide (Producer, Location, or combined) with a <strong>6-digit verification code</strong> at the top. Enter the code in Step 2, or tap <strong>Resend code &amp; guide</strong> if it hasn't arrived.</div></li>
+      <li><div><strong>Confirm the physical address and legal registration.</strong> Enter the street address, city, state, and ZIP. PO Boxes are not accepted. The address is checked against the US Census Geocoder; a remote Montana farm or ranch address that isn't found can be confirmed as a valid rural physical address. Then answer <strong>"Do you have your legal registration documents?"</strong> (Yes or Not yet, with optional type and number). Producers can add a bio, a first product, and a market join request; locations can add hours and a tax city.</div></li>
+      <li><div><strong>Admin reviews and approves to go live.</strong> New accounts stay pending and hidden from the public storefront until Admin checks the registration status and taps <strong>Approve &amp; Go Live</strong>. The account is then activated and the owner is emailed that they are live.</div></li>
+    </ol>
+    <div class="warn"><strong>Legal registration documents are required.</strong> An account cannot go live until its legal registration documents are added to the setup and approved by Admin.</div>
+
+    <h3>Combined "Both — Producer &amp; Location" Setup</h3>
+    <p>Farm stores that sell their own products, like Farm Girl, choose <strong>Both</strong> from the third chooser card, the Step 1 toggle (<em>Also set up as a Market Location</em>), or the direct <code>?type=both</code> link.</p>
+    <ul>
+      <li>One form, one password, one email verification code, and one physical address check create both the producer and the location profiles.</li>
+      <li>The combined Setup User Guide covers both dashboards, and the same email and password log in as either Producer or Location.</li>
+      <li>The producer account is linked automatically to its own location at a <strong>0% location fee</strong> (the location can change this later in Location Admin).</li>
+      <li>Legal registration documents and Admin approval are still required before going live.</li>
+    </ul>
+  </div>
+
+  <!-- 2. Voice helper -->
+  <div class="section" id="voice-help">
+    <h2>2. Verbal "🎙️ Ask a Question" Voice Helper</h2>
+    <p>Every main page has a floating <strong>🎙️ Ask a Question</strong> button: Quick Launch, Producer Dashboard, Products, Location Admin, Location Checkout, Location Promotions, Admin, Pre-Delivery, Marketing, Home, and this User Guide.</p>
+    <ul>
+      <li>Tap the button, allow microphone access, and ask a question out loud, such as <em>"How do I load a product?"</em>, <em>"How do I build a market special?"</em>, <em>"How do I add inventory?"</em>, or <em>"How do I set up preorders?"</em></li>
+      <li>The question appears as text, and the answer is shown on screen and read aloud.</li>
+      <li><strong>Replay</strong> repeats the answer, <strong>Stop</strong> stops it, and <strong>Voice On/Off</strong> turns spoken answers on or off.</li>
+      <li>Quick-tap suggestions for the current page answer common questions with one tap.</li>
+      <li>If the microphone isn't available or it's too noisy, type the question instead.</li>
+    </ul>
+    <p class="muted">Answers come from the built-in Farm Fresh Montana help guide covering setup, products, inventory, specials, preorders, checkout, fees, payouts, social media, and approval.</p>
+  </div>
+
+  <!-- 3. Social -->
+  <div class="section" id="social">
+    <h2>3. Social Media Links &amp; One-Tap Posting</h2>
+    <h3>Producers</h3>
+    <ul>
+      <li>Open the <strong>Social Media</strong> tab on the <a href="producer.html">Producer Dashboard</a> (the same form is in <strong>Settings</strong>).</li>
+      <li>Under <strong>Social Media Links</strong>, enter your Facebook Page, Instagram, TikTok, X, and Website, then tap <strong>Save Social Links</strong>.</li>
+      <li>The <strong>Post to Social Media</strong> card has a ready-to-post caption with your storefront link. Edit it, then tap <strong>📱 Share</strong> (the phone's share menu), <strong>Facebook</strong>, <strong>Instagram</strong>, <strong>X</strong>, or <strong>Copy Post</strong>. Facebook and Instagram copy your caption so you can paste it into the post.</li>
+      <li><strong>Post a Market Special</strong> lets you pick a promotion and post it the same way.</li>
+      <li>On <a href="marketing.html">Marketing</a>, <strong>Post to Social Media</strong> posts your flyer. On a phone, <strong>Share</strong> can attach the flyer image.</li>
+    </ul>
+    <h3>Locations</h3>
+    <ul>
+      <li>In <a href="location-admin.html">Location Admin</a>, open <strong>Social Media</strong>, fill in <strong>Location Social Media Links</strong>, and tap <strong>Save Social Links</strong>.</li>
+      <li>Use the posting card to share your market hours and location link.</li>
+      <li>On <a href="location-promotions.html">Location Promotions</a>, each promotion has a <strong>Post to Social Media</strong> button.</li>
+    </ul>
+    <p><strong>Open My Pages</strong> shortcuts jump to your saved profiles. Saved social links also appear on your public Producer page and Location page.</p>
+  </div>
+
+  <!-- 4. Products -->
+  <div class="section" id="products">
+    <h2>4. Products, Inventory, Bulk Price Change &amp; Category Icons</h2>
+    <h3>Adding Products</h3>
+    <ul>
+      <li>Open the <strong>Products</strong> tab on the Producer Dashboard and tap <strong>+ Add Product</strong>.</li>
+      <li>Fill in Product Image, Name, Price, Inventory, Min Stock Alert, Barcode, and Category. Leave Barcode blank to have one generated automatically.</li>
+      <li>Leave <strong>Taxable</strong> checked if sales tax applies, then tap <strong>Add</strong>. <strong>Import Excel</strong> loads several products at once.</li>
+      <li><strong>Print Barcodes</strong> and <strong>Print QR Codes</strong> print product labels.</li>
+    </ul>
+    <h3>Inventory</h3>
+    <ul>
+      <li>On <strong>Add Production</strong>, enter how many units you are adding in the Add column for each product and tap <strong>Save Production</strong>.</li>
+      <li>The <strong>Inventory</strong> tab shows current stock. <strong>Transfer to Location</strong> moves stock to a market: choose the location, tap <strong>Load Products</strong>, enter quantities, and tap <strong>Transfer to Location</strong>.</li>
+      <li>To hide a product, tap <strong>Edit</strong> on the product, then <strong>Hide</strong>. Hidden products move to <strong>Hidden Products</strong> at the bottom of the list, where <strong>Unhide</strong> brings one back.</li>
+    </ul>
+    <h3>Bulk Price Change</h3>
+    <ul>
+      <li>On the Products tab, tap <strong>Bulk Price Change</strong> and choose <strong>Percent</strong>, <strong>Fixed Amount</strong>, or <strong>Set Individual Prices</strong>.</li>
+      <li>For Percent or Fixed Amount, enter the amount, tap <strong>Preview</strong>, then <strong>Apply Changes</strong>.</li>
+      <li>With <strong>Set Individual Prices</strong>, scroll through the list, edit any prices, and tap <strong>Save All</strong>.</li>
+    </ul>
+    <div class="note"><strong>Hidden products stay hidden</strong> and are left out of Bulk Price Change.</div>
+    <h3>Category Icons</h3>
+    <p>Each category gets a checkout icon automatically from its category name. When Admin adds a category in <strong>Admin → Categories → Add Category</strong>, its icon is created automatically, and Location Checkout shows the categories as icon buttons for quick filtering.</p>
+  </div>
+
+  <!-- 5. Marketing & preorders -->
+  <div class="section" id="marketing">
+    <h2>5. Market Specials, Marketing Templates &amp; Pre-Delivery (Preorders)</h2>
+    <h3>Market Specials (Producer &amp; Location Promotions)</h3>
+    <ul>
+      <li><strong>Producers:</strong> tap <strong>Marketing</strong> on the Producer Dashboard to open <strong>Create Promotion</strong>. Pick a Seasonal / Holiday Template, add a Headline, products, Discount Type and Discount Value, the Available From and Available Through dates, and the Fulfillment Type, then tap <strong>Save Promotion &amp; Preview</strong>.</li>
+      <li>Each promotion creates an order link. Customers who open it see the discounted prices, log in, choose quantities and a pickup location, and place a Pre-Delivery order that goes to the producer for confirmation.</li>
+      <li><strong>Locations:</strong> on <a href="location-promotions.html">Location Promotions</a>, feature products available at the market, set the promotion period, and send it to previous or opted-in customers. Promotions can be printed as flyers or posted to social media.</li>
+    </ul>
+    <h3>Marketing Flyer Templates</h3>
+    <p>Tap <strong>Create Flyer</strong> or <strong>Marketing</strong> and pick one of the <strong>13 Seasonal / Holiday Templates</strong> (Standard, New Year, Valentine's, Presidents' Day, St. Patrick's, Easter, Mother's Day, Father's Day, July 4th, Halloween, Thanksgiving, Christmas, and Veterans Day). Add your headline, offer, and featured products, and choose the Fulfillment Type. Your producer name and logo are added automatically with the Farm Fresh Montana footer. Then download a PNG, print an 8.5 × 11 flyer or 4 × 6 table tent, or copy the social post caption and link.</p>
+    <h3>Pre-Delivery (Preorders)</h3>
+    <ol>
+      <li>Open <strong>Settings</strong> on the Producer Dashboard, turn on <strong>Allow Pre-Delivery</strong>, and tap <strong>Save</strong>.</li>
+      <li>Customers place a Pre-Delivery order and choose a pickup date. It appears in <strong>Pre-Delivery Orders</strong> under <strong>Pending Review</strong>.</li>
+      <li>Tap <strong>Confirm</strong> and confirm the pickup date. The customer is sent an <strong>email or text link</strong> to confirm the order and pay.</li>
+      <li>After pickup, tap <strong>Picked Up</strong>.</li>
+    </ol>
+  </div>
+
+  <!-- 6. Checkout -->
+  <div class="section" id="checkout">
+    <h2>6. Location Checkout, Sales Tax &amp; Fees</h2>
+    <p>Open <a href="location-checkout.html">Location Checkout</a> (also called <strong>Walk-In POS</strong> in Location Admin) on a tablet, desktop, or phone. Scan a barcode or tap products, or filter with the category icon buttons, then choose <strong>Cash</strong> or <strong>Card</strong>. On a phone, tap <strong>Review &amp; Charge</strong> to open the cart.</p>
     <div class="mockup">
-      <div class="mockup-header"><img src="icon.png"><span>System Admin</span></div>
+      <div class="mockup-header"><img src="icon.png" alt=""><span>Location Checkout</span></div>
+      <div class="mockup-body">
+        <div class="list-item"><span>Hard Red Wheat (MeadowSweet)</span><span>$8.50</span></div>
+        <div class="list-item"><span>Eggs (Local Farm)</span><span>$6.00</span></div>
+        <div class="list-item" style="border-top:2px solid #1B4D3E;font-weight:700;"><span>Total</span><span>$14.50</span></div>
+        <button class="btn" style="margin-top:10px;">Cash</button> <button class="btn" style="margin-top:10px;">Card</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Payment</th><th>Processing / Service Fee</th><th>0.25% Admin Fee</th></tr>
+        <tr><td><strong>Cash</strong></td><td><strong>Zero processing fee</strong></td><td>Applies, split proportionally between producer and location</td></tr>
+        <tr><td><strong>Card</strong></td><td>Card processing fee, shown as the <strong>Service Fee</strong> at checkout</td><td>Applies, split proportionally between producer and location</td></tr>
+      </table>
+    </div>
+    <ul>
+      <li><strong>Cash sales have zero processing fee.</strong> Only card transactions carry a processing fee, which appears as the <strong>Service Fee</strong>.</li>
+      <li>Each producer chooses how much of the card fee is passed to the customer in <strong>Producer Dashboard → Settings → Service Fee Charged to Customer</strong> (0%, 50%, or 100%).</li>
+      <li>Card payments have Stripe duplicate-sale protection, so the same Stripe payment is never recorded twice.</li>
+    </ul>
+    <h3>Sales Tax</h3>
+    <p>Sales tax is the <strong>Whitefish resort tax of 6%</strong>, charged only on products marked Taxable. Sales in <strong>other Montana cities have 0%</strong> sales tax. Turn the Taxable box on or off when adding or editing a product.</p>
+  </div>
+
+  <!-- 7. Disbursements -->
+  <div class="section" id="disbursements">
+    <h2>7. Disbursements, Cash Pickup, 0.25% Admin Fee &amp; Month-End Cash Billing</h2>
+    <h3>How a Sale Is Split</h3>
+    <ul>
+      <li>Both cash and card sales create disbursement records.</li>
+      <li>The location fee (set by the location for each producer; walk-up and pre-delivery rates can differ) goes to the location.</li>
+      <li>The remaining amount is split among the producers whose products were sold, based on their line totals.</li>
+      <li>Card payments land in the primary Stripe account, which transfers each producer's and location's share to their Stripe account. See the <a href="stripe-setup-guide.html">Stripe Setup Guide</a>.</li>
+      <li>Producers review payouts on the <strong>Payouts</strong> and <strong>Disbursements</strong> tabs.</li>
+    </ul>
+    <h3>Cash Pickup</h3>
+    <ul>
+      <li><strong>Both the producer and the location</strong> can see the cash pickup amount. The location sees it under <strong>Cash Pickup Owed to Producers</strong> in Location Admin, which is read-only for the location.</li>
+      <li><strong>Only the producer verifies cash pickup</strong>, by tapping <strong>Verify Pickup</strong> on the Disbursements tab of the Producer Dashboard.</li>
+    </ul>
+    <h3>0.25% Proportional Admin Fee</h3>
+    <ul>
+      <li>A <strong>0.25% admin fee</strong> applies to <strong>both card and cash sales</strong>.</li>
+      <li>It is <strong>split proportionally between the producer and the location</strong> based on their cut of the sale <strong>before transaction fees</strong>.</li>
+      <li><strong>Card sales:</strong> the producer's Stripe transfer deducts their share, so the full 0.25% <strong>stays in the primary Stripe account</strong> until the monthly Stripe payout.</li>
+      <li><strong>Cash sales:</strong> Stripe doesn't handle the cash, so the cash 0.25% is totaled for month-end billing (below).</li>
+      <li>Admin sees the total on the <strong>Admin Account (0.25% Fee)</strong> card in <strong>Admin → Disbursements</strong>. Producers and locations see their admin fee breakdowns on their dashboards.</li>
+    </ul>
+    <h3>Month-End Cash Fee Billing (Admin)</h3>
+    <ol>
+      <li>In <a href="admin.html">Admin</a>, open the <strong>Disbursements</strong> tab and find <strong>Month-End Cash Fee Billing</strong>.</li>
+      <li>Choose the <strong>Billing month</strong> to see the cash 0.25% admin fee invoice amounts, totaled separately by <strong>Producer</strong> and by <strong>Location</strong>.</li>
+      <li>Tap <strong>Review &amp; Send</strong> to check or edit an invoice.</li>
+      <li>The invoice is emailed only when you tap <strong>Send Invoice</strong>.</li>
+    </ol>
+  </div>
+
+  <!-- 8. Compliance -->
+  <div class="section" id="compliance">
+    <h2>8. Montana Compliance (MCA 50-50-121) &amp; Admin Approval</h2>
+    <ul>
+      <li>Farm Fresh Montana <strong>automatically logs the market registration records</strong> required under <strong>MCA 50-50-121</strong> on each sale. Records can be reviewed on the Market Records page.</li>
+      <li>Producers and locations keep their legal registration documents in the <strong>Compliance Documents</strong> section of their Settings.</li>
+      <li><strong>Legal registration documents are required before a Quick Launch account is approved to go live</strong> (for example Montana Cottage Food Registration, Retail Food License, Farmers Market Registration, or Business/Tax ID).</li>
+    </ul>
+    <h3>Admin Pending Approval Queue</h3>
+    <ol>
+      <li>In Admin, open the <strong>Producers</strong> or <strong>Locations</strong> tab. Pending signups appear at the top under <strong>Pending Approval</strong>, with a badge count.</li>
+      <li>Check each applicant's registration status and setup.</li>
+      <li>Tap <strong>Approve &amp; Go Live</strong>. The account is activated, appears on the public storefront, and the owner is emailed that they are live.</li>
+    </ol>
+  </div>
+
+  <!-- 9. Roles -->
+  <div class="section" id="roles">
+    <h2>9. Dashboards by Role</h2>
+    <div class="mockup">
+      <div class="mockup-header"><img src="icon.png" alt=""><span>System Admin</span></div>
       <div class="mockup-body">
         <div class="metric-row">
           <div class="metric"><div class="num">3</div><div class="label">Locations</div></div>
@@ -51,139 +293,61 @@
           <div class="metric"><div class="num">3</div><div class="label">Customers</div></div>
           <div class="metric"><div class="num">12</div><div class="label">Products</div></div>
         </div>
-        <p style="font-size:0.85rem;color:#666;margin-top:10px;">Tabs: Dashboard · Locations · Producers · Customers · Categories · Reports · Audit Log · Disbursements · Marketing</p>
+        <p class="muted" style="margin-top:10px;">Tabs: Dashboard · Locations · Producers · Customers · Categories · Reports · Audit Log · Disbursements · Marketing</p>
       </div>
     </div>
-  </div>
-
-  <div class="section">
-    <h3>Location Admin Dashboard</h3>
-    <p>Location managers oversee their market, set hours, manage producers, and track sales and inventory at their site.</p>
-    <div class="mockup">
-      <div class="mockup-header"><img src="icon.png"><span>Plow Girl Farm</span></div>
-      <div class="mockup-body">
-        <div class="list-item"><span>📍 100 Riverside Rd, Kalispell</span><span style="color:#2d6a4f;">Open</span></div>
-        <div class="list-item"><span>Today's Sales</span><strong>$245.50</strong></div>
-        <div class="list-item"><span>Active Producers</span><strong>4</strong></div>
-        <div class="list-item"><span>Pending Pre-Delivery</span><strong>2</strong></div>
-        <p style="font-size:0.85rem;color:#666;margin-top:10px;">Tabs: Dashboard · Inventory · Producers · Orders · Schedule · Reports · Settings</p>
+    <div class="role-grid">
+      <div class="role">
+        <h3>Producers</h3>
+        <ul>
+          <li>Manage products, inventory, production, transfers to locations, and market join requests.</li>
+          <li>Confirm Pre-Delivery orders, create promotions and flyers, and post to social media.</li>
+          <li>Review payouts and verify cash pickups.</li>
+        </ul>
+        <p class="muted">Tabs: Products · Inventory · Transfer to Location · Pre-Delivery Orders · Add Production · Marketing · Social Media · Markets · Request Location · Payouts · Disbursements · Reports · Settings</p>
+      </div>
+      <div class="role">
+        <h3>Locations</h3>
+        <ul>
+          <li>Set market hours, link and approve producers, and set each producer's location fee %.</li>
+          <li>Run Location Checkout, track inventory, and view Cash Pickup Owed to Producers.</li>
+          <li>Create location promotions, print flyers, and post to social media.</li>
+        </ul>
+        <p class="muted">Tabs: Dashboard · Inventory · Producers · Orders · Schedule · Reports · Social Media · Settings</p>
+      </div>
+      <div class="role">
+        <h3>Combined Farm Stores (Both)</h3>
+        <ul>
+          <li>Use the Producer Dashboard and Location Admin with the same email and password.</li>
+          <li>The producer side is linked to its own location at a 0% location fee.</li>
+          <li>Everything in the Producer and Location lists above applies.</li>
+        </ul>
+      </div>
+      <div class="role">
+        <h3>System Admin</h3>
+        <ul>
+          <li>Manage locations, producers, customers, and categories.</li>
+          <li>Approve pending Quick Launch signups and share Quick Launch links.</li>
+          <li>Review disbursements, the 0.25% admin fee, and Month-End Cash Fee Billing.</li>
+        </ul>
       </div>
     </div>
+    <h3>Customers</h3>
+    <p>Customers browse products, place Pre-Delivery orders, confirm and pay from the email or text link, track purchase history, view their QR code, edit their profile, and reset their password.</p>
   </div>
 
-  <div class="section">
-    <h3>Producer Dashboard</h3>
-    <p>Producers manage their products, inventory, pre-delivery orders, and track sales across all locations.</p>
-    <div class="mockup">
-      <div class="mockup-header"><img src="icon.png"><span>MeadowSweet Farm</span></div>
-      <div class="mockup-body">
-        <div class="list-item"><span>Hard Red Winter Wheat</span><span>On Hand: 50</span></div>
-        <div class="list-item"><span>Soft White Wheat</span><span>On Hand: 30</span></div>
-        <div class="list-item"><span>Open Pre-Delivery Orders</span><strong>3</strong></div>
-        <p style="font-size:0.85rem;color:#666;margin-top:10px;">Tabs: Products · Inventory · Transfer to Location · Pre-Delivery · Add Production · Reports · Settings</p>
-      </div>
-    </div>
+  <div class="section" id="stripe">
+    <h2>Stripe Payout Setup</h2>
+    <p>Producers and locations connect their Stripe account by following the <a href="stripe-setup-guide.html">Stripe Setup Guide</a> and saving their Stripe Account ID in Settings.</p>
   </div>
 
-  <div class="section">
-    <h3>Customer Account</h3>
-    <p>Customers browse products, place pre-delivery orders, and track their purchase history.</p>
-    <div class="mockup">
-      <div class="mockup-header"><img src="icon.png"><span>My Account</span></div>
-      <div class="mockup-body">
-        <div class="list-item"><span>Order History</span><span>→</span></div>
-        <div class="list-item"><span>Pre-Delivery Orders</span><span>2 open</span></div>
-        <div class="list-item"><span>My QR Code</span><span>View</span></div>
-        <div class="list-item"><span>Edit Profile</span><span>→</span></div>
-        <p style="font-size:0.85rem;color:#666;margin-top:10px;">Features: Order History · Pre-Delivery · QR Code · Profile Edit · Password Reset</p>
-      </div>
-    </div>
-  </div>
-
-  <div class="section">
-    <h3>Location Checkout</h3>
-    <p>Customers scan products at a market location to complete purchases. Payments split to producers and the location.</p>
-    <div class="mockup">
-      <div class="mockup-header"><img src="icon.png"><span>Checkout - Plow Girl Farm</span></div>
-      <div class="mockup-body">
-        <div class="list-item"><span>Hard Red Wheat (MeadowSweet)</span><span>$8.50</span></div>
-        <div class="list-item"><span>Eggs (Local Farm)</span><span>$6.00</span></div>
-        <div class="list-item" style="border-top:2px solid #1B4D3E;font-weight:700;"><span>Total</span><span>$14.50</span></div>
-        <button class="btn" style="margin-top:10px;">Complete Purchase</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="section">
-    <h3>Payment Flow</h3>
-    <p>When a customer completes a purchase:</p>
-    <ul style="margin-left:20px;line-height:1.8;">
-      <li>Location fee is calculated and paid to the location's Stripe account</li>
-      <li>Remaining amount is split to each producer based on their products</li>
-      <li>Inventory is adjusted at the location</li>
-      <li>Receipt is emailed to the customer</li>
-    </ul>
-  </div>
-
-  <div class="section">
-    <h3>Producer Marketing</h3>
-    <p>Producers can create promotions for their products and send them to customers who have opted in.</p>
-    <div class="mockup">
-      <div class="mockup-header"><img src="icon.png"><span>Create Promotion</span></div>
-      <div class="mockup-body">
-        <div class="list-item"><span>Select Location</span><span>Plow Girl Farm</span></div>
-        <div class="list-item"><span>Products</span><span>Hard Red Wheat, Eggs</span></div>
-        <div class="list-item"><span>Headline</span><span>Week's Special</span></div>
-        <div class="list-item"><span>Discount</span><span>$2.00 off</span></div>
-        <div class="list-item"><span>Channels</span><span>Email, SMS</span></div>
-        <p style="font-size:0.85rem;color:#666;margin-top:10px;">How it works: Producer selects products and discount, chooses audience (opted-in customers), and sends. Each promotion generates a unique order link.</p>
-      </div>
-    </div>
-    <h4 style="margin-top:16px;color:#2d6a4f">Promotional Order Link</h4>
-    <p>When a customer receives the promotion email or text, they click the link to:</p>
-    <ul style="margin-left:20px;line-height:1.8;">
-      <li>See the promotion details and discounted prices</li>
-      <li>Log in with their account</li>
-      <li>Adjust quantities and select a pickup location</li>
-      <li>Place a pre-delivery order with the discount applied</li>
-    </ul>
-    <p style="font-size:0.85rem;color:#666;">The order then goes to the producer for confirmation, just like any other pre-delivery order.</p>
-  </div>
-
-  <div class="section">
-    <h3>Location Marketing</h3>
-    <p>Location admins can promote products available at their market to drive customer visits.</p>
-    <div class="mockup">
-      <div class="mockup-header"><img src="icon.png"><span>Location Promotions</span></div>
-      <div class="mockup-body">
-        <div class="list-item"><span>Featured Products</span><span>Select from inventory</span></div>
-        <div class="list-item"><span>Promotion Type</span><span>In-store, Pre-delivery, Both</span></div>
-        <div class="list-item"><span>Audience</span><span>Previous customers, SMS opted-in</span></div>
-        <p style="font-size:0.85rem;color:#666;margin-top:10px;">How it works: Location admin selects products available at their market, sets a promotion period, and sends to customers. Promotions can highlight specific producers or seasonal items.</p>
-      </div>
-    </div>
-    <h4 style="margin-top:16px;color:#2d6a4f">Printable Sales Flyer</h4>
-    <p>Location admins can generate a printable sales flyer for their promotions:</p>
-    <ul style="margin-left:20px;line-height:1.8;">
-      <li>Select products and pricing to include on the flyer</li>
-      <li>System generates a formatted flyer with location logo, product images, and prices</li>
-      <li>Print for in-store display or download as PDF</li>
-      <li>Flyer includes a QR code linking to the online promotion page</li>
-    </ul>
-    <h4 style="margin-top:16px;color:#2d6a4f">Social Media Sharing</h4>
-    <p>Promotions can be shared to social media:</p>
-    <ul style="margin-left:20px;line-height:1.8;">
-      <li>Generate a shareable graphic with promotion details</li>
-      <li>Link posts directly to the promotional order page</li>
-      <li>Track which promotions drive the most orders</li>
-    </ul>
-    <p style="font-size:0.85rem;color:#666;font-style:italic;">Note: Social media attachment is on the build list for today.</p>
-  </div>
 </div>
 
 <div class="footer">
-  <a href="index.html">← Back to Home</a> · 
-  <a href="docs/farmers-market-registration.pdf">Farmers Market Registration</a> · 
+  <a href="index.html">← Back to Home</a> ·
+  <a href="quick-launch.html">Quick Launch</a> ·
+  <a href="stripe-setup-guide.html">Stripe Setup Guide</a> ·
+  <a href="docs/farmers-market-registration.pdf">Farmers Market Registration</a> ·
   <a href="docs/producer-guide.pdf">Producer Guide</a>
 </div>
 <script src="shared/voice-help.js" defer></script>

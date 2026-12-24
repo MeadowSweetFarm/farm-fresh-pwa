@@ -25,11 +25,11 @@
 <p class="subtitle">Farm Fresh Montana — Location & Producer Setup — December 2026</p>
 
 <div class="note">
-  <strong>Purpose:</strong> This guide covers how locations and producers set up and use the processing fee split. The customer may be charged a portion of the card processing fee at checkout. The remainder is absorbed by the producer.
+  <strong>Purpose:</strong> This guide covers how locations and producers set up and use the processing fee split. The customer may be charged a portion of the card processing fee at checkout. The remainder is absorbed by the producer. <strong>This applies to card payments only: cash sales have zero processing fee</strong>, so no Service Fee is charged on cash.
 </div>
 
 <h2>1. Overview</h2>
-<p>When a customer pays by card, Stripe charges a fee (approximately 2.9% + 30¢). Farm Fresh Montana can pass part or all of that fee to the customer as a Processing Fee line at checkout. The producer chooses how much is passed through.</p>
+<p>When a customer pays by card, Stripe charges a fee (approximately 2.9% + 30¢). Farm Fresh Montana can pass part or all of that fee to the customer as a <strong>Service Fee</strong> line at checkout. The producer chooses how much is passed through.</p>
 
 <table>
   <tr><th>Option</th><th>Customer Pays</th><th>Producer Absorbs</th></tr>
@@ -84,7 +84,7 @@
 <ol>
   <li>Log in as the producer.</li>
   <li>Go to <strong>Settings</strong>.</li>
-  <li>Find <strong>Processing Fee Charged to Customer</strong>.</li>
+  <li>Find <strong>Service Fee Charged to Customer</strong>.</li>
   <li>Select one of:
     <ul>
       <li><strong>0% — Producer absorbs all</strong></li>
@@ -100,7 +100,7 @@
 </div>
 
 <h3>3.2 What the Customer Sees</h3>
-<p>At location checkout, if any producer in the cart has a pass-through greater than 0%, a <strong>Processing Fee</strong> line appears above the Pickup Total. The fee is calculated from the items in the cart and the producers’ settings.</p>
+<p>At location checkout, if any producer in the cart has a pass-through greater than 0%, a <strong>Service Fee</strong> line appears above the Pickup Total. The fee is calculated from the items in the cart and the producers’ settings.</p>
 
 <h2>5. Producer Reporting</h2>
 <p>Producers can review the fee split in two places:</p>
@@ -135,7 +135,7 @@
   <tr><td>Producer 3</td><td>100%</td><td>$25.00</td><td>$1.25</td><td>$0.00</td><td>$23.75</td></tr>
 </table>
 
-<p>Customer is charged an additional <strong>$1.39</strong> Processing Fee. Customer total: <strong>$76.39</strong>.</p>
+<p>Customer is charged an additional <strong>$1.39</strong> Service Fee. Customer total: <strong>$76.39</strong>.</p>
 
 <h2>8. Quick Reference</h2>
 <table>
@@ -144,7 +144,7 @@
   <tr><td>Producer</td><td>Settings</td><td>Choose 0% / 50% / 100% fee pass</td></tr>
   <tr><td>Producer</td><td>Payouts / Disbursements</td><td>Review Gross, Loc Fee, Proc Fee, Net</td></tr>
   <tr><td>Admin</td><td>Disbursements</td><td>Review all splits, mark received</td></tr>
-  <tr><td>Customer</td><td>Location Checkout</td><td>Sees Processing Fee line if applicable</td></tr>
+  <tr><td>Customer</td><td>Location Checkout</td><td>Sees Service Fee line if applicable</td></tr>
 </table>
 
 <div class="footer">
