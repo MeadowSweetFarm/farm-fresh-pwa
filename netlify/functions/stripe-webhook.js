@@ -1,5 +1,24 @@
 const { createClient } = require('@supabase/supabase-js');
 
+// 0.25% admin fee (card sales): split proportionally between producer and location by
+// their cut of the sale BEFORE transaction fees. Same formula as shared/config-mt.js.
+// Deducting the producer's share from the transfer leaves the whole admin fee in the
+// main (admin) Stripe account, since the location's share is never transferred out.
+const ADMIN_FEE_RATE = 0.0025;
+const roundCents = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+function calcAdminFeeSplit(gross, feePercent) {
+  const g = Number(gross) || 0;
+  let fp = (feePercent === null || feePercent === undefined || feePercent === '') ? 10 : Number(feePercent);
+  if (!isFinite(fp)) fp = 10;
+  const locationFee = roundCents(g * (fp / 100));
+  const adminFeeTotal = roundCents(g * ADMIN_FEE_RATE);
+  let adminFeeLocation = roundCents(locationFee * ADMIN_FEE_RATE);
+  if (adminFeeLocation > adminFeeTotal) adminFeeLocation = adminFeeTotal;
+  if (adminFeeLocation < 0) adminFeeLocation = 0;
+  const adminFeeProducer = roundCents(adminFeeTotal - adminFeeLocation);
+  return { locationFee, adminFeeTotal, adminFeeLocation, adminFeeProducer };
+}
+
 const supabase = createClient(
   process.env.SUPABASE_URL,
   process.env.SUPABASE_SERVICE_KEY
@@ -76,8 +95,9 @@ exports.handler = async (event) => {
         continue;
       }
 
-      const fee = gross * (feePercent / 100);
-      const net = Math.round((gross - fee) * 100); // cents
+      const split = calcAdminFeeSplit(gross, feePercent);
+      const fee = split.locationFee;
+      const net = Math.round((gross - fee - split.adminFeeProducer) * 100); // cents, after producer's admin fee share
 
       if (net <= 0) continue;
 
@@ -89,7 +109,10 @@ exports.handler = async (event) => {
         'metadata[sale_id]': saleId,
         'metadata[vendor_id]': vendorId,
         'metadata[gross]': gross.toString(),
-        'metadata[fee]': fee.toFixed(2)
+        'metadata[fee]': fee.toFixed(2),
+        'metadata[admin_fee_producer]': split.adminFeeProducer.toFixed(2),
+        'metadata[admin_fee_location]': split.adminFeeLocation.toFixed(2),
+        'metadata[admin_fee_total]': split.adminFeeTotal.toFixed(2)
       });
 
       const res = await fetch('https://api.stripe.com/v1/transfers', {

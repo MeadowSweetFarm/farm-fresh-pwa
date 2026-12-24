@@ -501,17 +501,31 @@ function renderDisbursements() {
   const closed = d.filter(x => x.status === 'received');
   const totalOpen = open.reduce((s, x) => s + (parseFloat(x.net_amount) || 0), 0);
   const totalClosed = closed.reduce((s, x) => s + (parseFloat(x.net_amount) || 0), 0);
+
+  // 0.25% admin fee (card + cash), split between producer and location
+  const num = v => parseFloat(v) || 0;
+  const adminTotal = d.reduce((s, x) => s + num(x.admin_fee), 0);
+  const adminCard = d.filter(x => x.payment_method === 'card').reduce((s, x) => s + num(x.admin_fee), 0);
+  const adminCash = adminTotal - adminCard;
+  const adminProducer = d.reduce((s, x) => s + num(x.admin_fee_producer), 0);
+  const adminLocation = d.reduce((s, x) => s + num(x.admin_fee_location), 0);
+  const adminFeeCell = x => '<td class="num">$' + num(x.admin_fee).toFixed(2) + '<div style="font-size:0.72rem;color:#777;font-weight:400">P $' + num(x.admin_fee_producer).toFixed(2) + ' · L $' + num(x.admin_fee_location).toFixed(2) + '</div></td>';
   
   let html = `<div class="card"><h2>Disbursements</h2>
     <div style="display:flex;gap:20px;margin-bottom:16px">
       <div style="background:#fff3cd;padding:12px 20px;border-radius:8px"><strong>Open:</strong> $${totalOpen.toFixed(2)}</div>
       <div style="background:#d4edda;padding:12px 20px;border-radius:8px"><strong>Received:</strong> $${totalClosed.toFixed(2)}</div>
+      <div style="background:#e8f0fe;padding:12px 20px;border-radius:8px"><strong>Admin Account (0.25% Fee):</strong> $${adminTotal.toFixed(2)}
+        <div style="font-size:0.78rem;color:#555;margin-top:4px">Card $${adminCard.toFixed(2)} · Cash $${adminCash.toFixed(2)}</div>
+        <div style="font-size:0.78rem;color:#555">From producers $${adminProducer.toFixed(2)} · From locations $${adminLocation.toFixed(2)}</div>
+      </div>
     </div>
+    ` + renderMonthEndBilling() + `
     <h3>Awaiting Disbursement</h3>
     <table class="disb-table">
-      <tr><th>Date</th><th>Producer</th><th>Location</th><th class="num">Gross</th><th class="num">Loc Fee</th><th class="num">Proc Fee</th><th class="num">Net Due</th><th>Status</th></tr>`;
+      <tr><th>Date</th><th>Producer</th><th>Location</th><th class="num">Gross</th><th class="num">Loc Fee</th><th class="num">Proc Fee</th><th class="num">Admin Fee</th><th class="num">Net Due</th><th>Status</th></tr>`;
   
-  if (open.length === 0) html += '<tr><td colspan="7" style="padding:12px;text-align:center">No open disbursements</td></tr>';
+  if (open.length === 0) html += '<tr><td colspan="9" style="padding:12px;text-align:center">No open disbursements</td></tr>';
   open.forEach(x => {
     const date = new Date(x.created_at).toLocaleDateString();
     const vendor = x.vendors?.name || 'Producer ' + x.vendor_id;
@@ -523,6 +537,7 @@ function renderDisbursements() {
       <td class="num">$${parseFloat(x.gross_amount).toFixed(2)}</td>
       <td class="num">$${parseFloat(x.location_fee||0).toFixed(2)}</td>
       <td class="num">$${parseFloat(x.product_fee_share||0).toFixed(2)}</td>
+      ${adminFeeCell(x)}
       <td class="num" style="font-weight:600">$${parseFloat(x.net_amount).toFixed(2)}</td>
       <td><span style="color:#856404;font-size:0.85rem">${x.payment_method === 'card' ? 'Card payout pending' : 'Awaiting producer pickup'}</span></td>
     </tr>`;
@@ -531,9 +546,9 @@ function renderDisbursements() {
   
   html += `<h3>History</h3>
     <table class="disb-table">
-      <tr style="background:#6c757d"><th>Date</th><th>Producer</th><th>Location</th><th class="num">Gross</th><th class="num">Loc Fee</th><th class="num">Proc Fee</th><th class="num">Net</th><th>Received</th></tr>`;
+      <tr style="background:#6c757d"><th>Date</th><th>Producer</th><th>Location</th><th class="num">Gross</th><th class="num">Loc Fee</th><th class="num">Proc Fee</th><th class="num">Admin Fee</th><th class="num">Net</th><th>Received</th></tr>`;
   
-  if (closed.length === 0) html += '<tr><td colspan="7" style="padding:12px;text-align:center">No history yet</td></tr>';
+  if (closed.length === 0) html += '<tr><td colspan="9" style="padding:12px;text-align:center">No history yet</td></tr>';
   closed.forEach(x => {
     const date = new Date(x.created_at).toLocaleDateString();
     const recDate = x.received_at ? new Date(x.received_at).toLocaleDateString() : '-';
@@ -546,6 +561,7 @@ function renderDisbursements() {
       <td class="num">$${parseFloat(x.gross_amount).toFixed(2)}</td>
       <td class="num">$${parseFloat(x.location_fee||0).toFixed(2)}</td>
       <td class="num">$${parseFloat(x.product_fee_share||0).toFixed(2)}</td>
+      ${adminFeeCell(x)}
       <td class="num">$${parseFloat(x.net_amount).toFixed(2)}</td>
       <td>${recDate}</td>
     </tr>`;
@@ -553,6 +569,198 @@ function renderDisbursements() {
   html += '</table></div>';
   
   document.getElementById('disbursements').innerHTML = html;
+}
+
+
+/* ===== Month-End Cash Fee Billing (0.25% admin fee on CASH sales) =====
+   Card admin fees stay in the primary Stripe account (paid out monthly in Stripe).
+   Cash admin fees are invoiced at month end, per producer and per location, for admin
+   review. Nothing is emailed until the admin clicks "Send Invoice" in the review panel. */
+let ffmInvMonth = null;
+let ffmInvReview = null; // { type: 'producer'|'location', id, month }
+
+function ffmEscHtml(v) {
+  return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function ffmCurrentMonth() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+function ffmLocalMonth(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+const ffmInvRound = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+
+// Pure aggregation: cash (non-card) disbursements in the given local month, grouped by producer and location.
+function aggregateCashAdminFees(disb, month, vendors, locations) {
+  const num = v => parseFloat(v) || 0;
+  const rows = (disb || []).filter(x => x && x.payment_method !== 'card' && ffmLocalMonth(x.created_at) === month);
+  const producers = {}, locs = {};
+  rows.forEach(x => {
+    const vid = String(x.vendor_id);
+    if (!producers[vid]) {
+      const v = (vendors || []).find(p => String(p.id) === vid) || {};
+      producers[vid] = { id: x.vendor_id, name: v.name || (x.vendors && x.vendors.name) || ('Producer ' + vid), email: v.email || '', count: 0, gross: 0, amount: 0 };
+    }
+    producers[vid].count++;
+    producers[vid].gross += num(x.gross_amount);
+    producers[vid].amount += num(x.admin_fee_producer);
+
+    const lid = String(x.location_id);
+    if (!locs[lid]) {
+      const l = (locations || []).find(p => String(p.id) === lid) || {};
+      locs[lid] = { id: x.location_id, name: l.name || (x.locations && x.locations.name) || ('Location ' + lid), email: l.email || '', count: 0, cut: 0, amount: 0 };
+    }
+    locs[lid].count++;
+    locs[lid].cut += num(x.location_fee);
+    locs[lid].amount += num(x.admin_fee_location);
+  });
+  const byName = (a, b) => String(a.name).localeCompare(String(b.name));
+  const pList = Object.values(producers).map(p => ({ ...p, gross: ffmInvRound(p.gross), amount: ffmInvRound(p.amount) })).sort(byName);
+  const lList = Object.values(locs).map(l => ({ ...l, cut: ffmInvRound(l.cut), amount: ffmInvRound(l.amount) })).sort(byName);
+  return {
+    month,
+    cashCount: rows.length,
+    producers: pList,
+    locations: lList,
+    producerTotal: ffmInvRound(pList.reduce((s, p) => s + p.amount, 0)),
+    locationTotal: ffmInvRound(lList.reduce((s, l) => s + l.amount, 0))
+  };
+}
+
+function ffmInvKey(month, type, id) { return 'ffm_admin_inv_' + month + '_' + type + '_' + id; }
+function ffmInvSentAt(month, type, id) {
+  try { return localStorage.getItem(ffmInvKey(month, type, id)); } catch (e) { return null; }
+}
+function ffmSentBadge(month, type, id) {
+  const at = ffmInvSentAt(month, type, id);
+  if (!at) return '';
+  const d = new Date(at);
+  return '<span style="background:#d4edda;color:#155724;padding:2px 8px;border-radius:10px;font-size:0.75rem;margin-left:6px">Sent' + (isNaN(d.getTime()) ? '' : ' ' + d.toLocaleDateString()) + '</span>';
+}
+
+function renderMonthEndBilling() {
+  const month = ffmInvMonth || ffmCurrentMonth();
+  const agg = aggregateCashAdminFees(data.disb || [], month, data.prods || [], data.locs || []);
+  const m = ffmEscHtml(month);
+  let html = '<div id="month-end-billing" style="margin:8px 0 20px;padding:14px;border:1px solid #d9e2dc;border-radius:10px;background:#fafcfb">';
+  html += '<h3 style="margin-top:0">Month-End Cash Fee Billing</h3>';
+  html += '<p style="font-size:0.82rem;color:#666;margin:0 0 10px">0.25% admin fee on cash sales, invoiced monthly to producers and locations for admin review. Card admin fees stay in the primary Stripe account. Nothing is sent until you review and click Send Invoice.</p>';
+  html += '<label style="font-size:0.85rem">Billing month <input type="month" id="ffm-inv-month" value="' + m + '" onchange="ffmInvMonthChanged(this.value)" style="margin-left:6px;padding:4px"></label>';
+  html += '<div style="font-size:0.82rem;color:#555;margin:8px 0">Cash sales rows: ' + agg.cashCount + ' · Producer invoices: $' + agg.producerTotal.toFixed(2) + ' · Location invoices: $' + agg.locationTotal.toFixed(2) + ' · <strong>Total: $' + (agg.producerTotal + agg.locationTotal).toFixed(2) + '</strong></div>';
+
+  html += '<h4 style="margin:12px 0 6px">Cash Admin Fee Invoices — Producers</h4>';
+  html += '<table class="disb-table"><tr><th>Producer</th><th>Email</th><th class="num">Cash Sales</th><th class="num">Cash Gross</th><th class="num">Producer 0.25% Invoice</th><th>Action</th></tr>';
+  if (!agg.producers.length) html += '<tr><td colspan="6" style="padding:10px;text-align:center">No cash sales for ' + m + '</td></tr>';
+  agg.producers.forEach(p => {
+    html += '<tr><td class="wrap">' + ffmEscHtml(p.name) + '</td><td class="wrap">' + ffmEscHtml(p.email || '—') + '</td><td class="num">' + p.count + '</td><td class="num">$' + p.gross.toFixed(2) + '</td><td class="num" style="font-weight:600">$' + p.amount.toFixed(2) + '</td><td><button class="btn sm" onclick="openInvoiceReview(\'producer\',' + JSON.stringify(String(p.id)) + ')">Review &amp; Send</button>' + ffmSentBadge(month, 'producer', p.id) + '</td></tr>';
+  });
+  html += '</table>';
+
+  html += '<h4 style="margin:14px 0 6px">Cash Admin Fee Invoices — Locations</h4>';
+  html += '<table class="disb-table"><tr><th>Location</th><th>Contact Email</th><th class="num">Cash Sales</th><th class="num">Cash Location Fee Cut</th><th class="num">Location 0.25% Invoice</th><th>Action</th></tr>';
+  if (!agg.locations.length) html += '<tr><td colspan="6" style="padding:10px;text-align:center">No cash sales for ' + m + '</td></tr>';
+  agg.locations.forEach(l => {
+    html += '<tr><td class="wrap">' + ffmEscHtml(l.name) + '</td><td class="wrap">' + ffmEscHtml(l.email || '—') + '</td><td class="num">' + l.count + '</td><td class="num">$' + l.cut.toFixed(2) + '</td><td class="num" style="font-weight:600">$' + l.amount.toFixed(2) + '</td><td><button class="btn sm" onclick="openInvoiceReview(\'location\',' + JSON.stringify(String(l.id)) + ')">Review &amp; Send</button>' + ffmSentBadge(month, 'location', l.id) + '</td></tr>';
+  });
+  html += '</table>';
+  html += '<div id="ffm-inv-review"></div>';
+  html += '</div>';
+  return html;
+}
+
+function ffmInvMonthChanged(v) {
+  ffmInvMonth = (/^\d{4}-\d{2}$/.test(v || '')) ? v : ffmCurrentMonth();
+  ffmInvReview = null;
+  renderDisbursements();
+}
+
+function ffmInvFind(type, id, month) {
+  const agg = aggregateCashAdminFees(data.disb || [], month, data.prods || [], data.locs || []);
+  const list = type === 'producer' ? agg.producers : agg.locations;
+  return list.find(x => String(x.id) === String(id)) || null;
+}
+
+function openInvoiceReview(type, id) {
+  const month = ffmInvMonth || ffmCurrentMonth();
+  const row = ffmInvFind(type, id, month);
+  const el = document.getElementById('ffm-inv-review');
+  if (!row || !el) return;
+  ffmInvReview = { type, id: String(id), month };
+  const isProd = type === 'producer';
+  const base = isProd ? row.gross : row.cut;
+  const subject = 'Farm Fresh Montana — Month-End Admin Fee Invoice (' + month + ')';
+  let html = '<div style="margin-top:14px;padding:14px;border:2px solid #1B4D3E;border-radius:10px;background:#fff">';
+  html += '<h4 style="margin-top:0">Invoice Review — ' + (isProd ? 'Producer' : 'Location') + ': ' + ffmEscHtml(row.name) + ffmSentBadge(month, type, id) + '</h4>';
+  html += '<div style="margin-bottom:8px"><label style="font-size:0.85rem">Recipient email<br><input type="email" id="ffm-inv-to" value="' + ffmEscHtml(row.email || '') + '" placeholder="name@example.com" style="width:100%;max-width:360px;padding:6px"></label></div>';
+  html += '<div style="margin-bottom:8px"><label style="font-size:0.85rem">Subject<br><input type="text" id="ffm-inv-subject" value="' + ffmEscHtml(subject) + '" style="width:100%;max-width:520px;padding:6px"></label></div>';
+  html += '<table class="disb-table" style="max-width:520px"><tbody>';
+  html += '<tr><td>Billing month</td><td class="num">' + ffmEscHtml(month) + '</td></tr>';
+  html += '<tr><td>Cash sales</td><td class="num">' + row.count + '</td></tr>';
+  html += '<tr><td>' + (isProd ? 'Cash gross sales' : 'Cash location fee cut') + '</td><td class="num">$' + base.toFixed(2) + '</td></tr>';
+  html += '<tr><td>Admin fee rate</td><td class="num">0.25%</td></tr>';
+  html += '<tr><td style="font-weight:600">Total invoice amount due</td><td class="num" style="font-weight:600">$' + row.amount.toFixed(2) + '</td></tr>';
+  html += '</tbody></table>';
+  html += '<div style="margin-top:10px"><button class="btn" id="ffm-inv-send" onclick="sendMonthEndInvoice()">Send Invoice</button> <button class="btn sec" onclick="closeInvoiceReview()">Cancel</button> <span id="ffm-inv-status" style="font-size:0.85rem;margin-left:8px"></span></div>';
+  html += '</div>';
+  el.innerHTML = html;
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function closeInvoiceReview() {
+  ffmInvReview = null;
+  const el = document.getElementById('ffm-inv-review');
+  if (el) el.innerHTML = '';
+}
+
+function buildInvoiceHtml(type, row, month) {
+  const isProd = type === 'producer';
+  const base = isProd ? row.gross : row.cut;
+  return '<div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:20px;color:#1a1a1a">' +
+    '<h2 style="color:#1B4D3E">Farm Fresh Montana</h2>' +
+    '<h3>Month-End Admin Fee Invoice (' + ffmEscHtml(month) + ')</h3>' +
+    '<p>' + (isProd ? 'Producer' : 'Location') + ': <strong>' + ffmEscHtml(row.name) + '</strong></p>' +
+    '<table style="border-collapse:collapse;width:100%">' +
+    '<tr><td style="padding:6px;border-bottom:1px solid #eee">Billing month</td><td style="padding:6px;border-bottom:1px solid #eee;text-align:right">' + ffmEscHtml(month) + '</td></tr>' +
+    '<tr><td style="padding:6px;border-bottom:1px solid #eee">Cash sales</td><td style="padding:6px;border-bottom:1px solid #eee;text-align:right">' + row.count + '</td></tr>' +
+    '<tr><td style="padding:6px;border-bottom:1px solid #eee">' + (isProd ? 'Cash gross sales' : 'Cash location fee cut') + '</td><td style="padding:6px;border-bottom:1px solid #eee;text-align:right">$' + base.toFixed(2) + '</td></tr>' +
+    '<tr><td style="padding:6px;border-bottom:1px solid #eee">Admin fee rate</td><td style="padding:6px;border-bottom:1px solid #eee;text-align:right">0.25%</td></tr>' +
+    '<tr><td style="padding:6px;font-weight:bold">Total invoice amount due</td><td style="padding:6px;text-align:right;font-weight:bold">$' + row.amount.toFixed(2) + '</td></tr>' +
+    '</table>' +
+    '<p style="color:#666;font-size:0.85rem;margin-top:16px">This invoice covers the 0.25% admin fee on cash sales for the billing month. Please contact Farm Fresh Montana with any questions.</p>' +
+    '</div>';
+}
+
+// Sends ONLY when the admin clicks "Send Invoice" in the review panel.
+async function sendMonthEndInvoice() {
+  if (!ffmInvReview) return;
+  const { type, id, month } = ffmInvReview;
+  const row = ffmInvFind(type, id, month);
+  const status = document.getElementById('ffm-inv-status');
+  const to = (document.getElementById('ffm-inv-to') || {}).value || '';
+  const subject = (document.getElementById('ffm-inv-subject') || {}).value || '';
+  if (!row) return;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to.trim())) { if (status) { status.textContent = 'Enter a valid recipient email'; status.style.color = '#c62828'; } return; }
+  if (!confirm('Send this invoice ($' + row.amount.toFixed(2) + ') to ' + to.trim() + '?')) return;
+  const btn = document.getElementById('ffm-inv-send');
+  if (btn) btn.disabled = true;
+  if (status) { status.textContent = 'Sending...'; status.style.color = '#555'; }
+  try {
+    const res = await fetch('/.netlify/functions/send-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ to: to.trim(), subject: subject || ('Farm Fresh Montana — Month-End Admin Fee Invoice (' + month + ')'), html: buildInvoiceHtml(type, row, month) })
+    });
+    if (!res.ok) throw new Error('Email service returned HTTP ' + res.status);
+    try { localStorage.setItem(ffmInvKey(month, type, id), new Date().toISOString()); } catch (e) {}
+    renderDisbursements();
+    showMsg('Invoice sent to ' + to.trim(), 'ok');
+  } catch (e) {
+    if (btn) btn.disabled = false;
+    if (status) { status.textContent = 'Send failed: ' + e.message; status.style.color = '#c62828'; }
+  }
 }
 
 async function markReceived(id) {

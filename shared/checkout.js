@@ -32,6 +32,78 @@ const FarmFreshCheckout = (function() {
     return res.json();
   }
 
+
+  /* 0.25% admin fee (card AND cash), split proportionally between producer and location
+     by their cut of the sale before transaction fees. Uses shared/config-mt.js when loaded. */
+  const adminRound = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+  function adminSplit(gross, feePercent) {
+    if (typeof calcAdminFeeSplit === 'function') return calcAdminFeeSplit(gross, feePercent);
+    const g = Number(gross) || 0;
+    const fp = (feePercent === null || feePercent === undefined || feePercent === '') ? 10 : Number(feePercent);
+    const locationFee = adminRound(g * (fp / 100));
+    const adminFeeTotal = adminRound(g * 0.0025);
+    let adminFeeLocation = adminRound(locationFee * 0.0025);
+    if (adminFeeLocation > adminFeeTotal) adminFeeLocation = adminFeeTotal;
+    if (adminFeeLocation < 0) adminFeeLocation = 0;
+    return { locationFee, producerGrossShare: adminRound(g - locationFee), adminFeeTotal, adminFeeLocation,
+      adminFeeProducer: adminRound(adminFeeTotal - adminFeeLocation), locationNet: adminRound(locationFee - adminFeeLocation) };
+  }
+
+  async function apiResult(path, opts = {}) {
+    try {
+      const res = await fetch(config.supabaseUrl + '/rest/v1/' + path, {
+        ...opts,
+        headers: {
+          'apikey': config.supabaseKey,
+          'Authorization': 'Bearer ' + config.supabaseKey,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=representation',
+          ...opts.headers
+        }
+      });
+      let data = null;
+      try { data = await res.json(); } catch (e) { data = null; }
+      return { ok: res.ok, status: res.status, data };
+    } catch (e) { return { ok: false, status: 0, data: { error: e.message } }; }
+  }
+
+  function isMissingAdminFeeColumn(res) {
+    if (!res || res.ok || !res.data || typeof res.data !== 'object') return false;
+    const code = String(res.data.code || '');
+    const text = [res.data.message, res.data.details, res.data.hint].filter(Boolean).join(' ');
+    if (!/admin_fee/i.test(text)) return false;
+    return res.status === 400 || code === '42703' || code === 'PGRST204' || /does not exist|could not find|schema cache/i.test(text);
+  }
+
+  // POST that retries once without the admin_fee* columns if they don't exist yet
+  async function postWithAdminFeeFallback(path, body) {
+    let res = await apiResult(path, { method: 'POST', body: JSON.stringify(body) });
+    if (!res.ok && isMissingAdminFeeColumn(res) && ('admin_fee' in body)) {
+      const copy = { ...body };
+      delete copy.admin_fee; delete copy.admin_fee_producer; delete copy.admin_fee_location;
+      console.warn('admin_fee columns not migrated yet; recording ' + path + ' without them');
+      res = await apiResult(path, { method: 'POST', body: JSON.stringify(copy) });
+    }
+    return res;
+  }
+
+  async function feePercentFor(vid) {
+    let feePercent = 10;
+    try {
+      const pl = await api('location_vendors?vendor_id=eq.' + vid + '&location_id=eq.' + locationId + '&select=fee_percent');
+      if (Array.isArray(pl) && pl.length && pl[0].fee_percent) feePercent = pl[0].fee_percent;
+    } catch (e) {}
+    return feePercent;
+  }
+
+  async function saleAdminFee(items) {
+    const byVid = {};
+    (items || []).forEach(i => { const vid = i.vendor_id || 1; byVid[vid] = (byVid[vid] || 0) + i.price * i.qty; });
+    let total = 0;
+    for (const vid of Object.keys(byVid)) total += adminSplit(byVid[vid], await feePercentFor(vid)).adminFeeTotal;
+    return adminRound(total);
+  }
+
   async function loadLocation(id, address) {
     locationId = id;
     locationAddress = address || '';
@@ -129,7 +201,9 @@ const FarmFreshCheckout = (function() {
       processing_surcharge: calcSurcharge()
     };
     if (currentCustomer) body.customer_id = currentCustomer.id;
-    const sale = await api('sales', { method: 'POST', body: JSON.stringify(body) });
+    body.admin_fee = await saleAdminFee(cart);
+    const saleRes = await postWithAdminFeeFallback('sales', body);
+    const sale = saleRes.data;
     await completeSale(total, 'cash', sale);
   }
 
@@ -153,24 +227,26 @@ const FarmFreshCheckout = (function() {
         })});
       }
 
-      let feePercent = 10;
-      try {
-        const pl = await api('location_vendors?vendor_id=eq.' + vid + '&location_id=eq.' + locationId + '&select=fee_percent');
-        if (Array.isArray(pl) && pl.length && pl[0].fee_percent) feePercent = pl[0].fee_percent;
-      } catch (e) {}
+      const feePercent = await feePercentFor(vid);
 
       const gross = byProducer[vid].sub;
-      const fee = gross * (feePercent / 100);
+      const split = adminSplit(gross, feePercent);
+      const fee = split.locationFee;
       const pass = byProducer[vid].items[0]?.fee_pass_percent || 0;
-      const producerFeeShare = gross * config.stripePct * (1 - pass / 100);
-      const net = gross - fee - producerFeeShare;
+      // Processing fee applies to card sales ONLY; cash (and any non-card) sales have none.
+      const producerFeeShare = method === 'card' ? adminRound(gross * config.stripePct * (1 - pass / 100)) : 0;
+      // Producer net after location fee, card processing share, and producer's 0.25% admin fee share
+      const net = adminRound(gross - fee - producerFeeShare - split.adminFeeProducer);
 
       if (method === 'cash') {
-        await api('cash_disbursements', { method: 'POST', body: JSON.stringify({
+        await postWithAdminFeeFallback('cash_disbursements', {
           sale_id: saleId, vendor_id: parseInt(vid), location_id: parseInt(locationId),
           gross_amount: gross, location_fee: fee, product_fee_share: producerFeeShare,
-          net_amount: net, status: 'open'
-        })});
+          net_amount: net, status: 'open',
+          admin_fee: split.adminFeeTotal,
+          admin_fee_producer: split.adminFeeProducer,
+          admin_fee_location: split.adminFeeLocation
+        });
       }
     }
     cart = [];

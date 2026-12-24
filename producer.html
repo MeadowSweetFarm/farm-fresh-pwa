@@ -773,8 +773,8 @@ async function loadPayouts() {
     const totalPaid = data.filter(x => x.status === 'received').reduce((s, x) => s + (parseFloat(x.net_amount) || 0), 0);
     document.getElementById('payout-summary').innerHTML = '<div class="metrics"><div class="metric"><div class="metric-num">$' + totalPending.toFixed(2) + '</div><div class="metric-label">Pending</div></div><div class="metric"><div class="metric-num">$' + totalPaid.toFixed(2) + '</div><div class="metric-label">Paid</div></div></div>';
     if (pending.length) {
-      let html = '<table><tr><th>Date</th><th>Gross</th><th>Loc Fee</th><th>Proc Fee</th><th>Net</th><th>Status</th></tr>';
-      pending.forEach(x => { html += '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>$' + Number(x.gross_amount||0).toFixed(2) + '</td><td>$' + Number(x.location_fee||0).toFixed(2) + '</td><td>$' + Number(x.product_fee_share||0).toFixed(2) + '</td><td>$' + Number(x.net_amount||0).toFixed(2) + '</td><td>' + (x.status||'pending') + '</td></tr>'; });
+      let html = '<table><tr><th>Date</th><th>Gross</th><th>Loc Fee</th><th>Proc Fee</th><th>Admin Fee</th><th>Net</th><th>Status</th></tr>';
+      pending.forEach(x => { html += '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>$' + Number(x.gross_amount||0).toFixed(2) + '</td><td>$' + Number(x.location_fee||0).toFixed(2) + '</td><td>$' + Number(x.product_fee_share||0).toFixed(2) + '</td><td>$' + Number(x.admin_fee_producer||0).toFixed(2) + '</td><td>$' + Number(x.net_amount||0).toFixed(2) + '</td><td>' + (x.status||'pending') + '</td></tr>'; });
       html += '</table>';
       document.getElementById('payout-pending').innerHTML = html;
     } else {
@@ -798,18 +798,18 @@ async function loadDisbursements() {
   document.getElementById('disb-metrics').innerHTML = '<div class="metric"><div class="metric-num">$' + totalOpen.toFixed(2) + '</div><div class="metric-label">Open</div></div><div class="metric"><div class="metric-num">$' + totalReceived.toFixed(2) + '</div><div class="metric-label">Received</div></div>';
   let html = '<h3>Awaiting Pickup</h3>';
   if (open.length) {
-    html += '<table><tr><th>Date</th><th>Method</th><th>Gross</th><th>Fee</th><th>Net</th><th>Action</th></tr>';
+    html += '<table><tr><th>Date</th><th>Method</th><th>Gross</th><th>Fee</th><th>Admin Fee</th><th>Net</th><th>Action</th></tr>';
     open.forEach(x => { 
       const method = x.payment_method || 'cash';
       const action = method === 'cash' ? '<button class="btn sm" onclick="verifyCashPickup(\'' + String(x.id).replace(/[^A-Za-z0-9-]/g, '') + '\')">Verify Pickup</button>' : '<span style="color:#888">Card</span>';
-      html += '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>' + method + '</td><td>$' + Number(x.gross_amount||0).toFixed(2) + '</td><td>$' + Number(x.location_fee||0).toFixed(2) + '</td><td>$' + Number(x.net_amount||0).toFixed(2) + '</td><td>' + action + '</td></tr>'; 
+      html += '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>' + method + '</td><td>$' + Number(x.gross_amount||0).toFixed(2) + '</td><td>$' + Number(x.location_fee||0).toFixed(2) + '</td><td>$' + Number(x.admin_fee_producer||0).toFixed(2) + '</td><td>$' + Number(x.net_amount||0).toFixed(2) + '</td><td>' + action + '</td></tr>'; 
     });
     html += '</table>';
   } else { html += '<p class="empty">None</p>'; }
   html += '<h3>History</h3>';
   if (closed.length) {
-    html += '<table><tr><th>Date</th><th>Net</th><th>Received</th></tr>';
-    closed.forEach(x => { html += '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>$' + Number(x.net_amount||0).toFixed(2) + '</td><td>' + (x.received_at ? new Date(x.received_at).toLocaleDateString() : '-') + '</td></tr>'; });
+    html += '<table><tr><th>Date</th><th>Admin Fee</th><th>Net</th><th>Received</th></tr>';
+    closed.forEach(x => { html += '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>$' + Number(x.admin_fee_producer||0).toFixed(2) + '</td><td>$' + Number(x.net_amount||0).toFixed(2) + '</td><td>' + (x.received_at ? new Date(x.received_at).toLocaleDateString() : '-') + '</td></tr>'; });
     html += '</table>';
   } else { html += '<p class="empty">None</p>'; }
   document.getElementById('disb-list').innerHTML = html;
