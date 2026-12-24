@@ -653,11 +653,14 @@ function renderCart() {
   renderGrid();
 }
 
+// Round money to exact cents so displayed, tendered, and recorded amounts always agree
+const roundCents = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+
 function calcTotals() {
-  const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const subtotal = roundCents(cart.reduce((s, i) => s + i.price * i.qty, 0));
   const isWhitefish = locationAddress.toLowerCase().includes('whitefish');
   const taxable = isWhitefish ? cart.filter(i => i.taxable).reduce((s, i) => s + i.price * i.qty, 0) : 0;
-  const tax = taxable * TAX_RATE;
+  const tax = roundCents(taxable * TAX_RATE);
   const STRIPE_PCT = 0.029;
   const STRIPE_FIXED = 0.30;
   let customerPct = 0;
@@ -667,9 +670,9 @@ function calcTotals() {
     customerPct += linePct * (pass / 100);
   });
   const customerFixed = customerPct > 0 ? STRIPE_FIXED : 0;
-  const serviceFee = customerPct + customerFixed;
-  const cashTotal = subtotal + tax;
-  const cardTotal = cashTotal + serviceFee;
+  const serviceFee = roundCents(customerPct + customerFixed);
+  const cashTotal = roundCents(subtotal + tax);
+  const cardTotal = roundCents(cashTotal + serviceFee);
   return { subtotal, tax, serviceFee, cashTotal, cardTotal };
 }
 
@@ -776,11 +779,11 @@ function onTenderInput() {
 }
 
 function updateChange() {
-  const due = calcTotals().cashTotal;
+  const due = roundCents(calcTotals().cashTotal);
   const row = document.getElementById('change-row');
   const out = document.getElementById('change-due');
   if (cashTendered == null) { row.classList.remove('short'); out.textContent = money(0); return; }
-  const change = Math.round((cashTendered - due) * 100) / 100;
+  const change = roundCents(roundCents(cashTendered) - due);
   if (change < 0) { row.classList.add('short'); out.textContent = 'Short ' + money(-change); }
   else { row.classList.remove('short'); out.textContent = money(change); }
 }
@@ -789,10 +792,11 @@ async function completeCashSale() {
   if (processing) return;
   if (!cart.length) return show('Cart is empty', 'err');
   if (!document.getElementById('ack').checked) return show('Customer must acknowledge food is not licensed or inspected', 'err');
-  const total = calcTotals().cashTotal;
-  if (cashTendered == null) { cashTendered = Math.round(total * 100) / 100; }
-  if (cashTendered + 1e-9 < total) { show('Amount tendered is less than the cash total', 'err'); return; }
-  const change = Math.round((cashTendered - total) * 100) / 100;
+  const total = roundCents(calcTotals().cashTotal);
+  if (cashTendered == null) { cashTendered = total; }
+  cashTendered = roundCents(cashTendered);
+  if (cashTendered < total) { show('Amount tendered is less than the cash total', 'err'); return; }
+  const change = roundCents(cashTendered - total);
   const tendered = cashTendered;
   setProcessing(true);
   try {
