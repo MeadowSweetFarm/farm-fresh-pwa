@@ -1,0 +1,683 @@
+/* Farm Fresh Montana — Unified UI Design System (ffm-ui.css) */
+:root {
+  --ffm-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --ffm-font-serif: Georgia, 'Times New Roman', serif;
+
+  --ffm-text: #1F2933;
+  --ffm-text-muted: #52606D;
+  --ffm-text-light: #7B8794;
+
+  --ffm-primary: #1B4D3E;
+  --ffm-primary-hover: #143A2E;
+  --ffm-primary-soft: #E8F2EE;
+
+  --ffm-accent: #C9A227;
+  --ffm-accent-hover: #B08D1E;
+
+  --ffm-danger: #9B1C2E;
+  --ffm-danger-hover: #7D1524;
+  --ffm-danger-soft: #FDECEF;
+
+  --ffm-success: #1E7E4C;
+  --ffm-success-soft: #E6F4EC;
+
+  --ffm-warn: #8A5A00;
+  --ffm-warn-soft: #FEF7E0;
+
+  --ffm-bg: #FAF6F0;
+  --ffm-surface: #FFFFFF;
+  --ffm-surface-muted: #F4F1EC;
+  --ffm-border: #D9E2EC;
+  --ffm-border-strong: #BCCCDC;
+
+  --ffm-radius: 8px;
+  --ffm-radius-lg: 12px;
+  --ffm-shadow: 0 1px 3px rgba(31, 41, 51, 0.07), 0 1px 2px rgba(31, 41, 51, 0.04);
+  --ffm-focus-ring: 0 0 0 3px rgba(27, 77, 62, 0.2);
+}
+
+/* Base typography & colors */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--ffm-font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ffm-text);
+  background-color: var(--ffm-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--ffm-font-sans);
+  color: var(--ffm-text);
+  letter-spacing: -0.012em;
+}
+
+h1 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ffm-primary);
+}
+
+h3 {
+  font-size: 1.025rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ffm-text);
+}
+
+h4 {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ffm-text-muted);
+}
+
+.subtitle, .empty, .empty-state {
+  color: var(--ffm-text-muted);
+}
+
+/* Inline SVG Icon System */
+.ffm-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  vertical-align: -0.18em;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ffm-icon-sm {
+  width: 14px;
+  height: 14px;
+}
+
+.ffm-icon-lg {
+  width: 20px;
+  height: 20px;
+}
+
+.ffm-icon-xl {
+  width: 24px;
+  height: 24px;
+}
+
+/* Unified Page Headers */
+.header,
+.header-bar,
+body > header {
+  background: var(--ffm-primary);
+  color: #FFFFFF;
+  min-height: 58px;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 1px 4px rgba(16, 42, 34, 0.16);
+}
+
+.header h1,
+.header-bar h1,
+body > header h1,
+.header .brand h1 {
+  color: #FFFFFF;
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header:has(> h1:only-child),
+.header:has(> img:first-child + h1:last-child) {
+  justify-content: center;
+}
+
+.header-bar {
+  justify-content: flex-start;
+}
+
+.header-bar > span {
+  font-size: 1.075rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin-right: auto;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.header-right,
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.header a,
+.header-bar a,
+body > header a {
+  color: #FFFFFF;
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.header .header-link,
+.header-bar .logout-btn {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  padding: 7px 13px;
+  border-radius: var(--ffm-radius);
+  min-height: 36px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.header .header-link:hover,
+.header-bar .logout-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.header .logout,
+.header > button:not(.hdr-btn):not(.btn),
+.header-right > button.logout,
+.header-right > button:not(.btn):not(.hdr-btn) {
+  background: var(--ffm-danger);
+  color: #FFFFFF;
+  border: 1px solid transparent;
+  min-height: 36px;
+  padding: 7px 14px;
+  border-radius: var(--ffm-radius);
+  font-family: var(--ffm-font-sans);
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.header .logout:hover,
+.header > button:not(.hdr-btn):not(.btn):hover,
+.header-right > button.logout:hover,
+.header-right > button:not(.btn):not(.hdr-btn):hover {
+  background: var(--ffm-danger-hover);
+}
+
+/* Unified Horizontal Tab Bars */
+.nav,
+.tabs,
+.nav-tabs,
+.tab-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 2px;
+  background: var(--ffm-surface);
+  border-bottom: 1px solid var(--ffm-border);
+  padding: 0 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.nav button,
+.nav a.tab,
+.tabs .tab,
+.nav-tabs .tab,
+.tab-bar .tab,
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 10px 14px;
+  background: transparent;
+  border: none;
+  border-bottom: 2.5px solid transparent;
+  border-radius: 0;
+  color: var(--ffm-text-muted);
+  font-family: var(--ffm-font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.nav button:hover,
+.nav a.tab:hover,
+.tabs .tab:hover,
+.nav-tabs .tab:hover,
+.tab-bar .tab:hover,
+.tab-btn:hover {
+  color: var(--ffm-primary);
+  background-color: var(--ffm-primary-soft);
+}
+
+.nav button.active,
+.nav a.tab.active,
+.tabs .tab.active,
+.nav-tabs .tab.active,
+.tab-bar .tab.active,
+.tab-btn.active {
+  color: var(--ffm-primary);
+  border-bottom-color: var(--ffm-primary);
+  background-color: transparent;
+}
+
+.nav button:focus-visible,
+.tabs .tab:focus-visible,
+.tab-btn:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px rgba(27, 77, 62, 0.25);
+}
+
+/* Studio channel tabs (producer_campaigns.html) */
+.channel-tabs {
+  border-bottom: 1px solid var(--ffm-border);
+  gap: 4px;
+}
+
+.channel-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 9px 16px;
+  font-family: var(--ffm-font-sans);
+  font-size: 0.885rem;
+  font-weight: 600;
+  color: var(--ffm-text-muted);
+  border-bottom: 2.5px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.channel-tab:hover {
+  color: var(--ffm-primary);
+  background-color: var(--ffm-primary-soft);
+}
+
+.channel-tab.active {
+  color: var(--ffm-primary);
+  border-bottom-color: var(--ffm-primary);
+  background-color: transparent;
+}
+
+/* Admin menu navigation grid */
+.menu button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 11px 14px;
+  background: var(--ffm-surface);
+  color: var(--ffm-text);
+  border: 1px solid var(--ffm-border);
+  border-radius: var(--ffm-radius);
+  font-family: var(--ffm-font-sans);
+  font-size: 0.885rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.menu button:hover {
+  background: var(--ffm-primary-soft);
+  border-color: var(--ffm-primary);
+  color: var(--ffm-primary);
+}
+
+.menu button.active {
+  background: var(--ffm-primary);
+  color: #FFFFFF;
+  border-color: var(--ffm-primary);
+}
+
+/* Tab content / section panes */
+.tab-content,
+.tab-pane {
+  display: none;
+}
+
+.tab-content.active,
+.tab-pane.active {
+  display: block;
+}
+
+/* Unified Buttons */
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-outline,
+.btn-danger,
+.btn-success,
+.btn-burgundy,
+.btn-gold,
+.btn-view,
+.btn-download,
+.btn-delete,
+button.primary,
+button.secondary,
+button.save,
+.search-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 9px 16px;
+  border-radius: var(--ffm-radius);
+  border: 1px solid transparent;
+  font-family: var(--ffm-font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn,
+.btn-primary,
+.btn-success,
+.btn.green,
+.btn-view,
+button.primary,
+button.save,
+.search-btn {
+  background: var(--ffm-primary);
+  color: #FFFFFF;
+  border-color: var(--ffm-primary);
+}
+
+.btn:hover,
+.btn-primary:hover,
+.btn-success:hover,
+.btn.green:hover,
+.btn-view:hover,
+button.primary:hover,
+button.save:hover,
+.search-btn:hover {
+  background: var(--ffm-primary-hover);
+  border-color: var(--ffm-primary-hover);
+  color: #FFFFFF;
+}
+
+.btn-secondary,
+.btn.sec,
+.btn.secondary,
+button.secondary,
+.btn-outline,
+.btn-download {
+  background: var(--ffm-surface);
+  color: var(--ffm-text);
+  border: 1px solid var(--ffm-border-strong);
+}
+
+.btn-secondary:hover,
+.btn.sec:hover,
+.btn.secondary:hover,
+button.secondary:hover,
+.btn-outline:hover,
+.btn-download:hover {
+  background: var(--ffm-primary-soft);
+  color: var(--ffm-primary);
+  border-color: var(--ffm-primary);
+}
+
+.btn-outline {
+  color: var(--ffm-primary);
+  border-color: var(--ffm-primary);
+}
+
+.btn-danger,
+.btn-burgundy,
+.btn-delete,
+.btn.red,
+.btn.danger {
+  background: var(--ffm-danger);
+  color: #FFFFFF;
+  border-color: var(--ffm-danger);
+}
+
+.btn-danger:hover,
+.btn-burgundy:hover,
+.btn-delete:hover,
+.btn.red:hover,
+.btn.danger:hover {
+  background: var(--ffm-danger-hover);
+  border-color: var(--ffm-danger-hover);
+  color: #FFFFFF;
+}
+
+.btn-gold {
+  background: var(--ffm-accent);
+  color: var(--ffm-text);
+  border-color: var(--ffm-accent);
+}
+
+.btn-gold:hover {
+  background: var(--ffm-accent-hover);
+  border-color: var(--ffm-accent-hover);
+  color: #FFFFFF;
+}
+
+.btn-sm,
+.btn.sm {
+  min-height: 34px;
+  padding: 6px 12px;
+  font-size: 0.825rem;
+  border-radius: 7px;
+}
+
+button:disabled,
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+.btn:focus-visible,
+a.btn:focus-visible {
+  outline: none;
+  box-shadow: var(--ffm-focus-ring);
+}
+
+/* Unified Dropdowns (<select>) & Form Inputs */
+select:not(#loc-select) {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-color: var(--ffm-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2352606D' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px 16px;
+  color: var(--ffm-text);
+  font-family: var(--ffm-font-sans);
+  font-size: 16px;
+  line-height: 1.4;
+  min-height: 42px;
+  padding: 9px 36px 9px 12px;
+  border: 1px solid var(--ffm-border);
+  border-radius: var(--ffm-radius);
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),
+textarea {
+  background-color: var(--ffm-surface);
+  color: var(--ffm-text);
+  font-family: var(--ffm-font-sans);
+  font-size: 16px;
+  line-height: 1.4;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--ffm-border);
+  border-radius: var(--ffm-radius);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+textarea {
+  min-height: 84px;
+}
+
+select:not(#loc-select):hover,
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):hover,
+textarea:hover {
+  border-color: var(--ffm-border-strong);
+}
+
+select:not(#loc-select):focus,
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--ffm-primary);
+  box-shadow: var(--ffm-focus-ring);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--ffm-text-light);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--ffm-primary);
+}
+
+/* Preserve borderless inputs inside market.html search-box & field wrappers */
+.search-box:has(.icon) input,
+.search-box:has(.icon) select,
+.field input {
+  border: none;
+  box-shadow: none;
+  background-color: transparent;
+}
+
+.search-box:has(.icon) input:focus,
+.search-box:has(.icon) select:focus,
+.field input:focus {
+  border: none;
+  box-shadow: none;
+}
+
+/* Unified Cards, Tables & Messages */
+.card {
+  background: var(--ffm-surface);
+  border: 1px solid rgba(217, 226, 236, 0.75);
+  border-radius: var(--ffm-radius-lg);
+  box-shadow: var(--ffm-shadow);
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+table {
+  font-family: var(--ffm-font-sans);
+  color: var(--ffm-text);
+}
+
+th {
+  color: var(--ffm-text-muted);
+  font-weight: 600;
+}
+
+td {
+  border-bottom-color: #E8EDF2;
+}
+
+.msg {
+  border-radius: var(--ffm-radius);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.msg.ok {
+  background: var(--ffm-success-soft);
+  color: var(--ffm-success);
+  border: 1px solid #B7E1C9;
+}
+
+.msg.err {
+  background: var(--ffm-danger-soft);
+  color: var(--ffm-danger);
+  border: 1px solid #F2B8C1;
+}
+
+@media (max-width: 640px) {
+  .header,
+  .header-bar,
+  body > header {
+    padding: 10px 14px;
+  }
+
+  .header h1,
+  body > header h1 {
+    font-size: 1.02rem;
+  }
+
+  .nav,
+  .tabs,
+  .nav-tabs,
+  .tab-bar {
+    padding: 0 8px;
+  }
+
+  .nav button,
+  .tabs .tab,
+  .tab-btn {
+    padding: 10px 12px;
+    font-size: 0.85rem;
+  }
+}

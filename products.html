@@ -42,6 +42,7 @@
   .msg.ok { background: #d4edda; color: #155724; display: block; }
   .msg.err { background: #f8d7da; color: #721c24; display: block; }
 </style>
+<link rel="stylesheet" href="ffm-ui.css">
 </head>
 <body>
 <div class="header">
@@ -77,20 +78,20 @@
   <div id="add" class="edit-panel">
     <h3>Add Product</h3>
     <div class="row"><label>Name</label><input type="text" id="a-name"></div>
-    <div class="row"><label>💲 Price</label><input type="text" id="a-price" placeholder="0.00"></div>
-    <div class="row"><label>🏷 Category</label><input type="text" id="a-cat" placeholder="Type category"></div>
+    <div class="row"><label><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> Price</label><input type="text" id="a-price" placeholder="0.00"></div>
+    <div class="row"><label><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg> Category</label><input type="text" id="a-cat" placeholder="Type category"></div>
     <div class="row"><label>Barcode</label><input type="text" id="a-bar" placeholder="Leave blank to auto-generate"></div>
     <div class="btns">
-      <button class="save" onclick="addProduct()">💾 Save</button>
+      <button class="save" onclick="addProduct()"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save</button>
       <button class="del" onclick="hideAdd()">Cancel</button>
     </div>
   </div>
   <div id="edit" class="edit-panel">
     <h3 id="edit-title">Edit</h3>
-    <div class="row"><label>💲 Price</label><input type="text" id="e-price" placeholder="0.00"></div>
-    <div class="row"><label>🏷 Category</label><select id="e-cat"></select></div>
+    <div class="row"><label><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> Price</label><input type="text" id="e-price" placeholder="0.00"></div>
+    <div class="row"><label><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg> Category</label><select id="e-cat"></select></div>
     <div class="row">
-      <label>📦 Inventory</label>
+      <label><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> Inventory</label>
       <div class="inv-ctrl">
         <button onclick="adj(-1)">−</button>
         <span id="e-inv">0</span>
@@ -98,7 +99,7 @@
       </div>
     </div>
     <div class="row">
-      <label>📷 Photo</label>
+      <label><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Photo</label>
       <div class="photo-row">
         <img id="e-photo" src="">
         <input type="file" id="e-file" accept="image/*" onchange="preview(this)">

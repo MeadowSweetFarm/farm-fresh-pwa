@@ -56,6 +56,7 @@
   .activity-item .text strong { display: block; font-size: 0.9rem; }
   .activity-item .text span { font-size: 0.75rem; color: #888; }
 </style>
+<link rel="stylesheet" href="ffm-ui.css">
 </head>
 <body>
 <div class="header">
@@ -119,16 +120,16 @@ async function load() {
 function renderDash() {
   document.getElementById('dash').innerHTML = `
     <div class="metrics">
-      <div class="metric"><div class="icon">📍</div><div><div class="num">${data.locs.length}</div><div class="label">Locations</div></div></div>
-      <div class="metric"><div class="icon">👤</div><div><div class="num">${data.prods.length}</div><div class="label">Producers</div></div></div>
-      <div class="metric"><div class="icon">👥</div><div><div class="num">${data.custs.length}</div><div class="label">Customers</div></div></div>
-      <div class="metric"><div class="icon">🌿</div><div><div class="num">${data.products.length}</div><div class="label">Products</div></div></div>
+      <div class="metric"><div class="icon"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div><div class="num">${data.locs.length}</div><div class="label">Locations</div></div></div>
+      <div class="metric"><div class="icon"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div><div class="num">${data.prods.length}</div><div class="label">Producers</div></div></div>
+      <div class="metric"><div class="icon"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div><div class="num">${data.custs.length}</div><div class="label">Customers</div></div></div>
+      <div class="metric"><div class="icon"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div><div><div class="num">${data.products.length}</div><div class="label">Products</div></div></div>
     </div>
     <h3>Recent Activity</h3>
     <div class="activity">
-      <div class="activity-item"><div class="icon">📍</div><div class="text"><strong>Locations active</strong><span>${data.locs.length} locations in system</span></div></div>
-      <div class="activity-item"><div class="icon">👤</div><div class="text"><strong>Producers registered</strong><span>${data.prods.length} producers</span></div></div>
-      <div class="activity-item"><div class="icon">📦</div><div class="text"><strong>Products listed</strong><span>${data.products.length} products</span></div></div>
+      <div class="activity-item"><div class="icon"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div class="text"><strong>Locations active</strong><span>${data.locs.length} locations in system</span></div></div>
+      <div class="activity-item"><div class="icon"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div class="text"><strong>Producers registered</strong><span>${data.prods.length} producers</span></div></div>
+      <div class="activity-item"><div class="icon"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div><div class="text"><strong>Products listed</strong><span>${data.products.length} products</span></div></div>
     </div>`;
 }
 

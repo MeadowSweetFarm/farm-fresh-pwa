@@ -92,6 +92,7 @@
   .toast.show { display: block; }
   .helper-note { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
 </style>
+<link rel="stylesheet" href="ffm-ui.css">
 </head>
 <body>
 <header class="header">
@@ -186,9 +187,9 @@
     </h2>
 
     <div class="channel-tabs" role="tablist">
-      <button type="button" class="channel-tab active" data-channel="social">Social Media</button>
-      <button type="button" class="channel-tab" data-channel="email">Email (600px)</button>
-      <button type="button" class="channel-tab" data-channel="print">Print Display</button>
+      <button type="button" class="channel-tab active" data-channel="social"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg> Social Media</button>
+      <button type="button" class="channel-tab" data-channel="email"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> Email (600px)</button>
+      <button type="button" class="channel-tab" data-channel="print"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Print Display</button>
     </div>
 
     <div id="subformatBar" class="subformat-bar"></div>

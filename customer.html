@@ -40,11 +40,12 @@ input:focus,select:focus{outline:none;border-color:#1B5E20}
 .badge-green{background:#e8f5e9;color:#1B5E20}
 .badge-gray{background:#eee;color:#666}
 </style>
+<link rel="stylesheet" href="ffm-ui.css">
 </head>
 <body>
 <div class="header">
-  <h1><span class="logo-icon">🌿</span> Farm Fresh Montana</h1>
-  <span id="cart-count" style="margin-right:12px;cursor:pointer" onclick="showSection('checkout')">🛒 <span id="cart-num">0</span></span><button id="home-btn" class="btn" style="width:auto;padding:8px 12px;background:#fff;color:#1B5E20;margin-right:8px;display:none" onclick="showSection('home')">Home</button><button id="logout-btn" class="btn" style="width:auto;padding:8px 16px;background:#c62828;display:none" onclick="logout()">Logout</button>
+  <h1><span class="logo-icon"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span> Farm Fresh Montana</h1>
+  <span id="cart-count" style="margin-right:12px;cursor:pointer" onclick="showSection('checkout')"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> <span id="cart-num">0</span></span><button id="home-btn" class="btn" style="width:auto;padding:8px 12px;background:#fff;color:#1B5E20;margin-right:8px;display:none" onclick="showSection('home')">Home</button><button id="logout-btn" class="btn" style="width:auto;padding:8px 16px;background:#c62828;display:none" onclick="logout()">Logout</button>
 </div>
 
 <div class="container">
@@ -75,12 +76,12 @@ input:focus,select:focus{outline:none;border-color:#1B5E20}
   <!-- Home -->
   <div id="home" class="section">
     <h2 id="home-location" style="margin-bottom:16px;color:#1B5E20"></h2>
-    <button class="home-btn" onclick="showSection('specials')">🏷️ Specials This Week</button>
-    <button class="home-btn" onclick="showSection('rebuy')">🔄 Rebuy Previous</button>
-    <button class="home-btn" onclick="showSection('products')">🛒 Browse Products</button>
-    <button class="home-btn" onclick="showSection('predelivery')">📦 Pre-Delivery Orders</button>
-    <button class="home-btn" onclick="showSection('history')">📋 Order History</button>
-    <button class="home-btn" onclick="showSection('account')">👤 My Account</button>
+    <button class="home-btn" onclick="showSection('specials')"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg> Specials This Week</button>
+    <button class="home-btn" onclick="showSection('rebuy')"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Rebuy Previous</button>
+    <button class="home-btn" onclick="showSection('products')"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> Browse Products</button>
+    <button class="home-btn" onclick="showSection('predelivery')"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> Pre-Delivery Orders</button>
+    <button class="home-btn" onclick="showSection('history')"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> Order History</button>
+    <button class="home-btn" onclick="showSection('account')"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> My Account</button>
   </div>
 
   <!-- Products -->
@@ -237,7 +238,7 @@ async function loadProducts() {
   inv.forEach(i => {
     const p = products.find(x => x.id === i.product_id);
     if (p && i.inventory > 0) {
-      html += '<div class="product-card">' + (p.image_url ? '<img class="product-img" src="' + p.image_url + '">' : '<div class="product-img" style="background:#e8f5e9;display:flex;align-items:center;justify-content:center;font-size:32px">🌿</div>') + '<div class="product-info"><div class="producer">' + (vendorMap[p.vendor_id]||'Producer') + '</div><div class="product-name">' + p.name + '</div><div class="price">$' + Number(p.price).toFixed(2) + '</div><div style="margin-top:12px;display:flex;align-items:center;gap:8px"><button class="qty-btn" onclick="changeQty(' + p.id + ',-1)">−</button><span id="qty-' + p.id + '" style="min-width:24px;text-align:center;font-weight:600">1</span><button class="qty-btn" onclick="changeQty(' + p.id + ',1)">+</button><button class="btn btn-primary" style="width:auto;padding:8px 16px;margin-left:auto" onclick="addToCart(' + p.id + ')">Add</button></div></div></div>';
+      html += '<div class="product-card">' + (p.image_url ? '<img class="product-img" src="' + p.image_url + '">' : '<div class="product-img" style="background:#e8f5e9;display:flex;align-items:center;justify-content:center;font-size:32px"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div>') + '<div class="product-info"><div class="producer">' + (vendorMap[p.vendor_id]||'Producer') + '</div><div class="product-name">' + p.name + '</div><div class="price">$' + Number(p.price).toFixed(2) + '</div><div style="margin-top:12px;display:flex;align-items:center;gap:8px"><button class="qty-btn" onclick="changeQty(' + p.id + ',-1)">−</button><span id="qty-' + p.id + '" style="min-width:24px;text-align:center;font-weight:600">1</span><button class="qty-btn" onclick="changeQty(' + p.id + ',1)">+</button><button class="btn btn-primary" style="width:auto;padding:8px 16px;margin-left:auto" onclick="addToCart(' + p.id + ')">Add</button></div></div></div>';
     }
   });
   document.getElementById('product-list').innerHTML = html || '<p>No products available</p>';
@@ -254,7 +255,7 @@ async function loadSpecials() {
   (vendors || []).forEach(v => vendorMap[v.id] = v.name);
   let html = '';
   products.slice(0, 5).forEach(p => {
-    const img = p.image_url ? '<img class="product-img" src="' + p.image_url + '">' : '<div class="product-img" style="background:#e8f5e9;display:flex;align-items:center;justify-content:center;font-size:24px">🌿</div>';
+    const img = p.image_url ? '<img class="product-img" src="' + p.image_url + '">' : '<div class="product-img" style="background:#e8f5e9;display:flex;align-items:center;justify-content:center;font-size:24px"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div>';
     html += '<div class="product-card">' + img + '<div class="product-info"><div class="producer">' + (vendorMap[p.vendor_id]||'Producer') + '</div><div class="product-name">' + p.name + '</div><div class="price">$' + Number(p.price).toFixed(2) + '</div><button class="btn btn-primary" style="width:auto;margin-top:8px" onclick="addToCart(' + p.id + ')">Add to Cart</button></div></div>';
   });
   document.getElementById('specials-list').innerHTML = html || '<p>No specials this week</p>';
@@ -273,7 +274,7 @@ async function loadRebuy() {
     if (item.products && !seen[item.product_id]) {
       seen[item.product_id] = true;
       const p = item.products;
-      const img = p.image_url ? '<img class="product-img" src="' + p.image_url + '">' : '<div class="product-img" style="background:#e8f5e9;display:flex;align-items:center;justify-content:center;font-size:24px">🌿</div>';
+      const img = p.image_url ? '<img class="product-img" src="' + p.image_url + '">' : '<div class="product-img" style="background:#e8f5e9;display:flex;align-items:center;justify-content:center;font-size:24px"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div>';
       html += '<div class="product-card">' + img + '<div class="product-info"><div class="product-name">' + p.name + '</div><div class="price">$' + Number(p.price).toFixed(2) + '</div><button class="btn btn-primary" style="width:auto;margin-top:8px" onclick="addToCart(' + p.id + ')">Buy Again</button></div></div>';
     }
   });
@@ -306,7 +307,7 @@ async function selectProducer(id, name) {
     html += '<p>No products available</p>';
   } else {
     products.forEach(p => {
-      const img = p.image_url ? '<img class="product-img" src="' + p.image_url + '">' : '<div class="product-img" style="background:#e8f5e9;display:flex;align-items:center;justify-content:center;font-size:24px">🌿</div>';
+      const img = p.image_url ? '<img class="product-img" src="' + p.image_url + '">' : '<div class="product-img" style="background:#e8f5e9;display:flex;align-items:center;justify-content:center;font-size:24px"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div>';
       html += '<div class="product-card">' + img + '<div class="product-info"><div class="product-name">' + p.name + '</div><div class="price">$' + Number(p.price).toFixed(2) + '</div><div style="margin-top:8px;display:flex;align-items:center;gap:8px"><button class="qty-btn" onclick="changePreQty(' + p.id + ',-1)">−</button><span id="preqty-' + p.id + '" style="min-width:24px;text-align:center">0</span><button class="qty-btn" onclick="changePreQty(' + p.id + ',1)">+</button></div></div></div>';
     });
     html += '<button class="btn btn-primary" style="margin-top:16px" onclick="showPreorderCheckout()">Continue to Checkout</button>';

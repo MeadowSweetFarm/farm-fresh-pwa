@@ -84,6 +84,7 @@
   .modal-stage { background: #E9E4DA; border-radius: 10px; padding: 14px 10px; overflow-x: auto; }
   .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 </style>
+<link rel="stylesheet" href="ffm-ui.css">
 </head>
 <body>
 <div class="header">
@@ -99,8 +100,8 @@
 </div>
 
 <div class="nav">
-  <button class="active" id="nav-create" onclick="showTab('create', this)">Create Promotion</button>
-  <button id="nav-campaigns" onclick="showTab('campaigns', this)">My Campaigns</button>
+  <button class="active" id="nav-create" onclick="showTab('create', this)"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg> Create Promotion</button>
+  <button id="nav-campaigns" onclick="showTab('campaigns', this)"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg> My Campaigns</button>
 </div>
 
 <div class="container">

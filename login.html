@@ -41,6 +41,7 @@
   .footer { text-align: center; margin-top: 20px; font-size: 0.85rem; }
   .footer a { color: #1B4D3E; margin: 0 8px; }
 </style>
+<link rel="stylesheet" href="ffm-ui.css">
 </head>
 <body>
 <div class="header"><h1>Farm Fresh Montana</h1></div>
@@ -60,7 +61,7 @@
     <h3>Find a Market Location</h3>
     <div class="search-box">
       <input type="text" id="market-search" placeholder="Enter town or ZIP">
-      <button onclick="searchMarkets()">🔍</button>
+      <button class="btn" onclick="searchMarkets()" aria-label="Search markets"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
     </div>
     <div id="markets" class="results"></div>
   </div>
@@ -71,7 +72,7 @@
     </div>
     <div class="search-box">
       <input type="text" id="prod-loc" placeholder="Town or ZIP">
-      <button onclick="searchProducts()">🔍</button>
+      <button class="btn" onclick="searchProducts()" aria-label="Search products"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
     </div>
     <div id="products" class="results"></div>
   </div>
