@@ -286,7 +286,7 @@ async function publicStorefront(b, ctx) {
   const [locVendors, allLocs, products] = await Promise.all([
     sbReq(ctx, 'location_vendors?vendor_id=eq.' + vendorId + '&select=location_id').catch(() => []),
     sbReq(ctx, 'locations?select=id,name,address').catch(() => []),
-    sbReq(ctx, 'products?vendor_id=eq.' + vendorId + '&active=eq.true&select=id,name,category,price,inventory,photo_url&order=name').catch(() => [])
+    sbReq(ctx, 'products?vendor_id=eq.' + vendorId + '&active=eq.true&select=id,name,category,price,inventory,image_url&order=name').catch(() => [])
   ]);
 
   const locMap = {};
