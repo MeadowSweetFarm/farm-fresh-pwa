@@ -53,6 +53,7 @@
       <option value="admin">System Admin</option>
     </select>
     <button class="primary" onclick="login()">Log In</button>
+    <div class="link"><a id="forgot-link" href="reset.html?role=customer">Forgot password?</a></div>
     <div class="link">Don't have a customer account? <a href="#" onclick="showSignup();return false;">Sign up</a></div>
     <div class="link">New producer or location? <a href="quick-launch.html">Quick Launch Signup</a></div>
     <div class="quick-links">
@@ -210,6 +211,16 @@ async function signup() {
     const sel = document.getElementById('role');
     if (sel) sel.value = wanted;
   }
+})();
+
+// Keep the Forgot password link pointed at the role currently selected.
+(function wireForgotLink() {
+  const sel = document.getElementById('role');
+  const link = document.getElementById('forgot-link');
+  if (!sel || !link) return;
+  const sync = () => { link.href = 'reset.html?role=' + encodeURIComponent(sel.value || 'customer'); };
+  sel.addEventListener('change', sync);
+  sync();
 })();
 
 function showSignup() { document.getElementById('signup').style.display = 'block'; }
