@@ -63,6 +63,20 @@
     .metric-row { flex-wrap: wrap; }
     .metric { flex: 1 1 40%; }
   }
+  .guide-shot { margin: 16px 0 18px; background: #FAF9F6; border: 1px solid #E2DDD3; border-radius: 12px; padding: 10px; page-break-inside: avoid; break-inside: avoid; }
+  .guide-shot img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid #D9D4C9; box-shadow: 0 3px 10px rgba(0,0,0,0.08); }
+  .guide-shot figcaption { margin-top: 8px; font-size: 0.84rem; color: #4B5563; line-height: 1.45; padding: 0 4px; }
+  .pdf-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 14px; }
+  .pdf-bar a { background: #F7F6F2; color: #1B4D3E; border: 1px solid #1B4D3E; text-decoration: none; padding: 7px 12px; border-radius: 8px; font-weight: 600; font-size: 0.88rem; }
+  .pdf-bar a:hover { background: #e8f0ec; }
+  @media print {
+    body { background: #fff; font-size: 10.5pt; }
+    .container { max-width: 100%; padding: 10px 0; }
+    .section { box-shadow: none; border: 1px solid #e2ddd3; margin-bottom: 14px; padding: 14px 16px; }
+    .guide-shot, .note, .warn, .role, table { page-break-inside: avoid; break-inside: avoid; }
+    h2, h3 { page-break-after: avoid; break-after: avoid; }
+    .ffm-vh-pill, .ffm-vh-panel, #ffm-vh-root, .footer { display: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -76,7 +90,13 @@
 
   <div class="section intro" id="overview">
     <h2>How the System Works</h2>
-    <p>Farm Fresh Montana connects local producers with customers through market locations and farm stores. This guide covers signing up, running your products and sales, marketing, payouts, and compliance. Updated December 24, 2026 (ffm-v135).</p>
+    <p>Farm Fresh Montana connects local producers with customers through market locations and farm stores. This guide covers signing up, running your products and sales, marketing, payouts, and compliance. Updated December 25, 2026 (ffm-v146).</p>
+    <div class="pdf-bar">
+      <a href="User_Guide.pdf">Complete User Guide (PDF)</a>
+      <a href="docs/producer-guide.pdf">Producer Guide (PDF)</a>
+      <a href="Farm_Fresh_Montana_Marketing_System_Guide_Updated.pdf">Marketing &amp; Drops Guide (PDF)</a>
+      <a href="stripe-setup-guide.html">Stripe Setup Guide</a>
+    </div>
     <ul class="toc">
       <li><a href="#quick-launch">1. Quick Launch Onboarding</a></li>
       <li><a href="#voice-help">2. Verbal "Ask a Question" Helper</a></li>
@@ -102,6 +122,10 @@
       <a href="quick-launch.html?type=location">Location</a>
       <a href="quick-launch.html?type=both">Both (Producer &amp; Location)</a>
     </div>
+    <figure class="guide-shot">
+      <img src="images/guide/guide-quick-launch.jpg" alt="Farm Fresh Montana Quick Launch 4-step signup screen with Ask a Question voice helper" loading="lazy">
+      <figcaption><strong>Quick Launch Guided Signup:</strong> New producers, locations, and combined farm stores follow four clear steps with the built-in <em>Ask a Question</em> voice helper always available in the bottom-right corner.</figcaption>
+    </figure>
     <h3>Textable Welcome Link: <a href="https://farmfreshmt.com/join.html">farmfreshmt.com/join.html</a></h3>
     <p><a href="https://farmfreshmt.com/join.html">https://farmfreshmt.com/join.html</a> is the all-in-one Farm Fresh Montana welcome page, built for texting (iMessage/SMS) and social media sharing. When you text or post the link, it shows a rich preview card with the Farm Fresh Montana graphic, <strong>Fresh. Healthy. Produced Right Here.</strong>, and <strong>Supporting a Healthy Montana</strong>. The page opens with <strong>How Would You Like to Join?</strong> and routes each visitor to the right place:</p>
     <ul>
@@ -114,6 +138,10 @@
 
     <p>When someone opens Quick Launch for the first time, a <strong>How to Sign Up</strong> welcome popup explains the steps and what to have ready: an email address, a physical street address, and legal registration documents. It can be reopened anytime from <strong>How do I sign up?</strong> in the header. A <strong>What Happens Next</strong> roadmap stays at the top of the page.</p>
 
+    <figure class="guide-shot">
+      <img src="images/guide/guide-join.jpg" alt="Farm Fresh Montana textable welcome page at farmfreshmt.com/join.html" loading="lazy">
+      <figcaption><strong>Textable Welcome Page (<code>farmfreshmt.com/join.html</code>):</strong> One shareable link for text messages and social posts that routes visitors directly to Shop Now, Host a Location, or Start Selling.</figcaption>
+    </figure>
     <h3>The 4-Step Process</h3>
     <ol class="steps">
       <li><div><strong>Fill out the form.</strong> Choose Producer, Location, or Both (Producer &amp; Location), then enter the business or location name, contact name, email, phone, and a password. The email format and email domain are checked.</div></li>
@@ -193,6 +221,10 @@
       <li><strong>Illustrated Flyer</strong> (the default): a boutique invitation-style graphic on a soft pastel background. Your location name curves across the top, a charming illustration sits in the center, the event title is set in large classic serif letters, and a three-column bar shows the day, the date, and the time, followed by the address and your highlights. This is the style to use for a Christmas Eve hot cocoa bar, a holiday pop-up, a harvest supper, or any event that should feel like a printed invitation.</li>
       <li><strong>Scenic Photo</strong>: a full-bleed Montana farmstead photo background, with your event details placed on top in Farm Fresh Montana green and gold.</li>
     </ul>
+    <figure class="guide-shot">
+      <img src="images/guide/guide-event-graphic.jpg" alt="Location AI Event Graphic Builder showing Illustrated Flyer and Scenic Photo modes" loading="lazy">
+      <figcaption><strong>AI Event Graphic Builder (<code>location-promotions.html</code>):</strong> Switch between <em>Illustrated Flyer</em> and <em>Scenic Photo</em>, choose a Montana theme and soft pastel background palette, and generate ready-to-share graphics in 4:5 Feed, 1:1 Square, or 9:16 Story formats.</figcaption>
+    </figure>
     <h3>Step by step</h3>
     <ol class="steps">
       <li><div><strong>Open Location Promotions.</strong> Log in as a location, open <a href="location-admin.html">Location Admin</a>, and go to <a href="location-promotions.html">Location Promotions</a>. Scroll down to <strong>AI Event Graphic Builder</strong>.</div></li>
@@ -214,6 +246,10 @@
 
 <div class="section" id="products">
     <h2>4. Products, Inventory, Bulk Price Change &amp; Category Icons</h2>
+    <figure class="guide-shot">
+      <img src="images/guide/guide-producer-dashboard.jpg" alt="Producer Dashboard showing My Products, Print Barcodes, Print QR Codes, and Bulk Price Change" loading="lazy">
+      <figcaption><strong>Producer Dashboard (<code>producer.html</code>):</strong> Manage products, prices, inventory, barcodes, QR codes, <em>Bulk Price Change</em>, and Excel import/export from one screen.</figcaption>
+    </figure>
     <h3>Adding Products</h3>
     <ul>
       <li>Open the <strong>Products</strong> tab on the Producer Dashboard and tap <strong>+ Add Product</strong>.</li>
@@ -242,6 +278,10 @@
       <li>To hide a product, tap <strong>Edit</strong> on the product, then <strong>Hide</strong>. Hidden products move to <strong>Hidden Products</strong> at the bottom of the list, where <strong>Unhide</strong> brings one back.</li>
     </ul>
     <h3>Back in Stock Shopper Alerts</h3>
+    <figure class="guide-shot">
+      <img src="images/guide/guide-market.jpg" alt="Farm Fresh Montana Customer Market page for browsing Montana locations, products, and producers" loading="lazy">
+      <figcaption><strong>Customer Market (<code>market.html</code>):</strong> Shoppers search local Montana market locations, browse products by category, and sign up for automatic Back in Stock email or SMS alerts on sold-out items.</figcaption>
+    </figure>
     <ul>
       <li>When a product is sold out, shoppers can tap <strong>&#128276; Notify Me When Back in Stock</strong> on the Market page and leave an email, a phone number for a text, or both.</li>
       <li>When you restock that product on <strong>Add Production</strong> (or change its Inventory from 0 to more than 0 in <strong>Edit Product</strong>) and save, Farm Fresh Montana automatically emails and/or texts everyone who is waiting.</li>
@@ -296,6 +336,14 @@
       <li>Tap <strong>Stop Repeating</strong> on an active recurring order to pause future cycles, or <strong>Resume Repeating</strong> to start them again. Tapping <strong>Picked Up</strong> twice never creates a duplicate next order.</li>
     </ol>
     <h3>Producer Drops (Storefront Bio Link, Scheduling, SMS + Email Alerts &amp; Prep List)</h3>
+    <figure class="guide-shot">
+      <img src="images/guide/guide-producer-drops.jpg" alt="Producer Drops dashboard showing shareable bio link, active drops, alerts, prep list, and Duplicate +1 Week" loading="lazy">
+      <figcaption><strong>Producer Drops (<code>producer-drops.html</code>):</strong> Share your permanent storefront bio link, track drop progress and revenue, fire one-click <em>SMS + Email Launch Alerts</em> or <em>Tomorrow's Pickup Reminders</em>, open the live <em>Prep List</em>, and clone recurring drops with <em>Duplicate +1 Week</em>.</figcaption>
+    </figure>
+    <figure class="guide-shot">
+      <img src="images/guide/guide-storefront.jpg" alt="Shareable public Producer Storefront with 1-tap SMS and Email Drop Alerts" loading="lazy">
+      <figcaption><strong>Shareable Producer Storefront (<code>producer-public.html</code>):</strong> Works even between drops so shoppers can subscribe in one tap for SMS and email alerts the moment your next drop opens.</figcaption>
+    </figure>
     <p>Open <strong>Producer Drops</strong> (<a href="producer-drops.html">producer-drops.html</a>) from your Producer Dashboard or Producer Marketing page to run scheduled batch drops with Hotplate-style ease.</p>
     <ol>
       <li><strong>Shareable Storefront &amp; 1-Tap SMS/Email Subscribe Link:</strong> Every producer gets one clean bio link (<code>farmfreshmt.com/producer-public.html?id=YOUR_ID</code>) to put in Instagram/Facebook bios or text to shoppers. Shoppers can enter their phone (SMS) and/or email to subscribe for future drop alerts &mdash; even between drops.</li>
@@ -310,15 +358,10 @@
   <div class="section" id="checkout">
     <h2>6. Location Checkout, Sales Tax &amp; Fees</h2>
     <p>Open <a href="location-checkout.html">Location Checkout</a> (also called <strong>Walk-In POS</strong> in Location Admin) on a tablet, desktop, or phone. Scan a barcode or tap products, or filter with the category icon buttons, then choose <strong>Cash</strong> or <strong>Card</strong>. On a phone, tap <strong>Review &amp; Charge</strong> to open the cart.</p>
-    <div class="mockup">
-      <div class="mockup-header"><img src="icon.png" alt=""><span>Location Checkout</span></div>
-      <div class="mockup-body">
-        <div class="list-item"><span>Hard Red Wheat (MeadowSweet)</span><span>$8.50</span></div>
-        <div class="list-item"><span>Eggs (Local Farm)</span><span>$6.00</span></div>
-        <div class="list-item" style="border-top:2px solid #1B4D3E;font-weight:700;"><span>Total</span><span>$14.50</span></div>
-        <button class="btn" style="margin-top:10px;">Cash</button> <button class="btn" style="margin-top:10px;">Card</button>
-      </div>
-    </div>
+    <figure class="guide-shot">
+      <img src="images/guide/guide-location-checkout.jpg" alt="Walk-In Location Checkout showing product grid, Whitefish 6% resort tax, Cash Total with zero fee, and Card Total with Service Fee" loading="lazy">
+      <figcaption><strong>Walk-In Location Checkout (<code>location-checkout.html</code>):</strong> Fast barcode scan or tap-to-add grid with category filters, Whitefish 6% resort tax on taxable items only, <strong>Cash Total with zero processing fee</strong>, Card Total with Service Fee, and the Montana informed-consumer disclosure checkbox.</figcaption>
+    </figure>
     <div class="table-wrap">
       <table>
         <tr><th>Payment</th><th>Processing / Service Fee</th><th>0.25% Admin Fee</th></tr>
@@ -370,6 +413,10 @@
       <li>Admin sees the total on the <strong>Admin Account (0.25% Fee)</strong> card in <strong>Admin → Disbursements</strong>. Producers and locations see their admin fee breakdowns on their dashboards.</li>
     </ul>
     <h3>Month-End Cash Fee Billing (Admin)</h3>
+    <figure class="guide-shot">
+      <img src="images/guide/guide-admin-billing.jpg" alt="Admin Disbursements and Month-End Cash Fee Billing showing 0.25% admin fee split and pending approval count" loading="lazy">
+      <figcaption><strong>Admin Disbursements &amp; Month-End Cash Fee Billing (<code>admin.html</code>):</strong> Track open and received disbursements, view the 0.25% admin fee split across Card vs. Cash and Producers vs. Locations, and review month-end cash fee invoices before sending.</figcaption>
+    </figure>
     <ol>
       <li>In <a href="admin.html">Admin</a>, open the <strong>Disbursements</strong> tab and find <strong>Month-End Cash Fee Billing</strong>.</li>
       <li>Choose the <strong>Billing month</strong> to see the cash 0.25% admin fee invoice amounts, totaled separately by <strong>Producer</strong> and by <strong>Location</strong>.</li>
@@ -397,11 +444,7 @@
   <!-- 9. Roles -->
   <div class="section" id="roles">
     <h2>9. Dashboards by Role</h2>
-    <div class="mockup">
-      <div class="mockup-header"><img src="icon.png" alt=""><span>System Admin</span></div>
-      <div class="mockup-body">
-        <div class="metric-row">
-          <div class="metric"><div class="num">3</div><div class="label">Locations</div></div>
+
           <div class="metric"><div class="num">2</div><div class="label">Producers</div></div>
           <div class="metric"><div class="num">3</div><div class="label">Customers</div></div>
           <div class="metric"><div class="num">12</div><div class="label">Products</div></div>
@@ -468,8 +511,10 @@
   <a href="index.html">← Back to Home</a> ·
   <a href="quick-launch.html">Quick Launch</a> ·
   <a href="stripe-setup-guide.html">Stripe Setup Guide</a> ·
-  <a href="docs/farmers-market-registration.pdf">Farmers Market Registration</a> ·
-  <a href="docs/producer-guide.pdf">Producer Guide</a>
+  <a href="User_Guide.pdf">Complete User Guide (PDF)</a> ·
+  <a href="docs/producer-guide.pdf">Producer Guide (PDF)</a> ·
+  <a href="Farm_Fresh_Montana_Marketing_System_Guide_Updated.pdf">Marketing &amp; Drops Guide (PDF)</a> ·
+  <a href="docs/farmers-market-registration.pdf">Farmers Market Registration</a>
 </div>
 <script src="shared/voice-help.js" defer></script>
 </body>
