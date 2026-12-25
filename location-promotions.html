@@ -1170,7 +1170,35 @@ initLocPromoSocial();
       }
     }
     x.putImageData(image, 0, 0);
-    return c;
+    return cropSpot(c);
+  }
+
+  function cropSpot(c) {
+    var w = c.width, h = c.height;
+    var ctx = c.getContext('2d', { willReadFrequently: true });
+    var d;
+    try { d = ctx.getImageData(0, 0, w, h).data; } catch (e) { return c; }
+    var minX = w, minY = h, maxX = -1, maxY = -1;
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        if (d[(y * w + x) * 4 + 3] > 16) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < minX || maxY < minY) return c;
+    var pad = Math.round(Math.max(maxX - minX, maxY - minY) * 0.04);
+    minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad);
+    maxX = Math.min(w - 1, maxX + pad); maxY = Math.min(h - 1, maxY + pad);
+    var cw = maxX - minX + 1, ch = maxY - minY + 1;
+    if (cw >= w * 0.96 && ch >= h * 0.96) return c;
+    var out = document.createElement('canvas');
+    out.width = cw; out.height = ch;
+    out.getContext('2d').drawImage(c, minX, minY, cw, ch, 0, 0, cw, ch);
+    return out;
   }
 
   function drawSpotContain(ctx, spot, cx, cy, boxW, boxH) {
@@ -1569,7 +1597,18 @@ initLocPromoSocial();
 
     var y = arcBottom + gapAfterArc;
     var illCy = y + illH / 2;
-    if (state.spot) drawSpotContain(ctx, state.spot, W / 2, illCy, illW, illH);
+    if (state.spot) {
+      var spotBoxH = illH;
+      var spotBoxW = illW;
+      if (!square && !story) {
+        spotBoxH = illH + 56;
+        spotBoxW = Math.min(W * 0.70, Math.max(illW, spotBoxH * 1.35));
+      } else if (square) {
+        spotBoxH = illH + 24;
+        spotBoxW = Math.min(W * 0.72, Math.max(illW, spotBoxH * 1.35));
+      }
+      drawSpotContain(ctx, state.spot, W / 2, illCy, spotBoxW, spotBoxH);
+    }
     else drawBuiltinIllustration(ctx, W / 2, illCy + illH * 0.02, Math.min(illW, illH * 1.15), illThemeKey());
     y += illH + gapAfterIll;
 
@@ -1719,7 +1758,7 @@ initLocPromoSocial();
         var img = await loadImage(result.dataUrl);
         if (state.style === 'illustrated') {
           state.spotUrl = result.dataUrl;
-          state.spot = prepareSpot(img, state.bgHex);
+          state.spot = cropSpot(prepareSpot(img, state.bgHex));
         } else {
           state.bg = img;
           state.bgUrl = result.dataUrl;
@@ -1906,7 +1945,7 @@ initLocPromoSocial();
       });
       if (state.spotUrl) {
         loadImage(state.spotUrl).then(function (img) {
-          state.spot = prepareSpot(img, state.bgHex);
+          state.spot = cropSpot(prepareSpot(img, state.bgHex));
           if (state.generated) render();
         }).catch(function () { if (state.generated) render(); });
       } else if (state.generated) render();
