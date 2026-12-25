@@ -166,9 +166,10 @@ async function sendInviteEmail(cust, producerName, token, isExisting) {
     + '<p style="margin:20px 0"><a href="' + inviteUrl + '" style="background:#1B4D3E;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;display:inline-block">Accept Invitation</a></p>'
     + '<p style="font-size:12px;color:#666">Or copy this link: ' + inviteUrl + '</p></div>';
   try {
+    const _tok = window.FFMAuth ? await window.FFMAuth.ensureFreshToken() : null;
     const res = await fetch('/.netlify/functions/send-email', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: Object.assign({ 'Content-Type': 'application/json' }, _tok ? { 'Authorization': 'Bearer ' + _tok } : {}),
       body: JSON.stringify({ to: cust.email, subject, html })
     });
     return res.ok;

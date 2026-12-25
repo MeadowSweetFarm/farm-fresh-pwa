@@ -234,7 +234,7 @@ async function loadHome() {
 
 async function loadProducts() {
   const inv = await api('location_inventory?location_id=eq.' + currentLocation + '&select=product_id,inventory');
-  const products = await api('products?select=id,name,price,vendor_id,image_url');
+  const products = (await api('products?select=id,name,price,vendor_id,image_url,active&or=(active.eq.true,active.is.null)') || []).filter(p => p.active !== false);
   const vendors = await api('vendors?select=id,name');
   const vendorMap = {};
   vendors.forEach(v => vendorMap[v.id] = v.name);
@@ -249,7 +249,7 @@ async function loadProducts() {
 }
 
 async function loadSpecials() {
-  const products = await api('products?select=id,name,price,image_url,vendor_id&limit=10');
+  const products = (await api('products?select=id,name,price,image_url,vendor_id,active&or=(active.eq.true,active.is.null)&limit=10') || []).filter(p => p.active !== false);
   if (!products || !products.length) {
     document.getElementById('specials-list').innerHTML = '<p>No specials this week</p>';
     return;
@@ -304,7 +304,7 @@ async function loadProducers() {
 async function selectProducer(id, name) {
   selectedProducer = { id, name };
   preorderCart = [];
-  const products = await api('products?vendor_id=eq.' + id + '&select=id,name,price,image_url');
+  const products = (await api('products?vendor_id=eq.' + id + '&select=id,name,price,image_url,active&or=(active.eq.true,active.is.null)') || []).filter(p => p.active !== false);
   let html = '<button class="btn btn-secondary" style="width:auto;margin-bottom:12px" onclick="loadProducers()">← Back</button>';
   html += '<h3 style="margin-bottom:12px">' + name + '</h3>';
   if (!products || !products.length) {
@@ -458,7 +458,7 @@ async function loadCart() {
   const counts = {};
   cart.forEach(id => counts[id] = (counts[id] || 0) + 1);
   const ids = Object.keys(counts).join(',');
-  const products = await api('products?id=in.(' + ids + ')&select=id,name,price,vendor_id');
+  const products = (await api('products?id=in.(' + ids + ')&select=id,name,price,vendor_id,active&or=(active.eq.true,active.is.null)') || []).filter(p => p.active !== false);
   let html = '';
   let total = 0;
   products.forEach(p => {

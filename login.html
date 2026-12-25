@@ -91,7 +91,7 @@
     </select>
     <button class="primary" onclick="login()">Log In</button>
     <div class="link">Don't have an account? <a href="#" onclick="showSignup()">Sign up</a></div>
-    <div class="link" style="margin-top:8px"><a href="checkout.html">Location Checkout →</a></div>
+    <div class="link" style="margin-top:8px"><a href="location-checkout.html">Location Checkout →</a></div>
   </div>
   <div class="card" id="signup" style="display:none">
     <h2>Create Account</h2>
@@ -127,7 +127,7 @@ function searchMarkets() {
 async function searchProducts() {
   const name = document.getElementById('prod-name').value.toLowerCase();
   const loc = document.getElementById('prod-loc').value.toLowerCase();
-  let prods = await api('products?select=id,name,category,price&order=name');
+  let prods = (await api('products?select=id,name,category,price,active&or=(active.eq.true,active.is.null)&order=name') || []).filter(p => p.active !== false);
   if (!Array.isArray(prods)) prods = [];
   const filtered = prods.filter(p => (p.name||'').toLowerCase().includes(name) || (p.category||'').toLowerCase().includes(name));
   document.getElementById('products').innerHTML = filtered.slice(0,10).map(p => `<div class="item"><a href="product.html?id=${p.id}">${p.name}</a><br><span style="font-size:0.85rem;color:#666">${p.category||''} · $${Number(p.price||0).toFixed(2)}</span></div>`).join('') || '<p style="color:#888;text-align:center">No products found</p>';
@@ -184,10 +184,15 @@ let inviteData = null;
 async function checkInvite() {
   if (!inviteToken) return;
   try {
-    const res = await api('customer_connections?invite_token=eq.' + encodeURIComponent(inviteToken) + '&select=*,vendors(name),locations(name)');
-    if (res && res[0]) {
-      inviteData = res[0];
-      const source = res[0].vendors?.name || res[0].locations?.name || 'Farm Fresh Montana';
+    const lr = await fetch('/.netlify/functions/public-lookup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'get_invite', invite_token: inviteToken })
+    });
+    const ld = await lr.json().catch(() => ({}));
+    if (lr.ok && ld && ld.invite) {
+      inviteData = ld.invite;
+      const source = ld.invite.source_name || 'Farm Fresh Montana';
       const banner = document.getElementById('invite-banner');
       if (banner) {
         banner.innerHTML = '<div class="invite-banner">You were invited by <strong>' + source + '</strong>. Create your account below to connect.</div>';
@@ -224,10 +229,11 @@ async function signup() {
   const res = await api('customers', { method: 'POST', body: JSON.stringify({ name, email, password_hash: pw }) });
   if (res && res[0] && res[0].id) {
     const customerId = res[0].id;
-    if (typeof inviteData !== 'undefined' && inviteData) {
-      await api('customer_connections?id=eq.' + inviteData.id, { 
-        method: 'PATCH', 
-        body: JSON.stringify({ customer_id: customerId, status: 'accepted', responded_at: new Date().toISOString() }) 
+    if (typeof inviteData !== 'undefined' && inviteData && inviteToken) {
+      await fetch('/.netlify/functions/public-lookup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'accept_invite', invite_token: inviteToken, customer_id: customerId })
       });
     }
     localStorage.setItem('ffm_customer', JSON.stringify({ id: customerId, name, email }));

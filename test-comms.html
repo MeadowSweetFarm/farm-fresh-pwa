@@ -65,9 +65,10 @@ async function testEmail(template) {
   const email = document.getElementById('email').value;
   showResult('Sending ' + template + ' email...');
   try {
+    const _tok = window.FFMAuth ? await window.FFMAuth.ensureFreshToken() : null;
     const res = await fetch('/.netlify/functions/test-comms', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: Object.assign({ 'Content-Type': 'application/json' }, _tok ? { 'Authorization': 'Bearer ' + _tok } : {}),
       body: JSON.stringify({ type: 'email', to: email, template })
     });
     const data = await res.json();
@@ -81,9 +82,10 @@ async function testSMS(template) {
   const phone = document.getElementById('phone').value;
   showResult('Sending ' + template + ' SMS...');
   try {
+    const _tok = window.FFMAuth ? await window.FFMAuth.ensureFreshToken() : null;
     const res = await fetch('/.netlify/functions/test-comms', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: Object.assign({ 'Content-Type': 'application/json' }, _tok ? { 'Authorization': 'Bearer ' + _tok } : {}),
       body: JSON.stringify({ type: 'sms', phone, template })
     });
     const data = await res.json();

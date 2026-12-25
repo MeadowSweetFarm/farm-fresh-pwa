@@ -68,7 +68,7 @@ let campLocs = [], products = [];
 async function api(path, opts = {}) {
   const res = await fetch(SB + '/' + path, {
     ...opts,
-    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...opts.headers }
+    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal', ...opts.headers }
   });
   return res.json();
 }
@@ -181,7 +181,7 @@ async function submitOrder() {
   });
   const order = Array.isArray(posted.data) ? posted.data : [];
   
-  if (posted.ok && order[0]?.id) {
+  if (posted.ok) {
     alert('Order placed! Pickup: ' + loc.pickup_date + ' at ' + loc.locations.name);
     location.reload();
   } else {

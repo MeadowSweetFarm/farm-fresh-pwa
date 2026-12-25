@@ -90,14 +90,16 @@ async function logMarketRegistration(ord, items) {
 
 async function load() {
   if (!orderNum) { document.getElementById('info').textContent = 'No order specified'; return; }
-  const orders = await api('predelivery_orders?order_number=eq.' + encodeURIComponent(orderNum) + '&select=*');
-  if (!Array.isArray(orders) || !orders[0]) { document.getElementById('info').textContent = 'Order not found'; return; }
-  order = orders[0];
-
-  const items = await api('predelivery_order_items?order_id=eq.' + order.id + '&select=*,products(name,category)');
-  orderItems = Array.isArray(items) ? items : [];
-  const locs = await api('locations?id=eq.' + order.location_id + '&select=name');
-  const locName = Array.isArray(locs) && locs[0] ? locs[0].name : '';
+  const lookRes = await fetch('/.netlify/functions/public-lookup', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'get_preorder', order_number: orderNum })
+  });
+  const lookData = await lookRes.json().catch(() => ({}));
+  if (!lookRes.ok || !lookData.order) { document.getElementById('info').textContent = 'Order not found'; return; }
+  order = lookData.order;
+  orderItems = Array.isArray(lookData.items) ? lookData.items : [];
+  const locName = (lookData.location && lookData.location.name) || '';
 
   document.getElementById('info').innerHTML = '<strong>Order #' + orderNum + '</strong><br>Pickup: ' + (order.confirmed_pickup_date || order.requested_pickup_date || 'TBD') + '<br>' + locName;
 
@@ -119,14 +121,10 @@ async function load() {
       });
       const vData = await vRes.json();
       if (vRes.ok && vData.paid) {
-        await api('predelivery_orders?id=eq.' + order.id, {
-          method: 'PATCH',
-          body: JSON.stringify({
-            status: 'ready for delivery',
-            paid_at: new Date().toISOString(),
-            disclosure_acknowledged: true,
-            disclosure_timestamp: order.disclosure_timestamp || new Date().toISOString()
-          })
+        await fetch('/.netlify/functions/public-lookup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'mark_preorder_paid', id: order.id, order_number: orderNum, session_id: sessionId })
         });
         order.status = 'ready for delivery';
         await logMarketRegistration(order, orderItems);
@@ -160,12 +158,10 @@ async function pay() {
   btn.textContent = 'Redirecting to payment...';
 
   try {
-    await api('predelivery_orders?id=eq.' + order.id, {
-      method: 'PATCH',
-      body: JSON.stringify({
-        disclosure_acknowledged: true,
-        disclosure_timestamp: new Date().toISOString()
-      })
+    await fetch('/.netlify/functions/public-lookup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'ack_preorder', id: order.id, order_number: orderNum })
     });
 
     const res = await fetch('/.netlify/functions/create-checkout', {

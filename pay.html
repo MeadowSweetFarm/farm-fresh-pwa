@@ -53,18 +53,20 @@ async function api(path, opts = {}) {
 
 async function load() {
   if (!orderNum) { document.getElementById('content').innerHTML = '<p class="error">No order specified</p>'; return; }
-  const orders = await api('predelivery_orders?order_number=eq.' + encodeURIComponent(orderNum) + '&select=*');
-  if (!Array.isArray(orders) || !orders.length) { document.getElementById('content').innerHTML = '<p class="error">Order not found</p>'; return; }
-  const o = orders[0];
+  const lookRes = await fetch('/.netlify/functions/public-lookup', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'get_preorder', order_number: orderNum })
+  });
+  const lookData = await lookRes.json().catch(() => ({}));
+  if (!lookRes.ok || !lookData.order) { document.getElementById('content').innerHTML = '<p class="error">Order not found</p>'; return; }
+  const o = lookData.order;
   currentOrder = o;
-  const items = await api('predelivery_order_items?order_id=eq.' + o.id + '&select=*');
-  const prods = await api('products?select=id,name') || [];
-  const prodMap = {};
-  if (Array.isArray(prods)) prods.forEach(p => prodMap[p.id] = p.name);
+  const items = Array.isArray(lookData.items) ? lookData.items : [];
 
   let itemsHtml = '';
-  (Array.isArray(items) ? items : []).forEach(i => {
-    itemsHtml += '<p>' + (prodMap[i.product_id] || 'Item') + ' × ' + i.quantity + ' — $' + (Number(i.unit_price || 0) * Number(i.quantity || 1)).toFixed(2) + '</p>';
+  items.forEach(i => {
+    itemsHtml += '<p>' + ((i.products && i.products.name) || 'Item') + ' × ' + i.quantity + ' — $' + (Number(i.unit_price || 0) * Number(i.quantity || 1)).toFixed(2) + '</p>';
   });
 
   const alreadyPaid = o.status === 'paid' || o.status === 'ready for delivery' || o.status === 'Picked Up';
@@ -105,12 +107,10 @@ async function pay() {
   btn.textContent = 'Redirecting to Stripe...';
   try {
     // Record disclosure acknowledgment ONLY (status updates only after verified Stripe payment)
-    await api('predelivery_orders?id=eq.' + currentOrder.id, {
-      method: 'PATCH',
-      body: JSON.stringify({
-        disclosure_acknowledged: true,
-        disclosure_timestamp: new Date().toISOString()
-      })
+    await fetch('/.netlify/functions/public-lookup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'ack_preorder', id: currentOrder.id, order_number: currentOrder.order_number })
     });
 
     const res = await fetch('/.netlify/functions/create-checkout', {

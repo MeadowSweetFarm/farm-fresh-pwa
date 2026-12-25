@@ -587,21 +587,49 @@ async function editCampaign(id) {
 
 async function resolveAudienceEmails(c) {
   const aud = c.audience_type || 'all';
+  const vid = encodeURIComponent(c.vendor_id || producerId);
+  const emails = new Set();
+  const addEmail = (e) => { const v = String(e || '').trim().toLowerCase(); if (v && v.includes('@')) emails.add(v); };
+
   if (aud === 'previous_customers') {
-    const orders = await api('orders?vendor_id=eq.' + encodeURIComponent(c.vendor_id || producerId) + '&select=customer_id&customer_id=not.is.null').catch(() => []);
-    const ids = [...new Set((orders || []).map(o => o.customer_id).filter(Boolean))];
-    if (!ids.length) return [];
-    return await api('customers?id=in.(' + ids.join(',') + ')&select=email&email=not.is.null') || [];
+    const [preOrders, conns, subs] = await Promise.all([
+      api('predelivery_orders?vendor_id=eq.' + vid + '&select=customer_email&customer_email=not.is.null').catch(() => []),
+      api('customer_connections?producer_id=eq.' + vid + '&status=eq.accepted&select=customer_id&customer_id=not.is.null').catch(() => []),
+      api('producer_subscribers?vendor_id=eq.' + vid + '&unsubscribed_at=is.null&select=email&email=not.is.null').catch(() => [])
+    ]);
+    (Array.isArray(preOrders) ? preOrders : []).forEach(o => addEmail(o.customer_email));
+    (Array.isArray(subs) ? subs : []).forEach(s => addEmail(s.email));
+    const ids = [...new Set((Array.isArray(conns) ? conns : []).map(x => x.customer_id).filter(Boolean))];
+    if (ids.length) {
+      const custs = await api('customers?id=in.(' + ids.join(',') + ')&select=email&email=not.is.null').catch(() => []);
+      (Array.isArray(custs) ? custs : []).forEach(u => addEmail(u.email));
+    }
+    return [...emails].map(email => ({ email }));
   }
   if (aud === 'location_customers') {
     const locIds = (Array.isArray(c.location_ids) && c.location_ids.length) ? c.location_ids : (c.location_id ? [c.location_id] : []);
     if (!locIds.length) return [];
-    const orders = await api('orders?location_id=in.(' + locIds.join(',') + ')&select=customer_id&customer_id=not.is.null').catch(() => []);
-    const ids = [...new Set((orders || []).map(o => o.customer_id).filter(Boolean))];
-    if (!ids.length) return [];
-    return await api('customers?id=in.(' + ids.join(',') + ')&select=email&email=not.is.null') || [];
+    const [preOrders, conns] = await Promise.all([
+      api('predelivery_orders?location_id=in.(' + locIds.join(',') + ')&select=customer_email&customer_email=not.is.null').catch(() => []),
+      api('customer_connections?location_id=in.(' + locIds.join(',') + ')&status=eq.accepted&select=customer_id&customer_id=not.is.null').catch(() => [])
+    ]);
+    (Array.isArray(preOrders) ? preOrders : []).forEach(o => addEmail(o.customer_email));
+    const ids = [...new Set((Array.isArray(conns) ? conns : []).map(x => x.customer_id).filter(Boolean))];
+    if (ids.length) {
+      const custs = await api('customers?id=in.(' + ids.join(',') + ')&select=email&email=not.is.null').catch(() => []);
+      (Array.isArray(custs) ? custs : []).forEach(u => addEmail(u.email));
+    }
+    return [...emails].map(email => ({ email }));
   }
-  return await api('customers?select=email&email=not.is.null') || [];
+  const [custs, preOrders, subs] = await Promise.all([
+    api('customers?select=email&email=not.is.null').catch(() => []),
+    api('predelivery_orders?select=customer_email&customer_email=not.is.null').catch(() => []),
+    api('producer_subscribers?unsubscribed_at=is.null&select=email&email=not.is.null').catch(() => [])
+  ]);
+  (Array.isArray(custs) ? custs : []).forEach(u => addEmail(u.email));
+  (Array.isArray(preOrders) ? preOrders : []).forEach(o => addEmail(o.customer_email));
+  (Array.isArray(subs) ? subs : []).forEach(s => addEmail(s.email));
+  return [...emails].map(email => ({ email }));
 }
 
 async function sendCampaign(id) {
@@ -622,10 +650,13 @@ async function sendCampaign(id) {
     showMsg('Sending campaign...');
     let emailCount = 0, smsCount = 0;
 
+    const _authTok = window.FFMAuth ? await window.FFMAuth.ensureFreshToken() : null;
+    const _fnHeaders = Object.assign({ 'Content-Type': 'application/json' }, _authTok ? { 'Authorization': 'Bearer ' + _authTok } : {});
+
     if (wantSms) {
-      const smsRes = await fetch(SB_URL + '/functions/v1/send-campaign', {
+      const smsRes = await fetch('/.netlify/functions/send-campaign', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + SB_KEY },
+        headers: _fnHeaders,
         body: JSON.stringify({
           campaign_id: id,
           channels: ['sms'],
@@ -647,9 +678,9 @@ async function sendCampaign(id) {
         const email = (cust.email || '').trim().toLowerCase();
         if (!email || seen.has(email)) continue;
         seen.add(email);
-        await fetch(SB_URL + '/functions/v1/resend-email', {
+        await fetch('/.netlify/functions/send-email', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + SB_KEY },
+          headers: _fnHeaders,
           body: JSON.stringify({
             to: email,
             subject: (c.headline || 'Special Offer') + ' — ' + data.producerName,

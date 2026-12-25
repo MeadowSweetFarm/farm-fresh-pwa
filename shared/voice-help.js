@@ -212,6 +212,12 @@
       answer: 'To add your social media links, producers open the Social Media tab or the Settings tab on the Producer Dashboard, and locations open Location Admin under Social Media. Enter your Facebook Page, Instagram, TikTok, X, and Website, then tap Save Social Links. To post, use the Post to Social Media card, edit the ready-to-post caption with your Farm Fresh Montana link, and tap Share, Facebook, Instagram, X, or Copy Post. Facebook and Instagram copy your caption so you can paste it into your post. Market specials and flyers can be posted the same way from the Social Media tab, Marketing, and Location Promotions. Locations can also use the AI Event Graphic Builder on Location Promotions to make an Illustrated Flyer or a Scenic Photo event graphic, then download the PNG or share it to social media. To share Farm Fresh Montana with customers, producers, and farmstead locations in one text or post, use the welcome link https://farmfreshmt.com/join.html, which shows a preview card that says Fresh. Healthy. Produced Right Here. and Supporting a Healthy Montana.'
     },
     {
+      id: 'producer_drops', title: 'Producer Drops (scheduled drops & alerts)',
+      phrases: [['post a drop', 12], ['producer drops', 12], ['producer drop', 11], ['create a drop', 11], ['schedule a drop', 11], ['launch drop', 11], ['launch a drop', 11], ['duplicate +1 week', 11], ['duplicate drop', 10], ['prep list', 10], ['pickup reminder', 10], ['storefront link', 10], ['drop alerts', 10], ['hotplate', 10]],
+      keywords: { drop: 5, drops: 5, storefront: 4, prep: 4, reminder: 3, subscribers: 3 },
+      answer: 'Open Producer Drops from your Producer Dashboard to schedule a drop with pickup windows and batch quantities for each product. Share your storefront link so customers can tap once to subscribe for text and email drop alerts. When you are ready, tap Launch Drop to notify subscribers, use Prep List to check off prepped items and customer notes, tap Send Tomorrow\'s Pickup Reminder the day before pickup, and use Duplicate +1 Week to clone the drop 7 days forward.'
+    },
+    {
       id: 'helper_close', title: 'Using & closing the Ask a Question helper',
       phrases: [['close the helper', 10], ['close helper', 10], ['how do i close this', 9], ['close this window', 8], ['how does the helper work', 9], ['voice helper', 8], ['ask a question button', 8], ['helper on checkout', 9]],
       keywords: { helper: 4, close: 3 },
@@ -225,7 +231,7 @@
     }
   ];
 
-  var FALLBACK = 'I\'m not sure about that one yet. I can help with loading products, adding inventory, bulk price changes, market specials, preorders, marketing flyers, Quick Launch signup, legal registration, checkout, cash and card fees, sales tax, payouts, cash pickup, and month-end billing, and social media posting. You can also ask how to share the welcome link https://farmfreshmt.com/join.html, or how to close this helper: tap the X at the top, tap Close Helper at the bottom, or tap outside the window. Try one of the questions below, or ask it another way.';
+  var FALLBACK = 'I\'m not sure about that one yet. I can help with loading products, adding inventory, bulk price changes, market specials, Producer Drops, preorders, marketing flyers, Quick Launch signup, legal registration, checkout, cash and card fees, sales tax, payouts, cash pickup, and month-end billing, and social media posting. You can also ask how to share the welcome link https://farmfreshmt.com/join.html, or how to close this helper: tap the X at the top, tap Close Helper at the bottom, or tap outside the window. Try one of the questions below, or ask it another way.';
 
   /* ------------------------------------------------------------------ *
    * Text normalization + synonym expansion

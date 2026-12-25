@@ -164,38 +164,7 @@ async function doSignup(e) {
       await fetch('/.netlify/functions/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          to: email,
-          subject: 'Welcome to Farm Fresh Montana!',
-          html: `<div style="font-family:sans-serif;max-width:500px;margin:0 auto">
-            <h2 style="color:#1B4D3E">Welcome to Farm Fresh Montana!</h2>
-            <p>Hi ${name},</p>
-            <p>Thank you for creating an account. You can now:</p>
-            <ul>
-              <li>Find local markets and producers</li>
-              <li>Place pre-delivery orders</li>
-              <li>Shop at market locations</li>
-              <li>Track your order history</li>
-            </ul>
-            <h3 style="color:#1B4D3E">Save to Your Phone</h3>
-            <p><strong>iPhone:</strong></p>
-            <ol>
-              <li>Open farmfreshmt.com in Safari</li>
-              <li>Tap the Share button (square with arrow)</li>
-              <li>Scroll down and tap "Add to Home Screen"</li>
-              <li>Tap "Add"</li>
-            </ol>
-            <p><strong>Android:</strong></p>
-            <ol>
-              <li>Open farmfreshmt.com in Chrome</li>
-              <li>Tap the menu (3 dots)</li>
-              <li>Tap "Add to Home screen"</li>
-              <li>Tap "Add"</li>
-            </ol>
-            <p>Thank you for supporting local Montana producers!</p>
-            <p style="color:#666;font-size:0.9rem">Farm Fresh Montana<br>farmfreshmt.com</p>
-          </div>`
-        })
+        body: JSON.stringify({ action: 'customer_welcome', email, name })
       });
     } catch(e) { console.log('Email error:', e); }
     showMsg('Account created! Redirecting to login...', true);

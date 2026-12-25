@@ -62,9 +62,10 @@ async function api(path) {
 }
 
 async function sendEmail(to, subject, body) {
+  const _tok = window.FFMAuth ? await window.FFMAuth.ensureFreshToken() : null;
   const res = await fetch('/.netlify/functions/send-email', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: Object.assign({ 'Content-Type': 'application/json' }, _tok ? { 'Authorization': 'Bearer ' + _tok } : {}),
     body: JSON.stringify({ to, subject, html: body })
   });
   return res.ok;

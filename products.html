@@ -60,7 +60,7 @@
     <h1>Farm Fresh Montana</h1>
   </div>
   <div style="display:flex;gap:8px">
-    <a href="checkout.html" style="color:white;text-decoration:none;padding:8px 12px;background:#2c5a4a;border-radius:6px;font-size:0.85rem">Checkout</a>
+    <a href="location-checkout.html" style="color:white;text-decoration:none;padding:8px 12px;background:#2c5a4a;border-radius:6px;font-size:0.85rem">Checkout</a>
     <button onclick="location.href='https://www.farmfreshmt.com'">
       <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
       Logout
@@ -142,7 +142,7 @@ async function api(path, opts = {}) {
 }
 
 async function load() {
-  try { products = await api('products?select=id,name,price,inventory,barcode,category,image_url&order=name'); if (!Array.isArray(products)) products = []; } catch(e) { products = []; }
+  try { products = await api('products?select=id,name,price,inventory,barcode,category,image_url,active&or=(active.eq.true,active.is.null)&order=name'); products = Array.isArray(products) ? products.filter(p => p.active !== false) : []; } catch(e) { products = []; }
   try { 
     categories = await api('categories?select=name&order=name'); 
     if (!Array.isArray(categories)) { console.log('Categories response:', categories); categories = []; }

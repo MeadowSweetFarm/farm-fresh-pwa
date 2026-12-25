@@ -274,7 +274,20 @@
         ? input
         : (input && typeof input.url === 'string' ? input.url : '');
 
-      if (!isSupabaseDataRequest(urlStr)) {
+      var isNetlifyFn = urlStr.indexOf('/.netlify/functions/') === 0 || urlStr.indexOf(global.location.origin + '/.netlify/functions/') === 0;
+      if (!isSupabaseDataRequest(urlStr) && !isNetlifyFn) {
+        return nativeFetch(input, init);
+      }
+
+      if (isNetlifyFn) {
+        var fnHeaders = cloneHeaders(input, init);
+        if (!fnHeaders.has('Authorization')) {
+          var fnToken = await ensureFreshToken();
+          if (fnToken) {
+            fnHeaders.set('Authorization', 'Bearer ' + fnToken);
+            return nativeFetch(input, Object.assign({}, init || {}, { headers: fnHeaders }));
+          }
+        }
         return nativeFetch(input, init);
       }
 

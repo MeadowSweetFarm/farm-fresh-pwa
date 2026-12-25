@@ -103,7 +103,7 @@ if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js")</scrip
         <button class="btn" onclick="showAddProduct()">+ Add Product</button>
         <button class="btn" onclick="printBarcodes()">Print Barcodes</button>
         <button class="btn" onclick="printQRCodes()">Print QR Codes</button>
-        <button class="btn" onclick="showBulkPrice()"  class="btn btn-gold">Bulk Price Change</button>
+        <button class="btn btn-gold" onclick="showBulkPrice()">Bulk Price Change</button>
         <button class="btn" onclick="exportExcel()">Export Excel</button>
         <button class="btn" onclick="document.getElementById('import-file').click()">Import Excel</button>
         <input type="file" id="import-file" accept=".csv" style="display:none" onchange="importExcel(this)">
@@ -728,7 +728,7 @@ async function loadOrders() {
   if (!data.length) { document.getElementById('orders-list').innerHTML = '<p class="empty">No matching orders</p>'; return; }
   
   // Group by status
-  const pending = data.filter(o => (o.status||'').toLowerCase() === 'pending');
+  const pending = data.filter(o => ['pending', 'pending_payment'].includes((o.status||'').toLowerCase()));
   const confirmed = data.filter(o => ['confirmed','ready for pickup','ready for delivery'].includes((o.status||'').toLowerCase()));
   const pickedUp = data.filter(o => (o.status||'').toLowerCase() === 'picked up');
   
@@ -775,7 +775,8 @@ async function confirmOrder(id) {
   // Send confirmation email to customer
   if (order && order.customer_email) {
     const payLink = 'https://www.farmfreshmt.com/confirm.html?order=' + order.order_number;
-    await fetch('https://hypkxnzjljqlryxsixyp.supabase.co/functions/v1/resend-email', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY }, body: JSON.stringify({
+    const _confTok = window.FFMAuth ? await window.FFMAuth.ensureFreshToken() : null;
+    await fetch('/.netlify/functions/send-email', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, _confTok ? { 'Authorization': 'Bearer ' + _confTok } : {}), body: JSON.stringify({
       to: order.customer_email,
       subject: 'Order ' + order.order_number + ' Confirmed',
       html: '<p>Your pre-delivery order has been confirmed!</p><p><strong>Order:</strong> ' + order.order_number + '</p><p><strong>Pickup Date:</strong> ' + newDate + '</p><p><strong>Total:</strong> $' + Number(order.total||0).toFixed(2) + '</p><p><a href="' + payLink + '" style="background:#1B4D3E;color:white;padding:12px 24px;text-decoration:none;border-radius:8px;display:inline-block">Pay Now</a></p>'
@@ -1096,9 +1097,10 @@ function filterLocations() {
 
 async function sendEmail(to, subject, html) {
   try {
+    const _tok = window.FFMAuth ? await window.FFMAuth.ensureFreshToken() : null;
     await fetch('/.netlify/functions/send-email', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: Object.assign({ 'Content-Type': 'application/json' }, _tok ? { 'Authorization': 'Bearer ' + _tok } : {}),
       body: JSON.stringify({ to, subject, html })
     });
   } catch(e) { console.error('Email error:', e); }
@@ -1341,7 +1343,7 @@ function printBarcodes() {
   if (!products.length) return alert("No products to print");
   const codes = products.map(p => encodeURIComponent(p.barcode || p.id)).join(",");
   const names = products.map(p => encodeURIComponent(p.name)).join("|");
-  window.open("barcode.html?codes=" + codes + "&names=" + names, "_blank");
+  window.open("barcode-labels.html?codes=" + codes + "&names=" + names, "_blank");
 }
 
 function printQRCodes() {
