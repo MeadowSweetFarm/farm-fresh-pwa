@@ -124,7 +124,7 @@ function cleanCategories(list) {
 
 function productPrompt(categories) {
   const catLine = categories.length
-    ? 'Choose "category" as the single best exact match (copied exactly) from this list: ' + JSON.stringify(categories) + '. If none fits, use an empty string.'
+    ? 'Choose "category" as the single best exact match (copied exactly) from this list: ' + JSON.stringify(categories) + '. Always choose the closest category from this list, even if none is a perfect fit (for example honey, jam, or syrup can go under the closest food category available). Use an empty string only if the list is empty.'
     : 'Set "category" to a short category name such as Bakery, Cheese, Dairy, Flour, Flowers, Fruit, Health, Meat, Pet Products, or Vegetables.';
   return [
     'You are helping a Montana farmstead producer list a product for sale on Farm Fresh Montana.',
