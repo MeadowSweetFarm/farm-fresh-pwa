@@ -32,6 +32,12 @@
       answer: 'To load a product, open the Products tab on your Producer Dashboard and tap + Add Product. Fill in the Product Image, Name, Price, Inventory, Min Stock Alert, Barcode, and Category, leave Taxable checked if sales tax applies, then tap Add. You can also use Import Excel to load several products at once.'
     },
     {
+      id: 'digital_receipts', title: 'Checkout Digital Receipts & Customer Opt-In',
+      phrases: [['digital receipt', 14], ['digital receipts', 14], ['text receipt', 14], ['text a receipt', 14], ['email receipt', 14], ['email a receipt', 14], ['send a receipt', 14], ['send receipt', 12], ['customer receipt', 12], ['receipt by text', 14], ['receipt by email', 14], ['marketing opt-in', 12], ['opt in', 6], ['farmstead specials', 10], ['notify me', 6]],
+      keywords: { receipt: 5, receipts: 5, text: 2, email: 2, sms: 3, optin: 3 },
+      answer: 'After a walk-in sale at Location Checkout, the Sale Complete screen shows the total paid and any change due, with an optional Send a digital receipt box. Enter the customer phone number for a text, their email, or both, and optionally their first name, then tap Send Receipt. Customers can check Notify me about farmstead specials and pop-up events to join the location customer list; the box starts unchecked and they can unsubscribe anytime. Cash receipts never show a Service Fee, because cash sales have zero processing fee. To skip the receipt, tap No Thanks, Next Customer, or use Print Receipt for a paper copy.'
+    },
+    {
       id: 'ai_product_listing', title: 'AI Product Listing Helper & photo barcodes',
       phrases: [['auto-fill from photo', 14], ['auto fill from photo', 14], ['ai product listing', 14], ['product listing helper', 14], ['add a product with a photo', 14], ['add product with photo', 12], ['product photo', 8], ['photo of my product', 10], ['photo barcode', 14], ['barcode photo', 14], ['scan a barcode with my camera', 12], ['picture of a barcode', 12], ['generate a barcode', 12], ['generate barcode', 12], ['auto-generated barcode', 12], ['automatic barcode', 10]],
       keywords: { photo: 3, picture: 2, camera: 2, autofill: 4, barcode: 2 },
@@ -293,6 +299,7 @@
     if (/join\.html|welcome link|join link|join page/.test(norm) || (/\b(text|share|post|send)\b/.test(norm) && /\blink\b/.test(norm) && !/quick launch|order|confirm|password|reset/.test(norm))) { best = findTopic('quick_launch_links'); bestScore = Math.max(bestScore, 12); }
     if (/helper/.test(norm) && /close|work|checkout|where/.test(norm)) { best = findTopic('helper_close'); bestScore = Math.max(bestScore, 12); }
     if (/facebook|instagram|tiktok|twitter|social media/.test(norm) && !/quick launch/.test(norm)) { best = findTopic('social_media'); bestScore = Math.max(bestScore, 12); }
+    if (/receipt/.test(norm) && /text|sms|email|digital|send|customer|phone/.test(norm) && !/print/.test(norm) || /opt.?in/.test(norm) && /specials|pop.?up|marketing|customer|notify/.test(norm)) { best = findTopic('digital_receipts'); bestScore = Math.max(bestScore, 14); }
     if (/event graphic|event flyer|illustrated flyer|scenic photo|graphic builder/.test(norm) && !/social media links/.test(norm)) { best = findTopic('event_graphic'); bestScore = Math.max(bestScore, 14); }
     if (/auto.?fill from photo|product listing helper|ai product|photo barcode|barcode photo|(photo|picture|camera).*(product|barcode)|(product|barcode).*(photo|picture|camera)|generate (a )?barcode|auto.?generated barcode/.test(norm) && !/event graphic|event flyer/.test(norm)) { best = findTopic('ai_product_listing'); bestScore = Math.max(bestScore, 14); }
     if (/approve|approval|go live/.test(norm) && !(/legal|documents?/.test(norm) || (/registration/.test(norm) && /need|without|require/.test(norm)))) {

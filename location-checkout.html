@@ -127,6 +127,34 @@ button:disabled { opacity: 0.55; cursor: default; }
 .change-row .amt { font-size: 1.4rem; font-weight: 800; color: #1B4D3E; }
 .change-row.short .amt { color: #b91c1c; }
 
+
+/* Digital receipt + marketing opt-in on Sale Complete */
+.done-modal { max-width: 460px; }
+.receipt-box { text-align: left; background: #F8FAF8; border: 1px solid #D5E6DC; border-radius: 14px; padding: 14px; margin: 4px 0 14px; }
+.receipt-box h3 { font-size: 0.98rem; color: #1B4D3E; margin-bottom: 2px; }
+.receipt-box .hint { font-size: 0.78rem; color: #6b7280; margin-bottom: 10px; }
+.receipt-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.receipt-fields label { display: block; font-size: 0.76rem; font-weight: 600; color: #374151; margin-bottom: 3px; }
+.receipt-fields .full { grid-column: 1 / -1; }
+.receipt-box input[type=tel], .receipt-box input[type=email], .receipt-box input[type=text] { width: 100%; padding: 11px 12px; border: 1px solid #E5E7EB; border-radius: 10px; font-size: 16px; outline: none; background: #fff; }
+.receipt-box input:focus { border-color: #1B4D3E; box-shadow: 0 0 0 3px rgba(27,77,62,0.12); }
+.optin-label { display: flex; align-items: flex-start; gap: 9px; margin-top: 11px; font-size: 0.88rem; color: #1f2937; cursor: pointer; }
+.optin-label input { width: 20px; height: 20px; margin-top: 1px; accent-color: #1B4D3E; flex: none; }
+.optin-note { display: block; font-size: 0.74rem; color: #6b7280; margin-top: 1px; }
+.receipt-status { font-size: 0.86rem; margin-top: 9px; min-height: 1.1em; }
+.receipt-status.ok { color: #1B4D3E; font-weight: 600; }
+.receipt-status.err { color: #b91c1c; }
+.receipt-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.receipt-actions button { width: 100%; }
+@media (max-width: 420px) {
+  .receipt-fields { grid-template-columns: 1fr; }
+  .receipt-actions { grid-template-columns: 1fr; }
+}
+@media (min-width: 700px) and (max-height: 820px) {
+  .done-check { width: 56px; height: 56px; font-size: 1.9rem; margin-bottom: 8px; }
+  .done-total { font-size: 1.7rem; margin-bottom: 6px; }
+}
+
 /* Sale complete */
 .done-modal { text-align: center; max-width: 400px; }
 .done-check { width: 72px; height: 72px; border-radius: 999px; background: #E8F5EC; color: #2E7D32; font-size: 2.4rem; display: flex; align-items: center; justify-content: center; margin: 4px auto 12px; }
@@ -260,9 +288,23 @@ button:disabled { opacity: 0.55; cursor: default; }
     <h2>Sale Complete</h2>
     <div class="done-total" id="done-total">$0.00</div>
     <div class="done-lines" id="done-lines"></div>
+    <div class="receipt-box" id="receipt-box">
+      <h3>Send a digital receipt <span style="font-weight:400;color:#6b7280">(optional)</span></h3>
+      <div class="hint">Enter a phone number, an email, or both.</div>
+      <div class="receipt-fields">
+        <div><label for="rcpt-phone">Customer Phone (SMS)</label><input type="tel" id="rcpt-phone" inputmode="tel" autocomplete="off" placeholder="(406) 555-0123"></div>
+        <div><label for="rcpt-email">Customer Email</label><input type="email" id="rcpt-email" inputmode="email" autocomplete="off" placeholder="name@example.com"></div>
+        <div class="full"><label for="rcpt-name">First Name (optional)</label><input type="text" id="rcpt-name" autocomplete="off" placeholder="First name"></div>
+      </div>
+      <label class="optin-label"><input type="checkbox" id="rcpt-optin"><span>Notify me about farmstead specials &amp; pop-up events<span class="optin-note">Unsubscribe anytime</span></span></label>
+      <div class="receipt-status" id="receipt-status" role="status" aria-live="polite"></div>
+    </div>
     <div class="done-actions">
-      <button class="btn-secondary" id="print-receipt-btn" onclick="printLastReceipt()">Print Receipt</button>
-      <button class="btn-primary" onclick="newSale()">New Sale</button>
+      <div class="receipt-actions">
+        <button class="btn-primary" id="send-receipt-btn" onclick="sendDigitalReceipt()">Send Receipt</button>
+        <button class="btn-secondary" id="next-customer-btn" onclick="newSale()">No Thanks &mdash; Next Customer</button>
+      </div>
+      <button class="btn-muted" id="print-receipt-btn" onclick="printLastReceipt()">Print Receipt</button>
     </div>
   </div>
 </div>
@@ -883,7 +925,7 @@ async function completeCashSale() {
     const snapshot = cart.map(i => ({ ...i }));
     await completeSale(total, 'cash', sale);
     closeCashModal();
-    showSaleComplete({ total, method: 'cash', cart: snapshot, tendered, change });
+    showSaleComplete({ total, method: 'cash', cart: snapshot, tendered, change, saleId: sale[0].id, customer: currentCustomer, totals: receiptBreakdown(snapshot, 'cash', total) });
   } catch(e) { show('Error: ' + e.message, 'err'); }
   finally { setProcessing(false); }
 }
@@ -998,6 +1040,7 @@ async function payCard() {
 function showSaleComplete(sale) {
   const m = document.getElementById('msg'); if (m) m.className = 'msg';
   lastSale = sale;
+  resetReceiptForm(sale);
   document.getElementById('done-total').textContent = money(sale.total);
   let lines = '<div><span>Total Paid</span><span>' + money(sale.total) + '</span></div>' +
     '<div><span>Payment Method</span><span>' + esc(sale.method.charAt(0).toUpperCase() + sale.method.slice(1)) + '</span></div>';
@@ -1008,6 +1051,102 @@ function showSaleComplete(sale) {
   document.getElementById('done-lines').innerHTML = lines;
   closeCartSheet();
   document.getElementById('done-modal').classList.add('open');
+}
+
+/* Digital receipt (SMS / email) + optional marketing opt-in */
+function receiptBreakdown(items, method, total) {
+  items = items || [];
+  const subtotal = roundCents(items.reduce((s, i) => s + Number(i.price || 0) * Number(i.qty || 0), 0));
+  const isWhitefish = (locationAddress || '').toLowerCase().includes('whitefish');
+  const taxable = isWhitefish ? items.filter(i => i.taxable).reduce((s, i) => s + Number(i.price || 0) * Number(i.qty || 0), 0) : 0;
+  const tax = roundCents(taxable * TAX_RATE);
+  // Cash sales have ZERO processing fee; only card sales can carry a Service Fee.
+  let serviceFee = 0;
+  if (method === 'card') {
+    serviceFee = roundCents(Number(total || 0) - subtotal - tax);
+    if (serviceFee < 0) serviceFee = 0;
+  }
+  return { subtotal, tax, serviceFee };
+}
+
+function resetReceiptForm(sale) {
+  const c = sale && sale.customer;
+  document.getElementById('rcpt-phone').value = (c && c.phone) || '';
+  document.getElementById('rcpt-email').value = (c && c.email) || '';
+  document.getElementById('rcpt-name').value = (c && c.name) ? String(c.name).split(' ')[0] : '';
+  document.getElementById('rcpt-optin').checked = false;
+  const st = document.getElementById('receipt-status');
+  st.textContent = ''; st.className = 'receipt-status';
+  const btn = document.getElementById('send-receipt-btn');
+  btn.disabled = false; btn.textContent = 'Send Receipt';
+  document.getElementById('next-customer-btn').innerHTML = 'No Thanks &mdash; Next Customer';
+}
+
+function receiptStatus(text, type) {
+  const st = document.getElementById('receipt-status');
+  st.textContent = text;
+  st.className = 'receipt-status' + (type ? ' ' + type : '');
+}
+
+async function sendDigitalReceipt() {
+  if (!lastSale) return;
+  const phone = document.getElementById('rcpt-phone').value.trim();
+  const email = document.getElementById('rcpt-email').value.trim();
+  const firstName = document.getElementById('rcpt-name').value.trim();
+  const optIn = document.getElementById('rcpt-optin').checked;
+  if (!phone && !email) { receiptStatus('Enter a phone number or email to send the receipt.', 'err'); return; }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { receiptStatus('Please check the email address.', 'err'); return; }
+  if (phone) {
+    let d = phone.replace(/\D/g, '');
+    if (d.length === 11 && d[0] === '1') d = d.slice(1);
+    if (d.length !== 10) { receiptStatus('Please enter a 10-digit phone number.', 'err'); return; }
+  }
+  const btn = document.getElementById('send-receipt-btn');
+  btn.disabled = true; btn.textContent = 'Sending...';
+  receiptStatus('');
+  const sale = lastSale;
+  const t = sale.totals || receiptBreakdown(sale.cart, sale.method, sale.total);
+  const sel = document.getElementById('loc-select').selectedOptions[0];
+  const payload = {
+    locationId: parseInt(locationId),
+    locationName: sel && sel.value ? sel.text : 'Farm Fresh Montana',
+    locationAddress: locationAddress || '',
+    paymentMethod: sale.method === 'card' ? 'card' : 'cash',
+    items: (sale.cart || []).map(i => ({ name: i.name, qty: i.qty, price: Number(i.price || 0), total: roundCents(Number(i.price || 0) * Number(i.qty || 0)), vendor_id: i.vendor_id })),
+    subtotal: t.subtotal,
+    tax: t.tax,
+    serviceFee: sale.method === 'card' ? t.serviceFee : 0,
+    total: sale.total,
+    customerName: firstName,
+    customerEmail: email,
+    customerPhone: phone,
+    marketingOptIn: optIn,
+    saleId: sale.saleId || undefined
+  };
+  if (sale.method === 'cash') { payload.tendered = sale.tendered; payload.change = sale.change; }
+  try {
+    const res = await fetch('/.netlify/functions/send-receipt', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.ok) {
+      const sent = [];
+      if (data.email && data.email.sent) sent.push('email');
+      if (data.sms && data.sms.sent) sent.push('text');
+      let msg = 'Receipt sent' + (sent.length ? ' by ' + sent.join(' and ') : '') + '!';
+      if (optIn && data.marketingOptIn && data.marketingOptIn.saved) msg += ' You\u2019re signed up for farmstead updates.';
+      receiptStatus(msg, 'ok');
+      btn.textContent = 'Receipt Sent';
+      document.getElementById('next-customer-btn').textContent = 'Next Customer';
+      setTimeout(() => { if (lastSale === sale) newSale(); }, 2500);
+    } else {
+      receiptStatus((data && data.error) || 'The receipt could not be sent. Please try again.', 'err');
+      btn.disabled = false; btn.textContent = 'Send Receipt';
+    }
+  } catch (e) {
+    receiptStatus('The receipt could not be sent. Check the internet connection and try again.', 'err');
+    btn.disabled = false; btn.textContent = 'Send Receipt';
+  }
 }
 
 function printLastReceipt() {
@@ -1312,12 +1451,13 @@ async function handleReturn() {
     stripReturnParams();
     try {
       const rec = await recordCardReturn(pending, sessionId);
+      const cardCustomer = pending.customer || currentCustomer || null;
       cart = [];
       currentCustomer = null;
       renderCustomerPill();
       renderCart();
       if (rec && rec.alreadyRecorded) { show(ALREADY_RECORDED_MSG, 'ok'); return; }
-      showSaleComplete({ total: pending.total, method: 'card', cart: pending.cart || [] });
+      showSaleComplete({ total: pending.total, method: 'card', cart: pending.cart || [], saleId: rec && rec.saleId, customer: cardCustomer, totals: receiptBreakdown(pending.cart || [], 'card', pending.total) });
     } catch(e) { show('Payment verified by Stripe, but the sale record failed: ' + e.message, 'err'); }
   } else if (params.get('cancelled') === 'true') {
     stripReturnParams();
