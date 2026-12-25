@@ -369,15 +369,17 @@
     '#ffm-vh-btn .ffm-vh-ico{font-size:1.1rem}',
     'body.ffm-vh-checkout #ffm-vh-btn{right:auto;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));padding:9px 13px;font-size:.84rem}',
     '@media (max-width:699px){body.ffm-vh-checkout #ffm-vh-btn{bottom:calc(86px + env(safe-area-inset-bottom,0px));left:10px;padding:7px 11px;font-size:.8rem}}',
-    '#ffm-vh-panel{position:fixed;right:16px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:901;width:min(380px,calc(100vw - 24px));max-height:calc(100vh - 90px);display:none;flex-direction:column;background:#F7F6F2;color:#1F2933;border:1px solid #E0DCD3;border-radius:16px;box-shadow:0 12px 36px rgba(15,40,30,.3);overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}',
+    '#ffm-vh-backdrop{position:fixed;inset:0;z-index:899;background:rgba(15,40,30,.28);display:none}',
+    '#ffm-vh-backdrop.open{display:block}',
+    '#ffm-vh-panel{position:fixed;right:12px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:901;width:min(380px,calc(100vw - 24px));max-height:calc(100vh - 150px);max-height:calc(100dvh - 96px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:none;flex-direction:column;background:#F7F6F2;color:#1F2933;border:1px solid #E0DCD3;border-radius:16px;box-shadow:0 12px 36px rgba(15,40,30,.3);overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}',
     '#ffm-vh-panel.open{display:flex}',
     'body.ffm-vh-checkout #ffm-vh-panel{right:auto;left:14px;bottom:calc(66px + env(safe-area-inset-bottom,0px))}',
-    '@media (max-width:699px){body.ffm-vh-checkout #ffm-vh-panel{bottom:calc(126px + env(safe-area-inset-bottom,0px));left:10px;max-height:calc(100vh - 200px)}}',
-    '.ffm-vh-head{background:#1B4D3E;color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}',
+    '@media (max-width:699px){body.ffm-vh-checkout #ffm-vh-panel{bottom:calc(126px + env(safe-area-inset-bottom,0px));left:10px;max-height:calc(100dvh - 200px)}}',
+    '.ffm-vh-head{flex-shrink:0;background:#1B4D3E;color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}',
     '.ffm-vh-head strong{font-size:1rem}',
     '.ffm-vh-head small{display:block;font-weight:400;opacity:.85;font-size:.76rem;margin-top:2px}',
-    '.ffm-vh-x{background:rgba(255,255,255,.15);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:1.2rem;cursor:pointer;line-height:1}',
-    '.ffm-vh-body{padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch}',
+    '.ffm-vh-x{flex-shrink:0;background:rgba(255,255,255,.22);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:1.35rem;cursor:pointer;line-height:1;display:inline-flex;align-items:center;justify-content:center}',
+    '.ffm-vh-body{flex:1 1 auto;min-height:0;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch}',
     '.ffm-vh-micwrap{text-align:center;margin:2px 0 10px}',
     '#ffm-vh-mic{width:72px;height:72px;border-radius:50%;border:none;background:#1B4D3E;color:#fff;font-size:2rem;cursor:pointer;box-shadow:0 0 0 6px rgba(27,77,62,.15);transition:box-shadow .2s}',
     '#ffm-vh-mic.listening{background:#B3261E;animation:ffmVhPulse 1.2s infinite}',
@@ -399,7 +401,7 @@
     '.ffm-vh-q{font-size:.8rem;color:#52606D;margin-bottom:6px}',
     '.ffm-vh-title{font-weight:700;color:#1B4D3E;font-size:.95rem;margin-bottom:4px}',
     '.ffm-vh-text{font-size:.92rem;line-height:1.5}',
-    '.ffm-vh-controls{display:none;flex-wrap:wrap;gap:6px;padding:10px 14px;border-top:1px solid #E0DCD3;background:#F7F6F2}',
+    '.ffm-vh-controls{flex-shrink:0;display:none;flex-wrap:wrap;gap:6px;padding:10px 14px;border-top:1px solid #E0DCD3;background:#F7F6F2}',
     '.ffm-vh-controls.show{display:flex}',
     '.ffm-vh-controls button{background:#fff;color:#1B4D3E;border:1.5px solid #1B4D3E;border-radius:8px;padding:6px 10px;font-size:.78rem;font-weight:700;cursor:pointer}',
     '.ffm-vh-controls button[aria-pressed="false"]{background:#F1EFEA;color:#6b7280;border-color:#C9C1B4}',
@@ -554,12 +556,22 @@
     try { rec.start(); } catch (e) { setStatus('Could not start the microphone. Type your question below.'); }
   }
 
+  function updateBtnLabel(isOpen) {
+    var ico = document.getElementById('ffm-vh-btn-ico');
+    var lbl = document.getElementById('ffm-vh-btn-lbl');
+    if (ico) ico.textContent = isOpen ? '\u2715' : '\ud83c\udf99\ufe0f';
+    if (lbl) lbl.textContent = isOpen ? 'Close Helper' : 'Ask a Question';
+  }
+
   function openPanel() {
     var p = document.getElementById('ffm-vh-panel');
     if (!p) return;
+    var bd = document.getElementById('ffm-vh-backdrop');
+    if (bd) bd.classList.add('open');
     p.classList.add('open');
     p.setAttribute('aria-hidden', 'false');
     state.open = true;
+    updateBtnLabel(true);
     var btn = document.getElementById('ffm-vh-btn');
     if (btn) btn.setAttribute('aria-expanded', 'true');
   }
@@ -569,9 +581,12 @@
     if (!p) return;
     stopListening();
     stopSpeaking();
+    var bd = document.getElementById('ffm-vh-backdrop');
+    if (bd) bd.classList.remove('open');
     p.classList.remove('open');
     p.setAttribute('aria-hidden', 'true');
     state.open = false;
+    updateBtnLabel(false);
     var btn = document.getElementById('ffm-vh-btn');
     if (btn) { btn.setAttribute('aria-expanded', 'false'); try { btn.focus(); } catch (e) {} }
   }
@@ -589,9 +604,13 @@
     style.textContent = CSS;
     document.head.appendChild(style);
 
+    var backdrop = el('div', { id: 'ffm-vh-backdrop', 'aria-hidden': 'true' });
+    backdrop.addEventListener('click', closePanel);
+    document.body.appendChild(backdrop);
+
     var btn = el('button', { id: 'ffm-vh-btn', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'ffm-vh-panel', title: 'Ask a question out loud' });
-    btn.appendChild(el('span', { class: 'ffm-vh-ico', 'aria-hidden': 'true' }, '\ud83c\udf99\ufe0f'));
-    btn.appendChild(el('span', null, 'Ask a Question'));
+    btn.appendChild(el('span', { id: 'ffm-vh-btn-ico', class: 'ffm-vh-ico', 'aria-hidden': 'true' }, '\ud83c\udf99\ufe0f'));
+    btn.appendChild(el('span', { id: 'ffm-vh-btn-lbl' }, 'Ask a Question'));
     btn.addEventListener('click', function () { state.open ? closePanel() : openPanel(); });
     document.body.appendChild(btn);
 
