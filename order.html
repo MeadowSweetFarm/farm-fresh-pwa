@@ -54,6 +54,7 @@ button { background: var(--green); color: white; border: none; padding: 14px 24p
     <input type="email" id="email" placeholder="Email">
     <label>Phone</label>
     <input type="text" id="phone" placeholder="Phone">
+    <div class="ffm-frequency" style="margin:4px 0 10px"><label for="order-frequency" style="font-weight:600;display:block;margin-bottom:4px">Order Frequency</label><select id="order-frequency" onchange="ffmToggleRecurrenceNote('order-frequency')" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:1rem;background:#fff"><option value="none" selected>One-time order</option><option value="weekly">Repeat every week</option><option value="biweekly">Repeat every 2 weeks</option></select><p id="order-frequency-note" class="ffm-recurrence-note" style="display:none;margin:6px 0 0;padding:8px 10px;background:#e8f5e9;color:#1B4D3E;border-radius:6px;font-size:0.85rem;line-height:1.35">Standing pre-order: after each pickup, your next order is queued automatically and your producer will send your confirm &amp; pay link before charging anything.</p></div>
     <button onclick="submitOrder()">Place Order</button>
   </div>
 </main>
@@ -113,6 +114,41 @@ function calcTotal() {
   document.getElementById('total').textContent = total.toFixed(2);
 }
 
+// Weekly / Bi-Weekly Recurring Pre-Orders
+function ffmToggleRecurrenceNote(selId) {
+  const sel = document.getElementById(selId);
+  const note = document.getElementById(selId + '-note');
+  if (note) note.style.display = (sel && sel.value !== 'none') ? 'block' : 'none';
+}
+function ffmRecurrenceFrequency(selId) {
+  const sel = document.getElementById(selId);
+  const v = sel ? sel.value : 'none';
+  return (v === 'weekly' || v === 'biweekly') ? v : 'none';
+}
+function ffmMissingRecurrenceColumn(data) {
+  const msg = (data && typeof data === 'object') ? JSON.stringify(data).toLowerCase() : String(data || '').toLowerCase();
+  return /recurrence_|parent_order_id|next_order_created/.test(msg) && /(column|schema cache|pgrst204|does not exist|could not find)/.test(msg);
+}
+function ffmStripRecurrence(body) {
+  const copy = Object.assign({}, body);
+  delete copy.recurrence_frequency; delete copy.recurrence_active; delete copy.parent_order_id; delete copy.next_order_created;
+  return copy;
+}
+// POST the order; if Supabase does not have the recurrence columns yet, retry without them
+// so one-time Pre-Delivery orders keep working before the SQL migration is run.
+async function ffmPostPredeliveryOrder(url, headers, body) {
+  const post = async (payload) => {
+    const r = await fetch(url, { method: 'POST', headers, body: JSON.stringify(payload) });
+    const text = await r.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+    return { ok: r.ok, status: r.status, data };
+  };
+  let res = await post(body);
+  if (!res.ok && ffmMissingRecurrenceColumn(res.data)) res = await post(ffmStripRecurrence(body));
+  return res;
+}
+
 async function submitOrder() {
   const locId = document.getElementById('location').value;
   const name = document.getElementById('name').value;
@@ -130,7 +166,8 @@ async function submitOrder() {
   const total = items.reduce((s, i) => s + i.qty * i.price, 0);
   const loc = campLocs.find(l => l.location_id == locId);
   
-  const order = await api('predelivery_orders', { method: 'POST', body: JSON.stringify({
+  const freq = ffmRecurrenceFrequency('order-frequency');
+  const posted = await ffmPostPredeliveryOrder(SB + '/predelivery_orders', { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' }, {
     campaign_id: parseInt(campId),
     location_id: parseInt(locId),
     customer_name: name,
@@ -138,10 +175,13 @@ async function submitOrder() {
     customer_phone: document.getElementById('phone').value,
     requested_pickup_date: loc.pickup_date,
     total,
-    status: 'pending'
-  })});
+    status: 'pending',
+    recurrence_frequency: freq,
+    recurrence_active: freq !== 'none'
+  });
+  const order = Array.isArray(posted.data) ? posted.data : [];
   
-  if (order[0]?.id) {
+  if (posted.ok && order[0]?.id) {
     alert('Order placed! Pickup: ' + loc.pickup_date + ' at ' + loc.locations.name);
     location.reload();
   } else {

@@ -80,6 +80,12 @@
       answer: 'To set up preorders, open the Settings tab on your Producer Dashboard and turn on Allow Pre-Delivery, then tap Save. Customers place a Pre-Delivery order and choose a pickup date, and it appears in your Pre-Delivery Orders tab under Pending Review. Tap Confirm and confirm the pickup date, and the customer is sent an email or text link to confirm the order and pay. After pickup, tap Picked Up.'
     },
     {
+      id: 'recurring_preorders', title: 'Weekly / bi-weekly recurring pre-orders',
+      phrases: [['recurring preorder', 16], ['recurring pre order', 16], ['recurring preorders', 16], ['weekly preorder', 16], ['weekly pre order', 16], ['biweekly', 12], ['bi weekly', 12], ['every 2 weeks', 12], ['standing order', 14], ['standing preorder', 16], ['repeat every week', 14], ['stop repeating', 12], ['repeat order', 10]],
+      keywords: { recurring: 8, weekly: 6, biweekly: 6, standing: 6, repeat: 5, repeating: 5 },
+      answer: 'Customers can make a Pre-Delivery order repeat by choosing Order Frequency: One-time order, Repeat every week, or Repeat every 2 weeks. Recurring orders show a Weekly or Every 2 Weeks badge in Pre-Delivery Orders on the Producer Dashboard. When the producer taps Picked Up on an active recurring order, the next order is queued automatically as Pending Review, 7 days later for weekly or 14 days later for every 2 weeks. The producer reviews it and taps Confirm to send the customer the normal confirm and pay link, so a card is never charged automatically for a future cycle. Stop Repeating pauses a standing order, and Resume Repeating starts it again.'
+    },
+    {
       id: 'marketing_flyers', title: 'Marketing templates & flyers',
       phrases: [['marketing flyer', 9], ['make a flyer', 8], ['create a flyer', 8], ['flyer', 6], ['flyers', 6], ['marketing template', 7], ['templates', 4], ['social post', 5], ['table tent', 6], ['design studio', 6], ['marketing', 3], ['poster', 4]],
       keywords: { flyer: 5, flyers: 5, template: 3, templates: 3, poster: 3, marketing: 3, seasonal: 2, holiday: 2, social: 2 },

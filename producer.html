@@ -736,7 +736,7 @@ async function loadOrders() {
   if (pending.length) {
     html += '<h3>Pending Review (' + pending.length + ')</h3><table><tr><th>Order #</th><th>Customer</th><th>Location</th><th>Requested</th><th>Actions</th></tr>';
     pending.forEach(o => {
-      html += '<tr><td><a href="#" onclick="viewOrder(' + o.id + ');return false" style="color:#1B4D3E;font-weight:600">' + (o.order_number||o.id) + '</a></td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (locNames[o.location_id]||'-') + '</td><td>' + (o.requested_pickup_date||'-') + '</td><td><button class="btn sm" onclick="confirmOrder(' + o.id + ')">Confirm</button> <button class="btn sm" style="background:#666" onclick="viewOrder(' + o.id + ')">View</button></td></tr>';
+      html += '<tr><td><a href="#" onclick="viewOrder(' + o.id + ');return false" style="color:#1B4D3E;font-weight:600">' + (o.order_number||o.id) + '</a></td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (locNames[o.location_id]||'-') + '</td><td>' + (o.requested_pickup_date||'-') + recurrenceBadge(o) + '</td><td><button class="btn sm" onclick="confirmOrder(' + o.id + ')">Confirm</button> <button class="btn sm" style="background:#666" onclick="viewOrder(' + o.id + ')">View</button>' + recurrenceActions(o) + '</td></tr>';
     });
     html += '</table>';
   }
@@ -744,7 +744,7 @@ async function loadOrders() {
   if (confirmed.length) {
     html += '<h3>Ready for Pickup (' + confirmed.length + ')</h3><table><tr><th>Order #</th><th>Customer</th><th>Location</th><th>Pickup Date</th><th>Actions</th></tr>';
     confirmed.forEach(o => {
-      html += '<tr><td><a href="#" onclick="viewOrder(' + o.id + ');return false" style="color:#1B4D3E;font-weight:600">' + (o.order_number||o.id) + '</a></td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (locNames[o.location_id]||'-') + '</td><td>' + (o.confirmed_pickup_date||o.requested_pickup_date||'-') + '</td><td><button class="btn sm green" onclick="markPickedUp(' + o.id + ')">Picked Up</button></td></tr>';
+      html += '<tr><td><a href="#" onclick="viewOrder(' + o.id + ');return false" style="color:#1B4D3E;font-weight:600">' + (o.order_number||o.id) + '</a></td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (locNames[o.location_id]||'-') + '</td><td>' + (o.confirmed_pickup_date||o.requested_pickup_date||'-') + recurrenceBadge(o) + '</td><td><button class="btn sm green" onclick="markPickedUp(' + o.id + ')">Picked Up</button>' + recurrenceActions(o) + '</td></tr>';
     });
     html += '</table>';
   }
@@ -752,7 +752,7 @@ async function loadOrders() {
   if (pickedUp.length) {
     html += '<h3>History (' + pickedUp.length + ')</h3><table><tr><th>Order #</th><th>Customer</th><th>Location</th><th>Picked Up</th></tr>';
     pickedUp.forEach(o => {
-      html += '<tr><td><a href="#" onclick="viewOrder(' + o.id + ');return false" style="color:#1B4D3E;font-weight:600">' + (o.order_number||o.id) + '</a></td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (locNames[o.location_id]||'-') + '</td><td>' + new Date(o.created_at).toLocaleDateString() + '</td></tr>';
+      html += '<tr><td><a href="#" onclick="viewOrder(' + o.id + ');return false" style="color:#1B4D3E;font-weight:600">' + (o.order_number||o.id) + '</a></td><td>' + (o.customer_name||o.customer_email||'-') + '</td><td>' + (locNames[o.location_id]||'-') + '</td><td>' + new Date(o.created_at).toLocaleDateString() + recurrenceBadge(o) + recurrenceActions(o) + '</td></tr>';
     });
     html += '</table>';
   }
@@ -785,10 +785,161 @@ async function confirmOrder(id) {
   loadOrders();
 }
 
+
+// ===== Weekly / Bi-Weekly Recurring Pre-Orders =====
+// A recurring cycle NEVER charges a card. When an active recurring order is marked Picked Up,
+// the next cycle is queued as a new 'pending' pre-delivery order (+7 days weekly, +14 days
+// every 2 weeks) so the producer confirms stock/date and sends the normal confirm & pay link.
+const FFM_RECURRENCE_COLS = ['recurrence_frequency', 'recurrence_active', 'parent_order_id', 'next_order_created'];
+function isRecurringOrder(o) {
+  return !!o && (o.recurrence_frequency === 'weekly' || o.recurrence_frequency === 'biweekly');
+}
+function recurrenceLabel(o) {
+  return o && o.recurrence_frequency === 'biweekly' ? 'Every 2 Weeks' : 'Weekly';
+}
+function recurrenceBadge(o) {
+  if (!isRecurringOrder(o)) return '';
+  let html = ' <span class="ffm-rec-badge" style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:10px;background:#e8f5e9;color:#1B4D3E;font-size:0.75rem;font-weight:600;white-space:nowrap">&#128257; ' + recurrenceLabel(o) + '</span>';
+  if (o.recurrence_active === false) html += ' <span class="ffm-rec-paused" style="display:inline-block;margin-left:4px;padding:2px 8px;border-radius:10px;background:#fff3cd;color:#856404;font-size:0.75rem;font-weight:600">Paused</span>';
+  if (o.parent_order_id) html += ' <span title="Queued automatically from standing order #' + o.parent_order_id + '" style="display:inline-block;margin-left:4px;font-size:0.72rem;color:#666">from #' + o.parent_order_id + '</span>';
+  return html;
+}
+function recurrenceActions(o) {
+  if (!isRecurringOrder(o)) return '';
+  // Once the next cycle has been queued, this cycle is finished; manage repeating on the newer order.
+  if (o.next_order_created === true) return '';
+  if (o.recurrence_active === false) return ' <button class="btn sm" style="background:#1B4D3E;margin-top:4px" onclick="setRepeating(' + o.id + ', true)">Resume Repeating</button>';
+  return ' <button class="btn sm" style="background:#8a6d3b;margin-top:4px" onclick="setRepeating(' + o.id + ', false)">Stop Repeating</button>';
+}
+function ffmAddDays(dateStr, days) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(dateStr || ''));
+  let d;
+  if (m) d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  else { const n = new Date(); d = new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())); }
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+function ffmNextCycleDate(o) {
+  const base = o.confirmed_pickup_date || o.requested_pickup_date || (o.picked_up_at ? String(o.picked_up_at).slice(0, 10) : '');
+  return ffmAddDays(base, o.recurrence_frequency === 'biweekly' ? 14 : 7);
+}
+function ffmIsMissingColumnError(e) {
+  const msg = String((e && e.message) || e || '').toLowerCase();
+  return /(recurrence_|parent_order_id|next_order_created)/.test(msg) && /(column|schema cache|does not exist|could not find)/.test(msg);
+}
+
+async function setRepeating(id, active) {
+  const rows = await api('predelivery_orders?id=eq.' + id + '&select=*');
+  const o = rows && rows[0];
+  if (!o || !isRecurringOrder(o)) return;
+  if (!active && !confirm('Stop repeating this standing ' + recurrenceLabel(o).toLowerCase() + ' pre-order for ' + (o.customer_name || o.customer_email || 'this customer') + '? No more future orders will be queued.')) return;
+  try {
+    await api('predelivery_orders?id=eq.' + id, { method: 'PATCH', body: { recurrence_active: !!active } });
+  } catch (e) {
+    showMsg(ffmIsMissingColumnError(e) ? 'Recurring pre-orders need the Supabase recurring pre-orders SQL update first.' : ('Could not update repeating: ' + e.message), 'err');
+    return;
+  }
+  let queued = null;
+  // Resuming an order that was already picked up while paused: queue the next cycle now.
+  if (active && String(o.status || '').toLowerCase() === 'picked up' && o.next_order_created !== true) {
+    try { queued = await queueNextRecurringOrder(Object.assign({}, o, { recurrence_active: true })); } catch (e) { queued = null; }
+  }
+  if (!active) showMsg('Standing ' + recurrenceLabel(o).toLowerCase() + ' pre-order paused');
+  else if (queued) showMsg('Repeating resumed — queued next ' + (o.recurrence_frequency === 'biweekly' ? 'every 2 weeks' : 'weekly') + ' order for ' + queued + '!');
+  else showMsg('Standing ' + recurrenceLabel(o).toLowerCase() + ' pre-order resumed');
+  loadOrders();
+}
+
+// Returns the next pickup date if a new cycle was queued, otherwise null.
+async function queueNextRecurringOrder(order) {
+  if (!isRecurringOrder(order) || order.recurrence_active !== true || order.next_order_created === true) return null;
+  const nextDate = ffmNextCycleDate(order);
+
+  // Claim this cycle first: only the update that flips next_order_created from false to true
+  // may create the next order, so tapping Picked Up twice can never create duplicates.
+  let claimed;
+  try {
+    claimed = await api('predelivery_orders?id=eq.' + order.id + '&next_order_created=eq.false', { method: 'PATCH', body: { next_order_created: true } });
+  } catch (e) {
+    if (ffmIsMissingColumnError(e)) return null; // migration not run yet: behave exactly as before
+    throw e;
+  }
+  if (!Array.isArray(claimed) || !claimed.length) return null;
+
+  const releaseClaim = async () => {
+    try { await api('predelivery_orders?id=eq.' + order.id, { method: 'PATCH', body: { next_order_created: false } }); } catch (e) {}
+  };
+
+  // If a child already exists (e.g. claim was reset), do not create another.
+  try {
+    const kids = await api('predelivery_orders?parent_order_id=eq.' + order.id + '&select=id&limit=1');
+    if (Array.isArray(kids) && kids.length) return null;
+  } catch (e) {}
+
+  const body = {
+    order_number: 'PRE-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase(),
+    vendor_id: order.vendor_id,
+    location_id: order.location_id,
+    customer_id: order.customer_id || null,
+    customer_name: order.customer_name || null,
+    customer_email: order.customer_email || null,
+    customer_phone: order.customer_phone || null,
+    requested_pickup_date: nextDate,
+    status: 'pending',
+    total: order.total || 0,
+    recurrence_frequency: order.recurrence_frequency,
+    recurrence_active: true,
+    parent_order_id: order.id,
+    next_order_created: false
+  };
+  if (order.campaign_id) body.campaign_id = order.campaign_id;
+  if (order.location_fee_percent !== undefined && order.location_fee_percent !== null) body.location_fee_percent = order.location_fee_percent;
+  if (order.items) body.items = order.items;
+
+  let created;
+  try {
+    created = await api('predelivery_orders', { method: 'POST', body });
+  } catch (e) {
+    await releaseClaim();
+    throw e;
+  }
+  const newOrder = Array.isArray(created) ? created[0] : null;
+  if (!newOrder || !newOrder.id) { await releaseClaim(); return null; }
+
+  // Copy the line items from the previous cycle.
+  try {
+    const items = await api('predelivery_order_items?order_id=eq.' + order.id + '&select=*');
+    if (Array.isArray(items) && items.length) {
+      const copies = items.map(i => {
+        const c = { order_id: newOrder.id, product_id: i.product_id, quantity: i.quantity };
+        if (i.price !== undefined && i.price !== null) c.price = i.price;
+        if (i.unit_price !== undefined && i.unit_price !== null) c.unit_price = i.unit_price;
+        return c;
+      });
+      await api('predelivery_order_items', { method: 'POST', body: copies });
+    }
+  } catch (e) { console.warn('Could not copy pre-delivery items to next cycle', e); }
+  return nextDate;
+}
+
 async function markPickedUp(id) {
   if (!confirm('Mark this order as picked up?')) return;
+  let before = null;
+  try { const rows = await api('predelivery_orders?id=eq.' + id + '&select=*'); before = rows && rows[0]; } catch (e) { before = null; }
+  if (before && String(before.status || '').toLowerCase() === 'picked up') { showMsg('Order is already marked picked up'); loadOrders(); return; }
   await api('predelivery_orders?id=eq.' + id, { method: 'PATCH', body: { status: 'Picked Up', picked_up_at: new Date().toISOString() } });
-  showMsg('Order marked as picked up');
+  let queuedDate = null;
+  if (before && isRecurringOrder(before)) {
+    try {
+      queuedDate = await queueNextRecurringOrder(Object.assign({}, before, { picked_up_at: before.picked_up_at || new Date().toISOString() }));
+    } catch (e) {
+      showMsg('Order marked as picked up, but the next recurring order could not be queued: ' + e.message, 'err');
+      loadOrders();
+      return;
+    }
+  }
+  if (queuedDate) showMsg('Marked Picked Up — queued next ' + (before.recurrence_frequency === 'biweekly' ? 'every 2 weeks' : 'weekly') + ' order for ' + queuedDate + '!');
+  else showMsg('Order marked as picked up');
   loadOrders();
 }
 
@@ -810,6 +961,8 @@ async function viewOrder(id) {
   details += 'Requested: ' + (o.requested_pickup_date||'-') + '\n';
   details += 'Confirmed: ' + (o.confirmed_pickup_date||'-') + '\n';
   details += 'Status: ' + (o.status||'-') + '\n';
+  if (isRecurringOrder(o)) details += 'Repeats: ' + recurrenceLabel(o) + (o.recurrence_active === false ? ' (Paused)' : '') + (o.next_order_created === true ? ' — next cycle already queued' : '') + '\n';
+  if (o.parent_order_id) details += 'Standing order cycle from order #' + o.parent_order_id + '\n';
   if (o.status === 'Picked Up' && o.picked_up_at) details += 'Picked Up: ' + new Date(o.picked_up_at).toLocaleDateString() + '\n';
   else if (o.status === 'Picked Up') details += 'Picked Up: ' + new Date(o.created_at).toLocaleDateString() + ' (approx)\n';
   details += 'Total: $' + (o.total||0).toFixed(2) + '\n\n';

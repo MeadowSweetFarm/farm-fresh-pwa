@@ -336,6 +336,7 @@ async function showPreorderCheckout() {
   (locs || []).forEach(l => { html += '<option value="' + l.id + '">' + l.name + '</option>'; });
   html += '</select></div>';
   html += '<div class="form-group"><label>Requested Pickup Date</label><input type="date" id="pre-date" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px"></div>';
+  html += "<div class=\"ffm-frequency\" style=\"margin:4px 0 10px\"><label for=\"pre-frequency\" style=\"font-weight:600;display:block;margin-bottom:4px\">Order Frequency</label><select id=\"pre-frequency\" onchange=\"ffmToggleRecurrenceNote('pre-frequency')\" style=\"width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:1rem;background:#fff\"><option value=\"none\" selected>One-time order</option><option value=\"weekly\">Repeat every week</option><option value=\"biweekly\">Repeat every 2 weeks</option></select><p id=\"pre-frequency-note\" class=\"ffm-recurrence-note\" style=\"display:none;margin:6px 0 0;padding:8px 10px;background:#e8f5e9;color:#1B4D3E;border-radius:6px;font-size:0.85rem;line-height:1.35\">Standing pre-order: after each pickup, your next order is queued automatically and your producer will send your confirm &amp; pay link before charging anything.</p></div>";
   html += '<div style="margin:16px 0"><strong>Items:</strong></div>';
   let total = 0;
   items.forEach(([id, qty]) => {
@@ -350,6 +351,41 @@ async function showPreorderCheckout() {
   html += '<button class="btn btn-primary" style="margin-top:16px" onclick="submitPreorder()">Submit Order</button>';
   document.getElementById('producer-list').innerHTML = html;
   window.preorderTotal = total;
+}
+
+// Weekly / Bi-Weekly Recurring Pre-Orders
+function ffmToggleRecurrenceNote(selId) {
+  const sel = document.getElementById(selId);
+  const note = document.getElementById(selId + '-note');
+  if (note) note.style.display = (sel && sel.value !== 'none') ? 'block' : 'none';
+}
+function ffmRecurrenceFrequency(selId) {
+  const sel = document.getElementById(selId);
+  const v = sel ? sel.value : 'none';
+  return (v === 'weekly' || v === 'biweekly') ? v : 'none';
+}
+function ffmMissingRecurrenceColumn(data) {
+  const msg = (data && typeof data === 'object') ? JSON.stringify(data).toLowerCase() : String(data || '').toLowerCase();
+  return /recurrence_|parent_order_id|next_order_created/.test(msg) && /(column|schema cache|pgrst204|does not exist|could not find)/.test(msg);
+}
+function ffmStripRecurrence(body) {
+  const copy = Object.assign({}, body);
+  delete copy.recurrence_frequency; delete copy.recurrence_active; delete copy.parent_order_id; delete copy.next_order_created;
+  return copy;
+}
+// POST the order; if Supabase does not have the recurrence columns yet, retry without them
+// so one-time Pre-Delivery orders keep working before the SQL migration is run.
+async function ffmPostPredeliveryOrder(url, headers, body) {
+  const post = async (payload) => {
+    const r = await fetch(url, { method: 'POST', headers, body: JSON.stringify(payload) });
+    const text = await r.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+    return { ok: r.ok, status: r.status, data };
+  };
+  let res = await post(body);
+  if (!res.ok && ffmMissingRecurrenceColumn(res.data)) res = await post(ffmStripRecurrence(body));
+  return res;
 }
 
 async function submitPreorder() {
@@ -370,15 +406,20 @@ async function submitPreorder() {
     status: 'pending',
     created_at: new Date().toISOString()
   };
+  const freq = ffmRecurrenceFrequency('pre-frequency');
+  order.recurrence_frequency = freq;
+  order.recurrence_active = freq !== 'none';
   try {
-    const res = await api('predelivery_orders', { method: 'POST', body: order });
+    const posted = await ffmPostPredeliveryOrder(API + '/predelivery_orders', { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' }, order);
+    if (!posted.ok) throw new Error((posted.data && posted.data.message) || ('Request failed (' + posted.status + ')'));
+    const res = Array.isArray(posted.data) ? posted.data : [];
     if (res && res[0]) {
       const orderId = res[0].id;
       for (const [pid, qty] of items) {
         const p = window.preorderProducts.find(x => x.id == pid);
         await api('predelivery_order_items', { method: 'POST', body: { order_id: orderId, product_id: parseInt(pid), quantity: qty, price: p?.price || 0 } });
       }
-      alert('Pre-delivery order #' + orderId + ' submitted! The producer will confirm.');
+      alert('Pre-delivery order #' + orderId + ' submitted! The producer will confirm.' + (freq === 'weekly' ? ' This standing pre-order repeats every week.' : freq === 'biweekly' ? ' This standing pre-order repeats every 2 weeks.' : ''));
       preQtys = {};
       showSection('home');
     } else {

@@ -35,6 +35,7 @@
     <select id="producer" onchange="loadProducts()"><option value="">Select Producer</option></select>
     <select id="location"><option value="">Select Location</option></select>
     <input type="date" id="pickup" placeholder="Pickup Date">
+    <div class="ffm-frequency" style="margin:4px 0 10px"><label for="order-frequency" style="font-weight:600;display:block;margin-bottom:4px">Order Frequency</label><select id="order-frequency" onchange="ffmToggleRecurrenceNote('order-frequency')" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:1rem;background:#fff"><option value="none" selected>One-time order</option><option value="weekly">Repeat every week</option><option value="biweekly">Repeat every 2 weeks</option></select><p id="order-frequency-note" class="ffm-recurrence-note" style="display:none;margin:6px 0 0;padding:8px 10px;background:#e8f5e9;color:#1B4D3E;border-radius:6px;font-size:0.85rem;line-height:1.35">Standing pre-order: after each pickup, your next order is queued automatically and your producer will send your confirm &amp; pay link before charging anything.</p></div>
   </div>
   <div class="card">
     <h2>Products</h2>
@@ -79,6 +80,42 @@ async function loadProducts() {
   document.getElementById('products').innerHTML = html || '<p>No products</p>';
 }
 
+// Weekly / Bi-Weekly Recurring Pre-Orders
+function ffmToggleRecurrenceNote(selId) {
+  const sel = document.getElementById(selId);
+  const note = document.getElementById(selId + '-note');
+  if (note) note.style.display = (sel && sel.value !== 'none') ? 'block' : 'none';
+}
+function ffmRecurrenceFrequency(selId) {
+  const sel = document.getElementById(selId);
+  const v = sel ? sel.value : 'none';
+  return (v === 'weekly' || v === 'biweekly') ? v : 'none';
+}
+function ffmWithRecurrence(body, selId) {
+  const f = ffmRecurrenceFrequency(selId);
+  return Object.assign({}, body, { recurrence_frequency: f, recurrence_active: f !== 'none' });
+}
+function ffmMissingRecurrenceColumn(data) {
+  const msg = (data && typeof data === 'object') ? JSON.stringify(data).toLowerCase() : String(data || '').toLowerCase();
+  return /recurrence_|parent_order_id|next_order_created/.test(msg) && /(column|schema cache|pgrst204|does not exist|could not find)/.test(msg);
+}
+function ffmStripRecurrence(body) {
+  const copy = Object.assign({}, body);
+  delete copy.recurrence_frequency; delete copy.recurrence_active; delete copy.parent_order_id; delete copy.next_order_created;
+  return copy;
+}
+
+// POST the order; if Supabase does not have the recurrence columns yet, retry without them
+// so one-time Pre-Delivery orders keep working before the SQL migration is run.
+async function ffmPostPredeliveryOrder(body) {
+  const post = (payload) => api('predelivery_orders', { method: 'POST', body: JSON.stringify(payload) });
+  let res = await post(body);
+  if (!(res && res[0]) && ffmMissingRecurrenceColumn(res)) {
+    res = await post(ffmStripRecurrence(body));
+  }
+  return res;
+}
+
 async function submitOrder() {
   if (!cust) {
     alert('Please log in or create a customer account to place an order.');
@@ -97,7 +134,8 @@ async function submitOrder() {
   });
   if (items.length === 0) { show('Add at least one item', 'err'); return; }
   const orderNum = 'PRE-' + Date.now().toString(36).toUpperCase();
-  const order = await api('predelivery_orders', { method: 'POST', body: JSON.stringify({
+  const freq = ffmRecurrenceFrequency('order-frequency');
+  const order = await ffmPostPredeliveryOrder({
     order_number: orderNum,
     vendor_id: parseInt(prodId),
     location_id: parseInt(locId),
@@ -105,8 +143,10 @@ async function submitOrder() {
     customer_name: cust.name,
     requested_pickup_date: pickup,
     status: 'pending',
-    total: total
-  })});
+    total: total,
+    recurrence_frequency: freq,
+    recurrence_active: freq !== 'none'
+  });
   if (order && order[0]) {
     // Email customer
     await fetch('https://hypkxnzjljqlryxsixyp.supabase.co/functions/v1/resend-email', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY }, body: JSON.stringify({
@@ -125,7 +165,7 @@ async function submitOrder() {
       })});
     }
     
-    show('Order ' + orderNum + ' submitted! Total: $' + total.toFixed(2), 'ok');
+    show('Order ' + orderNum + ' submitted! Total: $' + total.toFixed(2) + (freq !== 'none' ? (freq === 'weekly' ? ' · Repeats every week' : ' · Repeats every 2 weeks') : ''), 'ok');
     setTimeout(() => location.href = 'home.html', 2000);
   } else {
     show('Error creating order', 'err');

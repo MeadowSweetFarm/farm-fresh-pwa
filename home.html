@@ -74,12 +74,42 @@ async function saveProfile() {
   m.className = 'msg ok';
 }
 
+// Weekly / Bi-Weekly Recurring Pre-Orders (customer view)
+function ffmIsRecurring(o) { return !!o && (o.recurrence_frequency === 'weekly' || o.recurrence_frequency === 'biweekly'); }
+function ffmCustomerRecurrenceBadge(o) {
+  if (!ffmIsRecurring(o)) return '';
+  const label = o.recurrence_frequency === 'biweekly' ? 'Every 2 Weeks' : 'Weekly';
+  let html = ' <span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:10px;background:#e8f5e9;color:#1B4D3E;font-size:0.75rem;font-weight:600">&#128257; ' + label + '</span>';
+  if (o.recurrence_active === false) html += ' <span style="display:inline-block;margin-left:4px;padding:2px 8px;border-radius:10px;background:#fff3cd;color:#856404;font-size:0.75rem;font-weight:600">Paused</span>';
+  return html;
+}
+function ffmCustomerRecurrenceActions(o) {
+  if (!ffmIsRecurring(o) || o.next_order_created === true) return '';
+  if (o.recurrence_active === false) return '<div style="font-size:0.8rem;color:#666;margin-top:6px">Repeating is paused. Ask your producer to resume it.</div>';
+  return '<button class="btn sec" style="margin-top:8px;padding:8px 12px;font-size:0.85rem" onclick="ffmStopRepeating(' + o.id + ')">Stop Repeating</button>';
+}
+async function ffmStopRepeating(id) {
+  if (!confirm('Stop repeating this standing pre-order? Your producer will not queue more future orders.')) return;
+  const r = await fetch(URL + '/rest/v1/predelivery_orders?id=eq.' + id + '&customer_email=eq.' + encodeURIComponent(cust.email), {
+    method: 'PATCH',
+    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+    body: JSON.stringify({ recurrence_active: false })
+  });
+  let data = null;
+  try { data = await r.json(); } catch (e) {}
+  const m = document.getElementById('msg');
+  if (r.ok && Array.isArray(data) && data.length) { m.textContent = 'Standing pre-order stopped.'; m.className = 'msg ok'; }
+  else { m.textContent = 'Could not stop repeating. Please ask your producer to stop it.'; m.className = 'msg err'; }
+  loadOrders();
+}
+
 async function loadOrders() {
+
   const orders = await api('predelivery_orders?customer_email=eq.' + encodeURIComponent(cust.email) + '&select=*&order=id.desc');
   let html = '<h3>My Orders</h3>';
   if (Array.isArray(orders) && orders.length > 0) {
     orders.forEach(o => {
-      html += `<div class="card"><strong>${o.order_number||'#'+o.id}</strong><div style="font-size:0.85rem;color:#666">${o.status} · ${o.confirmed_pickup_date||o.requested_pickup_date||'TBD'}</div></div>`;
+      html += `<div class="card"><strong>${o.order_number||'#'+o.id}</strong>${ffmCustomerRecurrenceBadge(o)}<div style="font-size:0.85rem;color:#666">${o.status} · ${o.confirmed_pickup_date||o.requested_pickup_date||'TBD'}${ffmCustomerRecurrenceActions(o)}</div></div>`;
     });
   } else html += '<p>No orders</p>';
   document.getElementById('orders').innerHTML = html;

@@ -124,6 +124,7 @@ function renderCampaign() {
       </select>
       <input type="date" id="pickup" min="${new Date().toISOString().split('T')[0]}">
     </div>
+    <div class="ffm-frequency" style="margin:4px 0 10px"><label for="order-frequency" style="font-weight:600;display:block;margin-bottom:4px">Order Frequency</label><select id="order-frequency" onchange="ffmToggleRecurrenceNote('order-frequency')" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:1rem;background:#fff"><option value="none" selected>One-time order</option><option value="weekly">Repeat every week</option><option value="biweekly">Repeat every 2 weeks</option></select><p id="order-frequency-note" class="ffm-recurrence-note" style="display:none;margin:6px 0 0;padding:8px 10px;background:#e8f5e9;color:#1B4D3E;border-radius:6px;font-size:0.85rem;line-height:1.35">Standing pre-order: after each pickup, your next order is queued automatically and your producer will send your confirm &amp; pay link before charging anything.</p></div>
     <div class="total">Total: $<span id="total">0.00</span></div>
     <button class="btn" onclick="placeOrder()">Place Order</button>
   `;
@@ -140,6 +141,41 @@ function updateTotal() {
     total += qty * price;
   });
   document.getElementById('total').textContent = total.toFixed(2);
+}
+
+// Weekly / Bi-Weekly Recurring Pre-Orders
+function ffmToggleRecurrenceNote(selId) {
+  const sel = document.getElementById(selId);
+  const note = document.getElementById(selId + '-note');
+  if (note) note.style.display = (sel && sel.value !== 'none') ? 'block' : 'none';
+}
+function ffmRecurrenceFrequency(selId) {
+  const sel = document.getElementById(selId);
+  const v = sel ? sel.value : 'none';
+  return (v === 'weekly' || v === 'biweekly') ? v : 'none';
+}
+function ffmMissingRecurrenceColumn(data) {
+  const msg = (data && typeof data === 'object') ? JSON.stringify(data).toLowerCase() : String(data || '').toLowerCase();
+  return /recurrence_|parent_order_id|next_order_created/.test(msg) && /(column|schema cache|pgrst204|does not exist|could not find)/.test(msg);
+}
+function ffmStripRecurrence(body) {
+  const copy = Object.assign({}, body);
+  delete copy.recurrence_frequency; delete copy.recurrence_active; delete copy.parent_order_id; delete copy.next_order_created;
+  return copy;
+}
+// POST the order; if Supabase does not have the recurrence columns yet, retry without them
+// so one-time Pre-Delivery orders keep working before the SQL migration is run.
+async function ffmPostPredeliveryOrder(url, headers, body) {
+  const post = async (payload) => {
+    const r = await fetch(url, { method: 'POST', headers, body: JSON.stringify(payload) });
+    const text = await r.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+    return { ok: r.ok, status: r.status, data };
+  };
+  let res = await post(body);
+  if (!res.ok && ffmMissingRecurrenceColumn(res.data)) res = await post(ffmStripRecurrence(body));
+  return res;
 }
 
 async function placeOrder() {
@@ -165,9 +201,8 @@ async function placeOrder() {
   const cust = JSON.parse(localStorage.getItem('ffm_user') || '{}');
   const orderNum = 'PROMO-' + Date.now().toString(36).toUpperCase();
   
-  const order = await api('predelivery_orders', {
-    method: 'POST',
-    body: JSON.stringify({
+  const freq = ffmRecurrenceFrequency('order-frequency');
+  const posted = await ffmPostPredeliveryOrder(SUPABASE_URL + '/rest/v1/predelivery_orders', { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' }, {
       order_number: orderNum,
       vendor_id: campaign.producer_id,
       location_id: parseInt(locId),
@@ -177,11 +212,13 @@ async function placeOrder() {
       status: 'pending_payment',
       items: JSON.stringify(items),
       total: total,
-      campaign_id: campaign.id
-    })
+      campaign_id: campaign.id,
+      recurrence_frequency: freq,
+      recurrence_active: freq !== 'none'
   });
+  const order = Array.isArray(posted.data) ? posted.data : [];
   
-  if (order && order.length) {
+  if (posted.ok && order && order.length) {
     showMsg('Order placed! Order #: ' + orderNum);
     document.getElementById('content').innerHTML = `
       <div class="card" style="text-align:center;">
