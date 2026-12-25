@@ -967,22 +967,35 @@ async function completeCashSale() {
   const tendered = cashTendered;
   setProcessing(true);
   try {
-    const body = {
-      total_amount: total,
-      payment_method: 'cash',
-      location_id: parseInt(locationId),
-      disclosure_acknowledged: true,
-      disclosure_timestamp: new Date().toISOString()
-    };
-    if (currentCustomer) body.customer_id = currentCustomer.id;
-    body.admin_fee = await ffmSaleAdminFee(cart, locationId);
-    const saleRes = await postWithAdminFeeFallback('sales', body);
-    const sale = saleRes.data;
-    if (!saleRes.ok || !sale || !sale[0] || !sale[0].id) { show('Error: sale could not be recorded', 'err'); return; }
     const snapshot = cart.map(i => ({ ...i }));
-    await completeSale(total, 'cash', sale);
+    const payload = {
+      location_id: parseInt(locationId),
+      payment_method: 'cash',
+      items: snapshot.map(i => ({ id: i.id, qty: i.qty, price: i.price, vendor_id: i.vendor_id, vendor_name: i.vendor_name, name: i.name, category: i.category, fee_pass_percent: i.fee_pass_percent, taxable: i.taxable })),
+      total_amount: total,
+      disclosure_acknowledged: true
+    };
+    if (currentCustomer) payload.customer_id = currentCustomer.id;
+    // Recorded server-side with the service key: the register may be a kiosk that is not
+    // signed in as this location, and sales tables only allow admin / matching location JWTs.
+    let res, data;
+    try {
+      res = await fetch('/.netlify/functions/record-location-sale', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      try { data = await res.json(); } catch(e) { data = null; }
+    } catch(e) { show('Error: ' + e.message, 'err'); return; }
+    if (!res.ok || !data || data.ok !== true || !data.saleId) {
+      const msg = (data && data.error) || ('sale could not be recorded (HTTP ' + res.status + ')');
+      show('Error: ' + msg, 'err');
+      return;
+    }
+    cart = [];
+    renderCart();
     closeCashModal();
-    showSaleComplete({ total, method: 'cash', cart: snapshot, tendered, change, saleId: sale[0].id, customer: currentCustomer, totals: receiptBreakdown(snapshot, 'cash', total) });
+    showSaleComplete({ total, method: 'cash', cart: snapshot, tendered, change, saleId: data.saleId, customer: currentCustomer, totals: receiptBreakdown(snapshot, 'cash', total) });
   } catch(e) { show('Error: ' + e.message, 'err'); }
   finally { setProcessing(false); }
 }
@@ -1296,63 +1309,30 @@ async function verifyStripeSession(sessionId) {
 
 async function recordCardReturn(data, sessionId) {
   const saleLocationId = data.location_id || locationId;
-  const saleBody = {
-    total_amount: data.total,
-    payment_method: 'card',
+  const items = (data.cart || []).map(i => ({ id: i.id, qty: i.qty, price: i.price, vendor_id: i.vendor_id, vendor_name: i.vendor_name, name: i.name, category: i.category, fee_pass_percent: i.fee_pass_percent, taxable: i.taxable }));
+  const payload = {
     location_id: parseInt(saleLocationId),
+    payment_method: 'card',
+    items,
+    total_amount: data.total,
     disclosure_acknowledged: true,
-    disclosure_timestamp: new Date().toISOString()
+    stripe_session_id: sessionId
   };
-  if (data.customer?.id) saleBody.customer_id = data.customer.id;
-  saleBody.admin_fee = await ffmSaleAdminFee(data.cart, saleLocationId);
-  const ins = await insertCardSale(saleBody, sessionId);
-  if (ins.alreadyRecorded) return { alreadyRecorded: true, saleId: ins.saleId || null };
-  const sale = ins.sale;
-  if (!sale || !sale[0] || !sale[0].id) throw new Error('sale could not be recorded');
-  const saleId = sale[0].id;
-  const byVendor = {};
-  for (const i of (data.cart || [])) {
-    const vid = i.vendor_id || 1;
-    await api('sale_items', { method: 'POST', body: JSON.stringify({
-      sale_id: saleId, product_id: i.id, vendor_id: vid,
-      quantity: i.qty, unit_price: i.price, line_total: i.price * i.qty
-    })});
-    if (!byVendor[vid]) byVendor[vid] = [];
-    byVendor[vid].push(i);
+  if (data.customer?.id) payload.customer_id = data.customer.id;
+  // Recorded server-side (service key) after the function re-verifies the Stripe session is paid.
+  const res = await fetch('/.netlify/functions/record-location-sale', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  let out = null;
+  try { out = await res.json(); } catch(e) { out = null; }
+  if (!res.ok || !out || out.ok !== true) {
+    throw new Error((out && out.error) || ('sale could not be recorded (HTTP ' + res.status + ')'));
   }
-  for (const vid of Object.keys(byVendor)) {
-    const items = byVendor[vid];
-    const gross = items.reduce((s, i) => s + i.price * i.qty, 0);
-    const feePercent = await ffmFeePercent(vid, saleLocationId);
-    const adminSplit = ffmAdminSplit(gross, feePercent);
-    const fee = adminSplit.locationFee;
-    const pass = items[0]?.fee_pass_percent || 0;
-    const producerFeeShare = ffmAdminRound(gross * 0.029 * (1 - pass / 100));
-    const net = ffmAdminRound(gross - fee - producerFeeShare - adminSplit.adminFeeProducer);
-    await postWithAdminFeeFallback('cash_disbursements', {
-      sale_id: saleId, vendor_id: parseInt(vid), location_id: parseInt(saleLocationId),
-      gross_amount: gross, location_fee: fee, net_amount: net,
-      status: 'pending',
-      product_fee_share: producerFeeShare,
-      payment_method: 'card',
-      admin_fee: adminSplit.adminFeeTotal,
-      admin_fee_producer: adminSplit.adminFeeProducer,
-      admin_fee_location: adminSplit.adminFeeLocation
-    });
-    try {
-      const prodList = items.map(i => i.name + ' x' + i.qty).join(', ');
-      const catList = [...new Set(items.map(i => i.category).filter(Boolean))].join(', ');
-      await api('market_registration_log', { method: 'POST', body: JSON.stringify({
-        location_id: parseInt(saleLocationId),
-        vendor_id: parseInt(vid),
-        sale_date: new Date().toISOString().slice(0, 10),
-        products_sold: prodList,
-        product_categories: catList || 'Walk-In Market',
-        notes: 'Card Sale #' + saleId
-      })});
-    } catch (e) { console.warn('market_registration_log skipped:', e); }
-  }
-  return { alreadyRecorded: false, saleId };
+  if (out.alreadyRecorded) return { alreadyRecorded: true, saleId: out.saleId || null };
+  if (!out.saleId) throw new Error('sale could not be recorded');
+  return { alreadyRecorded: false, saleId: out.saleId };
 }
 
 /* Database-level duplicate protection for Stripe card sales.
