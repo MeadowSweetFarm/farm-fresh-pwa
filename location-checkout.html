@@ -129,7 +129,7 @@ button:disabled { opacity: 0.55; cursor: default; }
 
 
 /* Digital receipt + marketing opt-in on Sale Complete */
-.done-modal { max-width: 460px; }
+.done-modal { max-width: 460px !important; }
 .receipt-box { text-align: left; background: #F8FAF8; border: 1px solid #D5E6DC; border-radius: 14px; padding: 14px; margin: 4px 0 14px; }
 .receipt-box h3 { font-size: 0.98rem; color: #1B4D3E; margin-bottom: 2px; }
 .receipt-box .hint { font-size: 0.78rem; color: #6b7280; margin-bottom: 10px; }
@@ -145,14 +145,30 @@ button:disabled { opacity: 0.55; cursor: default; }
 .receipt-status.ok { color: #1B4D3E; font-weight: 600; }
 .receipt-status.err { color: #b91c1c; }
 .receipt-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.receipt-actions button { width: 100%; }
+.receipt-actions button { width: 100%; line-height: 1.2; }
 @media (max-width: 420px) {
   .receipt-fields { grid-template-columns: 1fr; }
-  .receipt-actions { grid-template-columns: 1fr; }
+  .receipt-actions button { font-size: 0.9rem; padding-left: 6px; padding-right: 6px; }
+  #done-modal .modal { padding: 16px; }
+  #done-modal .done-check { width: 52px; height: 52px; margin-bottom: 6px; }
+  #done-modal .done-total { font-size: 1.7rem; margin-bottom: 4px; }
+  #done-modal .done-lines { margin: 4px 0 10px; }
+  #done-modal .done-lines div { padding: 4px 0; }
+  #done-modal .receipt-box { padding: 11px; margin-bottom: 10px; }
+  #done-modal .done-actions { gap: 8px; }
 }
-@media (min-width: 700px) and (max-height: 820px) {
-  .done-check { width: 56px; height: 56px; font-size: 1.9rem; margin-bottom: 8px; }
-  .done-total { font-size: 1.7rem; margin-bottom: 6px; }
+@media (min-width: 421px) and (max-height: 860px) {
+  #done-modal .modal { padding: 16px 20px; }
+  #done-modal .done-check { width: 48px; height: 48px; margin: 0 auto 6px; }
+  #done-modal h2 { margin-bottom: 2px; }
+  #done-modal .done-total { font-size: 1.6rem; margin-bottom: 4px; }
+  #done-modal .done-lines { margin: 2px 0 10px; }
+  #done-modal .done-lines div { padding: 3px 0; }
+  #done-modal .receipt-box { padding: 10px 12px; margin-bottom: 10px; }
+  #done-modal .receipt-box input[type=tel], #done-modal .receipt-box input[type=email], #done-modal .receipt-box input[type=text] { padding: 9px 12px; }
+  #done-modal .done-actions { gap: 8px; }
+  #done-modal .btn-primary, #done-modal .btn-secondary { padding-top: 11px; padding-bottom: 11px; }
+  #done-modal .btn-muted { padding: 9px; }
 }
 
 /* Sale complete */
