@@ -25,7 +25,7 @@
 </head>
 <body>
 <div class="header">
-  <a href='/home'>← Back</a>
+  <a href="market.html" id="back-link" onclick="return ffmGoBack(event)">← Back</a>
   <span>New Predelivery Order</span>
 </div>
 <div class="container">
@@ -71,7 +71,7 @@ async function init() {
 async function loadProducts() {
   const prodId = document.getElementById('producer').value;
   if (!prodId) { document.getElementById('products').innerHTML = ''; return; }
-  products = await api('products?vendor_id=eq.' + prodId + '&select=id,name,price,inventory&order=name') || [];
+  products = await api('products?vendor_id=eq.' + prodId + '&or=(active.eq.true,active.is.null)&select=id,name,price,inventory&order=name') || [];
   if (!Array.isArray(products)) products = [];
   let html = '';
   products.forEach(p => {
@@ -107,10 +107,41 @@ function ffmStripRecurrence(body) {
 
 // POST the order; if Supabase does not have the recurrence columns yet, retry without them
 // so one-time Pre-Delivery orders keep working before the SQL migration is run.
+function ffmGetBackTarget() {
+  try {
+    if (document.referrer) {
+      const ref = new URL(document.referrer);
+      const p = ref.pathname.toLowerCase();
+      if (ref.origin === location.origin && !p.includes('predelivery') && !p.includes('login') && !p.includes('/home')) {
+        return ref.href;
+      }
+    }
+  } catch (_) {}
+  const pid = new URLSearchParams(location.search).get('producer');
+  if (pid) return 'producer-public.html?id=' + encodeURIComponent(pid);
+  if (cust) return 'home.html';
+  if (localStorage.getItem('ffm_vendor') || localStorage.getItem('ffm_producer')) return 'producer.html';
+  return 'market.html';
+}
+function ffmGoBack(e) {
+  if (e) e.preventDefault();
+  location.href = ffmGetBackTarget();
+  return false;
+}
+
 async function ffmPostPredeliveryOrder(body) {
-  const post = (payload) => api('predelivery_orders', { method: 'POST', body: JSON.stringify(payload) });
+  const post = async (payload) => {
+    const r = await fetch(URL + '/rest/v1/predelivery_orders', {
+      method: 'POST',
+      headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: JSON.stringify(payload)
+    });
+    if (r.ok) return { ok: true };
+    const txt = await r.text().catch(() => '');
+    return { ok: false, error: txt };
+  };
   let res = await post(body);
-  if (!(res && res[0]) && ffmMissingRecurrenceColumn(res)) {
+  if (!res.ok && ffmMissingRecurrenceColumn(res.error)) {
     res = await post(ffmStripRecurrence(body));
   }
   return res;
@@ -147,7 +178,7 @@ async function submitOrder() {
     recurrence_frequency: freq,
     recurrence_active: freq !== 'none'
   });
-  if (order && order[0]) {
+  if (order && order.ok) {
     // Email customer
     await fetch('https://hypkxnzjljqlryxsixyp.supabase.co/functions/v1/resend-email', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY }, body: JSON.stringify({
       to: cust.email,
@@ -173,6 +204,7 @@ async function submitOrder() {
 }
 
 function show(text, type) { const m = document.getElementById('msg'); m.textContent = text; m.className = 'msg ' + type; }
+const _bl = document.getElementById('back-link'); if (_bl) _bl.href = ffmGetBackTarget();
 init();
 </script>
 <script src="shared/voice-help.js" defer></script>
