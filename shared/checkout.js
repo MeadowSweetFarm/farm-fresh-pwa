@@ -15,7 +15,7 @@ const FarmFreshCheckout = (function() {
 
   function init(cfg) {
     config = { stripePct: STRIPE_PCT, stripeFixed: STRIPE_FIXED, ...cfg };
-    return { loadLocation, addProduct, renderCart, renderTotals, payCash, setCustomer };
+    return { loadLocation, addProduct, renderCart, renderTotals, setCustomer };
   }
 
   async function api(path, opts = {}) {
@@ -189,24 +189,6 @@ const FarmFreshCheckout = (function() {
     return total;
   }
 
-  async function payCash() {
-    const total = renderTotals();
-    if (!cart.length) return;
-    const body = {
-      total_amount: total,
-      payment_method: 'cash',
-      location_id: parseInt(locationId),
-      disclosure_acknowledged: true,
-      disclosure_timestamp: new Date().toISOString(),
-      processing_surcharge: calcSurcharge()
-    };
-    if (currentCustomer) body.customer_id = currentCustomer.id;
-    body.admin_fee = await saleAdminFee(cart);
-    const saleRes = await postWithAdminFeeFallback('sales', body);
-    const sale = saleRes.data;
-    await completeSale(total, 'cash', sale);
-  }
-
   async function completeSale(total, method, sale) {
     if (!sale || !sale[0] || !sale[0].id) return;
     const saleId = sale[0].id;
@@ -238,16 +220,6 @@ const FarmFreshCheckout = (function() {
       // Producer net after location fee, card processing share, and producer's 0.25% admin fee share
       const net = adminRound(gross - fee - producerFeeShare - split.adminFeeProducer);
 
-      if (method === 'cash') {
-        await postWithAdminFeeFallback('cash_disbursements', {
-          sale_id: saleId, vendor_id: parseInt(vid), location_id: parseInt(locationId),
-          gross_amount: gross, location_fee: fee, product_fee_share: producerFeeShare,
-          net_amount: net, status: 'open',
-          admin_fee: split.adminFeeTotal,
-          admin_fee_producer: split.adminFeeProducer,
-          admin_fee_location: split.adminFeeLocation
-        });
-      }
     }
     cart = [];
     renderCart();

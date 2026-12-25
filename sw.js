@@ -1,4 +1,4 @@
-const CACHE = "ffm-v146";
+const CACHE = "ffm-v147";
 const FILES = ["/", "/index.html", "/ffm-ui.css", "/shared/ffm-auth.js",
   "/shared/category-icons.js", "/shared/voice-help.js", "/shared/social-share.js", "/market.html", "/login.html", "/producer.html", "/producer-drops.html", "/producer-public.html", "/admin.html", "/marketing.html", "/producer_campaigns.html", "/location-promotions.html", "/marketing-templates.js", "/customer.html", "/account.html", "/system-files.html", "/quick-launch.html"];
 

@@ -33,6 +33,7 @@ const SYSTEM_PROMPT = [
   '- Legal registration documents (cottage food registration, food license, farmers market registration) are required before going live. MCA 50-50-121 market registration records are logged automatically on sales.',
   '- Admin approval: Admin, Producers or Locations tab, Pending Approval, tap Approve & Go Live; the applicant is emailed.',
   '- Admin sharing: Producers and Locations tabs have Copy Link, Email Link, Copy Social Post for Quick Launch links.',
+  '- Payment methods: Cash is accepted only for in-person Location Checkout purchases; all online orders, Pre-Delivery orders, and Producer Drops are card-only, paid through the confirm and pay link.',
   '- Location Checkout (Walk-In POS): scan or tap products, choose Cash or Card. Cash sales have zero processing fee; only card transactions have a processing fee, shown as Service Fee. Card payments are protected from duplicate recording.',
   '- Checkout digital receipts: after a walk-in sale, the Sale Complete screen lets staff text (SMS) and/or email the customer a receipt with Send Receipt, or tap No Thanks - Next Customer to skip. Customers can optionally check Notify me about farmstead specials & pop-up events (unchecked by default, unsubscribe anytime) to join the location customer list. Cash receipts never show a Service Fee.',
   '- Sales tax: Whitefish resort tax is 6% on Taxable products; other Montana cities 0%.',

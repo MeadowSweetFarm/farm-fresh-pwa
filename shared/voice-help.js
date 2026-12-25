@@ -77,13 +77,13 @@
       id: 'preorders', title: 'Preorder / Pre-Delivery setup',
       phrases: [['preorder', 8], ['preorders', 8], ['pre delivery', 7], ['predelivery', 7], ['set up preorders', 10], ['setup preorders', 9], ['allow pre-delivery', 8], ['pre delivery orders', 8], ['confirm an order', 5], ['advance orders', 6]],
       keywords: { preorder: 6, preorders: 6, predelivery: 6, advance: 3 },
-      answer: 'To set up preorders, open the Settings tab on your Producer Dashboard and turn on Allow Pre-Delivery, then tap Save. Customers place a Pre-Delivery order and choose a pickup date, and it appears in your Pre-Delivery Orders tab under Pending Review. Tap Confirm and confirm the pickup date, and the customer is sent an email or text link to confirm the order and pay. After pickup, tap Picked Up.'
+      answer: 'To set up preorders, open the Settings tab on your Producer Dashboard and turn on Allow Pre-Delivery, then tap Save. Customers place a Pre-Delivery order and choose a pickup date, and it appears in your Pre-Delivery Orders tab under Pending Review. Tap Confirm and confirm the pickup date, and the customer is sent an email or text link to confirm the order and pay by card. After pickup, tap Picked Up. Cash is accepted only for in-person Location Checkout purchases; all online orders, Pre-Delivery orders, and Producer Drops are card-only.'
     },
     {
       id: 'recurring_preorders', title: 'Weekly / bi-weekly recurring pre-orders',
       phrases: [['recurring preorder', 16], ['recurring pre order', 16], ['recurring preorders', 16], ['weekly preorder', 16], ['weekly pre order', 16], ['biweekly', 12], ['bi weekly', 12], ['every 2 weeks', 12], ['standing order', 14], ['standing preorder', 16], ['repeat every week', 14], ['stop repeating', 12], ['repeat order', 10]],
       keywords: { recurring: 8, weekly: 6, biweekly: 6, standing: 6, repeat: 5, repeating: 5 },
-      answer: 'Customers can make a Pre-Delivery order repeat by choosing Order Frequency: One-time order, Repeat every week, or Repeat every 2 weeks. Recurring orders show a Weekly or Every 2 Weeks badge in Pre-Delivery Orders on the Producer Dashboard. When the producer taps Picked Up on an active recurring order, the next order is queued automatically as Pending Review, 7 days later for weekly or 14 days later for every 2 weeks. The producer reviews it and taps Confirm to send the customer the normal confirm and pay link, so a card is never charged automatically for a future cycle. Stop Repeating pauses a standing order, and Resume Repeating starts it again.'
+      answer: 'Customers can make a Pre-Delivery order repeat by choosing Order Frequency: One-time order, Repeat every week, or Repeat every 2 weeks. Recurring orders show a Weekly or Every 2 Weeks badge in Pre-Delivery Orders on the Producer Dashboard. When the producer taps Picked Up on an active recurring order, the next order is queued automatically as Pending Review, 7 days later for weekly or 14 days later for every 2 weeks. The producer reviews it and taps Confirm to send the customer the normal confirm and pay link, so a card is never charged automatically for a future cycle. Stop Repeating pauses a standing order, and Resume Repeating starts it again. Cash is accepted only for in-person Location Checkout purchases; all online orders, Pre-Delivery orders, and Producer Drops are card-only.'
     },
     {
       id: 'marketing_flyers', title: 'Marketing templates & flyers',
@@ -125,13 +125,13 @@
       id: 'checkout', title: 'Location Checkout — Cash & Card',
       phrases: [['run checkout', 9], ['checkout', 5], ['ring up', 6], ['make a sale', 6], ['point of sale', 6], ['walk-in pos', 6], ['take a payment', 6], ['cash or card', 6], ['card payment', 4], ['pay cash', 6], ['pay by card', 6], ['pay with card', 6]],
       keywords: { checkout: 5, pos: 4, sale: 2, sell: 2, ring: 3, payment: 2 },
-      answer: 'To run checkout, open Location Checkout, also called Walk-In POS in Location Admin. Scan a barcode or tap products, or filter by the category buttons, then choose Cash or Card. Cash sales have no processing fee, while card sales show a Service Fee, and on a phone tap Review & Charge to open the cart. Card payments are protected so the same Stripe payment is never recorded twice.'
+      answer: 'To run checkout, open Location Checkout, also called Walk-In POS in Location Admin. Scan a barcode or tap products, or filter by the category buttons, then choose Cash or Card. Location Checkout is the only place cash is accepted; all online orders, Pre-Delivery orders, and Producer Drops are card-only. Cash sales have no processing fee, while card sales show a Service Fee, and on a phone tap Review & Charge to open the cart. Card payments are protected so the same Stripe payment is never recorded twice.'
     },
     {
       id: 'cash_fee', title: 'Cash sales & processing fee',
       phrases: [['cash sales have a processing fee', 12], ['cash processing fee', 10], ['processing fee on cash', 10], ['cash fee', 5], ['service fee', 5], ['processing fee', 5], ['card fee', 5], ['transaction fee', 4], ['fee for cash', 8], ['cash fee', 5], ['fees do i pay', 4], ['what fees', 4]],
       keywords: { processing: 3, fee: 1, fees: 1 },
-      answer: 'No. Cash sales have zero processing fee; only card transactions have a processing fee, which shows as the Service Fee at checkout. The separate 0.25% admin fee applies to both card and cash sales.'
+      answer: 'No. Cash sales have zero processing fee; only card transactions have a processing fee, which shows as the Service Fee at checkout. The separate 0.25% admin fee applies to both card and cash sales. Cash is accepted only for in-person Location Checkout purchases; all online orders, Pre-Delivery orders, and Producer Drops are card-only.'
     },
     {
       id: 'sales_tax', title: 'Sales tax',
@@ -144,6 +144,12 @@
       phrases: [['admin fee', 9], ['0.25', 8], ['quarter percent', 9], ['0.25%', 9], ['payouts', 5], ['payout', 5], ['get paid', 6], ['stripe', 5], ['stripe setup', 7], ['how do payouts work', 8], ['paid out', 5], ['disbursement', 4], ['disbursements', 4]],
       keywords: { payout: 4, payouts: 4, stripe: 4, disbursement: 3, disbursements: 3, paid: 2 },
       answer: 'Card payments go to the primary Stripe account, which pays out each producer\'s share, and you can follow the Stripe Setup Guide to connect your Stripe account. A 0.25% admin fee applies to both card and cash sales and is split between the producer and the location in proportion to their cut of the sale before the transaction fee. On card sales, the 0.25% stays in the primary Stripe account until the monthly payout. Producers can review their payouts on the Payouts and Disbursements tabs.'
+    },
+    {
+      id: 'cash_where', title: 'Where cash is accepted',
+      phrases: [['pay cash online', 14], ['cash online', 12], ['accept cash', 9], ['take cash', 8], ['cash for preorders', 14], ['cash for preorder', 14], ['cash for drops', 14], ['pay cash at pickup', 14], ['cash at pickup', 12], ['where can i pay cash', 14], ['where is cash accepted', 14], ['can customers pay cash', 14], ['can i pay cash', 12], ['cash payment option', 10]],
+      keywords: {},
+      answer: 'Cash is accepted only for in-person Location Checkout purchases, where cash sales have no processing fee. All online orders, Pre-Delivery orders, and Producer Drops are card-only, paid through the confirm and pay link.'
     },
     {
       id: 'cash_pickup', title: 'Cash pickup verification',
@@ -215,7 +221,7 @@
       id: 'producer_drops', title: 'Producer Drops (scheduled drops & alerts)',
       phrases: [['post a drop', 12], ['producer drops', 12], ['producer drop', 11], ['create a drop', 11], ['schedule a drop', 11], ['launch drop', 11], ['launch a drop', 11], ['duplicate +1 week', 11], ['duplicate drop', 10], ['prep list', 10], ['pickup reminder', 10], ['storefront link', 10], ['drop alerts', 10], ['hotplate', 10]],
       keywords: { drop: 5, drops: 5, storefront: 4, prep: 4, reminder: 3, subscribers: 3 },
-      answer: 'Open Producer Drops from your Producer Dashboard to schedule a drop with pickup windows and batch quantities for each product. Share your storefront link so customers can tap once to subscribe for text and email drop alerts. When you are ready, tap Launch Drop to notify subscribers, use Prep List to check off prepped items and customer notes, tap Send Tomorrow\'s Pickup Reminder the day before pickup, and use Duplicate +1 Week to clone the drop 7 days forward.'
+      answer: 'Open Producer Drops from your Producer Dashboard to schedule a drop with pickup windows and batch quantities for each product. Share your storefront link so customers can tap once to subscribe for text and email drop alerts. When you are ready, tap Launch Drop to notify subscribers, use Prep List to check off prepped items and customer notes, tap Send Tomorrow\'s Pickup Reminder the day before pickup, and use Duplicate +1 Week to clone the drop 7 days forward. Cash is accepted only for in-person Location Checkout purchases; all online orders, Pre-Delivery orders, and Producer Drops are card-only.'
     },
     {
       id: 'helper_close', title: 'Using & closing the Ask a Question helper',
@@ -311,6 +317,7 @@
     if (hasCash && hasProc && !hasAdmin) { best = findTopic('cash_fee'); bestScore = Math.max(bestScore, 12); }
     if (hasAdmin && /month|invoice|bill/.test(norm)) { best = findTopic('month_end'); bestScore = Math.max(bestScore, 12); }
     if (/pickup|pick up/.test(norm) && hasCash) { best = findTopic('cash_pickup'); bestScore = Math.max(bestScore, 12); }
+    if (hasCash && /(online|preorder|pre order|pre delivery|predelivery|drops?|pay cash at pickup|cash at pickup|where|accept cash|take cash|can (i|customers|shoppers|they) pay cash)/.test(norm) && !/verify|verification|owed|month|billing|invoice|processing|service fee|transaction fee/.test(norm)) { best = findTopic('cash_where'); bestScore = Math.max(bestScore, 18); }
     if (/\bboth\b/.test(norm) && /producer|location|farm store/.test(norm)) { best = findTopic('both_setup'); bestScore = Math.max(bestScore, 12); }
     if (/go live/.test(norm) && /legal|documents?|registration/.test(norm) && /need|without|require|before/.test(norm)) { best = findTopic('legal_docs'); bestScore = Math.max(bestScore, 12); }
     if (/quick launch/.test(norm) && /link|share|invite|social/.test(norm)) { best = findTopic('quick_launch_links'); bestScore = Math.max(bestScore, 12); }

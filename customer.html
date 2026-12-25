@@ -116,7 +116,7 @@ input:focus,select:focus{outline:none;border-color:#1B5E20}
     <div id="cart-items"></div>
     <div id="cart-total" style="font-size:20px;font-weight:600;margin:16px 0"></div>
     <button class="btn btn-primary" onclick="payWithCard()" style="margin-bottom:8px">Pay with Card</button>
-    <button class="btn btn-secondary" onclick="completePurchase()">Pay with Cash</button>
+    <p style="font-size:0.85rem;color:#666;margin-top:4px">Online orders are paid by card only. Cash is accepted only for in-person purchases at a Location Checkout.</p>
   </div>
 
   <!-- Order History -->
@@ -504,44 +504,6 @@ async function payWithCard() {
   }
 }
 
-async function completePurchase() {
-  if (!cart.length) { alert('Cart is empty'); return; }
-  const total = window.cartTotal || 0;
-  const locId = typeof currentLocation === 'object' ? currentLocation?.id : currentLocation;
-  const order = {
-    customer_id: currentUser?.id || null,
-    location_id: locId || null,
-    total: total,
-    status: 'completed',
-    payment_type: 'cash',
-    created_at: new Date().toISOString()
-  };
-  try {
-    const orderRes = await api('orders', { method: 'POST', body: order });
-    if (orderRes && orderRes[0]) {
-      const orderId = orderRes[0].id;
-      for (const p of (window.cartProducts || [])) {
-        const qty = window.cartCounts[p.id] || 1;
-        try {
-          await api('order_items', { method: 'POST', body: { order_id: orderId, product_id: p.id, quantity: qty, price: p.price, vendor_id: p.vendor_id } });
-        } catch(e) { console.log('order_items error', e); }
-        try {
-          await api('products?id=eq.' + p.id, { method: 'PATCH', body: { inventory: (p.inventory || 0) - qty } });
-        } catch(e) { console.log('inventory error', e); }
-      }
-      alert('Order #' + orderId + ' complete! Total: $' + total.toFixed(2));
-    } else {
-      alert('Order error: ' + JSON.stringify(orderRes));
-    }
-  } catch(e) {
-    alert('Checkout error: ' + e.message);
-    return;
-  }
-  cart = [];
-  document.getElementById('cart-num').textContent = '0';
-  showSection('home');
-}
-
 async function loadHistory() {
   if (!currentUser) { document.getElementById('order-list').innerHTML = '<p>Please log in</p>'; return; }
   const orders = await api('orders?customer_id=eq.' + currentUser.id + '&select=id,total,status,created_at,payment_type&order=created_at.desc');
@@ -549,7 +511,7 @@ async function loadHistory() {
   let html = '';
   orders.forEach(o => {
     const date = new Date(o.created_at).toLocaleDateString();
-    html += '<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between"><strong>Order #' + o.id + '</strong><span>' + date + '</span></div><div style="color:#666;margin-top:4px">' + o.status + ' • $' + Number(o.total).toFixed(2) + ' • ' + (o.payment_type||'cash') + '</div></div>';
+    html += '<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between"><strong>Order #' + o.id + '</strong><span>' + date + '</span></div><div style="color:#666;margin-top:4px">' + o.status + ' • $' + Number(o.total).toFixed(2) + ' • ' + (o.payment_type||'card') + '</div></div>';
   });
   document.getElementById('order-list').innerHTML = html;
 }

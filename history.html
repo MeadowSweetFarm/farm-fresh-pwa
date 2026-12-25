@@ -29,7 +29,7 @@ async function load() {
   if (!data.length) { el.innerHTML = '<p>No orders yet.</p>'; return; }
   el.innerHTML = data.map(o => `
     <div class="order">
-      <h3>$${Number(o.total||0).toFixed(2)} — ${o.payment_type||'cash'}</h3>
+      <h3>$${Number(o.total||0).toFixed(2)} — ${o.payment_type||o.payment_method||'card'}</h3>
       <p>${new Date(o.created_at).toLocaleString()}</p>
       <button onclick="window.print()">Reprint Receipt</button>
     </div>
