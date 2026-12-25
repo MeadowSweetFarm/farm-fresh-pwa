@@ -221,6 +221,8 @@ button:disabled { opacity: 0.55; cursor: default; }
 <script src="shared/ffm-auth.js"></script>
 <script src="shared/category-icons.js"></script>
 <script src="shared/config-mt.js"></script>
+<style>html.ffm-auth-pending body { visibility: hidden; }</style>
+<script>document.documentElement.classList.add('ffm-auth-pending');</script>
 </head>
 <body>
 <div class="header">
@@ -347,6 +349,69 @@ function esc(v) {
   return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 function money(n) { return '$' + (Number(n) || 0).toFixed(2); }
+
+
+/* Location Checkout sign-in gate: only a signed-in Location Admin (own location) or System Admin may use the register. */
+const FFM_CHECKOUT_LOGIN = 'login.html?role=location&return=%2Flocation-checkout.html';
+let checkoutAuth = null; // { role: 'location'|'admin', locationId }
+
+function checkoutLoginUrl() {
+  // Keep a Stripe card-return URL intact so the paid sale is recorded after signing back in
+  const qs = window.location.search || '';
+  if (qs && new URLSearchParams(qs).get('success') === 'true') {
+    return 'login.html?role=location&return=' + encodeURIComponent('/location-checkout.html' + qs);
+  }
+  return FFM_CHECKOUT_LOGIN;
+}
+
+function jwtAppMetadata(token) {
+  try {
+    const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(decodeURIComponent(escape(atob(part))));
+    return (payload && payload.app_metadata) || {};
+  } catch (e) { return {}; }
+}
+
+async function requireCheckoutSignIn() {
+  const A = window.FFMAuth;
+  let token = null;
+  try { token = A ? await A.ensureFreshToken() : null; } catch (e) { token = null; }
+  if (!token) { window.location.replace(checkoutLoginUrl()); return false; }
+  const sess = A.getSession() || {};
+  const meta = jwtAppMetadata(token);
+  const role = String(meta.ffm_role || sess.role || '').toLowerCase();
+  if (role !== 'location' && role !== 'admin') { window.location.replace(checkoutLoginUrl()); return false; }
+  if (role === 'location') {
+    const own = meta.ffm_location_id || (sess.user && sess.user.id) || localStorage.getItem('ffm_location_id');
+    if (!own || !Number.isInteger(Number(own)) || Number(own) <= 0) { window.location.replace(checkoutLoginUrl()); return false; }
+    locationId = String(own);
+    localStorage.setItem('ffm_location_id', locationId);
+  }
+  checkoutAuth = { role, locationId: role === 'location' ? Number(locationId) : null };
+  document.documentElement.classList.remove('ffm-auth-pending');
+  return true;
+}
+
+async function checkoutAuthHeaders() {
+  const headers = { 'Content-Type': 'application/json' };
+  try {
+    const token = window.FFMAuth ? await window.FFMAuth.ensureFreshToken() : null;
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+  } catch (e) {}
+  return headers;
+}
+
+function lockLocationSelector() {
+  const sel = document.getElementById('loc-select');
+  if (!sel || !checkoutAuth) return;
+  if (checkoutAuth.role === 'location') {
+    sel.value = String(locationId);
+    sel.disabled = true;
+    sel.title = 'Locked to your location';
+  } else {
+    sel.disabled = false;
+  }
+}
 
 async function api(path, opts = {}) {
   const r = await fetch(URL + '/rest/v1/' + path, {
@@ -515,6 +580,7 @@ async function loadLocations() {
   sel.innerHTML = '<option value="">Choose Location</option>' + allLocations.map(l => '<option value="' + l.id + '"' + (l.id == locationId ? ' selected' : '') + '>' + esc(l.name) + '</option>').join('');
   const currentLoc = allLocations.find(l => l.id == locationId);
   locationAddress = currentLoc?.address || '';
+  lockLocationSelector();
   applyPaymentMode();
 }
 
@@ -595,6 +661,10 @@ function renderCats() {
 async function changeLocation() {
   const id = document.getElementById('loc-select').value;
   if (!id) return;
+  if (checkoutAuth && checkoutAuth.role === 'location' && String(id) !== String(checkoutAuth.locationId)) {
+    document.getElementById('loc-select').value = String(checkoutAuth.locationId);
+    return;
+  }
   localStorage.setItem('ffm_location_id', id);
   locationId = id;
   const currentLoc = allLocations.find(l => l.id == locationId);
@@ -982,7 +1052,7 @@ async function completeCashSale() {
     try {
       res = await fetch('/.netlify/functions/record-location-sale', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await checkoutAuthHeaders(),
         body: JSON.stringify(payload)
       });
       try { data = await res.json(); } catch(e) { data = null; }
@@ -1322,7 +1392,7 @@ async function recordCardReturn(data, sessionId) {
   // Recorded server-side (service key) after the function re-verifies the Stripe session is paid.
   const res = await fetch('/.netlify/functions/record-location-sale', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: await checkoutAuthHeaders(),
     body: JSON.stringify(payload)
   });
   let out = null;
@@ -1506,6 +1576,7 @@ async function handleReturn() {
 }
 
 window.addEventListener('load', async () => {
+  if (!(await requireCheckoutSignIn())) return;
   renderCustomerPill();
   renderCart();
   await init();

@@ -114,7 +114,8 @@ async function login() {
     localStorage.setItem('ffm_customer', JSON.stringify({ id: u.id, name: u.name, email: u.email }));
 
     if (role === 'admin') {
-      location.href = 'admin.html';
+      const adminRet = safeReturnUrl(returnUrl);
+      location.href = adminRet || 'admin.html';
       return;
     }
     if (role === 'producer') {
@@ -131,7 +132,7 @@ async function login() {
     }
 
     const ret = safeReturnUrl(returnUrl);
-    if (ret && role === 'customer') {
+    if (ret && (role === 'customer' || role === 'location')) {
       location.href = ret;
       return;
     }
@@ -196,6 +197,15 @@ async function signup() {
     setTimeout(() => location.href = ret || 'home.html', 800);
   } else { show('Error: ' + (res.message || 'failed'), 'err'); }
 }
+
+// Preselect the role from ?role= (e.g. login.html?role=location&return=%2Flocation-checkout.html)
+(function preselectRole() {
+  const wanted = String(urlParams.get('role') || '').trim().toLowerCase();
+  if (['customer', 'producer', 'location', 'admin'].includes(wanted)) {
+    const sel = document.getElementById('role');
+    if (sel) sel.value = wanted;
+  }
+})();
 
 function showSignup() { document.getElementById('signup').style.display = 'block'; }
 function show(text, type) { const m = document.getElementById('msg'); m.textContent = text; m.className = 'msg ' + type; }

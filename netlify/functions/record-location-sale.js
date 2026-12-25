@@ -160,8 +160,47 @@ async function verifyStripePaid(sessionId) {
   }
 }
 
+const SIGNIN_REQUIRED = 'Location Admin or System Admin sign-in required';
+
+// Same JWT verification pattern as send-email.js / send-sms.js: ask Supabase Auth who the token belongs to,
+// then read the role from app_metadata (set server-side by auth-login.js).
+async function verifyCaller(event) {
+  const h = event.headers || {};
+  const auth = String(h.authorization || h.Authorization || '');
+  const m = auth.match(/^Bearer\s+(.+)$/i);
+  if (!m) return { ok: false, status: 401, error: SIGNIN_REQUIRED };
+  const token = m[1].trim();
+  const anon = process.env.SUPABASE_ANON_KEY || '';
+  if (!token || token === anon || token.split('.').length !== 3) return { ok: false, status: 401, error: SIGNIN_REQUIRED };
+  try {
+    const payload = JSON.parse(Buffer.from(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
+    if (payload && payload.role === 'anon') return { ok: false, status: 401, error: SIGNIN_REQUIRED };
+  } catch (_) {
+    return { ok: false, status: 401, error: SIGNIN_REQUIRED };
+  }
+  const sbUrl = (process.env.SUPABASE_URL || DEFAULT_SUPABASE_URL).replace(/\/+$/, '');
+  const sbKey = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+  if (!sbKey) return { ok: false, status: 500, error: 'Sale recording is not configured on the server (SUPABASE_SERVICE_KEY missing)' };
+  let res;
+  try {
+    res = await fetch(sbUrl + '/auth/v1/user', { headers: { apikey: sbKey, Authorization: 'Bearer ' + token } });
+  } catch (e) {
+    return { ok: false, status: 502, error: 'Could not verify sign-in: ' + e.message };
+  }
+  if (!res.ok) return { ok: false, status: 401, error: SIGNIN_REQUIRED };
+  const user = await res.json().catch(() => null);
+  const meta = (user && user.app_metadata) || {};
+  const role = String(meta.ffm_role || '').toLowerCase();
+  if (role !== 'admin' && role !== 'location') return { ok: false, status: 403, error: SIGNIN_REQUIRED };
+  return { ok: true, role, locationId: meta.ffm_location_id };
+}
+
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return fail(405, 'Method not allowed');
+
+  // Location Checkout requires a Location Admin or System Admin sign-in
+  const caller = await verifyCaller(event);
+  if (!caller.ok) return fail(caller.status, caller.error);
 
   let body;
   try {
@@ -175,6 +214,9 @@ exports.handler = async (event) => {
 
   const locationId = Number(body.location_id);
   if (!Number.isInteger(locationId) || locationId <= 0) return fail(400, 'location_id must be a valid location');
+  if (caller.role === 'location' && Number(caller.locationId) !== locationId) {
+    return fail(403, 'This Location Admin can only record sales for their own location');
+  }
 
   const method = body.payment_method;
   if (method !== 'cash' && method !== 'card') return fail(400, "payment_method must be 'cash' or 'card'");
