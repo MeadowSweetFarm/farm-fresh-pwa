@@ -71,7 +71,7 @@
       id: 'quick_launch', title: 'Quick Launch signup',
       phrases: [['how do i sign up', 9], ['sign up', 6], ['signup', 6], ['quick launch', 7], ['get started', 5], ['register', 4], ['join as a producer', 6], ['become a producer', 6], ['become a location', 6], ['set up a location', 6], ['setup guide', 6], ['what happens next', 7], ['create an account', 5], ['how to sign up', 9], ['onboarding', 5]],
       keywords: { signup: 4, register: 3, join: 2, onboarding: 4 },
-      answer: 'Signing up with Quick Launch takes four steps. First, fill out the form and choose Producer, Location, or Both. Second, verify your email with the 6-digit code at the top of the Setup User Guide we email you. Third, confirm your physical street address and answer the legal registration documents question. Fourth, Admin reviews your setup and approves you to go live.'
+      answer: 'Signing up with Quick Launch takes four steps. First, fill out the form and choose Producer, Location, or Both. Second, verify your email with the 6-digit code at the top of the Setup User Guide we email you. Third, confirm your physical street address and answer the legal registration documents question. Fourth, Admin reviews your setup and approves you to go live. If you want to share Farm Fresh Montana by text or social media, send the welcome link https://farmfreshmt.com/join.html, where visitors choose Shop Now as a customer, Host a Location, Start Selling as a producer, or Start Combined Setup.'
     },
     {
       id: 'both_setup', title: 'Combined Producer & Location setup',
@@ -159,9 +159,9 @@
     },
     {
       id: 'quick_launch_links', title: 'Sharing Quick Launch links',
-      phrases: [['share quick launch', 10], ['quick launch link', 9], ['quick launch links', 9], ['share the signup link', 9], ['signup link', 7], ['copy link', 6], ['invite producers', 6], ['invite a producer', 6]],
+      phrases: [['share quick launch', 10], ['quick launch link', 9], ['quick launch links', 9], ['share the signup link', 9], ['signup link', 7], ['copy link', 6], ['invite producers', 6], ['invite a producer', 6], ['join link', 7], ['welcome link', 7], ['text a link', 7], ['text the link', 7]],
       keywords: { share: 3, invite: 3, link: 2, links: 2 },
-      answer: 'In Admin, the Producers and Locations tabs each have Quick Launch sharing buttons: Copy Link, Email Link, and Copy Social Post. Copy Link copies the Quick Launch link for email, and Copy Social Post gives you ready-made text with the link for a social media post. There are links for Producer, Location, and Both setups.'
+      answer: 'In Admin, the Producers and Locations tabs each have Quick Launch sharing buttons: Copy Link, Email Link, and Copy Social Post. Copy Link copies the Quick Launch link for email, and Copy Social Post gives you ready-made text with the link for a social media post. There are links for Producer, Location, and Both setups. To text or post one all-in-one link for customers, locations, and producers, share https://farmfreshmt.com/join.html. It shows a Farm Fresh Montana preview card, and visitors choose Shop Now, Host a Location, Start Selling, or Start Combined Setup.'
     },
     {
       id: 'customers', title: 'Customers & importing customers',
@@ -179,7 +179,13 @@
       id: 'social_media', title: 'Social media links & posting',
       phrases: [['post to social media', 10], ['social media', 7], ['social media links', 10], ['add my social media links', 10], ['where do i add my social media links', 10], ['facebook', 6], ['instagram', 6], ['tiktok', 6], ['post on facebook', 9], ['post on instagram', 9], ['share on social media', 9], ['post my storefront', 7]],
       keywords: { social: 3, facebook: 5, instagram: 5, tiktok: 5, twitter: 4, post: 1, share: 1 },
-      answer: 'To add your social media links, producers open the Social Media tab or the Settings tab on the Producer Dashboard, and locations open Location Admin under Social Media. Enter your Facebook Page, Instagram, TikTok, X, and Website, then tap Save Social Links. To post, use the Post to Social Media card, edit the ready-to-post caption with your Farm Fresh Montana link, and tap Share, Facebook, Instagram, X, or Copy Post. Facebook and Instagram copy your caption so you can paste it into your post. Market specials and flyers can be posted the same way from the Social Media tab, Marketing, and Location Promotions.'
+      answer: 'To add your social media links, producers open the Social Media tab or the Settings tab on the Producer Dashboard, and locations open Location Admin under Social Media. Enter your Facebook Page, Instagram, TikTok, X, and Website, then tap Save Social Links. To post, use the Post to Social Media card, edit the ready-to-post caption with your Farm Fresh Montana link, and tap Share, Facebook, Instagram, X, or Copy Post. Facebook and Instagram copy your caption so you can paste it into your post. Market specials and flyers can be posted the same way from the Social Media tab, Marketing, and Location Promotions. To share Farm Fresh Montana with customers, producers, and farmstead locations in one text or post, use the welcome link https://farmfreshmt.com/join.html, which shows a preview card that says Fresh. Healthy. Produced Right Here. and Supporting a Healthy Montana.'
+    },
+    {
+      id: 'helper_close', title: 'Using & closing the Ask a Question helper',
+      phrases: [['close the helper', 10], ['close helper', 10], ['how do i close this', 9], ['close this window', 8], ['how does the helper work', 9], ['voice helper', 8], ['ask a question button', 8], ['helper on checkout', 9]],
+      keywords: { helper: 4, close: 3 },
+      answer: 'The Ask a Question helper is on the setup, dashboard, and guide pages, such as Quick Launch, the Producer Dashboard, Location Admin, Admin, Marketing, and the User Guide. It is kept off checkout screens so the checkout buttons stay clear. To close it, tap the X button at the top of the helper window, tap Close Helper at the bottom, or tap outside the window. On a phone the window fits the screen so the close button stays visible.'
     },
     {
       id: 'help', title: 'What can I ask?',
@@ -189,7 +195,7 @@
     }
   ];
 
-  var FALLBACK = 'I\'m not sure about that one yet. I can help with loading products, adding inventory, bulk price changes, market specials, preorders, marketing flyers, Quick Launch signup, legal registration, checkout, cash and card fees, sales tax, payouts, cash pickup, and month-end billing, and social media posting. Try one of the questions below, or ask it another way.';
+  var FALLBACK = 'I\'m not sure about that one yet. I can help with loading products, adding inventory, bulk price changes, market specials, preorders, marketing flyers, Quick Launch signup, legal registration, checkout, cash and card fees, sales tax, payouts, cash pickup, and month-end billing, and social media posting. You can also ask how to share the welcome link https://farmfreshmt.com/join.html, or how to close this helper: tap the X at the top, tap Close Helper at the bottom, or tap outside the window. Try one of the questions below, or ask it another way.';
 
   /* ------------------------------------------------------------------ *
    * Text normalization + synonym expansion
@@ -272,6 +278,8 @@
     if (/\bboth\b/.test(norm) && /producer|location|farm store/.test(norm)) { best = findTopic('both_setup'); bestScore = Math.max(bestScore, 12); }
     if (/go live/.test(norm) && /legal|documents?|registration/.test(norm) && /need|without|require|before/.test(norm)) { best = findTopic('legal_docs'); bestScore = Math.max(bestScore, 12); }
     if (/quick launch/.test(norm) && /link|share|invite|social/.test(norm)) { best = findTopic('quick_launch_links'); bestScore = Math.max(bestScore, 12); }
+    if (/join\.html|welcome link|join link|join page/.test(norm) || (/\b(text|share|post|send)\b/.test(norm) && /\blink\b/.test(norm) && !/quick launch|order|confirm|password|reset/.test(norm))) { best = findTopic('quick_launch_links'); bestScore = Math.max(bestScore, 12); }
+    if (/helper/.test(norm) && /close|work|checkout|where/.test(norm)) { best = findTopic('helper_close'); bestScore = Math.max(bestScore, 12); }
     if (/facebook|instagram|tiktok|twitter|social media/.test(norm) && !/quick launch/.test(norm)) { best = findTopic('social_media'); bestScore = Math.max(bestScore, 12); }
     if (/approve|approval|go live/.test(norm) && !(/legal|documents?/.test(norm) || (/registration/.test(norm) && /need|without|require/.test(norm)))) {
       if (!best || ['quick_launch', 'legal_docs', 'admin_approval', 'both_setup'].indexOf(best.id) !== -1) { best = findTopic('admin_approval'); bestScore = Math.max(bestScore, 9); }
