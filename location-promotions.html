@@ -64,11 +64,26 @@
   .egb-live-note { text-align: center; font-size: 0.78rem; color: #666; margin: 10px 0 0; }
   .egb-actions { justify-content: center; }
   .egb-mode-note { text-align: center; font-size: 0.76rem; color: #6b6b6b; margin-top: 10px; }
+  .egb-styles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .egb-style { text-align: left; border: 1.5px solid #D8D0C2; background: #fffdf9; color: #1E2421; border-radius: 10px; padding: 10px 12px; cursor: pointer; font-family: inherit; }
+  .egb-style strong { display: block; font-size: 0.92rem; color: var(--green); margin-bottom: 3px; }
+  .egb-style span { display: block; font-size: 0.76rem; color: #666; line-height: 1.35; }
+  .egb-style.active { border-color: var(--green); background: #eef5f0; box-shadow: 0 0 0 3px rgba(27,77,62,0.12); }
+  .egb-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+  .egb-swatch { display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid #D8D0C2; background: #fff; color: #333; padding: 6px 11px 6px 7px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .egb-swatch i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.18); display: inline-block; }
+  .egb-swatch.active { border-color: var(--green); box-shadow: 0 0 0 3px rgba(27,77,62,0.14); }
+  .egb-canvas-wrap.flyer canvas { max-width: 440px; }
+  .egb-canvas-wrap.illustrated canvas { background: #D8DAC8; }
+  @media (max-width: 560px) { .egb-styles { grid-template-columns: 1fr; } }
   @media (max-width: 560px) {
     .egb-grid { grid-template-columns: 1fr; }
     .egb-actions .btn { flex: 1 1 45%; }
   }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ffm-ui.css">
 <script src="shared/ffm-auth.js"></script>
 </head>
@@ -98,9 +113,22 @@
       <h2 id="egb-title">✨ AI Event Graphic Builder</h2>
       <span class="egb-badge" id="egb-mode-badge">Built-in Montana Theme</span>
     </div>
-    <p class="subtitle" style="margin-bottom:14px;">Enter your event details and a theme, then tap <strong>Generate Event Graphic</strong>. The artwork is created for you and your event name, date, time, and address are placed on top in Farm Fresh Montana style — ready to download or post to social media.</p>
+    <p class="subtitle" style="margin-bottom:14px;">Choose <strong>Illustrated Flyer</strong> for a boutique invitation-style graphic with your arched location name, a centered illustration, and a classic day / date / time bar, or <strong>Scenic Photo</strong> for a full-bleed Montana photo background. Enter your event details and a theme, then tap <strong>Generate Event Graphic</strong>. Your event name, date, time, and address are placed on the artwork — ready to download or post to social media.</p>
 
     <div class="egb-grid">
+      <div class="egb-field egb-span2">
+        <label>Graphic Style</label>
+        <div class="egb-styles" role="group" aria-label="Graphic style">
+          <button type="button" class="egb-style active" id="egb-style-illustrated" data-style="illustrated" aria-pressed="true">
+            <strong>Illustrated Flyer</strong>
+            <span>Boutique illustrated invitation: arched location name, centered illustration, day / date / time bar on a soft pastel background.</span>
+          </button>
+          <button type="button" class="egb-style" id="egb-style-photo" data-style="photo" aria-pressed="false">
+            <strong>Scenic Photo</strong>
+            <span>Full-bleed Montana farmstead photo background with your event details in Farm Fresh Montana green and gold.</span>
+          </button>
+        </div>
+      </div>
       <div class="egb-field egb-span2">
         <label for="egb-event-title">Event Title</label>
         <input id="egb-event-title" type="text" maxlength="80" placeholder="Saturday Farmstead Market" autocomplete="off">
@@ -112,6 +140,10 @@
       <div class="egb-field">
         <label for="egb-time">Event Time</label>
         <input id="egb-time" type="text" maxlength="40" placeholder="9:00 AM – 2:00 PM" autocomplete="off">
+      </div>
+      <div class="egb-field" id="egb-day-field">
+        <label for="egb-day">Day of Week <span class="egb-optional">(optional, filled from the date)</span></label>
+        <input id="egb-day" type="text" maxlength="24" placeholder="Thursday" autocomplete="off">
       </div>
       <div class="egb-field">
         <label for="egb-location-name">Location Name</label>
@@ -126,8 +158,8 @@
         <input id="egb-highlights" type="text" maxlength="160" placeholder="Fresh sourdough, heirloom tomatoes, local honey &amp; farm eggs" autocomplete="off">
       </div>
       <div class="egb-field egb-span2">
-        <label for="egb-theme">Theme &amp; Style Request</label>
-        <input id="egb-theme" type="text" maxlength="160" placeholder="e.g. golden-hour Montana barn harvest" autocomplete="off">
+        <label for="egb-theme" id="egb-theme-label">Illustration / Theme Request</label>
+        <input id="egb-theme" type="text" maxlength="160" placeholder="e.g. festive hot cocoa mugs with whipped cream and gingerbread" autocomplete="off">
         <div class="egb-chips" id="egb-chips" role="group" aria-label="Theme presets">
           <button type="button" class="egb-chip" data-theme="Montana Golden Hour">Montana Golden Hour</button>
           <button type="button" class="egb-chip" data-theme="Rustic Barn Harvest">Rustic Barn Harvest</button>
@@ -139,8 +171,19 @@
       <div class="egb-field egb-span2">
         <label>Format</label>
         <div class="egb-formats" role="group" aria-label="Graphic format">
-          <button type="button" class="format-pill active" id="egb-fmt-square" data-format="square">Square (1:1 Feed)</button>
+          <button type="button" class="format-pill active" id="egb-fmt-flyer" data-format="flyer">Flyer (4:5 Feed)</button>
+          <button type="button" class="format-pill" id="egb-fmt-square" data-format="square">Square (1:1 Feed)</button>
           <button type="button" class="format-pill" id="egb-fmt-story" data-format="story">Story (9:16)</button>
+        </div>
+      </div>
+      <div class="egb-field egb-span2" id="egb-palette-field">
+        <label>Background Palette <span class="egb-optional">(Illustrated Flyer)</span></label>
+        <div class="egb-swatches" id="egb-swatches" role="group" aria-label="Background palette">
+          <button type="button" class="egb-swatch active" data-bg="#D8DAC8" aria-pressed="true"><i style="background:#D8DAC8"></i>Warm Sage</button>
+          <button type="button" class="egb-swatch" data-bg="#F6F1E7" aria-pressed="false"><i style="background:#F6F1E7"></i>Soft Cream</button>
+          <button type="button" class="egb-swatch" data-bg="#EAE4D7" aria-pressed="false"><i style="background:#EAE4D7"></i>Warm Linen</button>
+          <button type="button" class="egb-swatch" data-bg="#EFE2DB" aria-pressed="false"><i style="background:#EFE2DB"></i>Harvest Blush</button>
+          <button type="button" class="egb-swatch" data-bg="#DCE6EA" aria-pressed="false"><i style="background:#DCE6EA"></i>Soft Sky</button>
         </div>
       </div>
     </div>
@@ -402,7 +445,7 @@ initLocPromoSocial();
   var $ = function (id) { return document.getElementById(id); };
   var F = {
     title: $('egb-event-title'), date: $('egb-date'), time: $('egb-time'),
-    loc: $('egb-location-name'), addr: $('egb-address'), hi: $('egb-highlights'), theme: $('egb-theme')
+    loc: $('egb-location-name'), addr: $('egb-address'), hi: $('egb-highlights'), theme: $('egb-theme'), day: $('egb-day')
   };
   if (!F.title) return;
 
@@ -410,7 +453,7 @@ initLocPromoSocial();
   var SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
   var C = { deep: '#0b2514', forest: '#1B4D3E', gold: '#D4A84F', goldLight: '#F0D48A', cream: '#FAF6EE' };
 
-  var state = { format: 'square', bg: null, bgUrl: '', mode: 'builtin', provider: 'none', generated: false, busy: false, seed: 7 };
+  var state = { style: 'illustrated', format: 'flyer', bgHex: '#D8DAC8', bg: null, bgUrl: '', spot: null, spotUrl: '', mode: 'builtin', provider: 'none', generated: false, busy: false, seed: 7, dayAuto: true };
   var socialPanel = null;
 
   // ---------- Location auto-fill ----------
@@ -986,20 +1029,625 @@ initLocPromoSocial();
     ctx.strokeRect(22, 22, W - 44, H - 44);
   }
 
+
+  // ---------- Illustrated Flyer (ffm-v135) ----------
+  var ILL_SERIF = '"Cormorant Garamond", "Playfair Display", Georgia, "Times New Roman", "Liberation Serif", serif';
+  var ILL_INK = '#181A17';
+  var ILL_RULE = '#2C3029';
+  var PALETTE_HEX = { '#D8DAC8': 1, '#F6F1E7': 1, '#EAE4D7': 1, '#EFE2DB': 1, '#DCE6EA': 1 };
+  var MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+  var WEEKDAY_NAMES = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+  var fontsReady = null;
+
+  function ensureIllFonts() {
+    if (fontsReady) return fontsReady;
+    if (!document.fonts || !document.fonts.load) { fontsReady = Promise.resolve(); return fontsReady; }
+    fontsReady = Promise.all([
+      document.fonts.load('500 64px "Cormorant Garamond"'),
+      document.fonts.load('600 64px "Cormorant Garamond"'),
+      document.fonts.load('400 48px "Cormorant Garamond"'),
+      document.fonts.load('500 48px "Playfair Display"')
+    ]).then(function () { return document.fonts.ready; }).catch(function () {});
+    return fontsReady;
+  }
+
+  function hexToRgb(hex) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+    var n = m ? parseInt(m[1], 16) : 0xD8DAC8;
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  function illThemeKey() {
+    return themeKey([val(F.theme), val(F.title), val(F.hi)].join(' '));
+  }
+
+  /**
+   * Remove the flat background of an AI spot illustration and feather its outer edges
+   * so it sits on the pastel canvas with no visible rectangular seam.
+   */
+  function prepareSpot(img, bgHex) {
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    var x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(img, 0, 0, w, h);
+    var image;
+    try { image = x.getImageData(0, 0, w, h); } catch (e) { return c; }
+    var d = image.data;
+    var target = hexToRgb(bgHex);
+
+    function patch(x0, y0, size) {
+      var r = 0, g = 0, b = 0, n = 0;
+      for (var yy = y0; yy < y0 + size && yy < h; yy++) for (var xx = x0; xx < x0 + size && xx < w; xx++) {
+        var i = (yy * w + xx) * 4; r += d[i]; g += d[i + 1]; b += d[i + 2]; n++;
+      }
+      return [r / n, g / n, b / n];
+    }
+    var ps = Math.max(4, Math.round(Math.min(w, h) * 0.035));
+    var corners = [patch(0, 0, ps), patch(w - ps, 0, ps), patch(0, h - ps, ps), patch(w - ps, h - ps, ps)];
+    // Median-ish corner color: drop the corner farthest from the average.
+    var avg = [0, 1, 2].map(function (k) { return corners.reduce(function (s, q) { return s + q[k]; }, 0) / 4; });
+    var far = 0, farD = -1;
+    corners.forEach(function (q, idx) {
+      var dd = Math.hypot(q[0] - avg[0], q[1] - avg[1], q[2] - avg[2]);
+      if (dd > farD) { farD = dd; far = idx; }
+    });
+    var bg = [0, 1, 2].map(function (k) {
+      var s = 0, n = 0;
+      corners.forEach(function (q, idx) { if (idx !== far || farD < 18) { s += q[k]; n++; } });
+      return s / n;
+    });
+
+    function distBg(i) {
+      var r = d[i], g = d[i + 1], b = d[i + 2];
+      return Math.min(
+        Math.hypot(r - bg[0], g - bg[1], b - bg[2]),
+        Math.hypot(r - target[0], g - target[1], b - target[2])
+      );
+    }
+    var hard = 34, soft = 70;
+    var seen = new Uint8Array(w * h);
+    var stack = [];
+    function push(px, py) {
+      if (px < 0 || py < 0 || px >= w || py >= h) return;
+      var p = py * w + px;
+      if (seen[p]) return;
+      if (distBg(p * 4) > soft) return;
+      seen[p] = 1;
+      stack.push(p);
+    }
+    for (var sx = 0; sx < w; sx++) { push(sx, 0); push(sx, h - 1); }
+    for (var sy = 0; sy < h; sy++) { push(0, sy); push(w - 1, sy); }
+    while (stack.length) {
+      var p = stack.pop();
+      var px = p % w, py = (p / w) | 0;
+      var i = p * 4;
+      var dist = distBg(i);
+      if (dist <= hard) d[i + 3] = 0;
+      else {
+        var a = (dist - hard) / (soft - hard);
+        a = a * a * (3 - 2 * a);
+        d[i + 3] = Math.round(d[i + 3] * a);
+      }
+      push(px + 1, py); push(px - 1, py); push(px, py + 1); push(px, py - 1);
+    }
+
+    // Also fade any remaining pixel that is very close to the background color (speckles inside margins).
+    for (var k = 0; k < w * h; k++) {
+      var ii = k * 4;
+      if (!d[ii + 3]) continue;
+      var dk = distBg(ii);
+      if (dk < 16) d[ii + 3] = 0;
+      else if (dk < 28) d[ii + 3] = Math.round(d[ii + 3] * ((dk - 16) / 12));
+    }
+
+    // Recolor leftover near-background pixels toward the canvas color so a slightly off AI background disappears.
+    // (Only affects pixels that survived and are still close to the sampled background.)
+
+    // Edge feather: outer border fades fully to transparent.
+    var feather = Math.max(8, Math.round(Math.min(w, h) * 0.12));
+    for (var yy2 = 0; yy2 < h; yy2++) {
+      for (var xx2 = 0; xx2 < w; xx2++) {
+        var edge = Math.min(xx2, yy2, w - 1 - xx2, h - 1 - yy2);
+        if (edge >= feather) continue;
+        var t = edge / feather;
+        t = t * t * (3 - 2 * t);
+        var idx = (yy2 * w + xx2) * 4;
+        d[idx + 3] = Math.round(d[idx + 3] * t);
+      }
+    }
+    // Radial vignette so corners and the outer ring never show a box.
+    var cx = w / 2, cy = h / 2;
+    var rInner = Math.min(w, h) * 0.40, rOuter = Math.min(w, h) * 0.495;
+    for (var yy3 = 0; yy3 < h; yy3++) {
+      for (var xx3 = 0; xx3 < w; xx3++) {
+        var rr = Math.hypot(xx3 - cx, yy3 - cy);
+        if (rr <= rInner) continue;
+        var u = rr >= rOuter ? 0 : 1 - (rr - rInner) / (rOuter - rInner);
+        u = u * u * (3 - 2 * u);
+        var id3 = (yy3 * w + xx3) * 4;
+        d[id3 + 3] = Math.round(d[id3 + 3] * u);
+      }
+    }
+    x.putImageData(image, 0, 0);
+    return c;
+  }
+
+  function drawSpotContain(ctx, spot, cx, cy, boxW, boxH) {
+    var iw = spot.width, ih = spot.height;
+    var scale = Math.min(boxW / iw, boxH / ih);
+    var dw = iw * scale, dh = ih * scale;
+    ctx.drawImage(spot, cx - dw / 2, cy - dh / 2, dw, dh);
+  }
+
+  // Built-in illustrated fallbacks (drawn directly on the pastel canvas).
+  function mug(ctx, x, y, s, color, kind) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.fillStyle = 'rgba(40,40,30,0.08)';
+    ctx.beginPath(); ctx.ellipse(0, 78, 78, 10, 0, 0, Math.PI * 2); ctx.fill();
+    // handle
+    ctx.strokeStyle = color; ctx.lineWidth = 16; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(78, 8, 34, -Math.PI * 0.55, Math.PI * 0.55); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(78, 8, 34, -Math.PI * 0.35, Math.PI * 0.2); ctx.stroke();
+    // body
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(-62, -48); ctx.lineTo(62, -48);
+    ctx.quadraticCurveTo(70, 20, 52, 62);
+    ctx.quadraticCurveTo(0, 82, -52, 62);
+    ctx.quadraticCurveTo(-70, 20, -62, -48);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.beginPath(); ctx.ellipse(-28, 4, 12, 42, 0.15, 0, Math.PI * 2); ctx.fill();
+    // rim
+    ctx.fillStyle = '#f4efe4';
+    ctx.beginPath(); ctx.ellipse(0, -48, 64, 16, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#5a3424';
+    ctx.beginPath(); ctx.ellipse(0, -46, 50, 10, 0, 0, Math.PI * 2); ctx.fill();
+    // whipped cream
+    ctx.fillStyle = '#fffaf2';
+    ctx.beginPath(); ctx.ellipse(0, -62, 46, 18, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-16, -76, 22, 16, -0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(14, -78, 24, 18, 0.25, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, -90, 16, 14, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(196,92,74,0.55)';
+    for (var sp = 0; sp < 7; sp++) { ctx.beginPath(); ctx.arc(-22 + sp * 8, -70 - (sp % 3) * 6, 2.2, 0, Math.PI * 2); ctx.fill(); }
+    if (kind === 'cinnamon') {
+      ctx.strokeStyle = '#8a4b28'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(8, -70); ctx.lineTo(28, -128); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(20, -66); ctx.lineTo(42, -120); ctx.stroke();
+    } else if (kind === 'gingerbread') {
+      ctx.fillStyle = '#c9843a';
+      ctx.beginPath(); ctx.arc(6, -108, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(-8, -98, 28, 26);
+      ctx.fillRect(-20, -94, 14, 8); ctx.fillRect(18, -94, 14, 8);
+      ctx.fillRect(-6, -74, 9, 16); ctx.fillRect(7, -74, 9, 16);
+      ctx.fillStyle = '#fff6e8';
+      ctx.beginPath(); ctx.arc(2, -110, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(12, -110, 2, 0, Math.PI * 2); ctx.fill();
+    } else if (kind === 'cane') {
+      ctx.save();
+      ctx.translate(18, -78); ctx.rotate(0.35);
+      ctx.strokeStyle = '#f7f3ea'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -52); ctx.quadraticCurveTo(0, -70, 16, -70); ctx.stroke();
+      ctx.strokeStyle = '#c23b3b'; ctx.lineWidth = 9; ctx.setLineDash([7, 9]);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -52); ctx.quadraticCurveTo(0, -70, 16, -70); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#2f6b3a';
+      ctx.beginPath(); ctx.ellipse(-16, -96, 12, 6, -0.6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-4, -100, 12, 6, 0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#b3262e';
+      ctx.beginPath(); ctx.arc(-10, -92, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-2, -90, 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+    // snowflake or house motif
+    ctx.strokeStyle = 'rgba(255,248,236,0.92)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    if (kind === 'gingerbread') {
+      ctx.fillStyle = '#f3e2c4';
+      ctx.fillRect(-22, 2, 44, 32);
+      ctx.fillStyle = '#f7f1e4';
+      ctx.beginPath(); ctx.moveTo(-30, 4); ctx.lineTo(0, -22); ctx.lineTo(30, 4); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#8a4b32'; ctx.fillRect(-6, 16, 12, 18);
+      ctx.fillStyle = '#d4544a';
+      ctx.beginPath(); ctx.arc(0, 8, 4, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.beginPath();
+      for (var a = 0; a < 6; a++) {
+        var ang = a * Math.PI / 3;
+        ctx.moveTo(0, 16); ctx.lineTo(Math.cos(ang) * 18, 16 + Math.sin(ang) * 18);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawBuiltinIllustration(ctx, cx, cy, size, key) {
+    var s = size / 300;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(s, s);
+    if (key === 'holiday') {
+      mug(ctx, -150, 16, 0.92, '#b4332f', 'cinnamon');
+      mug(ctx, 150, 16, 0.92, '#b4332f', 'cane');
+      mug(ctx, 0, 28, 1.05, '#2f6b45', 'gingerbread');
+    } else if (key === 'spring') {
+      // basket of wildflowers
+      ctx.fillStyle = '#c9954a';
+      ctx.beginPath(); ctx.moveTo(-120, 10); ctx.lineTo(120, 10); ctx.lineTo(96, 110); ctx.lineTo(-96, 110); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#a87432'; ctx.lineWidth = 4;
+      for (var b = 0; b < 5; b++) { ctx.beginPath(); ctx.moveTo(-110 + b * 4, 28 + b * 16); ctx.lineTo(110 - b * 4, 28 + b * 16); ctx.stroke(); }
+      ctx.strokeStyle = '#8a5a28'; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.arc(0, 8, 78, Math.PI, 0); ctx.stroke();
+      var petals = ['#f4c6d8', '#fff4c8', '#e4d4f4', '#ffffff', '#f7b7a3'];
+      for (var f = 0; f < 9; f++) {
+        var fx = -90 + f * 22, fy = -30 - (f % 3) * 28;
+        ctx.strokeStyle = '#5d8a45'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(fx, 8); ctx.quadraticCurveTo(fx + 6, fy + 30, fx, fy); ctx.stroke();
+        drawFlower(ctx, fx, fy, 22, petals[f % petals.length], '#e0a526');
+      }
+    } else if (key === 'barn' || key === 'golden') {
+      // harvest basket
+      ctx.fillStyle = 'rgba(40,40,30,0.08)';
+      ctx.beginPath(); ctx.ellipse(0, 118, 150, 14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#c9954a';
+      ctx.beginPath(); ctx.moveTo(-140, -10); ctx.lineTo(140, -10); ctx.lineTo(112, 104); ctx.quadraticCurveTo(0, 124, -112, 104); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#a87432'; ctx.lineWidth = 5;
+      for (var row = 0; row < 4; row++) { ctx.beginPath(); ctx.moveTo(-132 + row * 5, 12 + row * 22); ctx.lineTo(132 - row * 5, 12 + row * 22); ctx.stroke(); }
+      ctx.strokeStyle = '#8d5a2b'; ctx.lineWidth = 12;
+      ctx.beginPath(); ctx.arc(0, -8, 92, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+      var produce = [['#d4543a', -70, -28, 34], ['#e0a03a', -10, -46, 38], ['#7ea34a', 52, -30, 32], ['#c4473a', 20, -18, 28], ['#e8c45a', -36, -8, 26]];
+      produce.forEach(function (p) { ctx.fillStyle = p[0]; ctx.beginPath(); ctx.arc(p[1], p[2], p[3], 0, Math.PI * 2); ctx.fill(); });
+      ctx.strokeStyle = '#d8b25a'; ctx.lineWidth = 4;
+      [-150, 150].forEach(function (wx) {
+        ctx.beginPath(); ctx.moveTo(wx, 90); ctx.quadraticCurveTo(wx + 8, 10, wx, -70); ctx.stroke();
+        for (var g = 0; g < 5; g++) {
+          ctx.fillStyle = '#e0c06a';
+          ctx.beginPath(); ctx.ellipse(wx - 10, -40 - g * 12, 8, 14, -0.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(wx + 10, -40 - g * 12, 8, 14, 0.5, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+    } else {
+      // modern farmstead + botanicals
+      ctx.fillStyle = 'rgba(40,40,30,0.08)';
+      ctx.beginPath(); ctx.ellipse(0, 108, 160, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f4efe4';
+      ctx.fillRect(-90, -20, 180, 110);
+      ctx.fillStyle = '#b44538';
+      ctx.beginPath(); ctx.moveTo(-112, -16); ctx.lineTo(0, -96); ctx.lineTo(112, -16); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#6e2e28'; ctx.fillRect(-22, 28, 44, 62);
+      ctx.fillStyle = '#f0d48a'; ctx.fillRect(-70, 8, 32, 28); ctx.fillRect(38, 8, 32, 28);
+      ctx.strokeStyle = '#5d8a45'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(-150, 90); ctx.quadraticCurveTo(-130, 20, -160, -40); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(150, 90); ctx.quadraticCurveTo(130, 20, 160, -40); ctx.stroke();
+      drawFlower(ctx, -160, -48, 20, '#f4c6d8', '#e0a526');
+      drawFlower(ctx, 160, -48, 20, '#fff4c8', '#e0a526');
+      drawFlower(ctx, -130, -10, 16, '#ffffff', '#d9a441');
+      drawFlower(ctx, 132, -6, 16, '#e4d4f4', '#d9a441');
+    }
+    ctx.restore();
+  }
+
+  function weekdayIndex(name) {
+    var n = String(name || '').toLowerCase().replace(/[^a-z]/g, '');
+    var map = { sunday: 0, sun: 0, monday: 1, mon: 1, tuesday: 2, tue: 2, tues: 2, wednesday: 3, wed: 3, thursday: 4, thu: 4, thur: 4, thurs: 4, friday: 5, fri: 5, saturday: 6, sat: 6 };
+    return Object.prototype.hasOwnProperty.call(map, n) ? map[n] : -1;
+  }
+
+  function monthIndex(name) {
+    var n = String(name || '').toLowerCase().slice(0, 3);
+    var map = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+    return Object.prototype.hasOwnProperty.call(map, n) ? map[n] : -1;
+  }
+
+  function parseEventDate(raw) {
+    var s = String(raw || '').replace(/\s+/g, ' ').trim();
+    var out = { ok: false, weekday: '', day: '', month: '', year: null, freeform: s };
+    if (!s) return out;
+    var wd = s.match(/\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tues|tue|wed|thurs|thur|thu|fri|sat)\b/i);
+    if (wd) out.weekday = WEEKDAY_NAMES[weekdayIndex(wd[1])];
+    var range = /\d{1,2}\s*(?:-|–|—|to|through|&|and)\s*\d{1,2}/i.test(s) || /\b(every|each|weekly|weekends?)\b/i.test(s);
+    var year = null, month = -1, day = -1;
+    var iso = s.match(/\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/);
+    var slash = s.match(/\b(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{2,4}))?\b/);
+    var named = s.match(/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?/i);
+    if (iso) {
+      year = +iso[1]; month = +iso[2] - 1; day = +iso[3];
+    } else if (slash && !named) {
+      month = +slash[1] - 1; day = +slash[2];
+      if (slash[3]) { year = +slash[3]; if (year < 100) year += 2000; }
+    } else if (named) {
+      month = monthIndex(named[1]);
+      var after = s.slice(named.index + named[0].length);
+      var before = s.slice(0, named.index);
+      var dm = after.match(/^\s*,?\s*(\d{1,2})(?:st|nd|rd|th)?\b/) || before.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s*,?\s*$/);
+      if (dm) day = +dm[1];
+      var ym = s.match(/\b(20\d{2})\b/);
+      if (ym) year = +ym[1];
+    }
+    if (range || month < 0 || month > 11 || day < 1 || day > 31) return out;
+    var y = year == null ? new Date().getFullYear() : year;
+    var dt = new Date(y, month, day);
+    if (dt.getMonth() !== month || dt.getDate() !== day) return out;
+    out.ok = true;
+    out.day = String(day);
+    out.month = MONTHS[month];
+    out.year = y;
+    if (!out.weekday) out.weekday = WEEKDAY_NAMES[dt.getDay()];
+    return out;
+  }
+
+  function prettyClock(part) {
+    var s = String(part || '').replace(/\s+/g, ' ').trim();
+    s = s.replace(/(\d{1,2}):00\b/g, '$1');
+    s = s.replace(/\s*([ap])\.?\s*m\.?/ig, function (_, a) { return ' ' + a.toUpperCase() + 'M'; });
+    return s.toUpperCase().replace(/\s+/g, ' ').trim();
+  }
+
+  function splitTimeRange(time) {
+    var s = String(time || '').replace(/\s+/g, ' ').trim();
+    if (!s) return [];
+    var parts = s.split(/\s*(?:–|—|-|\bto\b)\s*/i).filter(Boolean);
+    if (parts.length >= 2) return [prettyClock(parts[0]) + '–', prettyClock(parts.slice(1).join(' '))];
+    return [prettyClock(s)];
+  }
+
+  function addressLines(addr) {
+    var a = String(addr || '').replace(/\s+/g, ' ').trim();
+    if (!a) return [];
+    var parts = a.split(',').map(function (p) { return p.trim(); }).filter(Boolean);
+    if (parts.length >= 2) return [parts[0].toUpperCase(), parts.slice(1).join(', ').toUpperCase()];
+    return [a.toUpperCase()];
+  }
+
+  function drawArcText(ctx, text, cx, baselineY, radius, size, tracking) {
+    var label = String(text || '').toUpperCase();
+    ctx.font = '500 ' + size + 'px ' + ILL_SERIF;
+    var chars = Array.from(label);
+    if (!chars.length) return 0;
+    var widths = chars.map(function (ch) { return ctx.measureText(ch).width; });
+    var total = widths.reduce(function (a, b) { return a + b; }, 0) + tracking * Math.max(0, chars.length - 1);
+    var theta = total / radius;
+    var angle = -Math.PI / 2 - theta / 2;
+    var cy = baselineY + radius;
+    ctx.save();
+    ctx.fillStyle = ILL_INK;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    chars.forEach(function (ch, i) {
+      var half = (widths[i] / 2) / radius;
+      angle += half;
+      var x = cx + radius * Math.cos(angle);
+      var y = cy + radius * Math.sin(angle);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle + Math.PI / 2);
+      ctx.fillText(ch, 0, 0);
+      ctx.restore();
+      angle += half + tracking / radius;
+    });
+    ctx.restore();
+    return radius * (1 - Math.cos(theta / 2));
+  }
+
+  function fitArcName(ctx, text, maxW) {
+    var label = String(text || 'Montana Farmstead').toUpperCase();
+    var size = 68;
+    var radius = 980;
+    while (size > 28) {
+      ctx.font = '500 ' + size + 'px ' + ILL_SERIF;
+      var tracking = size * 0.14;
+      var chars = Array.from(label);
+      var total = chars.reduce(function (a, ch) { return a + ctx.measureText(ch).width; }, 0) + tracking * Math.max(0, chars.length - 1);
+      var theta = total / radius;
+      var chord = 2 * radius * Math.sin(theta / 2);
+      if (chord <= maxW && theta < 1.15) break;
+      size -= 2;
+    }
+    return { size: size, radius: radius, tracking: size * 0.14, label: label };
+  }
+
+  function drawDateBar(ctx, W, cx, top, barH, info) {
+    var colW = W * 0.24;
+    var leftX = cx - W * 0.27;
+    var rightX = cx + W * 0.27;
+    var ruleTop = top + barH * 0.08;
+    var ruleBot = top + barH * 0.92;
+    ctx.strokeStyle = ILL_RULE;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - colW * 0.72, ruleTop); ctx.lineTo(cx - colW * 0.72, ruleBot);
+    ctx.moveTo(cx + colW * 0.72, ruleTop); ctx.lineTo(cx + colW * 0.72, ruleBot);
+    ctx.stroke();
+
+    ctx.fillStyle = ILL_INK;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    if (info.parsed) {
+      var daySize = Math.round(barH * 0.28);
+      ctx.font = '500 ' + daySize + 'px ' + ILL_SERIF;
+      var wd = info.weekday || '';
+      while (wd && ctx.measureText(wd).width > colW * 1.15 && daySize > 18) { daySize -= 1; ctx.font = '500 ' + daySize + 'px ' + ILL_SERIF; }
+      if (wd) spaced(ctx, wd, leftX, top + barH * 0.52, daySize * 0.08);
+
+      var numSize = Math.round(barH * 0.62);
+      ctx.font = '500 ' + numSize + 'px ' + ILL_SERIF;
+      ctx.fillText(info.day, cx, top + barH * 0.40);
+      var monSize = Math.round(barH * 0.22);
+      ctx.font = '500 ' + monSize + 'px ' + ILL_SERIF;
+      spaced(ctx, info.month, cx, top + barH * 0.78, monSize * 0.12);
+    } else {
+      var free = info.freeform || '';
+      var fs = Math.round(barH * 0.26);
+      ctx.font = '500 ' + fs + 'px ' + ILL_SERIF;
+      var lines = free ? wrapLines(ctx, free.toUpperCase(), colW * 1.35, 3) : [];
+      var lh = fs * 1.15;
+      var start = top + barH / 2 - ((lines.length - 1) * lh) / 2;
+      lines.forEach(function (ln, i) { ctx.fillText(ln, cx, start + i * lh); });
+      if (info.weekday) {
+        ctx.font = '500 ' + Math.round(barH * 0.24) + 'px ' + ILL_SERIF;
+        spaced(ctx, info.weekday, leftX, top + barH * 0.52, 2);
+      }
+    }
+
+    var times = info.times || [];
+    if (times.length) {
+      var ts = Math.round(barH * (times.length > 1 ? 0.26 : 0.30));
+      ctx.font = '500 ' + ts + 'px ' + ILL_SERIF;
+      while (times.some(function (t) { return ctx.measureText(t).width > colW * 1.2; }) && ts > 16) { ts -= 1; ctx.font = '500 ' + ts + 'px ' + ILL_SERIF; }
+      if (times.length === 1) ctx.fillText(times[0], rightX, top + barH * 0.52);
+      else {
+        ctx.fillText(times[0], rightX, top + barH * 0.36);
+        ctx.fillText(times[1], rightX, top + barH * 0.66);
+      }
+    }
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  function renderIllustrated(ctx, W, H) {
+    var bg = PALETTE_HEX[state.bgHex] ? state.bgHex : '#D8DAC8';
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    var story = H / W > 1.5;
+    var square = Math.abs(H - W) < 2;
+    var d = {
+      title: (val(F.title) || 'Farmstead Market Event').toUpperCase(),
+      date: val(F.date),
+      time: val(F.time),
+      loc: val(F.loc) || 'Montana Farmstead',
+      addr: val(F.addr),
+      hi: val(F.hi),
+      day: val(F.day)
+    };
+    var parsed = parseEventDate(d.date);
+    if (d.day) parsed.weekday = d.day.toUpperCase();
+    var times = splitTimeRange(d.time);
+    var showBar = !!(d.date || d.time || d.day);
+
+    var footerSpace = story ? 110 : 78;
+    var topPad = story ? 150 : (square ? 56 : 72);
+
+    // Arched name
+    var arc = fitArcName(ctx, d.loc, W * 0.78);
+    var arcBaseline = topPad + arc.size * 0.85;
+    drawArcText(ctx, arc.label, W / 2, arcBaseline, arc.radius, arc.size, arc.tracking);
+    var arcBottom = arcBaseline + 8;
+
+    // Measure lower content to allocate illustration space.
+    var titleMax = story ? 3 : 3;
+    var titleStart = square ? 78 : (story ? 108 : 96);
+    var titleFit = fitLines(ctx, d.title, W * 0.84, titleMax, titleStart, 40, '500', ILL_SERIF);
+    var titleLH = titleFit.size * (square ? 1.16 : 1.22);
+    var titleH = titleFit.lines.length * titleLH;
+
+    var barH = showBar ? (square ? 132 : (story ? 210 : 176)) : 0;
+    var addr = addressLines(d.addr);
+    var addrSize = square ? 32 : (story ? 42 : 38);
+    ctx.font = '500 ' + addrSize + 'px ' + ILL_SERIF;
+    var addrWrapped = [];
+    addr.forEach(function (ln) { addrWrapped = addrWrapped.concat(wrapLines(ctx, ln, W * 0.82, 2)); });
+    var addrH = addrWrapped.length ? addrWrapped.length * addrSize * 1.28 : 0;
+
+    var hiFit = d.hi ? fitLines(ctx, d.hi, W * 0.72, 5, square ? 34 : (story ? 46 : 42), 24, '400', ILL_SERIF) : null;
+    var hiH = hiFit ? hiFit.lines.length * hiFit.size * 1.28 : 0;
+
+    var gapAfterArc = square ? 18 : (story ? 36 : 26);
+    var gapAfterIll = square ? 18 : (story ? 48 : 32);
+    var gapAfterTitle = showBar ? (square ? 22 : (story ? 46 : 34)) : 24;
+    var gapAfterBar = square ? 28 : (story ? 56 : 42);
+    var gapAfterAddr = hiH ? (square ? 22 : (story ? 42 : 32)) : 0;
+
+    var reserved = arcBottom + gapAfterArc + gapAfterIll + titleH + gapAfterTitle + barH + (addrH ? gapAfterBar + addrH : 0) + gapAfterAddr + hiH + footerSpace;
+    var illH = Math.max(square ? 150 : 190, H - reserved);
+    var illMax = square ? H * 0.28 : (story ? H * 0.26 : H * 0.30);
+    if (illH > illMax) illH = illMax;
+    var illW = Math.min(W * 0.78, illH * 1.35);
+
+    var y = arcBottom + gapAfterArc;
+    var illCy = y + illH / 2;
+    if (state.spot) drawSpotContain(ctx, state.spot, W / 2, illCy, illW, illH);
+    else drawBuiltinIllustration(ctx, W / 2, illCy + illH * 0.02, Math.min(illW, illH * 1.15), illThemeKey());
+    y += illH + gapAfterIll;
+
+    ctx.fillStyle = ILL_INK;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = '500 ' + titleFit.size + 'px ' + ILL_SERIF;
+    titleFit.lines.forEach(function (ln) {
+      y += titleFit.size * 0.82;
+      spaced(ctx, ln, W / 2, y, titleFit.size * 0.045);
+      y += titleLH - titleFit.size * 0.82;
+    });
+
+    if (showBar) {
+      y += gapAfterTitle;
+      drawDateBar(ctx, W, W / 2, y, barH, {
+        parsed: parsed.ok,
+        weekday: parsed.weekday,
+        day: parsed.day,
+        month: parsed.month,
+        freeform: parsed.freeform || d.date,
+        times: times
+      });
+      y += barH;
+    }
+
+    if (addrWrapped.length) {
+      y += gapAfterBar;
+      ctx.fillStyle = ILL_INK;
+      ctx.font = '500 ' + addrSize + 'px ' + ILL_SERIF;
+      addrWrapped.forEach(function (ln) {
+        y += addrSize * 0.9;
+        spaced(ctx, ln, W / 2, y, addrSize * 0.08);
+        y += addrSize * 0.38;
+      });
+    }
+
+    if (hiFit) {
+      y += gapAfterAddr;
+      ctx.fillStyle = ILL_INK;
+      ctx.font = '400 ' + hiFit.size + 'px ' + ILL_SERIF;
+      hiFit.lines.forEach(function (ln) {
+        y += hiFit.size * 0.95;
+        ctx.fillText(ln, W / 2, y);
+        y += hiFit.size * 0.33;
+      });
+    }
+
+    ctx.fillStyle = 'rgba(44,48,41,0.62)';
+    ctx.font = '500 ' + (story ? 26 : 22) + 'px ' + ILL_SERIF;
+    ctx.textAlign = 'center';
+    ctx.fillText('Powered by Farm Fresh Montana  ·  www.farmfreshmt.com', W / 2, H - (story ? 64 : 42));
+  }
+
+  function canvasSize() {
+    if (state.format === 'story') return { W: 1080, H: 1920 };
+    if (state.format === 'flyer') return { W: 1080, H: 1350 };
+    return { W: 1080, H: 1080 };
+  }
+
   function render() {
     var canvas = $('egb-canvas');
-    var story = state.format === 'story';
-    var W = 1080, H = story ? 1920 : 1080;
+    var size = canvasSize();
+    var W = size.W, H = size.H;
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-    $('egb-canvas-wrap').classList.toggle('story', story);
+    var wrap = $('egb-canvas-wrap');
+    wrap.classList.toggle('story', state.format === 'story');
+    wrap.classList.toggle('flyer', state.format === 'flyer');
+    wrap.classList.toggle('illustrated', state.style === 'illustrated');
     var ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, W, H);
-    if (state.bg) {
-      drawCover(ctx, state.bg, W, H);
+    if (state.style === 'illustrated') {
+      renderIllustrated(ctx, W, H);
     } else {
-      drawProcedural(ctx, W, H, themeKey(val(F.theme)), state.seed);
+      if (state.bg) drawCover(ctx, state.bg, W, H);
+      else drawProcedural(ctx, W, H, themeKey(val(F.theme)), state.seed);
+      drawOverlay(ctx, W, H);
     }
-    drawOverlay(ctx, W, H);
     updateCaption();
   }
 
@@ -1054,7 +1702,8 @@ initLocPromoSocial();
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           eventTitle: val(F.title), themeStyle: val(F.theme), highlights: val(F.hi),
-          format: state.format, locationId: locationId || '', locationName: val(F.loc)
+          format: state.format, locationId: locationId || '', locationName: val(F.loc),
+          layoutStyle: state.style, bgHex: state.bgHex
         }),
         signal: ctrl ? ctrl.signal : undefined
       });
@@ -1067,19 +1716,29 @@ initLocPromoSocial();
     var aiOk = false;
     if (result && result.mode === 'ai' && typeof result.dataUrl === 'string' && result.dataUrl.indexOf('data:image/') === 0) {
       try {
-        state.bg = await loadImage(result.dataUrl);
-        state.bgUrl = result.dataUrl;
+        var img = await loadImage(result.dataUrl);
+        if (state.style === 'illustrated') {
+          state.spotUrl = result.dataUrl;
+          state.spot = prepareSpot(img, state.bgHex);
+        } else {
+          state.bg = img;
+          state.bgUrl = result.dataUrl;
+        }
         aiOk = true;
       } catch (e) { aiOk = false; }
     }
-    if (!aiOk) { state.bg = null; state.bgUrl = ''; }
+    if (!aiOk) {
+      if (state.style === 'illustrated') { state.spot = null; state.spotUrl = ''; }
+      else { state.bg = null; state.bgUrl = ''; }
+    }
+    if (state.style === 'illustrated') await ensureIllFonts();
 
     state.generated = true;
     $('egb-preview').style.display = 'block';
     btn3.style.display = '';
     setMode(aiOk ? 'ai' : 'builtin', result && result.message);
     render();
-    setStatus(aiOk ? 'Your AI event graphic is ready.' : 'Your event graphic is ready with built-in Montana artwork.');
+    setStatus(aiOk ? (state.style === 'illustrated' ? 'Your AI illustrated flyer is ready.' : 'Your AI event graphic is ready.') : (state.style === 'illustrated' ? 'Your illustrated flyer is ready with a built-in illustration.' : 'Your event graphic is ready with built-in Montana artwork.'));
     btn.textContent = oldLabel;
     [btn, btn2, btn3].forEach(function (b) { b.disabled = false; });
     state.busy = false;
@@ -1088,7 +1747,7 @@ initLocPromoSocial();
 
   // ---------- Export & share ----------
   function fileName() {
-    return slug(val(F.title) || val(F.loc)) + '-event-graphic' + (state.format === 'story' ? '-story' : '') + '.png';
+    return slug(val(F.title) || val(F.loc)) + (state.style === 'illustrated' ? '-illustrated-flyer' : '-event-graphic') + (state.format === 'story' ? '-story' : (state.format === 'flyer' ? '-4x5' : '')) + '.png';
   }
   function canvasBlob() {
     var canvas = $('egb-canvas');
@@ -1201,16 +1860,70 @@ initLocPromoSocial();
     };
   });
 
-  [['egb-fmt-square', 'square'], ['egb-fmt-story', 'story']].forEach(function (pair) {
+  function syncFormatPills() {
+    ['flyer', 'square', 'story'].forEach(function (f) {
+      var b = $('egb-fmt-' + f);
+      if (b) b.classList.toggle('active', state.format === f);
+    });
+  }
+  [['egb-fmt-flyer', 'flyer'], ['egb-fmt-square', 'square'], ['egb-fmt-story', 'story']].forEach(function (pair) {
     $(pair[0]).onclick = function () {
       state.format = pair[1];
-      $('egb-fmt-square').classList.toggle('active', state.format === 'square');
-      $('egb-fmt-story').classList.toggle('active', state.format === 'story');
+      syncFormatPills();
       if (state.generated) render();
     };
   });
 
-  window.FFMEventGraphic = { render: render, state: state, themeKey: themeKey, caption: buildEventCaption };
+  function syncStyleUi() {
+    var ill = state.style === 'illustrated';
+    $('egb-style-illustrated').classList.toggle('active', ill);
+    $('egb-style-photo').classList.toggle('active', !ill);
+    $('egb-style-illustrated').setAttribute('aria-pressed', ill ? 'true' : 'false');
+    $('egb-style-photo').setAttribute('aria-pressed', !ill ? 'true' : 'false');
+    $('egb-palette-field').style.display = ill ? '' : 'none';
+    $('egb-day-field').style.display = ill ? '' : 'none';
+    var lab = $('egb-theme-label');
+    if (lab) lab.textContent = ill ? 'Illustration / Theme Request' : 'Theme & Style Request';
+    F.theme.placeholder = ill ? 'e.g. festive hot cocoa mugs with whipped cream and gingerbread' : 'e.g. golden-hour Montana barn harvest';
+  }
+  [['egb-style-illustrated', 'illustrated'], ['egb-style-photo', 'photo']].forEach(function (pair) {
+    $(pair[0]).onclick = function () {
+      state.style = pair[1];
+      syncStyleUi();
+      if (state.generated) {
+        if (state.style === 'illustrated') ensureIllFonts().then(render);
+        else render();
+      }
+    };
+  });
+  document.querySelectorAll('#egb-swatches .egb-swatch').forEach(function (btn) {
+    btn.onclick = function () {
+      state.bgHex = btn.getAttribute('data-bg');
+      document.querySelectorAll('#egb-swatches .egb-swatch').forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (state.spotUrl) {
+        loadImage(state.spotUrl).then(function (img) {
+          state.spot = prepareSpot(img, state.bgHex);
+          if (state.generated) render();
+        }).catch(function () { if (state.generated) render(); });
+      } else if (state.generated) render();
+    };
+  });
+
+  function syncDayFromDate() {
+    if (!F.day || !state.dayAuto) return;
+    var parsed = parseEventDate(val(F.date));
+    F.day.value = parsed.weekday ? parsed.weekday.charAt(0) + parsed.weekday.slice(1).toLowerCase() : '';
+  }
+  F.date.addEventListener('input', function () { syncDayFromDate(); if (state.generated) render(); });
+  F.day.addEventListener('input', function () { state.dayAuto = !val(F.day); if (state.generated) render(); });
+  syncStyleUi();
+  ensureIllFonts().then(function () { if (state.generated) render(); });
+
+  window.FFMEventGraphic = { render: render, state: state, themeKey: themeKey, caption: buildEventCaption, parseEventDate: parseEventDate, prepareSpot: prepareSpot, ensureFonts: ensureIllFonts, fields: F };
 })();
 </script>
 <script src="shared/voice-help.js" defer></script>

@@ -1,7 +1,10 @@
 // Farm Fresh Montana — AI Event Graphic Builder background generator (ffm-v132)
 // Used by the "AI Event Graphic Builder" on location-promotions.html.
 //
-// POST JSON: { eventTitle, themeStyle, highlights, format: 'square'|'story', locationId, locationName }
+// POST JSON: { eventTitle, themeStyle, highlights, format: 'square'|'story'|'flyer', locationId, locationName,
+//              layoutStyle: 'photo'|'illustrated', bgHex: '#D8DAC8' }
+// layoutStyle defaults to 'photo' (full-bleed scenic background) for backwards compatibility.
+// layoutStyle 'illustrated' returns a centered storybook spot illustration on a flat solid bgHex background (always 1:1).
 //
 // Provider selection (whichever key is configured in Netlify):
 //   XAI_API_KEY     -> https://api.x.ai/v1/images/generations (XAI_IMAGE_MODEL || 'grok-imagine-image')
@@ -80,7 +83,7 @@ function takeDailySlot(key, now) {
 }
 
 function buildPrompt(input) {
-  const format = input.format === 'story' ? 'story' : 'square';
+  const format = input.format === 'story' ? 'story' : (input.format === 'flyer' ? 'flyer' : 'square');
   const theme = clean(input.themeStyle, 200) || 'Montana golden hour, warm natural light, rustic and inviting';
   const title = clean(input.eventTitle, 120);
   const highlights = clean(input.highlights, 240);
@@ -94,11 +97,58 @@ function buildPrompt(input) {
     loc ? 'Setting: a welcoming Montana farmstead market.' : '',
     format === 'story'
       ? 'Vertical portrait 9:16 composition.'
-      : 'Square 1:1 composition.',
+      : (format === 'flyer' ? 'Vertical portrait 3:4 composition, suitable for a 4:5 flyer crop.' : 'Square 1:1 composition.'),
     'Place the scenic interest (sky, mountains, barn, produce) in the upper half.',
     'Keep the lower half of the image calm, darker, softly blurred and uncluttered, leaving clean negative space for typography to be added later.',
     'Absolutely no text, no words, no letters, no numbers, no typography, no captions, no signs with writing, no logos, no labels, no watermarks, no borders.',
     'No people\'s faces in close-up. Natural colors, rich but not oversaturated.'
+  ];
+  return parts.filter(Boolean).join(' ');
+}
+
+const PALETTE_NAMES = {
+  '#D8DAC8': 'soft muted sage green',
+  '#F6F1E7': 'soft warm cream',
+  '#EAE4D7': 'warm natural linen beige',
+  '#EFE2DB': 'soft harvest blush pink',
+  '#DCE6EA': 'soft pale sky blue'
+};
+
+function normalizeHex(value) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(value == null ? '' : value).trim());
+  return m ? '#' + m[1].toUpperCase() : '#D8DAC8';
+}
+
+function colorName(hex) {
+  if (PALETTE_NAMES[hex]) return PALETTE_NAMES[hex];
+  const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+  if (g >= r && g >= b) return 'soft muted green';
+  if (b >= r && b >= g) return 'soft pale blue';
+  if (r > g && g > b && r - b < 40) return 'soft warm beige';
+  if (r >= g && r >= b) return 'soft warm pastel';
+  return 'soft pastel';
+}
+
+function buildIllustratedPrompt(input) {
+  const hex = normalizeHex(input.bgHex);
+  const name = colorName(hex);
+  const theme = clean(input.themeStyle, 200);
+  const title = clean(input.eventTitle, 120);
+  const highlights = clean(input.highlights, 240);
+  const subject = theme || highlights || title || 'a welcoming Montana farmstead market basket with fresh produce and wildflowers';
+  const parts = [
+    'Charming hand-painted storybook spot illustration in a soft gouache and watercolor style, like a boutique illustrated invitation.',
+    'Subject: ' + subject + '.',
+    title && theme ? 'Inspired by the event "' + title + '".' : '',
+    highlights && highlights !== subject ? 'Include these as charming illustrated details: ' + highlights + '.' : '',
+    'Warm, cozy, whimsical and inviting, with gentle painterly texture, soft outlines and a cohesive muted palette.',
+    'One single centered illustration, or a small centered cluster of related objects, occupying roughly the middle 55 to 65 percent of the square canvas.',
+    'Leave a generous empty margin of plain background on every side, at least 18 percent of the canvas width.',
+    'The background must be a completely flat, solid, uniform ' + name + ' ' + hex + ' color across the entire image, including every corner and edge.',
+    'No scenery, no landscape, no table, no ground line, no cast shadow, no gradient, no vignette, no paper border, and no texture in the background.',
+    'Absolutely no text, no words, no letters, no numbers, no typography, no captions, no labels, no logos, no signatures, no watermarks.',
+    'No frames, no borders, no boxes, no decorative outlines around the edge, and no shadows on the outer edges.',
+    'Square 1:1 composition.'
   ];
   return parts.filter(Boolean).join(' ');
 }
@@ -172,12 +222,18 @@ async function callProvider(url, apiKey, body, f) {
   }
 }
 
+function xaiAspect(format) {
+  if (format === 'story') return '9:16';
+  if (format === 'flyer') return '3:4';
+  return '1:1';
+}
+
 async function generateWithXai(apiKey, prompt, format, f) {
   const preferred = process.env.XAI_IMAGE_MODEL || 'grok-imagine-image';
   const models = preferred === 'grok-imagine-image-2.0'
     ? ['grok-imagine-image-2.0', 'grok-imagine-image']
     : [preferred, 'grok-imagine-image-2.0'];
-  const aspect_ratio = format === 'story' ? '9:16' : '1:1';
+  const aspect_ratio = xaiAspect(format);
   let last = { ok: false, status: 0 };
   for (const model of models) {
     // Try base64 with aspect_ratio first; if rejected (4xx), retry with minimal payload.
@@ -199,7 +255,7 @@ async function generateWithXai(apiKey, prompt, format, f) {
 
 async function generateWithOpenai(apiKey, prompt, format, f) {
   const model = process.env.OPENAI_IMAGE_MODEL || 'gpt-image-1';
-  const size = format === 'story' ? '1024x1536' : '1024x1024';
+  const size = format === 'story' || format === 'flyer' ? '1024x1536' : '1024x1024';
   const body = { model, prompt, n: 1, size };
   if (/^dall-e/i.test(model)) body.response_format = 'b64_json';
   return callProvider(OPENAI_IMAGE_URL, apiKey, body, f);
@@ -214,13 +270,19 @@ async function handle(event, fetchImpl) {
   try { body = JSON.parse(event.body || '{}') || {}; } catch (e) { body = {}; }
   if (typeof body !== 'object' || Array.isArray(body)) body = {};
 
-  const format = body.format === 'story' ? 'story' : 'square';
+  const layoutStyle = body.layoutStyle === 'illustrated' ? 'illustrated' : 'photo';
+  const requested = body.format === 'story' ? 'story' : (body.format === 'flyer' ? 'flyer' : 'square');
+  // The spot illustration is always square so it fits the upper area of any flyer ratio.
+  const format = layoutStyle === 'illustrated' ? 'square' : requested;
+  const bgHex = normalizeHex(body.bgHex);
   const input = {
     eventTitle: clean(body.eventTitle, 120),
     themeStyle: clean(body.themeStyle, 200),
     highlights: clean(body.highlights, 240),
     locationName: clean(body.locationName, 100),
-    format
+    format,
+    layoutStyle,
+    bgHex
   };
   const locationId = clean(body.locationId, 64).replace(/[^a-z0-9_-]/gi, '') || 'anon';
 
@@ -233,7 +295,7 @@ async function handle(event, fetchImpl) {
     return fallback('Daily AI artwork limit reached for this location (' + dailyLimit() + ' per day). Using built-in Montana styled artwork. You can still edit all the text.', { reason: 'rate_limited', provider: xaiKey ? 'xai' : 'openai' });
   }
 
-  const prompt = buildPrompt(input);
+  const prompt = layoutStyle === 'illustrated' ? buildIllustratedPrompt(input) : buildPrompt(input);
   const provider = xaiKey ? 'xai' : 'openai';
   let result;
   try {
@@ -244,11 +306,11 @@ async function handle(event, fetchImpl) {
 
   // If xAI fails and an OpenAI key is also configured, try OpenAI once.
   if ((!result || !result.ok) && xaiKey && openaiKey) {
-    try { result = await generateWithOpenai(openaiKey, prompt, format, f); if (result && result.ok) return json(200, { ok: true, mode: 'ai', provider: 'openai', format, dataUrl: result.dataUrl }); } catch (e) {}
+    try { result = await generateWithOpenai(openaiKey, prompt, format, f); if (result && result.ok) return json(200, { ok: true, mode: 'ai', provider: 'openai', format, layoutStyle, bgHex, dataUrl: result.dataUrl }); } catch (e) {}
   }
 
   if (result && result.ok && result.dataUrl) {
-    return json(200, { ok: true, mode: 'ai', provider, format, dataUrl: result.dataUrl });
+    return json(200, { ok: true, mode: 'ai', provider, format, layoutStyle, bgHex, dataUrl: result.dataUrl });
   }
   return fallback('The AI image service did not return artwork this time. Using built-in Montana styled artwork instead — tap Regenerate Artwork to try again.', { reason: 'upstream_failed', provider, upstreamStatus: (result && result.status) || 0 });
 }
@@ -261,4 +323,4 @@ exports.handler = async (event) => {
   }
 };
 
-exports._test = { buildPrompt, takeDailySlot, dailyCounts, dailyLimit, handle, FALLBACK_NO_KEY, clean };
+exports._test = { buildPrompt, buildIllustratedPrompt, normalizeHex, colorName, xaiAspect, takeDailySlot, dailyCounts, dailyLimit, handle, FALLBACK_NO_KEY, clean };

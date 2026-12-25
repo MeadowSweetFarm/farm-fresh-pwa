@@ -38,6 +38,7 @@ const SYSTEM_PROMPT = [
   '- Barcodes: Products tab, Print Barcodes or Print QR Codes.',
   '- Transfer stock: Transfer to Location tab, Select Location, Load Products, Transfer to Location.',
   '- Join a market: Request Location tab, Find Markets, Request to Join.',
+  '- AI Event Graphic Builder (Location Promotions): locations choose Illustrated Flyer, a boutique pastel invitation with an arched location name, centered illustration, and day / date / time bar, or Scenic Photo, a full-bleed Montana photo. Enter title, date, time, address, and highlights, describe the illustration or theme, choose Flyer 4:5, Square 1:1, or Story 9:16, pick a palette for Illustrated Flyer (Warm Sage, Soft Cream, Warm Linen, Harvest Blush, Soft Sky), tap Generate Event Graphic, then Download PNG or Share to Social Media. Regenerate Artwork makes a new picture.',
   '- Password: Reset Password page, enter email, Send Reset Link.'
 ].join('\n');
 
