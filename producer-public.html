@@ -3,148 +3,603 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Producer - Farm Fresh Montana</title>
+<title>Producer Storefront — Farm Fresh Montana</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f6f3; color: #2c2c2c; }
-  .header { background: #1B4D3E; color: white; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f6f3; color: #2c2c2c; padding-bottom: 40px; }
+  .header { background: #1B4D3E; color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 20; }
+  .header-left { display: flex; align-items: center; gap: 10px; }
   .header a { color: white; text-decoration: none; font-size: 1.2rem; }
-  .header .logo { width: 32px; height: 32px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-  .header .brand { font-weight: 700; font-size: 0.9rem; letter-spacing: 0.5px; }
-  .hero { width: 100%; height: 200px; background: #e0e0e0; object-fit: cover; }
-  .container { max-width: 500px; margin: 0 auto; padding: 0 16px 16px; }
-  .card { background: white; border-radius: 12px; padding: 16px; margin-top: -40px; position: relative; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-  .name-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-  h2 { color: #1B4D3E; font-size: 1.4rem; }
-  .badge { display: inline-block; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 500; background: #e8f5e9; color: #1B4D3E; text-decoration: none; }
-  .info { margin: 8px 0; font-size: 0.9rem; }
+  .header .logo { width: 32px; height: 32px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #1B4D3E; }
+  .header .brand { font-weight: 700; font-size: 0.92rem; letter-spacing: 0.3px; }
+  .share-top-btn { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35); border-radius: 8px; padding: 6px 11px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+  .share-top-btn:hover { background: rgba(255,255,255,0.26); }
+  .hero { width: 100%; max-height: 240px; height: 210px; background: linear-gradient(135deg, #1B4D3E, #2d6a4f); object-fit: cover; display: block; }
+  .container { max-width: 560px; margin: 0 auto; padding: 0 14px 20px; }
+  .card { background: white; border-radius: 14px; padding: 18px; margin-top: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); border: 1px solid #ece8e1; }
+  .card.hero-overlap { margin-top: -36px; position: relative; }
+  .name-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  h1, h2 { color: #1B4D3E; }
+  h2 { font-size: 1.35rem; line-height: 1.25; }
+  h3 { color: #1B4D3E; font-size: 1.05rem; margin-bottom: 8px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+  .pill-open { background: #dcfce7; color: #166534; }
+  .pill-sched { background: #fef3c7; color: #92400e; }
+  .pill-idle { background: #f3f4f6; color: #4b5563; }
+  .pill-sold { background: #fee2e2; color: #991b1b; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: 500; background: #e8f5e9; color: #1B4D3E; text-decoration: none; margin-top: 4px; }
+  .info { margin: 6px 0; font-size: 0.88rem; color: #444; }
   .info a { color: #1B4D3E; text-decoration: none; }
   .info a:hover { text-decoration: underline; }
-  .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0; }
-  .photos img { width: 100%; height: 100px; object-fit: cover; border-radius: 8px; }
-  .story { background: #f8f6f3; padding: 16px; border-radius: 8px; margin: 16px 0; line-height: 1.6; font-size: 0.95rem; }
-  .btn { display: block; width: 100%; padding: 14px; background: #1B4D3E; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; text-align: center; text-decoration: none; margin-top: 16px; }
-  .btn:hover { background: #163d31; }
-  .product-card { background: white; border-radius: 8px; padding: 12px; margin: 8px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-  .locations { background: #f0f7f4; padding: 12px; border-radius: 8px; margin: 12px 0; }
+  .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .photos img { width: 100%; height: 96px; object-fit: cover; border-radius: 10px; }
+  .story { background: #f8f6f3; padding: 14px; border-radius: 10px; margin-top: 12px; line-height: 1.55; font-size: 0.92rem; color: #374151; }
+  .locations { background: #f0f7f4; padding: 12px 14px; border-radius: 10px; margin-top: 12px; font-size: 0.88rem; }
+  .locations ul { margin: 6px 0 0; padding-left: 18px; }
+  .locations li { margin: 3px 0; }
+  .sub-card { background: linear-gradient(180deg, #f0f7f4 0%, #ffffff 100%); border: 1.5px solid #1B4D3E; }
+  .sub-card p { font-size: 0.88rem; color: #374151; margin-bottom: 10px; line-height: 1.45; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  @media (max-width: 480px) { .field-row { grid-template-columns: 1fr; } }
+  input[type="text"], input[type="email"], input[type="tel"], textarea, select {
+    width: 100%; padding: 11px 12px; border: 1px solid #d1d5db; border-radius: 9px; font-size: 0.95rem; font-family: inherit; background: #fff;
+  }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: #1B4D3E; box-shadow: 0 0 0 2px rgba(27,77,62,0.12); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 13px 16px; background: #1B4D3E; color: white; border: none; border-radius: 10px; font-size: 0.98rem; font-weight: 600; cursor: pointer; text-align: center; text-decoration: none; }
+  .btn:hover { background: #153c30; }
+  .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+  .btn-outline { background: white; color: #1B4D3E; border: 1.5px solid #1B4D3E; }
+  .btn-outline:hover { background: #f0f7f4; }
+  .consent { font-size: 0.75rem; color: #6b7280; margin-top: 8px; line-height: 1.4; }
+  .msg { padding: 10px 12px; border-radius: 9px; font-size: 0.88rem; margin-top: 10px; display: none; line-height: 1.4; }
+  .msg.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .msg.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  .drop-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .window-opt { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; border: 1.5px solid #e5e7eb; border-radius: 10px; margin-bottom: 8px; cursor: pointer; background: #fafafa; }
+  .window-opt.selected { border-color: #1B4D3E; background: #f0f7f4; }
+  .window-opt input { margin-top: 3px; accent-color: #1B4D3E; }
+  .menu-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid #f0ece4; }
+  .menu-item:last-child { border-bottom: none; }
+  .menu-info { flex: 1; min-width: 0; }
+  .menu-name { font-weight: 600; font-size: 0.96rem; color: #1f2937; }
+  .menu-meta { font-size: 0.82rem; color: #4b5563; margin-top: 2px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .qty-ctrl { display: flex; align-items: center; gap: 6px; }
+  .qty-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; color: #1B4D3E; font-size: 1.1rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .qty-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .qty-val { min-width: 24px; text-align: center; font-weight: 700; font-size: 0.95rem; }
+  .order-summary { background: #f8f6f3; border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
+  .order-total-row { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.05rem; color: #1B4D3E; }
+  .pay-note { font-size: 0.8rem; color: #4b5563; margin-top: 6px; line-height: 1.4; }
+  .product-card { background: #f9fafb; border: 1px solid #ece8e1; border-radius: 9px; padding: 11px 12px; margin: 8px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .label { display: block; font-size: 0.82rem; font-weight: 600; color: #374151; margin: 10px 0 4px; }
+  .check-row { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-size: 0.85rem; color: #374151; }
+  .check-row input { width: auto; accent-color: #1B4D3E; }
+  .muted { color: #6b7280; font-size: 0.85rem; }
 </style>
 <link rel="stylesheet" href="ffm-ui.css">
 </head>
 <body>
 <div class="header">
-  <a href="index.html">←</a>
-  <div class="logo"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div>
-  <div class="brand">Farm Fresh Montana</div>
+  <div class="header-left">
+    <a href="market.html" title="Back to Market">←</a>
+    <div class="logo"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div>
+    <div class="brand">Farm Fresh Montana</div>
+  </div>
+  <button class="share-top-btn" id="share-bio-btn" onclick="shareStorefront()">Share Link</button>
 </div>
-<img id="hero" class="hero" style="display:none">
+
+<img id="hero" class="hero" style="display:none" alt="Producer banner">
+
 <div class="container">
-  <div class="card">
+  <div class="card" id="profile-card">
     <div class="name-row">
-      <h2 id="name">Loading...</h2>
+      <div>
+        <h2 id="name">Loading producer...</h2>
+        <div id="drop-status-pill" style="margin-top:6px"></div>
+      </div>
     </div>
     <div id="badge"></div>
     <div id="address" class="info"></div>
     <div id="phone" class="info"></div>
     <div id="website" class="info"></div>
-    <div id="social-links"></div>
+    <div id="social-links" style="margin-top:8px"></div>
   </div>
-  <div id="photos" class="photos"></div>
+
+  <!-- Part 1: 1-Tap SMS / Email Subscribe (works during AND between drops) -->
+  <div class="card sub-card" id="subscribe-card">
+    <h3 id="sub-title">Get Notified When the Next Drop Opens</h3>
+    <p id="sub-desc">Enter your phone number for SMS alerts, your email, or both. You'll be the first to know before limited batches sell out.</p>
+    <div class="field-row">
+      <input type="tel" id="sub-phone" placeholder="Phone for SMS (e.g. 406-555-1234)" autocomplete="tel">
+      <input type="email" id="sub-email" placeholder="Email address (optional)" autocomplete="email">
+    </div>
+    <div style="margin-bottom:10px">
+      <input type="text" id="sub-name" placeholder="Your name (optional)" autocomplete="name">
+    </div>
+    <button class="btn" id="sub-btn" onclick="submitSubscribe()">Subscribe for Drop Alerts</button>
+    <div class="consent">Works even between drops. Free SMS &amp; email alerts from this producer on Farm Fresh Montana. Reply STOP to opt out anytime.</div>
+    <div id="sub-msg" class="msg"></div>
+  </div>
+
+  <!-- Part 2: Live / Upcoming Drop Ordering -->
+  <div id="drop-section"></div>
+
+  <!-- Producer Photos, Story & Locations -->
+  <div id="photos" class="photos" style="display:none"></div>
   <div id="story"></div>
   <div id="locations-section"></div>
-  <a href="#" id="products-link" class="btn">View Products</a>
-  <div id="products"></div>
-</div>
-<script>
-const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
-const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
-const id = new URLSearchParams(location.search).get('id');
 
-async function api(q, opts={}) {
-  const r = await fetch(URL + '/rest/v1/' + q, { ...opts, headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=representation', ...opts.headers } });
+  <!-- Regular Active Products -->
+  <div class="card" id="regular-products-card" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <h3 style="margin:0">Regular Products</h3>
+      <a href="#" id="predelivery-link" class="badge" style="margin:0">Standard Pre-Delivery →</a>
+    </div>
+    <div id="products"></div>
+  </div>
+</div>
+
+<script>
+const SB_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
+const DROPS_FN = '/.netlify/functions/producer-drops';
+
+const params = new URLSearchParams(location.search);
+const vendorId = params.get('id') || params.get('vendor') || params.get('producer');
+const requestedDropId = params.get('drop') || '';
+
+let storefrontData = null;
+let selectedWindowIdx = 0;
+let cartQty = {};
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function fmtDate(d) {
+  if (!d) return '';
+  const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return d;
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12));
+  return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+}
+
+function fmtTime12(t) {
+  const m = String(t || '').match(/^(\d{1,2}):(\d{2})/);
+  if (!m) return t || '';
+  let hr = Number(m[1]);
+  const ap = hr >= 12 ? 'PM' : 'AM';
+  hr = hr % 12 || 12;
+  return hr + ':' + m[2] + ' ' + ap;
+}
+
+function fmtDateTime(iso) {
+  if (!iso) return '';
+  const dt = new Date(iso);
+  if (isNaN(dt.getTime())) return '';
+  return dt.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
+function showInlineMsg(elId, text, ok) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'msg ' + (ok ? 'ok' : 'err');
+}
+
+async function sbRest(path) {
+  const r = await fetch(SB_URL + '/rest/v1/' + path, {
+    headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }
+  });
   return r.json();
 }
 
-async function load() {
-  if (!id) return;
-  const rows = await api('vendors?id=eq.' + id + '&select=id,name,address,phone,website,allow_predelivery,photo1_url,photo2_url,photo3_url,photo4_url,about_story');
-  if (!Array.isArray(rows) || !rows[0]) return;
-  const v = rows[0];
-  
+async function dropsApi(payload) {
+  const r = await fetch(DROPS_FN, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const data = await r.json().catch(() => ({ ok: false, error: 'Invalid response' }));
+  return { status: r.status, data };
+}
+
+function prefillCustomerFields() {
+  try {
+    const cust = JSON.parse(localStorage.getItem('ffm_customer') || 'null');
+    if (!cust) return;
+    if (cust.name) {
+      const sn = document.getElementById('sub-name');
+      if (sn && !sn.value) sn.value = cust.name;
+    }
+    if (cust.email) {
+      const se = document.getElementById('sub-email');
+      if (se && !se.value) se.value = cust.email;
+    }
+    if (cust.phone) {
+      const sp = document.getElementById('sub-phone');
+      if (sp && !sp.value) sp.value = cust.phone;
+    }
+  } catch (_) {}
+}
+
+async function loadStorefront() {
+  if (!vendorId) {
+    document.getElementById('name').textContent = 'Producer not specified';
+    document.getElementById('drop-status-pill').innerHTML = '<span class="pill pill-idle">Open this page from a producer link</span>';
+    return;
+  }
+
+  let data = null;
+  try {
+    const res = await dropsApi({ action: 'public_storefront', vendorId, dropId: requestedDropId || undefined });
+    if (res.data && res.data.ok) data = res.data;
+  } catch (_) {}
+
+  // Fallback directly to Supabase REST if Netlify function is unavailable locally
+  if (!data) {
+    const rows = await sbRest('vendors?id=eq.' + encodeURIComponent(vendorId) + '&select=id,name,address,phone,website,allow_predelivery,photo1_url,photo2_url,photo3_url,photo4_url,about_story&limit=1');
+    const v = Array.isArray(rows) && rows[0];
+    if (!v) {
+      document.getElementById('name').textContent = 'Producer not found';
+      return;
+    }
+    const [locVendors, allLocs, prods] = await Promise.all([
+      sbRest('location_vendors?vendor_id=eq.' + encodeURIComponent(vendorId) + '&select=location_id').catch(() => []),
+      sbRest('locations?select=id,name').catch(() => []),
+      sbRest('products?vendor_id=eq.' + encodeURIComponent(vendorId) + '&active=eq.true&select=id,name,category,price,inventory&order=name').catch(() => [])
+    ]);
+    const locMap = {};
+    (Array.isArray(allLocs) ? allLocs : []).forEach(l => { locMap[l.id] = l; });
+    data = {
+      ok: true,
+      tableReady: false,
+      vendor: v,
+      locations: (Array.isArray(locVendors) ? locVendors : []).map(lv => locMap[lv.location_id]).filter(Boolean),
+      products: Array.isArray(prods) ? prods : [],
+      activeDrop: null,
+      upcomingDrop: null,
+      subscriberCount: 0
+    };
+  }
+
+  storefrontData = data;
+  renderProfile(data);
+  renderDropSection(data);
+  renderProducts(data);
+  prefillCustomerFields();
+}
+
+function renderProfile(data) {
+  const v = data.vendor;
+  document.title = (v.name || 'Producer') + ' — Farm Fresh Montana';
   document.getElementById('name').textContent = v.name || 'Producer';
-  document.getElementById('address').innerHTML = v.address ? `<a href="https://maps.google.com/?q=${encodeURIComponent(v.address)}" target="_blank"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> ${v.address}</a>` : '';
-  document.getElementById('phone').innerHTML = v.phone ? `<a href="tel:${v.phone}"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> ${v.phone}</a>` : '';
-  document.getElementById('website').innerHTML = v.website ? `<a href="${v.website.startsWith('http') ? v.website : 'https://' + v.website}" target="_blank"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> Website</a>` : '';
-  
-  // Order type badge
-  const orderType = v.allow_predelivery ? '<svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg> Pre-Delivery Available' : '<svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> Pick Up Only';
-  document.getElementById('badge').innerHTML = `<a href="predelivery.html?producer=${id}" class="badge">${orderType}</a>`;
-  
-  // Hero photo
+
   if (v.photo1_url) {
     const hero = document.getElementById('hero');
     hero.src = v.photo1_url;
     hero.style.display = 'block';
+    document.getElementById('profile-card').classList.add('hero-overlap');
   }
-  
-  // Body photos
-  const bodyPhotos = [v.photo2_url, v.photo3_url, v.photo4_url].filter(p => p);
-  if (bodyPhotos.length > 0) {
-    document.getElementById('photos').innerHTML = bodyPhotos.map(p => `<img src="${p}">`).join('');
+
+  const pillEl = document.getElementById('drop-status-pill');
+  if (data.activeDrop && data.activeDrop.windowState && data.activeDrop.windowState.canOrder) {
+    pillEl.innerHTML = '<span class="pill pill-open">● Drop Open Now</span>';
+  } else if (data.upcomingDrop || (data.activeDrop && data.activeDrop.status === 'scheduled')) {
+    pillEl.innerHTML = '<span class="pill pill-sched">● Next Drop Scheduled</span>';
+  } else {
+    pillEl.innerHTML = '<span class="pill pill-idle">Between Drops — Subscribe for Next Alert</span>';
   }
-  
-  // Story
+
+  const orderType = v.allow_predelivery ? 'Pre-Delivery Available' : 'Local Pickup';
+  document.getElementById('badge').innerHTML = '<a href="predelivery.html?producer=' + encodeURIComponent(v.id) + '" class="badge">' + esc(orderType) + '</a>';
+  document.getElementById('address').innerHTML = v.address ? '<a href="https://maps.google.com/?q=' + encodeURIComponent(v.address) + '" target="_blank" rel="noopener">📍 ' + esc(v.address) + '</a>' : '';
+  document.getElementById('phone').innerHTML = v.phone ? '<a href="tel:' + esc(v.phone) + '">📞 ' + esc(v.phone) + '</a>' : '';
+  document.getElementById('website').innerHTML = v.website ? '<a href="' + esc(v.website.startsWith('http') ? v.website : 'https://' + v.website) + '" target="_blank" rel="noopener">🌐 Website</a>' : '';
+
+  document.getElementById('sub-title').textContent = 'Get ' + (v.name || 'Producer') + ' Drop Alerts';
+  if (data.activeDrop && data.activeDrop.windowState && data.activeDrop.windowState.canOrder) {
+    document.getElementById('sub-desc').textContent = 'Subscribe by text or email to get early alerts for future drops before limited batches sell out.';
+  } else {
+    document.getElementById('sub-desc').textContent = 'Between drops right now! Enter your phone (SMS) or email and we will text or email you the moment ' + (v.name || 'this producer') + ' opens their next drop.';
+  }
+
+  const bodyPhotos = [v.photo2_url, v.photo3_url, v.photo4_url].filter(Boolean);
+  if (bodyPhotos.length) {
+    const photosEl = document.getElementById('photos');
+    photosEl.style.display = 'grid';
+    photosEl.innerHTML = bodyPhotos.map(p => '<img src="' + esc(p) + '" alt="Producer photo">').join('');
+  }
+
   if (v.about_story) {
-    document.getElementById('story').innerHTML = '<div class="story">' + v.about_story.replace(/\n/g, '<br>') + '</div>';
+    document.getElementById('story').innerHTML = '<div class="card"><div class="story" style="margin-top:0">' + esc(v.about_story).replace(/\n/g, '<br>') + '</div></div>';
   }
-  
-  // Locations where available
-  const locVendors = await api('location_vendors?vendor_id=eq.' + id + '&select=location_id');
-  const locs = await api('locations?select=id,name');
-  const locMap = {};
-  if (Array.isArray(locs)) locs.forEach(l => locMap[l.id] = l);
-  
-  if (Array.isArray(locVendors) && locVendors.length > 0) {
-    let locHtml = '<div class="locations"><strong>Available at:</strong><ul style="margin:8px 0;padding-left:20px">';
-    locVendors.forEach(lv => {
-      const loc = locMap[lv.location_id];
-      if (loc) locHtml += `<li><a href="location.html?id=${loc.id}" style="color:#1B4D3E">${loc.name}</a></li>`;
-    });
-    locHtml += '</ul></div>';
-    document.getElementById('locations-section').innerHTML = locHtml;
+
+  if (Array.isArray(data.locations) && data.locations.length) {
+    document.getElementById('locations-section').innerHTML =
+      '<div class="card"><div class="locations" style="margin-top:0"><strong>Available at:</strong><ul>' +
+      data.locations.map(l => '<li><a href="location.html?id=' + encodeURIComponent(l.id) + '" style="color:#1B4D3E;font-weight:500">' + esc(l.name) + '</a></li>').join('') +
+      '</ul></div></div>';
   }
-  
-  // Products
-  document.getElementById('products-link').onclick = async (e) => {
-    e.preventDefault();
-    const prods = await api('products?vendor_id=eq.' + id + '&select=id,name,category,price');
-    if (!Array.isArray(prods) || prods.length === 0) {
-      document.getElementById('products').innerHTML = '<p style="text-align:center;color:#666;margin-top:16px">No products listed</p>';
-      return;
-    }
-    const grouped = {};
-    prods.forEach(p => {
-      const cat = p.category || 'Other';
-      if (!grouped[cat]) grouped[cat] = [];
-      grouped[cat].push(p);
-    });
-    let html = '<h3 style="color:#1B4D3E;margin-top:16px">Products</h3>';
-    Object.keys(grouped).sort().forEach(cat => {
-      html += `<div style="background:#f8f6f3;border-radius:12px;padding:12px;margin:12px 0">`;
-      html += `<div style="font-weight:600;color:#1B4D3E;margin-bottom:8px;border-bottom:1px solid #ddd;padding-bottom:8px"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg> ${cat}</div>`;
-      grouped[cat].forEach(p => {
-        html += `<div class="product-card"><strong>${p.name}</strong><div style="color:#666;font-size:0.85rem">$${Number(p.price||0).toFixed(2)}</div></div>`;
-      });
-      html += `</div>`;
-    });
-    document.getElementById('products').innerHTML = html;
-  };
+
+  document.getElementById('predelivery-link').href = 'predelivery.html?producer=' + encodeURIComponent(v.id);
 }
 
-load();
+function renderDropSection(data) {
+  const sec = document.getElementById('drop-section');
+  const drop = data.activeDrop || data.upcomingDrop;
+  if (!drop) {
+    sec.innerHTML = '';
+    return;
+  }
+
+  const canOrder = !!(drop.windowState && drop.windowState.canOrder);
+  const windows = Array.isArray(drop.pickup_windows) ? drop.pickup_windows : [];
+  const items = Array.isArray(drop.items) ? drop.items : [];
+  selectedWindowIdx = 0;
+  cartQty = {};
+  items.forEach(it => { cartQty[it.id] = 0; });
+
+  let statusPill = '<span class="pill pill-open">Open for Orders</span>';
+  if (!canOrder) {
+    if (drop.windowState && drop.windowState.reason === 'not_open_yet') {
+      statusPill = '<span class="pill pill-sched">Opens ' + esc(fmtDateTime(drop.orders_open_at)) + '</span>';
+    } else {
+      statusPill = '<span class="pill pill-sold">Ordering Closed</span>';
+    }
+  }
+
+  let html = '<div class="card" id="active-drop-card">';
+  html += '<div class="drop-header"><div><h3 style="margin:0;font-size:1.18rem">' + esc(drop.title) + '</h3>';
+  if (drop.subtitle) html += '<div class="muted" style="margin-top:4px">' + esc(drop.subtitle) + '</div>';
+  html += '</div>' + statusPill + '</div>';
+
+  if (drop.orders_close_at && canOrder) {
+    html += '<div class="muted" style="margin-bottom:10px">Orders close: <strong>' + esc(fmtDateTime(drop.orders_close_at)) + '</strong></div>';
+  }
+
+  // Pickup windows
+  if (windows.length) {
+    html += '<label class="label">1. Choose Pickup Location &amp; Window</label>';
+    windows.forEach((w, idx) => {
+      const timeStr = (w.start_time && w.end_time) ? (fmtTime12(w.start_time) + ' – ' + fmtTime12(w.end_time)) : fmtTime12(w.start_time);
+      html += '<label class="window-opt' + (idx === 0 ? ' selected' : '') + '" id="win-opt-' + idx + '" onclick="selectPickupWindow(' + idx + ')">' +
+        '<input type="radio" name="pickup-win" value="' + idx + '"' + (idx === 0 ? ' checked' : '') + '>' +
+        '<div><strong>' + esc(w.location_name || 'Pickup Location') + '</strong>' +
+        '<div class="muted">' + esc(fmtDate(w.pickup_date)) + (timeStr ? ' · ' + esc(timeStr) : '') + '</div>' +
+        (w.notes ? '<div class="muted" style="font-size:0.78rem;margin-top:2px">' + esc(w.notes) + '</div>' : '') +
+        '</div></label>';
+    });
+  }
+
+  // Menu items
+  html += '<label class="label" style="margin-top:14px">2. Drop Menu (Limited Batch Quantities)</label>';
+  if (!items.length) {
+    html += '<p class="muted">Menu items will be announced soon.</p>';
+  } else {
+    items.forEach(it => {
+      const batch = Number(it.batch_qty || 0);
+      const ordered = Number(it.ordered_qty || 0);
+      const rem = Math.max(0, batch - ordered);
+      const soldOut = rem <= 0;
+      html += '<div class="menu-item">' +
+        '<div class="menu-info">' +
+          '<div class="menu-name">' + esc(it.product_name) + '</div>' +
+          '<div class="menu-meta"><strong>$' + Number(it.unit_price || 0).toFixed(2) + '</strong>' +
+          (soldOut
+            ? '<span class="pill pill-sold">SOLD OUT</span>'
+            : '<span class="pill pill-open">' + rem + ' left of ' + batch + '</span>') +
+          '</div>' +
+        '</div>' +
+        '<div class="qty-ctrl">' +
+          '<button type="button" class="qty-btn" onclick="adjQty(\'' + it.id + '\', -1)" ' + ((!canOrder || soldOut) ? 'disabled' : '') + '>−</button>' +
+          '<span class="qty-val" id="qty-val-' + it.id + '">0</span>' +
+          '<button type="button" class="qty-btn" onclick="adjQty(\'' + it.id + '\', 1)" ' + ((!canOrder || soldOut) ? 'disabled' : '') + '>+</button>' +
+        '</div>' +
+      '</div>';
+    });
+  }
+
+  if (canOrder) {
+    let cust = null;
+    try { cust = JSON.parse(localStorage.getItem('ffm_customer') || 'null'); } catch (_) {}
+
+    html += '<div class="order-summary">' +
+      '<div class="order-total-row"><span>Estimated Total</span><span id="drop-total">$0.00</span></div>' +
+      '<div class="pay-note">No card is charged today. After you submit, the producer will confirm your order and send you an email or text link to confirm and process payment.</div>' +
+    '</div>';
+
+    html += '<label class="label">3. Your Details</label>' +
+      '<div class="field-row">' +
+        '<input type="text" id="ord-name" placeholder="Full name *" value="' + esc(cust && cust.name || '') + '" autocomplete="name">' +
+        '<input type="email" id="ord-email" placeholder="Email address *" value="' + esc(cust && cust.email || '') + '" autocomplete="email">' +
+      '</div>' +
+      '<div style="margin-bottom:8px"><input type="tel" id="ord-phone" placeholder="Mobile phone for pickup reminder SMS (optional)" value="' + esc(cust && cust.phone || '') + '" autocomplete="tel"></div>' +
+      '<label class="label">Order Notes for Producer (optional)</label>' +
+      '<textarea id="ord-notes" rows="2" placeholder="e.g. Please slice the sourdough, gluten/nut note, pickup note..."></textarea>' +
+      '<label class="label">Order Frequency</label>' +
+      '<select id="ord-freq">' +
+        '<option value="none">One-Time Drop Order</option>' +
+        '<option value="weekly">Repeat Weekly (+7 days)</option>' +
+        '<option value="biweekly">Repeat Every 2 Weeks (+14 days)</option>' +
+      '</select>' +
+      '<label class="check-row"><input type="checkbox" id="ord-sub" checked> Also notify me by text/email when future drops open</label>' +
+      '<button type="button" class="btn" id="place-order-btn" onclick="submitDropOrder(\'' + drop.id + '\')">Submit Drop Pre-Order</button>' +
+      '<div id="order-msg" class="msg"></div>';
+  } else {
+    html += '<div class="msg ok" style="display:block;margin-top:12px">Subscribe above to get an instant text or email when ordering opens!</div>';
+  }
+
+  html += '</div>';
+  sec.innerHTML = html;
+}
+
+function selectPickupWindow(idx) {
+  selectedWindowIdx = idx;
+  document.querySelectorAll('.window-opt').forEach((el, i) => {
+    el.classList.toggle('selected', i === idx);
+  });
+}
+
+function adjQty(itemId, delta) {
+  const drop = storefrontData && (storefrontData.activeDrop || storefrontData.upcomingDrop);
+  if (!drop) return;
+  const item = (drop.items || []).find(i => i.id === itemId);
+  if (!item) return;
+  const rem = Math.max(0, Number(item.batch_qty || 0) - Number(item.ordered_qty || 0));
+  const cur = Number(cartQty[itemId] || 0);
+  const next = Math.max(0, Math.min(rem, cur + delta));
+  cartQty[itemId] = next;
+  const el = document.getElementById('qty-val-' + itemId);
+  if (el) el.textContent = String(next);
+  updateDropTotal();
+}
+
+function updateDropTotal() {
+  const drop = storefrontData && (storefrontData.activeDrop || storefrontData.upcomingDrop);
+  if (!drop) return;
+  let total = 0;
+  (drop.items || []).forEach(it => {
+    total += (Number(cartQty[it.id] || 0)) * Number(it.unit_price || 0);
+  });
+  const el = document.getElementById('drop-total');
+  if (el) el.textContent = '$' + total.toFixed(2);
+}
+
+async function submitSubscribe() {
+  const btn = document.getElementById('sub-btn');
+  const phone = document.getElementById('sub-phone').value.trim();
+  const email = document.getElementById('sub-email').value.trim();
+  const name = document.getElementById('sub-name').value.trim();
+  if (!phone && !email) {
+    showInlineMsg('sub-msg', 'Enter a phone number (SMS) or email address to subscribe.', false);
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = 'Subscribing...';
+  try {
+    const res = await dropsApi({
+      action: 'subscribe',
+      vendorId,
+      customerName: name,
+      customerEmail: email,
+      customerPhone: phone,
+      source: 'storefront'
+    });
+    if (res.data && res.data.ok) {
+      showInlineMsg('sub-msg', res.data.message || 'Subscribed to drop alerts!', true);
+    } else {
+      showInlineMsg('sub-msg', (res.data && res.data.error) || 'Could not subscribe right now.', false);
+    }
+  } catch (_) {
+    showInlineMsg('sub-msg', 'Network error. Please try again.', false);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Subscribe for Drop Alerts';
+  }
+}
+
+async function submitDropOrder(dropId) {
+  const drop = storefrontData && (storefrontData.activeDrop || storefrontData.upcomingDrop);
+  if (!drop) return;
+  const items = [];
+  (drop.items || []).forEach(it => {
+    const q = Number(cartQty[it.id] || 0);
+    if (q > 0) items.push({ dropItemId: it.id, qty: q });
+  });
+  if (!items.length) {
+    showInlineMsg('order-msg', 'Tap + to add at least one item to your drop order.', false);
+    return;
+  }
+  const name = document.getElementById('ord-name').value.trim();
+  const email = document.getElementById('ord-email').value.trim();
+  const phone = document.getElementById('ord-phone').value.trim();
+  const notes = document.getElementById('ord-notes').value.trim();
+  const freq = document.getElementById('ord-freq').value;
+  const subChecked = document.getElementById('ord-sub').checked;
+  if (!name || !email) {
+    showInlineMsg('order-msg', 'Please enter your name and email address.', false);
+    return;
+  }
+
+  const btn = document.getElementById('place-order-btn');
+  btn.disabled = true;
+  btn.textContent = 'Submitting Order...';
+  try {
+    const res = await dropsApi({
+      action: 'place_drop_order',
+      dropId,
+      pickupWindowIndex: selectedWindowIdx,
+      items,
+      customerName: name,
+      customerEmail: email,
+      customerPhone: phone,
+      notes,
+      recurrenceFrequency: freq,
+      subscribeToDrops: subChecked
+    });
+    if (res.data && res.data.ok) {
+      showInlineMsg('order-msg', res.data.message || 'Order submitted!', true);
+      setTimeout(() => loadStorefront(), 1800);
+    } else {
+      showInlineMsg('order-msg', (res.data && res.data.error) || 'Could not submit order.', false);
+      if (res.data && res.data.soldOut) setTimeout(() => loadStorefront(), 1500);
+    }
+  } catch (_) {
+    showInlineMsg('order-msg', 'Network error. Please try again.', false);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Submit Drop Pre-Order';
+  }
+}
+
+function renderProducts(data) {
+  const prods = Array.isArray(data.products) ? data.products : [];
+  const card = document.getElementById('regular-products-card');
+  if (!prods.length) {
+    card.style.display = 'none';
+    return;
+  }
+  card.style.display = 'block';
+  const grouped = {};
+  prods.forEach(p => {
+    const cat = p.category || 'Other';
+    if (!grouped[cat]) grouped[cat] = [];
+    grouped[cat].push(p);
+  });
+  let html = '';
+  Object.keys(grouped).sort().forEach(cat => {
+    html += '<div style="margin-top:10px"><div style="font-weight:600;color:#1B4D3E;font-size:0.86rem;margin-bottom:6px">' + esc(cat) + '</div>';
+    grouped[cat].forEach(p => {
+      html += '<div class="product-card"><div><strong>' + esc(p.name) + '</strong></div><div style="font-weight:600;color:#1B4D3E">$' + Number(p.price || 0).toFixed(2) + '</div></div>';
+    });
+    html += '</div>';
+  });
+  document.getElementById('products').innerHTML = html;
+}
+
+async function shareStorefront() {
+  const url = 'https://farmfreshmt.com/producer-public.html?id=' + encodeURIComponent(vendorId || '');
+  const title = (storefrontData && storefrontData.vendor && storefrontData.vendor.name) ? (storefrontData.vendor.name + ' — Farm Fresh Montana') : 'Farm Fresh Montana Producer';
+  if (navigator.share) {
+    try { await navigator.share({ title, url }); return; } catch (_) {}
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    const btn = document.getElementById('share-bio-btn');
+    btn.textContent = 'Link Copied!';
+    setTimeout(() => { btn.textContent = 'Share Link'; }, 2000);
+  } catch (_) {
+    prompt('Copy storefront link:', url);
+  }
+}
+
+loadStorefront();
 </script>
 <script src="shared/social-share.js"></script>
 <script>
-  if (window.FFMSocial && id) FFMSocial.renderPublicLinks('social-links', { kind: 'producer', id: id, supabaseUrl: URL, key: KEY });
+  if (window.FFMSocial && vendorId) FFMSocial.renderPublicLinks('social-links', { kind: 'producer', id: vendorId, supabaseUrl: SB_URL, key: SB_KEY });
 </script>
+<script src="shared/voice-help.js" defer></script>
 </body>
 </html>

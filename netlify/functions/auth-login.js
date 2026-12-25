@@ -168,7 +168,7 @@ exports.handler = async (event) => {
 
   try {
     // 1. Verify credentials against verify_ffm_login RPC
-    const rpcKey = serviceKey || anonKey;
+    const rpcKey = anonKey;
     const rpcRes = await fetch(`${supabaseUrl}/rest/v1/rpc/verify_ffm_login`, {
       method: 'POST',
       headers: {

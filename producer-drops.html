@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Producer Drops — Farm Fresh Montana</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; padding-bottom: 48px; }
+  .header { background: #1B4D3E; color: white; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .header-left { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
+  .header-left img { width: 32px; height: 32px; border-radius: 50%; }
+  .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .header-link { background: rgba(255,255,255,0.16); color: white; border: 1px solid rgba(255,255,255,0.3); padding: 7px 12px; border-radius: 6px; font-size: 0.84rem; text-decoration: none; cursor: pointer; font-weight: 500; }
+  .header-link:hover { background: rgba(255,255,255,0.28); }
+  .nav { background: white; border-bottom: 1px solid #e0e0e0; display: flex; overflow-x: auto; padding: 0 12px; gap: 4px; }
+  .nav button { background: none; border: none; border-bottom: 3px solid transparent; padding: 13px 16px; font-size: 0.92rem; font-weight: 600; color: #555; cursor: pointer; white-space: nowrap; }
+  .nav button.active { color: #1B4D3E; border-bottom-color: #1B4D3E; }
+  .container { max-width: 980px; margin: 0 auto; padding: 16px; }
+  .bio-bar { background: linear-gradient(135deg, #1B4D3E 0%, #245f4d 100%); color: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .bio-bar-url { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84rem; background: rgba(255,255,255,0.14); padding: 5px 10px; border-radius: 6px; word-break: break-all; margin-top: 4px; display: inline-block; }
+  .bio-bar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .setup-banner { display: none; background: #fff8e1; border: 1px solid #f59e0b; color: #78350f; border-radius: 10px; padding: 13px 15px; margin-bottom: 16px; font-size: 0.9rem; line-height: 1.45; }
+  .card { background: white; border-radius: 12px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid #e7e5e4; }
+  .card h2 { color: #1B4D3E; font-size: 1.2rem; margin-bottom: 10px; }
+  .card h3 { color: #1B4D3E; font-size: 1.02rem; margin-bottom: 8px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .msg { padding: 11px 14px; border-radius: 8px; margin-bottom: 14px; display: none; font-size: 0.9rem; font-weight: 500; }
+  .msg.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .msg.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: #1B4D3E; color: white; border: none; border-radius: 8px; padding: 10px 15px; font-size: 0.9rem; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn:hover { background: #153c30; }
+  .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+  .btn-sm { padding: 7px 11px; font-size: 0.82rem; border-radius: 7px; }
+  .btn-gold { background: #D4AF37; color: #1f2937; }
+  .btn-gold:hover { background: #c19d2b; }
+  .btn-outline { background: white; color: #1B4D3E; border: 1.5px solid #1B4D3E; }
+  .btn-outline:hover { background: #f0f7f4; }
+  .btn-light { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+  .btn-light:hover { background: #e5e7eb; }
+  .btn-danger { background: #dc2626; color: white; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+  .pill-open { background: #dcfce7; color: #166534; }
+  .pill-scheduled { background: #fef3c7; color: #92400e; }
+  .pill-closed { background: #f3f4f6; color: #4b5563; }
+  .pill-completed { background: #dbeafe; color: #1e40af; }
+  .pill-draft { background: #ede9fe; color: #5b21b6; }
+  .drop-card { border: 1px solid #e5e7eb; border-radius: 11px; padding: 15px; margin-bottom: 14px; background: #fff; }
+  .drop-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .drop-meta { font-size: 0.85rem; color: #4b5563; margin: 4px 0; line-height: 1.45; }
+  .progress-track { width: 100%; height: 9px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin: 8px 0; }
+  .progress-fill { height: 100%; background: #1B4D3E; border-radius: 999px; transition: width 0.2s; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  label.field-label { display: block; font-size: 0.83rem; font-weight: 600; color: #374151; margin: 10px 0 4px; }
+  input[type="text"], input[type="email"], input[type="tel"], input[type="number"], input[type="date"], input[type="time"], input[type="datetime-local"], select, textarea {
+    width: 100%; padding: 9px 11px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.92rem; font-family: inherit; background: #fff;
+  }
+  .step-box { border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px; margin-bottom: 14px; background: #fafaf9; }
+  .step-title { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #1B4D3E; margin-bottom: 8px; font-size: 0.98rem; }
+  .step-num { width: 24px; height: 24px; border-radius: 50%; background: #1B4D3E; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; }
+  .win-row { background: #fff; border: 1px solid #e5e7eb; border-radius: 9px; padding: 12px; margin-bottom: 10px; }
+  .prod-pick-row { display: grid; grid-template-columns: auto 1fr 90px 110px; gap: 10px; align-items: center; padding: 9px 10px; border-bottom: 1px solid #eee; background: #fff; }
+  @media (max-width: 560px) { .prod-pick-row { grid-template-columns: auto 1fr; } }
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .kpi { background: #f0f7f4; border: 1px solid #d1e7dd; border-radius: 10px; padding: 12px; text-align: center; }
+  .kpi-val { font-size: 1.45rem; font-weight: 800; color: #1B4D3E; }
+  .kpi-lbl { font-size: 0.78rem; color: #4b5563; margin-top: 2px; }
+  .prep-item { border: 1px solid #e5e7eb; border-radius: 10px; padding: 13px 14px; margin-bottom: 10px; background: #fff; }
+  .prep-item.done { border-color: #16a34a; background: #f0fdf4; }
+  .prep-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .prep-count { font-size: 1.15rem; font-weight: 800; color: #1B4D3E; }
+  .prep-btns { display: flex; gap: 6px; align-items: center; }
+  .order-card { border: 1px solid #e5e7eb; border-radius: 9px; padding: 12px; margin-bottom: 10px; background: #fff; }
+  .note-box { background: #fef3c7; border-left: 4px solid #d97706; padding: 8px 10px; border-radius: 6px; margin-top: 8px; font-size: 0.86rem; color: #78350f; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #eee; }
+  th { color: #1B4D3E; font-weight: 700; background: #f8f6f3; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 100; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: #fff; border-radius: 14px; max-width: 520px; width: 100%; padding: 20px; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+  .preview-box { background: #f8f6f3; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 12px; font-size: 0.84rem; color: #374151; margin: 10px 0; white-space: pre-wrap; line-height: 1.45; }
+  .muted { color: #6b7280; font-size: 0.84rem; }
+  @media print {
+    .header, .nav, .bio-bar, .no-print, .prep-btns { display: none !important; }
+    body { background: #fff; }
+    .card { box-shadow: none; border: none; padding: 0; }
+  }
+</style>
+<script>
+const user = JSON.parse(localStorage.getItem('ffm_user') || 'null');
+if (!user || (user.role !== 'producer' && user.role !== 'admin')) location.href = 'login.html';
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+</script>
+<link rel="stylesheet" href="ffm-ui.css">
+<script src="shared/ffm-auth.js"></script>
+</head>
+<body>
+<div class="header">
+  <div class="header-left">
+    <img src="icon.png" alt="FFM">
+    <span>Producer Drops — Farm Fresh Montana</span>
+  </div>
+  <div class="header-actions">
+    <a class="header-link" href="producer.html">← Dashboard</a>
+    <a class="header-link" href="marketing.html">Marketing</a>
+    <button class="header-link" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<div class="nav">
+  <button id="nav-drops" class="active" onclick="showTab('drops', this)">My Drops</button>
+  <button id="nav-create" onclick="showTab('create', this)">+ Post a Drop</button>
+  <button id="nav-prep" onclick="showTab('prep', this)">Prep List</button>
+  <button id="nav-subs" onclick="showTab('subs', this)">Subscribers &amp; Bio Link</button>
+</div>
+
+<div class="container">
+  <div id="msg" class="msg"></div>
+  <div id="setup-banner" class="setup-banner"></div>
+
+  <div class="bio-bar">
+    <div>
+      <div style="font-size:0.8rem;opacity:0.9;font-weight:600">YOUR SHAREABLE STOREFRONT &amp; BIO LINK</div>
+      <div class="bio-bar-url" id="bio-url-text">Loading...</div>
+      <div style="font-size:0.8rem;opacity:0.9;margin-top:4px" id="bio-sub-summary">Put this in your Instagram/Facebook bio or text it to shoppers — works even between drops.</div>
+    </div>
+    <div class="bio-bar-actions">
+      <button class="btn btn-gold btn-sm" onclick="copyBioLink()">Copy Bio Link</button>
+      <a class="btn btn-light btn-sm" id="bio-open-link" href="#" target="_blank" rel="noopener">Open Storefront</a>
+    </div>
+  </div>
+
+  <!-- TAB 1: MY DROPS -->
+  <div id="tab-drops" class="section active">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <h2 style="margin:0">My Drops</h2>
+        <button class="btn btn-sm" onclick="startNewDrop()">+ Post a New Drop</button>
+      </div>
+      <div id="drops-list"><p class="muted">Loading your drops...</p></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: POST A DROP -->
+  <div id="tab-create" class="section">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <h2 id="form-heading" style="margin:0">Post a Drop</h2>
+        <button class="btn btn-light btn-sm" id="cancel-edit-btn" style="display:none" onclick="resetDropForm()">Cancel Edit</button>
+      </div>
+
+      <div class="step-box">
+        <div class="step-title"><span class="step-num">1</span> Drop Details &amp; Order Window</div>
+        <label class="field-label">Drop Title *</label>
+        <input type="text" id="f-title" placeholder="e.g. Saturday Sourdough &amp; Pastry Drop">
+        <label class="field-label">Short Note for Shoppers (optional)</label>
+        <textarea id="f-subtitle" rows="2" placeholder="e.g. Baked fresh Saturday morning. Limited small batches — pre-order closes Friday at 6 PM."></textarea>
+        <div class="grid-3">
+          <div>
+            <label class="field-label">Orders Open</label>
+            <input type="datetime-local" id="f-open-at">
+          </div>
+          <div>
+            <label class="field-label">Orders Close</label>
+            <input type="datetime-local" id="f-close-at">
+          </div>
+          <div>
+            <label class="field-label">Status</label>
+            <select id="f-status">
+              <option value="open">Open Now</option>
+              <option value="scheduled">Scheduled (Preview Only)</option>
+              <option value="draft">Draft (Hidden)</option>
+              <option value="closed">Closed</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-box">
+        <div class="step-title"><span class="step-num">2</span> Drop-Off Locations &amp; Pickup Windows</div>
+        <p class="muted" style="margin-bottom:10px">Add one or more pickup locations with date and time range.</p>
+        <div id="windows-container"></div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="addWindowRow()">+ Add Pickup Location / Window</button>
+      </div>
+
+      <div class="step-box">
+        <div class="step-title"><span class="step-num">3</span> Menu Items &amp; Exact Batch Quantities</div>
+        <p class="muted" style="margin-bottom:10px">Check the active products in this drop and enter the exact batch quantity. Ordering automatically stops when a batch sells out. Hidden products stay hidden.</p>
+        <div style="margin-bottom:8px">
+          <button type="button" class="btn btn-light btn-sm" onclick="selectAllProducts(true)">Select All Active</button>
+          <button type="button" class="btn btn-light btn-sm" onclick="selectAllProducts(false)">Clear All</button>
+        </div>
+        <div id="products-picker"><p class="muted">Loading active products...</p></div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn" id="save-drop-btn" onclick="saveDrop()">Save &amp; Publish Drop</button>
+        <button type="button" class="btn btn-light" onclick="showTab('drops', document.getElementById('nav-drops'))">Back to My Drops</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: PREP LIST -->
+  <div id="tab-prep" class="section">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px" class="no-print">
+        <h2 style="margin:0">Auto-Generated Prep List</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <select id="prep-drop-select" style="width:auto;min-width:220px" onchange="loadPrepList(this.value)"></select>
+          <button class="btn btn-light btn-sm" onclick="loadPrepList(document.getElementById('prep-drop-select').value)">Refresh</button>
+          <button class="btn btn-outline btn-sm" onclick="window.print()">Print Prep List</button>
+        </div>
+      </div>
+      <div id="prep-content"><p class="muted">Select a drop to view its prep list.</p></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: SUBSCRIBERS & BIO LINK -->
+  <div id="tab-subs" class="section">
+    <div class="card">
+      <h2>Shareable Storefront Bio Link</h2>
+      <p class="muted" style="margin-bottom:10px">Share one clean link on Instagram, Facebook, flyers, or text messages. Shoppers can subscribe for SMS &amp; email drop alerts even between drops.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input type="text" id="subs-bio-input" readonly style="flex:1;min-width:240px;font-family:monospace">
+        <button class="btn btn-sm" onclick="copyBioLink()">Copy Link</button>
+        <a class="btn btn-outline btn-sm" id="subs-open-link" href="#" target="_blank" rel="noopener">Preview Page</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Drop Alert Subscribers</h2>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-val" id="kpi-sub-total">0</div><div class="kpi-lbl">Total Subscribers</div></div>
+        <div class="kpi"><div class="kpi-val" id="kpi-sub-sms">0</div><div class="kpi-lbl">SMS Subscribers</div></div>
+        <div class="kpi"><div class="kpi-val" id="kpi-sub-email">0</div><div class="kpi-lbl">Email Subscribers</div></div>
+      </div>
+      <div id="subscribers-table"><p class="muted">Loading subscribers...</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- BLAST CONFIRMATION MODAL (Launch Alert & Tomorrow's Pickup Reminder) -->
+<div class="modal-backdrop" id="blast-modal">
+  <div class="modal">
+    <h3 id="blast-title" style="margin-bottom:6px">Send Alert</h3>
+    <p class="muted" id="blast-summary" style="margin-bottom:10px"></p>
+    <div id="blast-already" class="msg" style="margin-bottom:10px"></div>
+    <label class="field-label">Optional Short Note (added to SMS &amp; Email)</label>
+    <input type="text" id="blast-note" placeholder="e.g. Fresh jalapeño cheddar loaves added today!">
+    <label class="field-label">Message Preview</label>
+    <div class="preview-box" id="blast-preview">Loading preview...</div>
+
+    <div style="border-top:1px solid #eee;padding-top:10px;margin-top:10px">
+      <label class="field-label" style="margin-top:0">Optional: Send Test to Yourself First</label>
+      <div class="grid-2">
+        <input type="email" id="blast-test-email" placeholder="Test email (optional)">
+        <input type="tel" id="blast-test-phone" placeholder="Test SMS phone (optional)">
+      </div>
+      <div class="btn-row" style="margin-top:8px">
+        <button type="button" class="btn btn-outline btn-sm" id="blast-test-btn" onclick="executeBlast(true)">Send Test Only</button>
+      </div>
+    </div>
+
+    <div id="blast-msg" class="msg" style="margin-top:10px"></div>
+    <div class="btn-row" style="justify-content:flex-end;margin-top:14px">
+      <button type="button" class="btn btn-light" onclick="closeBlastModal()">Cancel</button>
+      <button type="button" class="btn" id="blast-send-btn" onclick="executeBlast(false)">Send Now</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SB_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
+const DROPS_FN = '/.netlify/functions/producer-drops';
+
+const vendorId = localStorage.getItem('ffm_vendor_id') || (user && user.vendor_id) || '';
+let dropsData = [];
+let vendorLocations = [];
+let activeProducts = [];
+let editingDropId = null;
+let blastState = { mode: null, dropId: null };
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function showMsg(text, ok = true) {
+  const el = document.getElementById('msg');
+  el.textContent = text;
+  el.className = 'msg ' + (ok ? 'ok' : 'err');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function fmtDate(d) {
+  if (!d) return '';
+  const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return d;
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12));
+  return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+}
+
+function fmtTime12(t) {
+  const m = String(t || '').match(/^(\d{1,2}):(\d{2})/);
+  if (!m) return t || '';
+  let hr = Number(m[1]);
+  const ap = hr >= 12 ? 'PM' : 'AM';
+  hr = hr % 12 || 12;
+  return hr + ':' + m[2] + ' ' + ap;
+}
+
+function fmtDateTime(iso) {
+  if (!iso) return 'Not set';
+  const dt = new Date(iso);
+  if (isNaN(dt.getTime())) return iso;
+  return dt.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
+function toLocalInput(iso) {
+  if (!iso) return '';
+  const dt = new Date(iso);
+  if (isNaN(dt.getTime())) return '';
+  const pad = n => String(n).padStart(2, '0');
+  return dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()) + 'T' + pad(dt.getHours()) + ':' + pad(dt.getMinutes());
+}
+
+function logout() {
+  if (window.FFMAuth && FFMAuth.logout) FFMAuth.logout();
+  localStorage.removeItem('ffm_user');
+  localStorage.removeItem('ffm_vendor_id');
+  location.href = 'login.html';
+}
+
+function showTab(tab, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  const sec = document.getElementById('tab-' + tab);
+  if (sec) sec.classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (tab === 'prep') {
+    const sel = document.getElementById('prep-drop-select');
+    if (sel && sel.value) loadPrepList(sel.value);
+  }
+}
+
+async function sbRest(path) {
+  const r = await fetch(SB_URL + '/rest/v1/' + path, {
+    headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }
+  });
+  return r.json();
+}
+
+async function dropsApi(payload) {
+  const headers = { 'Content-Type': 'application/json' };
+  const token = window.FFMAuth && FFMAuth.getAccessToken ? await FFMAuth.getAccessToken() : null;
+  if (token) headers.Authorization = 'Bearer ' + token;
+  const r = await fetch(DROPS_FN, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(Object.assign({ vendorId }, payload))
+  });
+  const data = await r.json().catch(() => ({ ok: false, error: 'Invalid response' }));
+  return { status: r.status, data };
+}
+
+function getBioUrl() {
+  return 'https://farmfreshmt.com/producer-public.html?id=' + encodeURIComponent(vendorId);
+}
+
+async function copyText(text, label) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showMsg(label + ' copied to clipboard!', true);
+  } catch (_) {
+    prompt('Copy ' + label + ':', text);
+  }
+}
+
+function copyBioLink() {
+  copyText(getBioUrl(), 'Storefront bio link');
+}
+
+async function loadInitialData() {
+  const bioUrl = getBioUrl();
+  document.getElementById('bio-url-text').textContent = bioUrl;
+  document.getElementById('bio-open-link').href = bioUrl;
+  document.getElementById('subs-bio-input').value = bioUrl;
+  document.getElementById('subs-open-link').href = bioUrl;
+
+  const [locs, prods] = await Promise.all([
+    sbRest('locations?select=id,name&order=name&name=not.ilike.*test*').catch(() => []),
+    vendorId ? sbRest('products?vendor_id=eq.' + encodeURIComponent(vendorId) + '&active=eq.true&select=id,name,price,category,inventory&order=name').catch(() => []) : []
+  ]);
+  vendorLocations = Array.isArray(locs) ? locs : [];
+  activeProducts = Array.isArray(prods) ? prods : [];
+  renderProductsPicker({});
+  if (!document.getElementById('windows-container').children.length) addWindowRow();
+
+  await refreshDrops();
+
+  const qp = new URLSearchParams(location.search);
+  if (qp.get('tab') === 'prep') {
+    const dropParam = qp.get('drop');
+    if (dropParam) document.getElementById('prep-drop-select').value = dropParam;
+    showTab('prep', document.getElementById('nav-prep'));
+  } else if (qp.get('tab') === 'create') {
+    showTab('create', document.getElementById('nav-create'));
+  }
+}
+
+async function refreshDrops() {
+  const res = await dropsApi({ action: 'list_drops' });
+  const d = res.data || {};
+  const banner = document.getElementById('setup-banner');
+  if (d.tableReady === false) {
+    banner.style.display = 'block';
+    banner.textContent = d.setupMessage || 'Database setup pending: run the Producer Drops SQL update in Supabase to activate drops and subscribers.';
+  } else {
+    banner.style.display = 'none';
+  }
+  if (!d.ok) {
+    document.getElementById('drops-list').innerHTML = '<p class="muted">' + esc(d.error || 'Could not load drops. Make sure you are signed in.') + '</p>';
+    return;
+  }
+
+  dropsData = Array.isArray(d.drops) ? d.drops : [];
+  const stats = d.subscriberStats || { total: 0, sms: 0, email: 0 };
+  document.getElementById('kpi-sub-total').textContent = stats.total;
+  document.getElementById('kpi-sub-sms').textContent = stats.sms;
+  document.getElementById('kpi-sub-email').textContent = stats.email;
+  document.getElementById('bio-sub-summary').textContent =
+    stats.total + ' drop subscriber' + (stats.total === 1 ? '' : 's') + ' (' + stats.sms + ' SMS · ' + stats.email + ' Email) — share this link in Instagram/Facebook bios or texts.';
+
+  renderDropsList();
+  renderSubscribersTable(Array.isArray(d.subscribers) ? d.subscribers : []);
+  populatePrepSelector();
+}
+
+function renderDropsList() {
+  const box = document.getElementById('drops-list');
+  if (!dropsData.length) {
+    box.innerHTML = '<p class="muted">No drops posted yet. Tap <strong>+ Post a New Drop</strong> to set up your pickup windows, menu, and batch limits.</p>';
+    return;
+  }
+
+  box.innerHTML = dropsData.map(d => {
+    const pct = d.totalBatch > 0 ? Math.min(100, Math.round((d.totalOrdered / d.totalBatch) * 100)) : 0;
+    const wins = Array.isArray(d.pickup_windows) ? d.pickup_windows : [];
+    const winText = wins.map(w => esc(w.location_name || 'Location') + ' · ' + esc(fmtDate(w.pickup_date)) + ' (' + esc(fmtTime12(w.start_time)) + '–' + esc(fmtTime12(w.end_time)) + ')').join('<br>');
+    const dropUrl = getBioUrl() + '&drop=' + encodeURIComponent(d.id);
+    const nextStatus = d.status === 'open' ? 'closed' : 'open';
+    const toggleLabel = d.status === 'open' ? 'Close Orders' : 'Open Orders';
+
+    return '<div class="drop-card">' +
+      '<div class="drop-card-top">' +
+        '<div>' +
+          '<strong style="font-size:1.05rem;color:#1B4D3E">' + esc(d.title) + '</strong>' +
+          (d.subtitle ? '<div class="muted" style="margin-top:2px">' + esc(d.subtitle) + '</div>' : '') +
+        '</div>' +
+        '<span class="pill pill-' + esc(d.status) + '">' + esc(d.status) + '</span>' +
+      '</div>' +
+      (winText ? '<div class="drop-meta"><strong>Pickup:</strong><br>' + winText + '</div>' : '') +
+      '<div class="drop-meta"><strong>Order Window:</strong> ' + esc(fmtDateTime(d.orders_open_at)) + ' → ' + esc(fmtDateTime(d.orders_close_at)) + '</div>' +
+      '<div class="drop-meta"><strong>Sold:</strong> ' + d.totalOrdered + ' / ' + d.totalBatch + ' units (' + pct + '%) · <strong>' + d.orderCount + '</strong> order' + (d.orderCount === 1 ? '' : 's') + ' · <strong>$' + Number(d.totalRevenue || 0).toFixed(2) + '</strong>' +
+        (d.launch_notified_at ? ' · <span style="color:#166534">Launch sent ' + esc(fmtDateTime(d.launch_notified_at)) + '</span>' : '') +
+        (d.reminder_sent_at ? ' · <span style="color:#1e40af">Reminder sent ' + esc(fmtDateTime(d.reminder_sent_at)) + '</span>' : '') +
+      '</div>' +
+      '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+      '<div class="btn-row">' +
+        '<button class="btn btn-sm" onclick="openBlastModal(\'launch\', \'' + d.id + '\')">SMS + Email Launch Alert</button>' +
+        '<button class="btn btn-gold btn-sm" onclick="openBlastModal(\'reminder\', \'' + d.id + '\')">Send Tomorrow\'s Pickup Reminder</button>' +
+        '<button class="btn btn-outline btn-sm" onclick="openPrepForDrop(\'' + d.id + '\')">Prep List (' + d.totalPrepped + '/' + d.totalOrdered + ')</button>' +
+        '<button class="btn btn-outline btn-sm" onclick="duplicateDrop(\'' + d.id + '\')">Duplicate +1 Week</button>' +
+        '<button class="btn btn-light btn-sm" onclick="editDrop(\'' + d.id + '\')">Edit</button>' +
+        '<button class="btn btn-light btn-sm" onclick="toggleDropStatus(\'' + d.id + '\', \'' + nextStatus + '\')">' + toggleLabel + '</button>' +
+        '<button class="btn btn-light btn-sm" onclick="copyText(\'' + dropUrl + '\', \'Drop link\')">Copy Drop Link</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function renderSubscribersTable(subs) {
+  const box = document.getElementById('subscribers-table');
+  if (!subs.length) {
+    box.innerHTML = '<p class="muted">No drop alert subscribers yet. Share your Storefront Bio Link above to start building your SMS &amp; email list!</p>';
+    return;
+  }
+  box.innerHTML = '<table><tr><th>Name</th><th>Channels</th><th>Contact</th><th>Joined</th></tr>' +
+    subs.map(s => {
+      const ch = [s.customer_phone ? '<span class="pill pill-open">SMS</span>' : '', s.customer_email ? '<span class="pill pill-completed">Email</span>' : ''].filter(Boolean).join(' ');
+      const contact = [s.customer_phone, s.customer_email].filter(Boolean).join(' · ');
+      return '<tr><td>' + esc(s.customer_name || 'Shopper') + '</td><td>' + ch + '</td><td>' + esc(contact) + '</td><td>' + esc(fmtDateTime(s.created_at)) + '</td></tr>';
+    }).join('') +
+  '</table>';
+}
+
+function populatePrepSelector() {
+  const sel = document.getElementById('prep-drop-select');
+  const prev = sel.value;
+  if (!dropsData.length) {
+    sel.innerHTML = '<option value="">No drops yet</option>';
+    document.getElementById('prep-content').innerHTML = '<p class="muted">Post a drop first to generate a prep list.</p>';
+    return;
+  }
+  sel.innerHTML = dropsData.map(d => '<option value="' + d.id + '">' + esc(d.title) + ' (' + d.totalOrdered + ' items)</option>').join('');
+  if (prev && dropsData.some(d => d.id === prev)) sel.value = prev;
+  else sel.value = dropsData[0].id;
+}
+
+function openPrepForDrop(dropId) {
+  document.getElementById('prep-drop-select').value = dropId;
+  showTab('prep', document.getElementById('nav-prep'));
+}
+
+// ---- POST A DROP FORM ----
+function addWindowRow(w = {}) {
+  const box = document.getElementById('windows-container');
+  const div = document.createElement('div');
+  div.className = 'win-row';
+  const locOpts = '<option value="">Select drop-off location...</option>' +
+    vendorLocations.map(l => '<option value="' + l.id + '"' + (String(l.id) === String(w.location_id || '') ? ' selected' : '') + '>' + esc(l.name) + '</option>').join('');
+  const defaultDate = w.pickup_date || new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+
+  div.innerHTML =
+    '<div class="grid-2">' +
+      '<div><label class="field-label" style="margin-top:0">Drop-Off Location *</label><select class="w-loc">' + locOpts + '</select></div>' +
+      '<div><label class="field-label" style="margin-top:0">Pickup Date *</label><input type="date" class="w-date" value="' + esc(defaultDate) + '"></div>' +
+    '</div>' +
+    '<div class="grid-3">' +
+      '<div><label class="field-label">Start Time</label><input type="time" class="w-start" value="' + esc(w.start_time || '09:00') + '"></div>' +
+      '<div><label class="field-label">End Time</label><input type="time" class="w-end" value="' + esc(w.end_time || '12:00') + '"></div>' +
+      '<div><label class="field-label">Pickup Note (optional)</label><input type="text" class="w-notes" placeholder="e.g. Front porch cooler" value="' + esc(w.notes || '') + '"></div>' +
+    '</div>' +
+    '<div style="text-align:right;margin-top:6px"><button type="button" class="btn btn-light btn-sm" onclick="this.closest(\'.win-row\').remove()">Remove Window</button></div>';
+  box.appendChild(div);
+}
+
+function renderProductsPicker(selectedMap) {
+  const box = document.getElementById('products-picker');
+  if (!activeProducts.length) {
+    box.innerHTML = '<p class="muted">No active products found. Add products in your <a href="producer.html" style="color:#1B4D3E">Producer Dashboard</a> first.</p>';
+    return;
+  }
+  box.innerHTML = activeProducts.map(p => {
+    const sel = selectedMap[String(p.id)] || null;
+    const checked = !!sel;
+    const qty = sel ? sel.batch_qty : Math.max(12, Number(p.inventory || 12));
+    return '<div class="prod-pick-row">' +
+      '<input type="checkbox" class="p-chk" data-pid="' + p.id + '" data-item-id="' + esc(sel && sel.id || '') + '" ' + (checked ? 'checked' : '') + ' style="width:18px;height:18px;accent-color:#1B4D3E">' +
+      '<div><strong>' + esc(p.name) + '</strong><div class="muted">' + esc(p.category || 'Product') + '</div></div>' +
+      '<div><input type="number" step="0.01" min="0" class="p-price" data-pid="' + p.id + '" value="' + Number(sel ? sel.unit_price : (p.price || 0)).toFixed(2) + '" title="Price ($)"></div>' +
+      '<div><input type="number" min="1" class="p-batch" data-pid="' + p.id + '" value="' + qty + '" placeholder="Batch qty" title="Exact batch quantity"></div>' +
+    '</div>';
+  }).join('');
+}
+
+function selectAllProducts(state) {
+  document.querySelectorAll('#products-picker .p-chk').forEach(c => { c.checked = state; });
+}
+
+function startNewDrop() {
+  resetDropForm();
+  showTab('create', document.getElementById('nav-create'));
+}
+
+function resetDropForm() {
+  editingDropId = null;
+  document.getElementById('form-heading').textContent = 'Post a Drop';
+  document.getElementById('save-drop-btn').textContent = 'Save & Publish Drop';
+  document.getElementById('cancel-edit-btn').style.display = 'none';
+  document.getElementById('f-title').value = '';
+  document.getElementById('f-subtitle').value = '';
+  document.getElementById('f-open-at').value = '';
+  document.getElementById('f-close-at').value = '';
+  document.getElementById('f-status').value = 'open';
+  document.getElementById('windows-container').innerHTML = '';
+  addWindowRow();
+  renderProductsPicker({});
+}
+
+function editDrop(dropId) {
+  const d = dropsData.find(x => x.id === dropId);
+  if (!d) return;
+  editingDropId = d.id;
+  document.getElementById('form-heading').textContent = 'Edit Drop: ' + d.title;
+  document.getElementById('save-drop-btn').textContent = 'Save Drop Changes';
+  document.getElementById('cancel-edit-btn').style.display = 'inline-flex';
+  document.getElementById('f-title').value = d.title || '';
+  document.getElementById('f-subtitle').value = d.subtitle || '';
+  document.getElementById('f-open-at').value = toLocalInput(d.orders_open_at);
+  document.getElementById('f-close-at').value = toLocalInput(d.orders_close_at);
+  document.getElementById('f-status').value = d.status || 'open';
+
+  const wBox = document.getElementById('windows-container');
+  wBox.innerHTML = '';
+  const wins = Array.isArray(d.pickup_windows) && d.pickup_windows.length ? d.pickup_windows : [{}];
+  wins.forEach(w => addWindowRow(w));
+
+  const selMap = {};
+  (d.items || []).forEach(it => { if (it.product_id) selMap[String(it.product_id)] = it; });
+  renderProductsPicker(selMap);
+  showTab('create', document.getElementById('nav-create'));
+}
+
+async function saveDrop() {
+  const title = document.getElementById('f-title').value.trim();
+  const subtitle = document.getElementById('f-subtitle').value.trim();
+  const openVal = document.getElementById('f-open-at').value;
+  const closeVal = document.getElementById('f-close-at').value;
+  const status = document.getElementById('f-status').value;
+
+  const pickupWindows = [];
+  document.querySelectorAll('#windows-container .win-row').forEach(row => {
+    const locSel = row.querySelector('.w-loc');
+    const locId = locSel ? locSel.value : '';
+    const locName = locSel && locSel.selectedIndex >= 0 ? locSel.options[locSel.selectedIndex].textContent : '';
+    const pDate = row.querySelector('.w-date').value;
+    const startTime = row.querySelector('.w-start').value;
+    const endTime = row.querySelector('.w-end').value;
+    const notes = row.querySelector('.w-notes').value.trim();
+    if (locId && pDate) {
+      pickupWindows.push({ location_id: Number(locId), location_name: locName, pickup_date: pDate, start_time: startTime, end_time: endTime, notes });
+    }
+  });
+
+  const items = [];
+  document.querySelectorAll('#products-picker .p-chk').forEach(chk => {
+    if (!chk.checked) return;
+    const pid = chk.dataset.pid;
+    const prod = activeProducts.find(p => String(p.id) === String(pid));
+    if (!prod) return;
+    const priceEl = document.querySelector('#products-picker .p-price[data-pid="' + pid + '"]');
+    const batchEl = document.querySelector('#products-picker .p-batch[data-pid="' + pid + '"]');
+    items.push({
+      id: chk.dataset.itemId || undefined,
+      product_id: prod.id,
+      product_name: prod.name,
+      unit_price: Number(priceEl ? priceEl.value : prod.price) || 0,
+      batch_qty: Math.max(1, parseInt(batchEl ? batchEl.value : 1, 10) || 1)
+    });
+  });
+
+  if (!title) { showMsg('Please enter a drop title.', false); return; }
+  if (!pickupWindows.length) { showMsg('Add at least one drop-off location and pickup date.', false); return; }
+  if (!items.length) { showMsg('Select at least one menu item with a batch quantity.', false); return; }
+
+  const btn = document.getElementById('save-drop-btn');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+  try {
+    const res = await dropsApi({
+      action: 'save_drop',
+      dropId: editingDropId || undefined,
+      title,
+      subtitle,
+      status,
+      ordersOpenAt: openVal ? new Date(openVal).toISOString() : null,
+      ordersCloseAt: closeVal ? new Date(closeVal).toISOString() : null,
+      pickupWindows,
+      items
+    });
+    if (res.data && res.data.ok) {
+      showMsg(editingDropId ? 'Drop updated!' : 'Drop published! You can now send your SMS + Email Launch Alert from My Drops.', true);
+      resetDropForm();
+      await refreshDrops();
+      showTab('drops', document.getElementById('nav-drops'));
+    } else {
+      showMsg((res.data && res.data.error) || 'Could not save drop.', false);
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = editingDropId ? 'Save Drop Changes' : 'Save & Publish Drop';
+  }
+}
+
+async function toggleDropStatus(dropId, nextStatus) {
+  const res = await dropsApi({ action: 'update_drop_status', dropId, status: nextStatus });
+  if (res.data && res.data.ok) {
+    showMsg('Drop status updated to ' + nextStatus + '.', true);
+    await refreshDrops();
+  } else {
+    showMsg((res.data && res.data.error) || 'Could not update drop status.', false);
+  }
+}
+
+async function duplicateDrop(dropId) {
+  const res = await dropsApi({ action: 'duplicate_drop', dropId, openImmediately: false });
+  if (res.data && res.data.ok) {
+    showMsg(res.data.message || 'Duplicated drop for +1 week!', true);
+    await refreshDrops();
+  } else {
+    showMsg((res.data && res.data.error) || 'Could not duplicate drop.', false);
+  }
+}
+
+// ---- PART 4: PREP LIST ----
+async function loadPrepList(dropId) {
+  const box = document.getElementById('prep-content');
+  if (!dropId) { box.innerHTML = '<p class="muted">Select a drop to view its prep list.</p>'; return; }
+  box.innerHTML = '<p class="muted">Loading prep list...</p>';
+  const res = await dropsApi({ action: 'get_prep_list', dropId });
+  if (!res.data || !res.data.ok) {
+    box.innerHTML = '<p class="muted">' + esc((res.data && res.data.error) || 'Could not load prep list.') + '</p>';
+    return;
+  }
+  const { drop, items, orders } = res.data;
+  const totalToPrep = items.reduce((s, i) => s + Number(i.to_prep_qty || 0), 0);
+  const totalPrepped = items.reduce((s, i) => s + Number(i.prepped_qty || 0), 0);
+  const wins = Array.isArray(drop.pickup_windows) ? drop.pickup_windows : [];
+  const winStr = wins.map(w => esc(w.location_name) + ' · ' + esc(fmtDate(w.pickup_date)) + ' ' + esc(fmtTime12(w.start_time)) + '–' + esc(fmtTime12(w.end_time))).join(' | ');
+
+  let html = '<div style="margin-bottom:12px"><strong style="font-size:1.08rem;color:#1B4D3E">' + esc(drop.title) + '</strong>' +
+    (winStr ? '<div class="muted" style="margin-top:2px">' + winStr + '</div>' : '') + '</div>';
+
+  html += '<div class="kpi-grid">' +
+    '<div class="kpi"><div class="kpi-val">' + totalPrepped + ' / ' + totalToPrep + '</div><div class="kpi-lbl">Items Prepped / Total</div></div>' +
+    '<div class="kpi"><div class="kpi-val">' + orders.length + '</div><div class="kpi-lbl">Customer Orders</div></div>' +
+    '<div class="kpi"><div class="kpi-val">' + (totalToPrep > 0 ? Math.round((totalPrepped / totalToPrep) * 100) : 0) + '%</div><div class="kpi-lbl">Prep Progress</div></div>' +
+  '</div>';
+
+  html += '<h3 style="margin:12px 0 8px">Bake / Pack Totals (Tap to Check Off)</h3>';
+  if (!items.length) {
+    html += '<p class="muted">No items in this drop.</p>';
+  } else {
+    items.forEach(it => {
+      const target = Number(it.to_prep_qty || 0);
+      const prepped = Number(it.prepped_qty || 0);
+      const pct = target > 0 ? Math.min(100, Math.round((prepped / target) * 100)) : 0;
+      const done = target > 0 && prepped >= target;
+      html += '<div class="prep-item' + (done ? ' done' : '') + '" id="prep-item-' + it.id + '">' +
+        '<div class="prep-top">' +
+          '<div>' +
+            '<div class="prep-count">' + prepped + ' / ' + target + ' ' + esc(it.product_name) + '</div>' +
+            '<div class="muted">Batch cap: ' + Number(it.batch_qty || 0) + ' · ' + (done ? 'All prepped!' : (Math.max(0, target - prepped) + ' remaining to prep')) + '</div>' +
+          '</div>' +
+          '<div class="prep-btns">' +
+            '<button class="btn btn-light btn-sm" onclick="setPrepQty(\'' + it.id + '\', ' + Math.max(0, prepped - 1) + ', \'' + drop.id + '\')">−1</button>' +
+            '<button class="btn btn-light btn-sm" onclick="setPrepQty(\'' + it.id + '\', ' + Math.min(Math.max(target, Number(it.batch_qty || 0)), prepped + 1) + ', \'' + drop.id + '\')">+1</button>' +
+            '<button class="btn ' + (done ? 'btn-light' : '') + ' btn-sm" onclick="setPrepQty(\'' + it.id + '\', ' + (done ? 0 : target) + ', \'' + drop.id + '\')">' + (done ? 'Reset' : '✓ Mark Done') + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;background:' + (done ? '#16a34a' : '#1B4D3E') + '"></div></div>' +
+      '</div>';
+    });
+  }
+
+  html += '<h3 style="margin:18px 0 8px">Customer Orders &amp; Notes (' + orders.length + ')</h3>';
+  if (!orders.length) {
+    html += '<p class="muted">No orders placed for this drop yet.</p>';
+  } else {
+    orders.forEach(o => {
+      const lineItems = Array.isArray(o.drop_items_json)
+        ? o.drop_items_json.map(l => '<strong>' + l.qty + '&times;</strong> ' + esc(l.name)).join(' · ')
+        : '';
+      html += '<div class="order-card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
+          '<div><strong>' + esc(o.customer_name || o.customer_email || 'Customer') + '</strong> <span class="muted">(' + esc(o.order_number || o.id) + ')</span></div>' +
+          '<span class="pill pill-' + (String(o.status || '').toLowerCase() === 'picked up' ? 'completed' : 'open') + '">' + esc(o.status || 'pending') + '</span>' +
+        '</div>' +
+        '<div class="muted" style="margin-top:4px">' + esc(o.pickup_window_label || o.requested_pickup_date || '') + (o.customer_phone ? ' · ' + esc(o.customer_phone) : '') + '</div>' +
+        (lineItems ? '<div style="margin-top:6px;font-size:0.9rem">' + lineItems + '</div>' : '') +
+        (o.notes ? '<div class="note-box"><strong>Customer Note:</strong> ' + esc(o.notes) + '</div>' : '') +
+      '</div>';
+    });
+  }
+
+  box.innerHTML = html;
+}
+
+async function setPrepQty(dropItemId, nextQty, dropId) {
+  const res = await dropsApi({ action: 'update_prep_qty', dropItemId, preppedQty: nextQty });
+  if (res.data && res.data.ok) {
+    await loadPrepList(dropId);
+  } else {
+    showMsg((res.data && res.data.error) || 'Could not update prep count.', false);
+  }
+}
+
+// ---- PART 3: LAUNCH ALERT & PICKUP REMINDER MODAL ----
+async function openBlastModal(mode, dropId) {
+  blastState = { mode, dropId };
+  document.getElementById('blast-note').value = '';
+  document.getElementById('blast-msg').className = 'msg';
+  document.getElementById('blast-already').className = 'msg';
+  document.getElementById('blast-preview').textContent = 'Loading preview...';
+  document.getElementById('blast-title').textContent = mode === 'launch' ? 'One-Tap SMS + Email Drop Launch' : "Send Tomorrow's Pickup Reminder";
+  document.getElementById('blast-send-btn').textContent = mode === 'launch' ? 'Send Drop Launch Now' : 'Send Pickup Reminders Now';
+  document.getElementById('blast-modal').classList.add('open');
+
+  const action = mode === 'launch' ? 'launch_drop' : 'send_pickup_reminder';
+  const res = await dropsApi({ action, dropId, dryRun: true });
+  const d = res.data || {};
+  if (!d.ok) {
+    document.getElementById('blast-preview').textContent = d.error || 'Could not load preview.';
+    return;
+  }
+  const c = d.recipientCounts || {};
+  if (mode === 'launch') {
+    document.getElementById('blast-summary').textContent =
+      'Will send to ' + (c.sms || 0) + ' SMS subscriber(s) and ' + (c.email || 0) + ' email subscriber(s) for "' + (d.dropTitle || '') + '".';
+    if (d.alreadyNotifiedAt) {
+      const a = document.getElementById('blast-already');
+      a.textContent = 'Launch alert was already sent on ' + fmtDateTime(d.alreadyNotifiedAt) + '. Sending again will re-notify subscribers.';
+      a.className = 'msg err';
+    }
+  } else {
+    document.getElementById('blast-summary').textContent =
+      'Will remind ' + (c.orders || 0) + ' open order(s) (' + (c.sms || 0) + ' SMS + ' + (c.email || 0) + ' Email) for "' + (d.dropTitle || '') + '".';
+    if (d.alreadyRemindedAt) {
+      const a = document.getElementById('blast-already');
+      a.textContent = 'Pickup reminder was already sent on ' + fmtDateTime(d.alreadyRemindedAt) + '.';
+      a.className = 'msg err';
+    }
+  }
+  document.getElementById('blast-preview').textContent =
+    'SMS:\n' + (d.preview && d.preview.smsText || '') + '\n\nEmail Subject:\n' + (d.preview && d.preview.emailSubject || '');
+}
+
+function closeBlastModal() {
+  document.getElementById('blast-modal').classList.remove('open');
+}
+
+async function executeBlast(testOnly) {
+  const action = blastState.mode === 'launch' ? 'launch_drop' : 'send_pickup_reminder';
+  const customMessage = document.getElementById('blast-note').value.trim();
+  const payload = { action, dropId: blastState.dropId, customMessage };
+  if (testOnly) {
+    const testEmail = document.getElementById('blast-test-email').value.trim();
+    const testPhone = document.getElementById('blast-test-phone').value.trim();
+    if (!testEmail && !testPhone) {
+      const m = document.getElementById('blast-msg');
+      m.textContent = 'Enter a test email or 10-digit US phone number above.';
+      m.className = 'msg err';
+      return;
+    }
+    payload.testTo = { email: testEmail, phone: testPhone };
+  } else {
+    const ok = confirm(blastState.mode === 'launch'
+      ? 'Send this SMS + Email Drop Launch alert to your subscribers now?'
+      : 'Send this SMS + Email Pickup Reminder to customers with open orders for this drop now?');
+    if (!ok) return;
+  }
+
+  const btn = document.getElementById(testOnly ? 'blast-test-btn' : 'blast-send-btn');
+  btn.disabled = true;
+  try {
+    const res = await dropsApi(payload);
+    const d = res.data || {};
+    const m = document.getElementById('blast-msg');
+    if (d.ok) {
+      m.textContent = testOnly ? 'Test sent! Check your inbox/phone.' : (d.message || 'Sent!');
+      m.className = 'msg ok';
+      if (!testOnly) await refreshDrops();
+    } else {
+      m.textContent = d.error || 'Send failed.';
+      m.className = 'msg err';
+    }
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+loadInitialData();
+</script>
+<script src="shared/voice-help.js" defer></script>
+</body>
+</html>
