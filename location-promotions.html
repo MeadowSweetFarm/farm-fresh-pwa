@@ -1477,59 +1477,122 @@ initLocPromoSocial();
     return { size: size, radius: radius, tracking: size * 0.14, label: label };
   }
 
+  function spacedWidth(ctx, text, spacing) {
+    var chars = Array.from(String(text || ''));
+    if (!chars.length) return 0;
+    var total = 0;
+    for (var i = 0; i < chars.length; i++) total += ctx.measureText(chars[i]).width;
+    return total + spacing * Math.max(0, chars.length - 1);
+  }
+
+  function fitColumnText(ctx, text, startSize, minSize, maxWidth, trackingRatio) {
+    var size = startSize;
+    var spacing = 0;
+    var width = 0;
+    var label = String(text || '');
+    while (size >= minSize) {
+      ctx.font = '500 ' + size + 'px ' + ILL_SERIF;
+      spacing = trackingRatio ? size * trackingRatio : 0;
+      width = trackingRatio ? spacedWidth(ctx, label, spacing) : ctx.measureText(label).width;
+      if (width <= maxWidth) break;
+      size -= 1;
+    }
+    if (size < minSize) size = minSize;
+    ctx.font = '500 ' + size + 'px ' + ILL_SERIF;
+    spacing = trackingRatio ? size * trackingRatio : 0;
+    width = trackingRatio ? spacedWidth(ctx, label, spacing) : ctx.measureText(label).width;
+    if (width > maxWidth && spacing > 0) {
+      spacing = 0;
+      width = spacedWidth(ctx, label, 0);
+    }
+    while (width > maxWidth && size > 12) {
+      size -= 1;
+      ctx.font = '500 ' + size + 'px ' + ILL_SERIF;
+      spacing = 0;
+      width = trackingRatio ? spacedWidth(ctx, label, 0) : ctx.measureText(label).width;
+    }
+    return { size: size, spacing: spacing, width: width };
+  }
+
   function drawDateBar(ctx, W, cx, top, barH, info) {
     var colW = W * 0.24;
-    var leftX = cx - W * 0.27;
-    var rightX = cx + W * 0.27;
+    var leftRule = cx - colW * 0.72;
+    var rightRule = cx + colW * 0.72;
+    // Left/right columns run from the canvas margin (edge) to the nearer divider.
+    var leftMargin = 0;
+    var rightMargin = W;
+    var clearance = 26;
+    var leftCenter = (leftMargin + leftRule) / 2;
+    var rightCenter = (rightRule + rightMargin) / 2;
+    var leftMax = Math.max(24, (leftRule - leftMargin) - clearance * 2);
+    var rightMax = Math.max(24, (rightMargin - rightRule) - clearance * 2);
+    var centerMax = Math.max(24, (rightRule - leftRule) - clearance * 2);
+
+    // Extra gap between the day number and the month beneath it.
+    var extraGap = 16;
     var ruleTop = top + barH * 0.08;
-    var ruleBot = top + barH * 0.92;
+    var ruleBot = top + barH * 0.92 + extraGap;
+    var sideShift = extraGap / 2;
     ctx.strokeStyle = ILL_RULE;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(cx - colW * 0.72, ruleTop); ctx.lineTo(cx - colW * 0.72, ruleBot);
-    ctx.moveTo(cx + colW * 0.72, ruleTop); ctx.lineTo(cx + colW * 0.72, ruleBot);
+    ctx.moveTo(leftRule, ruleTop);
+    ctx.lineTo(leftRule, ruleBot);
+    ctx.moveTo(rightRule, ruleTop);
+    ctx.lineTo(rightRule, ruleBot);
     ctx.stroke();
 
     ctx.fillStyle = ILL_INK;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
+    function drawWeekday(wd, y) {
+      if (!wd) return;
+      var fit = fitColumnText(ctx, wd, Math.round(barH * 0.28), 16, leftMax, 0.08);
+      spaced(ctx, wd, leftCenter, y, fit.spacing);
+    }
+
     if (info.parsed) {
-      var daySize = Math.round(barH * 0.28);
-      ctx.font = '500 ' + daySize + 'px ' + ILL_SERIF;
-      var wd = info.weekday || '';
-      while (wd && ctx.measureText(wd).width > colW * 1.15 && daySize > 18) { daySize -= 1; ctx.font = '500 ' + daySize + 'px ' + ILL_SERIF; }
-      if (wd) spaced(ctx, wd, leftX, top + barH * 0.52, daySize * 0.08);
+      drawWeekday(info.weekday, top + barH * 0.52 + sideShift);
 
       var numSize = Math.round(barH * 0.62);
       ctx.font = '500 ' + numSize + 'px ' + ILL_SERIF;
       ctx.fillText(info.day, cx, top + barH * 0.40);
-      var monSize = Math.round(barH * 0.22);
-      ctx.font = '500 ' + monSize + 'px ' + ILL_SERIF;
-      spaced(ctx, info.month, cx, top + barH * 0.78, monSize * 0.12);
+
+      var monFit = fitColumnText(ctx, info.month || '', Math.round(barH * 0.22), 14, centerMax, 0.12);
+      spaced(ctx, info.month || '', cx, top + barH * 0.78 + extraGap, monFit.spacing);
     } else {
       var free = info.freeform || '';
       var fs = Math.round(barH * 0.26);
       ctx.font = '500 ' + fs + 'px ' + ILL_SERIF;
-      var lines = free ? wrapLines(ctx, free.toUpperCase(), colW * 1.35, 3) : [];
-      var lh = fs * 1.15;
-      var start = top + barH / 2 - ((lines.length - 1) * lh) / 2;
-      lines.forEach(function (ln, i) { ctx.fillText(ln, cx, start + i * lh); });
-      if (info.weekday) {
-        ctx.font = '500 ' + Math.round(barH * 0.24) + 'px ' + ILL_SERIF;
-        spaced(ctx, info.weekday, leftX, top + barH * 0.52, 2);
+      var lines = free ? wrapLines(ctx, free.toUpperCase(), centerMax, 3) : [];
+      while (lines.length && fs > 14) {
+        var tooWide = lines.some(function (ln) { return ctx.measureText(ln).width > centerMax; });
+        if (!tooWide) break;
+        fs -= 1;
+        ctx.font = '500 ' + fs + 'px ' + ILL_SERIF;
+        lines = wrapLines(ctx, free.toUpperCase(), centerMax, 3);
       }
+      var lh = fs * 1.15;
+      var startY = top + barH * 0.52 + sideShift - ((lines.length - 1) * lh) / 2;
+      lines.forEach(function (ln, i) { ctx.fillText(ln, cx, startY + i * lh); });
+      drawWeekday(info.weekday, top + barH * 0.52 + sideShift);
     }
 
     var times = info.times || [];
     if (times.length) {
       var ts = Math.round(barH * (times.length > 1 ? 0.26 : 0.30));
-      ctx.font = '500 ' + ts + 'px ' + ILL_SERIF;
-      while (times.some(function (t) { return ctx.measureText(t).width > colW * 1.2; }) && ts > 16) { ts -= 1; ctx.font = '500 ' + ts + 'px ' + ILL_SERIF; }
-      if (times.length === 1) ctx.fillText(times[0], rightX, top + barH * 0.52);
+      var fitted = ts;
+      times.forEach(function (t) {
+        var fit = fitColumnText(ctx, t, ts, 14, rightMax, 0);
+        if (fit.size < fitted) fitted = fit.size;
+      });
+      ctx.font = '500 ' + fitted + 'px ' + ILL_SERIF;
+      var timeY = top + barH * 0.52 + sideShift;
+      if (times.length === 1) ctx.fillText(times[0], rightCenter, timeY);
       else {
-        ctx.fillText(times[0], rightX, top + barH * 0.36);
-        ctx.fillText(times[1], rightX, top + barH * 0.66);
+        ctx.fillText(times[0], rightCenter, timeY - barH * 0.15);
+        ctx.fillText(times[1], rightCenter, timeY + barH * 0.15);
       }
     }
     ctx.textBaseline = 'alphabetic';
