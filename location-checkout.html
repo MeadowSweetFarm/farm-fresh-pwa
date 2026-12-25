@@ -261,6 +261,7 @@ button:disabled { opacity: 0.55; cursor: default; }
         <input type="checkbox" id="ack">
         <span>Customer understands this food has not been licensed or inspected</span>
       </label>
+      <div id="pay-mode-badge" style="display:none;margin:6px 0 2px;"><span style="display:inline-block;padding:2px 9px;border-radius:10px;font-size:0.75rem;font-weight:600;background:#E8F2EE;color:#1B4D3E;border:1px solid #CFE3DA;"></span></div>
       <div class="pay-btns">
         <button class="btn-cash" id="btn-cash" onclick="payCash()">Cash</button>
         <button class="btn-card" id="btn-card" onclick="payCard()">Card</button>
@@ -480,13 +481,41 @@ function show(text, type) {
   show._t = setTimeout(() => m.className = 'msg', 4000);
 }
 
+/* Location Payment Mode: 'both' (default), 'card_only', or 'cash_only'. Cash is only ever offered at in-person Location Checkout. */
+function ffmPaymentMode(loc) {
+  const m = String((loc && loc.payment_mode) || 'both');
+  return (m === 'card_only' || m === 'cash_only') ? m : 'both';
+}
+function currentPaymentMode() {
+  return ffmPaymentMode((allLocations || []).find(l => l.id == locationId));
+}
+function applyPaymentMode() {
+  const mode = currentPaymentMode();
+  const cashBtn = document.getElementById('btn-cash');
+  const cardBtn = document.getElementById('btn-card');
+  if (cashBtn) cashBtn.style.display = mode === 'card_only' ? 'none' : '';
+  if (cardBtn) cardBtn.style.display = mode === 'cash_only' ? 'none' : '';
+  if (cashBtn && mode === 'cash_only') cashBtn.style.fontWeight = '700';
+  else if (cashBtn) cashBtn.style.fontWeight = '';
+  const badge = document.getElementById('pay-mode-badge');
+  if (badge) {
+    badge.style.display = mode === 'both' ? 'none' : '';
+    badge.firstElementChild.textContent = mode === 'card_only' ? 'Card Only' : mode === 'cash_only' ? 'Cash Only' : '';
+  }
+  if (mode === 'card_only') closeCashModal();
+  renderTotals();
+}
+
 async function loadLocations() {
-  const locs = await api('locations?select=id,name,address&order=name');
+  let locs = await api('locations?select=id,name,address,payment_mode&order=name');
+  // Before the Location Payment Mode database update is run, payment_mode doesn't exist: fall back (treat as Both)
+  if (!Array.isArray(locs)) locs = await api('locations?select=id,name,address&order=name');
   allLocations = Array.isArray(locs) ? locs : [];
   const sel = document.getElementById('loc-select');
   sel.innerHTML = '<option value="">Choose Location</option>' + allLocations.map(l => '<option value="' + l.id + '"' + (l.id == locationId ? ' selected' : '') + '>' + esc(l.name) + '</option>').join('');
   const currentLoc = allLocations.find(l => l.id == locationId);
   locationAddress = currentLoc?.address || '';
+  applyPaymentMode();
 }
 
 async function init() {
@@ -570,6 +599,7 @@ async function changeLocation() {
   locationId = id;
   const currentLoc = allLocations.find(l => l.id == locationId);
   locationAddress = currentLoc?.address || '';
+  applyPaymentMode();
   cart = [];
   document.getElementById('ack').checked = false;
   await loadLocationProducts();
@@ -806,7 +836,14 @@ function renderTotals() {
   const t = calcTotals();
   let html = '<div><span>Subtotal</span><span>' + money(t.subtotal) + '</span></div>' +
     '<div><span>Tax</span><span>' + money(t.tax) + '</span></div>';
-  if (t.serviceFee > 0) {
+  const mode = currentPaymentMode();
+  if (mode === 'cash_only') {
+    // Cash Only: no card payment, so no Service Fee is shown
+    html += '<div class="pickup"><span>Cash Total</span><span>' + money(t.cashTotal) + '</span></div>';
+  } else if (mode === 'card_only') {
+    if (t.serviceFee > 0) html += '<div><span>Service Fee</span><span>' + money(t.serviceFee) + '</span></div>';
+    html += '<div class="pickup"><span>Card Total</span><span>' + money(t.cardTotal) + '</span></div>';
+  } else if (t.serviceFee > 0) {
     html += '<div><span>Service Fee</span><span>' + money(t.serviceFee) + '</span></div>' +
       '<div class="pickup"><span>Cash Total</span><span>' + money(t.cashTotal) + '</span></div>' +
       '<div class="pickup"><span>Card Total</span><span>' + money(t.cardTotal) + '</span></div>';
@@ -827,7 +864,9 @@ function updateMobileBar(t) {
   t = t || calcTotals();
   const count = cart.reduce((s, i) => s + i.qty, 0);
   const btn = document.getElementById('mobile-bar-btn');
-  btn.textContent = 'Review & Charge · ' + count + ' item' + (count === 1 ? '' : 's') + ' · ' + money(t.serviceFee > 0 ? t.cardTotal : t.cashTotal);
+  const barMode = currentPaymentMode();
+  const barTotal = barMode === 'cash_only' ? t.cashTotal : barMode === 'card_only' ? t.cardTotal : (t.serviceFee > 0 ? t.cardTotal : t.cashTotal);
+  btn.textContent = 'Review & Charge · ' + count + ' item' + (count === 1 ? '' : 's') + ' · ' + money(barTotal);
   btn.classList.toggle('has-items', count > 0);
 }
 
@@ -860,6 +899,7 @@ function setProcessing(on, label) {
 /* Cash tender */
 function payCash() {
   if (processing) return;
+  if (currentPaymentMode() === 'card_only') return show('This location accepts card payments only', 'err');
   if (!cart.length) return show('Cart is empty', 'err');
   if (!document.getElementById('ack').checked) return show('Customer must acknowledge food is not licensed or inspected', 'err');
   openCashModal();
@@ -916,6 +956,7 @@ function updateChange() {
 
 async function completeCashSale() {
   if (processing) return;
+  if (currentPaymentMode() === 'card_only') { closeCashModal(); return show('This location accepts card payments only', 'err'); }
   if (!cart.length) return show('Cart is empty', 'err');
   if (!document.getElementById('ack').checked) return show('Customer must acknowledge food is not licensed or inspected', 'err');
   const total = roundCents(calcTotals().cashTotal);
@@ -1016,6 +1057,7 @@ async function completeSale(total, method, sale) {
 
 async function payCard() {
   if (processing) return;
+  if (currentPaymentMode() === 'cash_only') return show('This location accepts cash payments only', 'err');
   if (!cart.length) return show('Cart is empty', 'err');
   if (!document.getElementById('ack').checked) return show('Customer must acknowledge food is not licensed or inspected', 'err');
   const t = calcTotals();

@@ -115,7 +115,7 @@ async function api(path, opts = {}) {
 }
 
 async function load() {
-  data.locs = await api('locations?select=active,about_story,id,name,address,phone,email,website,stripe_account,logo_url,photo1_url,photo2_url,photo3_url,photo4_url,about_story,predelivery_only,monday_open,monday_close,tuesday_open,tuesday_close,wednesday_open,wednesday_close,thursday_open,thursday_close,friday_open,friday_close,saturday_open,saturday_close,sunday_open,sunday_close&order=name') || [];
+  data.locs = await api('locations?select=payment_mode,active,about_story,id,name,address,phone,email,website,stripe_account,logo_url,photo1_url,photo2_url,photo3_url,photo4_url,about_story,predelivery_only,monday_open,monday_close,tuesday_open,tuesday_close,wednesday_open,wednesday_close,thursday_open,thursday_close,friday_open,friday_close,saturday_open,saturday_close,sunday_open,sunday_close&order=name') || [];
   data.prods = await api('vendors?select=active,compliance_notes,license_number,cottage_food_registration,id,name,contact_name,email,phone,address,website,stripe_account,logo_url,photo1_url,photo2_url,photo3_url,photo4_url,about_story,fee_pass_percent,allow_predelivery,producer_type,license_number,cottage_food_registration,informed_consumer_disclosure,disclosure_date,compliance_notes,suspended&order=name') || [];
   data.custs = await api('customers?select=id,name,email,phone,created_at&order=name') || [];
   data.cats = await api('categories?select=*&order=name') || [];
@@ -123,8 +123,14 @@ async function load() {
   data.disb = await api('cash_disbursements?select=*,vendors(name),locations(name)&order=created_at.desc') || [];
   data.approvalReady = Array.isArray(data.locs) && Array.isArray(data.prods);
   if (!data.approvalReady) {
-    data.locs = await api('locations?select=id,name,address,phone,email,website,stripe_account,logo_url,photo1_url,photo2_url,photo3_url,photo4_url,about_story,predelivery_only,monday_open,monday_close,tuesday_open,tuesday_close,wednesday_open,wednesday_close,thursday_open,thursday_close,friday_open,friday_close,saturday_open,saturday_close,sunday_open,sunday_close&order=name') || [];
+    data.locs = await api('locations?select=payment_mode,id,name,address,phone,email,website,stripe_account,logo_url,photo1_url,photo2_url,photo3_url,photo4_url,about_story,predelivery_only,monday_open,monday_close,tuesday_open,tuesday_close,wednesday_open,wednesday_close,thursday_open,thursday_close,friday_open,friday_close,saturday_open,saturday_close,sunday_open,sunday_close&order=name') || [];
     data.prods = await api('vendors?select=id,name,contact_name,email,phone,address,website,stripe_account,logo_url,photo1_url,photo2_url,photo3_url,photo4_url,about_story,fee_pass_percent,allow_predelivery,producer_type,license_number,cottage_food_registration,informed_consumer_disclosure,disclosure_date,compliance_notes,suspended&order=name') || [];
+  }
+  // Before the Location Payment Mode database update is run, payment_mode doesn't exist: retry without it
+  if (!Array.isArray(data.locs)) {
+    data.locs = await api('locations?select=active,about_story,id,name,address,phone,email,website,stripe_account,logo_url,photo1_url,photo2_url,photo3_url,photo4_url,about_story,predelivery_only,monday_open,monday_close,tuesday_open,tuesday_close,wednesday_open,wednesday_close,thursday_open,thursday_close,friday_open,friday_close,saturday_open,saturday_close,sunday_open,sunday_close&order=name') || [];
+    data.approvalReady = Array.isArray(data.locs) && Array.isArray(data.prods);
+    if (!Array.isArray(data.locs)) data.locs = await api('locations?select=id,name,address,phone,email,website,stripe_account,logo_url,photo1_url,photo2_url,photo3_url,photo4_url,about_story,predelivery_only,monday_open,monday_close,tuesday_open,tuesday_close,wednesday_open,wednesday_close,thursday_open,thursday_close,friday_open,friday_close,saturday_open,saturday_close,sunday_open,sunday_close&order=name') || [];
   }
   if (!Array.isArray(data.locs)) data.locs = [];
   if (!Array.isArray(data.prods)) data.prods = [];
@@ -153,10 +159,12 @@ function renderDash() {
 function renderLocations() {
   let html = renderPendingApproval('location') + `<h2>Locations</h2><div class="card"><h3>Add Location</h3>
     <input id="ln" placeholder="Name"><input id="la" placeholder="Address"><input id="lp" placeholder="Phone"><input id="le" placeholder="Email">
+    <label for="lpm" style="display:block;font-size:0.85rem;color:#666;margin:4px 0">Accepted Payments (Location Checkout)</label>
+    <select id="lpm" style="width:100%;padding:10px;margin-bottom:8px;border:1px solid #ddd;border-radius:6px"><option value="both">Cash &amp; Card (Both)</option><option value="card_only">Card Only</option><option value="cash_only">Cash Only</option></select>
     <button class="btn" onclick="addLoc()">Add Location</button></div>`;
   html += `<div class="ql-share" data-role="location" style="background:#E8F2EE;border:1px solid #CFE3DA;border-radius:10px;padding:12px;margin:0 0 14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong style="color:#1B4D3E;font-size:.92rem">Location Quick Launch Link</strong><span id="ql-status-location" style="font-size:.8rem;color:#1E7E4C;font-weight:600"></span></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input readonly id="ql-url-location" value="https://farmfreshmt.com/quick-launch.html?type=location" onclick="this.select()" style="flex:1;min-width:220px;margin:0;padding:8px 10px;font-size:.85rem;background:#fff"><button class="btn sm" type="button" onclick="qlCopy('location', false)">Copy Link</button><a class="btn sm" href="mailto:?subject=Farm%20Fresh%20Montana%20Location%20Quick%20Launch&body=Launch%20your%20Montana%20market%20location%20on%20Farm%20Fresh%20Montana%21%20Set%20up%20your%20market%20in%20a%20few%20minutes%20with%20our%20Quick%20Launch%20guide%3A%20https%3A//farmfreshmt.com/quick-launch.html%3Ftype%3Dlocation" style="text-decoration:none;display:inline-block;background:#1B4D3E;color:#fff;border-radius:8px;padding:6px 12px;font-size:.8rem;font-weight:600">Email Link</a><button class="btn sm sec" type="button" onclick="qlCopy('location', true)">Copy Social Post</button></div><div style="font-size:.78rem;color:#52606D;margin-top:6px">Share by email or in a social media post. The link opens the guided location setup, and their Setup User Guide is emailed as soon as they create their account.</div></div><div class="ql-share" data-role="both" style="background:#FBF3D9;border:1px solid #E8D58A;border-radius:10px;padding:12px;margin:0 0 14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong style="color:#1B4D3E;font-size:.92rem">Both (Producer + Location) Quick Launch Link</strong><span id="ql-status-both" style="font-size:.8rem;color:#1E7E4C;font-weight:600"></span></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input readonly id="ql-url-both" value="https://farmfreshmt.com/quick-launch.html?type=both" onclick="this.select()" style="flex:1;min-width:220px;margin:0;padding:8px 10px;font-size:.85rem;background:#fff"><button class="btn sm" type="button" onclick="qlCopy('both', false)">Copy Link</button><a class="btn sm" href="mailto:?subject=Farm%20Fresh%20Montana%20Producer%20%2B%20Location%20Quick%20Launch&body=Set%20up%20as%20both%20a%20producer%20and%20a%20market%20location%20on%20Farm%20Fresh%20Montana%20in%20one%20step%3A%20https%3A%2F%2Ffarmfreshmt.com%2Fquick-launch.html%3Ftype%3Dboth" style="text-decoration:none;display:inline-block;background:#1B4D3E;color:#fff;border-radius:8px;padding:6px 12px;font-size:.8rem;font-weight:600">Email Link</a><button class="btn sm sec" type="button" onclick="qlCopy('both', true)">Copy Social Post</button></div><div style="font-size:.78rem;color:#52606D;margin-top:6px">For farms that sell their own products AND host a market pickup location. One form sets up both, linked at a 0% location fee.</div></div>`;
   data.locs.forEach(l => {
-    html += `<div class="list-item"><div class="info"><strong>${l.name}</strong><span>${l.address||''}</span></div>
+    html += `<div class="list-item"><div class="info"><strong>${l.name}</strong><span>${l.address||''}</span><span style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:10px;font-size:0.72rem;font-weight:600;background:#E8F2EE;color:#1B4D3E">${ffmPaymentModeLabel(l)}</span></div>
       <div class="actions"><button class="btn sm" onclick="editLoc(${l.id})">Edit</button></div></div>
       <div id="edit-loc-${l.id}" class="edit-form" style="display:none"></div>`;
   });
@@ -288,7 +296,22 @@ function renderReports() {
     <div id="report-out"></div>`;
 }
 
-async function addLoc() { const n = document.getElementById('ln').value; if (!n) return showMsg('Name required','err'); await api('locations',{method:'POST',body:JSON.stringify({name:n,address:document.getElementById('la').value,phone:document.getElementById('lp').value,email:document.getElementById('le').value})}); showMsg('Added','ok'); load(); }
+function ffmPaymentMode(loc) { const m = String((loc && loc.payment_mode) || 'both'); return (m === 'card_only' || m === 'cash_only') ? m : 'both'; }
+function ffmPaymentModeLabel(loc) { const m = ffmPaymentMode(loc); return m === 'card_only' ? 'Card Only' : m === 'cash_only' ? 'Cash Only' : 'Cash & Card'; }
+function ffmPaymentModeValue(id) { const el = document.getElementById(id); const v = el ? el.value : 'both'; return ['both','card_only','cash_only'].includes(v) ? v : 'both'; }
+function ffmMissingPaymentMode(res) { return !!(res && !Array.isArray(res) && /payment_mode/.test(String(res.message || res.details || res.hint || ''))); }
+async function addLoc() {
+  const n = document.getElementById('ln').value; if (!n) return showMsg('Name required','err');
+  const row = {name:n,address:document.getElementById('la').value,phone:document.getElementById('lp').value,email:document.getElementById('le').value};
+  const pm = ffmPaymentModeValue('lpm');
+  let res = await api('locations',{method:'POST',body:JSON.stringify({...row, payment_mode: pm})});
+  if (ffmMissingPaymentMode(res)) {
+    res = await api('locations',{method:'POST',body:JSON.stringify(row)});
+    showMsg(Array.isArray(res) ? 'Added. Accepted Payments was not saved because the Location Payment Mode database update has not been run yet.' : 'Could not add location','ok'); load(); return;
+  }
+  if (!Array.isArray(res)) { showMsg('Could not add location','err'); return; }
+  showMsg('Added','ok'); load();
+}
 async function addProd() { const n = document.getElementById('pn').value; if (!n) return showMsg('Name required','err'); await api('vendors',{method:'POST',body:JSON.stringify({name:n,email:document.getElementById('pe').value,phone:document.getElementById('pp').value,address:document.getElementById('pa').value,website:document.getElementById('pw').value})}); showMsg('Added','ok'); load(); }
 async function addCat() { const n = document.getElementById('cn').value; if (!n) return showMsg('Name required','err'); await api('categories',{method:'POST',body:JSON.stringify({name:n})}); showMsg('Added','ok'); load(); }
 async function delCat(id) { if (!confirm('Delete?')) return; await api('categories?id=eq.'+id,{method:'DELETE'}); showMsg('Deleted','ok'); load(); }
@@ -296,16 +319,26 @@ async function delCat(id) { if (!confirm('Delete?')) return; await api('categori
 function editLoc(id) {
   const l = data.locs.find(x=>x.id===id); const el = document.getElementById('edit-loc-'+id);
   el.style.display = el.style.display==='none'?'block':'none';
-  if (el.style.display==='block') el.innerHTML = `<input id="eln-${id}" value="${l.name||''}" placeholder="Name"><input id="ela-${id}" value="${l.address||''}" placeholder="Address"><input id="elp-${id}" value="${l.phone||''}" placeholder="Phone"><input id="ele-${id}" value="${l.email||''}" placeholder="Email"><input id="elw-${id}" value="${l.website||''}" placeholder="Website"><input id="elpw-${id}" type="password" value="" placeholder="New password (leave blank to keep)"><input id="elst-${id}" value="${l.stripe_account||''}" placeholder="Stripe Account ID"><div style="margin:8px 0"><label style="font-size:0.85rem;color:#666">Logo</label><input type="file" id="ellogo-${id}" accept="image/*" style="margin-top:4px">${l.logo_url?'<img src="'+l.logo_url+'" style="width:60px;height:60px;object-fit:cover;border-radius:6px;margin-top:8px">':''}</div><button class="btn" onclick="saveLoc(${id})">Save</button>`;
+  if (el.style.display==='block') el.innerHTML = `<input id="eln-${id}" value="${l.name||''}" placeholder="Name"><input id="ela-${id}" value="${l.address||''}" placeholder="Address"><input id="elp-${id}" value="${l.phone||''}" placeholder="Phone"><input id="ele-${id}" value="${l.email||''}" placeholder="Email"><input id="elw-${id}" value="${l.website||''}" placeholder="Website"><input id="elpw-${id}" type="password" value="" placeholder="New password (leave blank to keep)"><input id="elst-${id}" value="${l.stripe_account||''}" placeholder="Stripe Account ID"><label for="elpm-${id}" style="display:block;font-size:0.85rem;color:#666;margin:4px 0">Accepted Payments (Location Checkout)</label><select id="elpm-${id}" style="width:100%;padding:10px;margin-bottom:8px;border:1px solid #ddd;border-radius:6px"><option value="both"${ffmPaymentMode(l)==='both'?' selected':''}>Cash &amp; Card (Both)</option><option value="card_only"${ffmPaymentMode(l)==='card_only'?' selected':''}>Card Only</option><option value="cash_only"${ffmPaymentMode(l)==='cash_only'?' selected':''}>Cash Only</option></select><div style="margin:8px 0"><label style="font-size:0.85rem;color:#666">Logo</label><input type="file" id="ellogo-${id}" accept="image/*" style="margin-top:4px">${l.logo_url?'<img src="'+l.logo_url+'" style="width:60px;height:60px;object-fit:cover;border-radius:6px;margin-top:8px">':''}</div><button class="btn" onclick="saveLoc(${id})">Save</button>`;
 }
 async function saveLoc(id) {
-  const body = {name:document.getElementById('eln-'+id).value,address:document.getElementById('ela-'+id).value,phone:document.getElementById('elp-'+id).value,email:document.getElementById('ele-'+id).value,website:document.getElementById('elw-'+id).value,stripe_account:document.getElementById('elst-'+id).value}; const newLocPw = document.getElementById('elpw-'+id).value.trim(); if (newLocPw) body.password_hash = newLocPw;
+  const body = {name:document.getElementById('eln-'+id).value,address:document.getElementById('ela-'+id).value,phone:document.getElementById('elp-'+id).value,email:document.getElementById('ele-'+id).value,website:document.getElementById('elw-'+id).value,stripe_account:document.getElementById('elst-'+id).value, payment_mode: ffmPaymentModeValue('elpm-'+id)}; const newLocPw = document.getElementById('elpw-'+id).value.trim(); if (newLocPw) body.password_hash = newLocPw;
   const file = document.getElementById('ellogo-'+id).files[0];
   if (file) {
     const reader = new FileReader();
-    reader.onload = async () => { body.logo_url = reader.result; await api('locations?id=eq.'+id,{method:'PATCH',body:JSON.stringify(body)}); showMsg('Saved','ok'); load(); };
+    reader.onload = async () => { body.logo_url = reader.result; await saveLocBody(id, body); };
     reader.readAsDataURL(file);
-  } else { await api('locations?id=eq.'+id,{method:'PATCH',body:JSON.stringify(body)}); showMsg('Saved','ok'); load(); }
+  } else { await saveLocBody(id, body); }
+}
+async function saveLocBody(id, body) {
+  let res = await api('locations?id=eq.'+id,{method:'PATCH',body:JSON.stringify(body)});
+  if (ffmMissingPaymentMode(res)) {
+    const rest = {...body}; delete rest.payment_mode;
+    res = await api('locations?id=eq.'+id,{method:'PATCH',body:JSON.stringify(rest)});
+    showMsg(Array.isArray(res) ? 'Saved. Accepted Payments was not saved because the Location Payment Mode database update has not been run yet.' : 'Could not save location','ok'); load(); return;
+  }
+  if (!Array.isArray(res)) { showMsg('Could not save location','err'); return; }
+  showMsg('Saved','ok'); load();
 }
 
 function editProd(id) {

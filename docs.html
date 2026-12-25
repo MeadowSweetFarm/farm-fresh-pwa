@@ -360,6 +360,15 @@
     <h2>6. Location Checkout, Sales Tax &amp; Fees</h2>
     <p>Open <a href="location-checkout.html">Location Checkout</a> (also called <strong>Walk-In POS</strong> in Location Admin) on a tablet, desktop, or phone. Scan a barcode or tap products, or filter with the category icon buttons, then choose <strong>Cash</strong> or <strong>Card</strong>. On a phone, tap <strong>Review &amp; Charge</strong> to open the cart.</p>
     <p><strong>Cash is accepted only for in-person Location Checkout purchases.</strong> All online orders, Pre-Delivery orders, and Producer Drops are card-only.</p>
+    <h3 id="payment-mode">Location Payment Mode (Accepted Payments)</h3>
+    <p>Each location chooses which payments its in-person Location Checkout accepts: <strong>Cash &amp; Card (Both)</strong>, <strong>Card Only</strong>, or <strong>Cash Only</strong>. The default is Cash &amp; Card.</p>
+    <ul>
+      <li><strong>Set it during signup:</strong> in Quick Launch, Location setup and the combined Producer &amp; Location setup both include an <strong>Accepted Payments</strong> choice.</li>
+      <li><strong>Change it anytime:</strong> open <a href="location-admin.html">Location Admin</a>, go to <strong>Location Settings</strong>, choose the option under <strong>Accepted Payments</strong>, and tap <strong>Save Accepted Payments</strong>. System Admin can also set it on the Locations tab when adding or editing a location.</li>
+      <li><strong>At checkout:</strong> <strong>Card Only</strong> hides the Cash button and shows a <em>Card Only</em> badge. <strong>Cash Only</strong> hides the Card button and any Service Fee and shows a <em>Cash Only</em> badge. Cash sales have no processing fee; only card sales have a Service Fee.</li>
+      <li><strong>For shoppers:</strong> Market location search results show a <em>Cash &amp; Card</em>, <em>Card Only</em>, or <em>Cash Only</em> badge so shoppers know before they visit.</li>
+    </ul>
+    <p>This setting only affects in-person Location Checkout. Online orders, Pre-Delivery orders, Producer Drops, and confirm &amp; pay links stay card-only.</p>
     <figure class="guide-shot">
       <img src="images/guide/guide-location-checkout.jpg" alt="Walk-In Location Checkout showing product grid, Whitefish 6% resort tax, Cash Total with zero fee, and Card Total with Service Fee" loading="lazy">
       <figcaption><strong>Walk-In Location Checkout (<code>location-checkout.html</code>):</strong> Fast barcode scan or tap-to-add grid with category filters, Whitefish 6% resort tax on taxable items only, <strong>Cash Total with zero processing fee</strong>, Card Total with Service Fee, and the Montana informed-consumer disclosure checkbox.</figcaption>

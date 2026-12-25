@@ -163,6 +163,12 @@ async function sbFetch(ctx, path, opts) {
   return { ok: res.ok, status: res.status, data };
 }
 
+// Location Payment Mode: 'both' | 'card_only' | 'cash_only'. Returns null when not provided/invalid.
+function normalizePaymentMode(value) {
+  const v = String(value == null ? '' : value).trim().toLowerCase();
+  return ['both', 'card_only', 'cash_only'].includes(v) ? v : null;
+}
+
 function missingColumn(result) {
   if (result.ok || !result.data || typeof result.data !== 'object') return null;
   const msg = String(result.data.message || '');
@@ -766,12 +772,15 @@ async function saveDetails(ctx, body) {
       }
     }
     if (/whitefish/i.test(addr.address.city + ' ' + addr.formatted)) lpatch.tax_rate = 0.06;
+    const bothPm = normalizePaymentMode(d.paymentMode);
+    if (bothPm) lpatch.payment_mode = bothPm;
     const lup = await writeWithOptionalColumns(ctx, 'locations?id=eq.' + locationId, 'PATCH', lpatch, []);
     if (!lup.res.ok) return jsonResponse(500, { ok: false, error: 'Could not save your location details.' });
     const lreg = await saveLocationRegistration(ctx, locationId, reg);
     if (!vreg.res.ok || !lreg.res.ok) saved.notes.push('Could not record your registration status.');
     const dropped = [...new Set([...vup.dropped, ...lup.dropped])];
     if (dropped.length) saved.notes.push('Skipped unavailable fields: ' + dropped.join(', '));
+    if (bothPm && !lup.dropped.includes('payment_mode')) saved.paymentMode = bothPm;
     saved.profile = true;
     saved.vendorId = vendorId;
     saved.locationId = locationId;
@@ -806,11 +815,14 @@ async function saveDetails(ctx, body) {
     }
   }
   if (/whitefish/i.test(addr.address.city + ' ' + addr.formatted)) patch.tax_rate = 0.06;
+  const locPm = normalizePaymentMode(d.paymentMode);
+  if (locPm) patch.payment_mode = locPm;
   const up = await writeWithOptionalColumns(ctx, 'locations?id=eq.' + id, 'PATCH', patch, []);
   if (!up.res.ok) return jsonResponse(500, { ok: false, error: 'Could not save your location details.' });
   const lreg = await saveLocationRegistration(ctx, id, reg);
   if (!lreg.res.ok) saved.notes.push('Could not record your registration status.');
   if (up.dropped.length) saved.notes.push('Skipped unavailable fields: ' + up.dropped.join(', '));
+  if (locPm && !up.dropped.includes('payment_mode')) saved.paymentMode = locPm;
   saved.profile = true;
   if (d.feePercent != null && d.feePercent !== '') {
     const fee = Number(d.feePercent);

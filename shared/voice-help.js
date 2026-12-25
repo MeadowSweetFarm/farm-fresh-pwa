@@ -152,6 +152,12 @@
       answer: 'Cash is accepted only for in-person Location Checkout purchases, where cash sales have no processing fee. All online orders, Pre-Delivery orders, and Producer Drops are card-only, paid through the confirm and pay link.'
     },
     {
+      id: 'payment_mode', title: 'Location Payment Mode (Accepted Payments)',
+      phrases: [['payment mode', 12], ['accepted payments', 12], ['cash only', 10], ['card only', 10], ['cash and card', 8], ['cash & card', 8], ['only accept cash', 10], ['only accept cards', 10], ['only take cash', 10], ['only take cards', 10], ['cash only location', 12], ['card only location', 12]],
+      keywords: {},
+      answer: 'Each location can choose Cash and Card (Both), Card Only, or Cash Only for its in-person Location Checkout. Pick it during Quick Launch location setup, or change it anytime in Location Admin under Location Settings, Accepted Payments, then tap Save Accepted Payments. System Admin can also set it when adding or editing a location. At checkout, Card Only hides the Cash button and Cash Only hides the Card button and any Service Fee. Cash sales have no processing fee; only card sales have a Service Fee. Online orders, Pre-Delivery orders, and Producer Drops stay card-only.'
+    },
+    {
       id: 'cash_pickup', title: 'Cash pickup verification',
       phrases: [['cash pickup', 9], ['verify cash pickup', 10], ['who verifies cash pickup', 12], ['verifies cash', 8], ['verify pickup', 9], ['pick up cash', 7], ['cash owed', 6], ['collect cash', 5]],
       keywords: { pickup: 2, verifies: 3, verified: 2 },
@@ -314,6 +320,7 @@
     var hasCash = /\bcash\b/.test(norm);
     var hasProc = /processing|service fee|transaction fee|card fee/.test(norm);
     var hasAdmin = /admin fee|quarter percent|0\.25/.test(norm);
+    if (/payment mode|accepted payments|cash only|card only|only (accept|take)s? (cash|cards?)|(cash|cards?) only/.test(norm) && !hasProc) { best = findTopic('payment_mode'); bestScore = Math.max(bestScore, 20); }
     if (hasCash && hasProc && !hasAdmin) { best = findTopic('cash_fee'); bestScore = Math.max(bestScore, 12); }
     if (hasAdmin && /month|invoice|bill/.test(norm)) { best = findTopic('month_end'); bestScore = Math.max(bestScore, 12); }
     if (/pickup|pick up/.test(norm) && hasCash) { best = findTopic('cash_pickup'); bestScore = Math.max(bestScore, 12); }

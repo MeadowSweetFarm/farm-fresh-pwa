@@ -191,13 +191,17 @@ async function doSearch() {
   let html = '';
   
   if (loc) {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/locations?select=id,name,address,service_type&or=(name.ilike.*' + loc + '*,address.ilike.*' + loc + '*)', { headers });
+    let res = await fetch(SUPABASE_URL + '/rest/v1/locations?select=id,name,address,service_type,payment_mode&or=(name.ilike.*' + loc + '*,address.ilike.*' + loc + '*)', { headers });
+    // Before the Location Payment Mode database update is run, payment_mode doesn't exist: fall back (treat as Cash & Card)
+    if (!res.ok) res = await fetch(SUPABASE_URL + '/rest/v1/locations?select=id,name,address,service_type&or=(name.ilike.*' + loc + '*,address.ilike.*' + loc + '*)', { headers });
     const data = await res.json();
     if (Array.isArray(data) && data.length) {
       const typeLabel = { both: 'Checkout + Predelivery', pickup: 'Pickup Only', predelivery: 'Predelivery Pickup Only' };
       html += '<b>Locations</b><br>' + data.map(l => {
         const st = typeLabel[l.service_type] || 'Checkout + Predelivery';
-        return '<div style="padding:6px 0;border-bottom:1px solid #eee;"><a href="location.html?id=' + l.id + '">' + l.name + '</a> — ' + (l.address || '') + ' <span style="color:#1B4D3E;font-size:0.8rem;font-weight:600;">[' + st + ']</span></div>';
+        const pm = (l.payment_mode === 'card_only' || l.payment_mode === 'cash_only') ? l.payment_mode : 'both';
+        const pmLabel = pm === 'card_only' ? 'Card Only' : pm === 'cash_only' ? 'Cash Only' : 'Cash &amp; Card';
+        return '<div style="padding:6px 0;border-bottom:1px solid #eee;"><a href="location.html?id=' + l.id + '">' + l.name + '</a> — ' + (l.address || '') + ' <span style="color:#1B4D3E;font-size:0.8rem;font-weight:600;">[' + st + ']</span> <span class="pay-mode-badge" style="display:inline-block;background:#E8F2EE;color:#1B4D3E;border:1px solid #CFE3DA;padding:2px 8px;border-radius:10px;font-size:0.75rem;font-weight:600;margin-left:4px;">' + pmLabel + '</span></div>';
       }).join('');
     }
   }

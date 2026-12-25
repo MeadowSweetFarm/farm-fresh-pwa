@@ -46,6 +46,17 @@
       Pre-Delivery Only
     </label>
     <p style="font-size:0.8rem;color:#666;margin-top:6px;">When checked, location only accepts pre-delivery orders (no walk-in checkout)</p>
+    <div style="margin-top:14px;border-top:1px solid #eee;padding-top:12px;">
+      <label for="payment-mode" style="display:block;font-weight:600;color:#1B4D3E;font-size:0.95rem;margin-bottom:6px;">Accepted Payments</label>
+      <select id="payment-mode" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;font-size:0.95rem;background:#fff;">
+        <option value="both">Cash &amp; Card (Both)</option>
+        <option value="card_only">Card Only</option>
+        <option value="cash_only">Cash Only</option>
+      </select>
+      <p style="font-size:0.8rem;color:#666;margin-top:6px;">What walk-in shoppers can use at your in-person Location Checkout. Cash sales have no processing fee; only card sales have a Service Fee. Online orders, Pre-Delivery, and Producer Drops are always card-only.</p>
+      <button class="btn" type="button" onclick="savePaymentMode()">Save Accepted Payments</button>
+      <span id="payment-mode-note" style="display:block;font-size:0.8rem;color:#856404;margin-top:6px;"></span>
+    </div>
   </div>
 
   <h2>Social Media</h2>
@@ -101,17 +112,27 @@ async function api(path, opts = {}) {
   return r.json();
 }
 
+function ffmPaymentMode(loc) {
+  const m = String((loc && loc.payment_mode) || 'both');
+  return (m === 'card_only' || m === 'cash_only') ? m : 'both';
+}
+
 async function load() {
   const locId = getLocId();
-  const [loc, lvRows, vendorsList] = await Promise.all([
-    api('locations?id=eq.' + locId + '&select=id,name,predelivery_only'),
+  const [locRaw, lvRows, vendorsList] = await Promise.all([
+    api('locations?id=eq.' + locId + '&select=id,name,predelivery_only,payment_mode'),
     api('location_vendors?location_id=eq.' + locId + '&select=id,location_id,vendor_id,fee_percent,predelivery_fee_percent'),
     api('vendors?select=id,name,email,allow_predelivery,producer_type,license_number,cottage_food_registration')
   ]);
 
+  // Before the Location Payment Mode database update is run, payment_mode doesn't exist: retry without it
+  let loc = locRaw;
+  if (!Array.isArray(loc)) loc = await api('locations?id=eq.' + locId + '&select=id,name,predelivery_only');
   if (Array.isArray(loc) && loc[0]) {
     document.getElementById('loc-title').textContent = loc[0].name || ('Location #' + locId);
     document.getElementById('predelivery-only').checked = !!loc[0].predelivery_only;
+    document.getElementById('payment-mode').value = ffmPaymentMode(loc[0]);
+    if (!('payment_mode' in loc[0])) document.getElementById('payment-mode-note').textContent = 'Accepted Payments will save after the Location Payment Mode database update is run.';
   }
 
   vendorMap = {};
@@ -185,6 +206,26 @@ async function loadComplianceDocs() {
     el.innerHTML = html;
   } catch (e) {
     el.innerHTML = '<p style="color:#c0392b">Error loading compliance documents</p>';
+  }
+}
+
+async function savePaymentMode() {
+  const locId = getLocId();
+  const sel = document.getElementById('payment-mode');
+  const mode = ['both', 'card_only', 'cash_only'].includes(sel.value) ? sel.value : 'both';
+  const labels = { both: 'Cash & Card (Both)', card_only: 'Card Only', cash_only: 'Cash Only' };
+  try {
+    const res = await api('locations?id=eq.' + locId, { method: 'PATCH', body: JSON.stringify({ payment_mode: mode }) });
+    if (Array.isArray(res) && res.length) {
+      document.getElementById('payment-mode-note').textContent = '';
+      showMsg('Accepted Payments saved: ' + labels[mode]);
+    } else if (Array.isArray(res)) {
+      showMsg('Could not save Accepted Payments (no permission to update this location).');
+    } else {
+      showMsg('Could not save Accepted Payments yet. The Location Payment Mode database update may still need to be run.');
+    }
+  } catch (e) {
+    showMsg('Could not save Accepted Payments. Please try again.');
   }
 }
 
