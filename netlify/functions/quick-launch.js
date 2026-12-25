@@ -37,6 +37,15 @@ function serviceHeaders(serviceKey, extra) {
   return headers;
 }
 
+// Normalize a US phone to +1XXXXXXXXXX, or return '' if invalid.
+function normalizePhone(p) {
+  let d = String(p || '').replace(/\D/g, '');
+  if (d.length === 11 && d[0] === '1') d = d.slice(1);
+  if (d.length !== 10) return '';
+  if (d[0] === '0' || d[0] === '1') return '';
+  return '+1' + d;
+}
+
 function clean(v, max) {
   return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max || 300);
 }
@@ -464,14 +473,19 @@ async function start(ctx, body) {
   const name = clean(body.name, 150);
   const contactName = clean(body.contactName, 150);
   const email = clean(body.email, 254).toLowerCase();
-  const phone = clean(body.phone, 40);
+  const phoneRaw = clean(body.phone, 40);
+  let phone = '';
+  if (phoneRaw) {
+    phone = normalizePhone(phoneRaw);
+    if (!phone) return jsonResponse(400, { ok: false, error: 'Please enter a valid 10-digit US phone number.' });
+  }
   const password = String(body.password || '');
 
   if (!['producer', 'location', 'both'].includes(role)) return jsonResponse(400, { ok: false, error: 'Please choose Producer, Location, or Both.' });
   if (!name) return jsonResponse(400, { ok: false, error: 'Business or location name is required.' });
   if (!contactName) return jsonResponse(400, { ok: false, error: 'Contact name is required.' });
   if (!isValidEmailSyntax(email)) return jsonResponse(400, { ok: false, code: 'invalid_email', error: 'Please enter a valid email address.' });
-  if (password.length < 6) return jsonResponse(400, { ok: false, error: 'Password must be at least 6 characters.' });
+  if (password.length < 7) return jsonResponse(400, { ok: false, error: 'Password must be at least 7 characters.' });
   if (password.length > 200) return jsonResponse(400, { ok: false, error: 'Password is too long.' });
 
   const domainCheck = await checkEmailDomain(email, 2000);
