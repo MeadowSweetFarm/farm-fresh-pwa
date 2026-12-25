@@ -579,9 +579,18 @@ async function saveProduct(id) {
   
   try {
     console.log('Saving product:', id, 'with image:', data.image_url ? 'yes' : 'no');
+    let beforeInv = null;
+    try {
+      const prev = await api('products?id=eq.' + id + '&select=inventory');
+      if (Array.isArray(prev) && prev[0]) beforeInv = Number(prev[0].inventory || 0);
+    } catch (e) { beforeInv = null; }
     const result = await api('products?id=eq.' + id, { method: 'PATCH', body: data });
     console.log('Save result:', result);
-    showMsg('Product saved');
+    let note = '';
+    if (beforeInv !== null && beforeInv <= 0 && Number(data.inventory || 0) > 0) {
+      note = backInStockNote(await notifyBackInStock([id]));
+    }
+    showMsg('Product saved' + note);
     loadProducts();
   } catch(e) {
     console.error('Save error:', e);
@@ -827,18 +836,57 @@ async function loadProduction() {
   document.getElementById('production-form').innerHTML = html;
 }
 
+
+// Back-in-stock alerts: after a restock from 0 (or less) to above 0, tell waiting shoppers.
+// Never blocks or breaks saving inventory if the alert call fails or the SQL table is not created yet.
+async function notifyBackInStock(productIds) {
+  const ids = [...new Set((productIds || []).map(Number).filter(n => n > 0))];
+  if (!ids.length) return null;
+  try {
+    let token = null;
+    if (window.FFMAuth && window.FFMAuth.ensureFreshToken) token = await window.FFMAuth.ensureFreshToken();
+    else if (window.FFMAuth && window.FFMAuth.getAccessToken) token = window.FFMAuth.getAccessToken();
+    if (!token) return null;
+    const res = await fetch('/.netlify/functions/stock-alerts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({ action: 'notify', productIds: ids })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data || !data.ok) return null;
+    return data;
+  } catch (e) {
+    console.log('back-in-stock alert skipped', e && e.message);
+    return null;
+  }
+}
+function backInStockNote(result) {
+  const n = result ? Number(result.shoppers || result.notifiedCount || 0) : 0;
+  if (!n) return '';
+  return ' — notified ' + n + ' waiting shopper' + (n === 1 ? '' : 's') + '!';
+}
+
 async function saveProduction() {
   const vendorId = localStorage.getItem('ffm_vendor_id');
   const data = await api('products?vendor_id=eq.' + vendorId + '&select=id,inventory');
+  const restocked = [];
   for (const p of data) {
     const add = parseInt(document.getElementById('prod-' + p.id)?.value) || 0;
     if (add > 0) {
-      await api('products?id=eq.' + p.id, { method: 'PATCH', body: { inventory: (p.inventory||0) + add } });
+      const before = Number(p.inventory || 0);
+      const after = before + add;
+      await api('products?id=eq.' + p.id, { method: 'PATCH', body: { inventory: after } });
+      if (before <= 0 && after > 0) restocked.push(p.id);
     }
   }
   // Audit log
   try { await api('audit_log', { method: 'POST', body: { action: 'production_added', table_name: 'products', user_email: localStorage.getItem('ffm_vendor_email') || 'producer', details: 'Production added' } }); } catch(e) {}
-  showMsg('Production saved');
+  let note = '';
+  if (restocked.length) {
+    const alertResult = await notifyBackInStock(restocked);
+    note = backInStockNote(alertResult);
+  }
+  showMsg('Production saved' + note);
   loadProduction();
 }
 

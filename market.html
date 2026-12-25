@@ -43,6 +43,21 @@
   .footer a { color: #1B4D3E; text-decoration: none; margin: 0 6px; }
   #results { font-size: 0.9rem; }
   #results a { color: #1B4D3E; text-decoration: none; font-weight: 600; }
+  .sold-out-badge { display:inline-block; background:#fdecea; color:#b3261e; border:1px solid #f5c2bd; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700; margin-left:6px; }
+  .notify-btn { margin-top:6px; background:#fff; color:#1B4D3E; border:1px solid #1B4D3E; padding:8px 12px; border-radius:8px; font-size:0.85rem; font-weight:600; cursor:pointer; }
+  .bis-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.45); display:none; align-items:flex-end; justify-content:center; z-index:1000; padding:12px; }
+  .bis-overlay.open { display:flex; }
+  .bis-modal { background:#fff; width:100%; max-width:420px; border-radius:14px; padding:18px 16px 16px; box-shadow:0 10px 30px rgba(0,0,0,0.2); margin-bottom:env(safe-area-inset-bottom, 0); }
+  .bis-modal h3 { margin:0 0 6px; color:#1B4D3E; }
+  .bis-modal p { margin:0 0 12px; color:#555; font-size:0.9rem; }
+  .bis-modal label { display:block; font-size:0.82rem; color:#444; margin:8px 0 4px; font-weight:600; }
+  .bis-modal input { width:100%; border:1px solid #ddd; border-radius:8px; padding:11px 12px; font-size:1rem; }
+  .bis-actions { display:flex; gap:8px; margin-top:14px; }
+  .bis-actions button { flex:1; padding:12px 8px; border-radius:8px; font-size:0.95rem; font-weight:600; cursor:pointer; border:none; }
+  .bis-send { background:#1B4D3E; color:#fff; }
+  .bis-cancel { background:#eee; color:#333; }
+  .bis-status { margin-top:10px; font-size:0.9rem; min-height:1.2em; }
+  @media (min-width: 520px) { .bis-overlay { align-items:center; } }
 </style>
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js")</script>
 <link rel="stylesheet" href="ffm-ui.css">
@@ -123,6 +138,25 @@
   </div>
 </div>
 
+
+<div class="bis-overlay" id="bis-overlay" role="dialog" aria-modal="true" aria-labelledby="bis-title">
+  <div class="bis-modal">
+    <h3 id="bis-title">&#128276; Notify Me When Back in Stock</h3>
+    <p id="bis-product">We'll text or email you when this product is back.</p>
+    <label for="bis-name">First Name (optional)</label>
+    <input id="bis-name" autocomplete="given-name" maxlength="80">
+    <label for="bis-email">Email</label>
+    <input id="bis-email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="you@example.com">
+    <label for="bis-phone">Phone (SMS)</label>
+    <input id="bis-phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="(406) 555-1234">
+    <div class="bis-actions">
+      <button type="button" class="bis-cancel" onclick="closeStockAlert()">Cancel</button>
+      <button type="button" class="bis-send" id="bis-submit" onclick="submitStockAlert()">Notify Me</button>
+    </div>
+    <div class="bis-status" id="bis-status" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
 <div class="footer">
   <a href='/docs'>How It Works</a> · <a href="docs/farmers-market-registration.pdf" target="_blank">Farmers Market Registration</a> · 
   <a href="docs/producer-guide.pdf" target="_blank">Producer Guide</a><br>
@@ -168,10 +202,20 @@ async function doSearch() {
     }
   }
   if (category) {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/products?select=id,name,price,category&category=eq.' + encodeURIComponent(category), { headers });
+    const res = await fetch(SUPABASE_URL + '/rest/v1/products?select=id,name,price,category,inventory,active,vendor_id&category=eq.' + encodeURIComponent(category), { headers });
     const data = await res.json();
-    if (Array.isArray(data) && data.length) {
-      html += '<b>Products</b><br>' + data.map(p => '<div style="padding:6px 0;border-bottom:1px solid #eee;"><a href="product.html?id=' + p.id + '">' + p.name + '</a> — $' + Number(p.price||0).toFixed(2) + '</div>').join('');
+    // Hidden products (active === false) stay completely hidden. Sold-out products stay visible with a Sold Out badge.
+    const list = Array.isArray(data) ? data.filter(p => p.active !== false) : [];
+    if (list.length) {
+      html += '<b>Products</b><br>' + list.map(p => {
+        const soldOut = Number(p.inventory || 0) <= 0;
+        let row = '<div style="padding:8px 0;border-bottom:1px solid #eee;"><a href="product.html?id=' + p.id + '">' + escHtml(p.name) + '</a> — $' + Number(p.price||0).toFixed(2);
+        if (soldOut) {
+          row += ' <span class="sold-out-badge">Sold Out</span>' +
+            '<div><button type="button" class="notify-btn" data-pid="' + p.id + '" data-vid="' + (p.vendor_id == null ? '' : p.vendor_id) + '" data-pname="' + escHtml(p.name) + '">&#128276; Notify Me When Back in Stock</button></div>';
+        }
+        return row + '</div>';
+      }).join('');
     }
   }
   el.innerHTML = html || '<div style="color:#888;">No results found</div>';
@@ -278,6 +322,83 @@ async function doLogin() {
     }
   } catch (e) {
     alert('Login error: ' + e.message);
+  }
+}
+
+function escHtml(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let bisTarget = null;
+function openStockAlert(pid, vid, pname) {
+  bisTarget = { productId: pid, vendorId: vid || null, productName: pname || '' };
+  document.getElementById('bis-product').textContent = "We'll text or email you when " + (pname || 'this product') + " is back in stock.";
+  document.getElementById('bis-name').value = '';
+  document.getElementById('bis-email').value = '';
+  document.getElementById('bis-phone').value = '';
+  document.getElementById('bis-status').textContent = '';
+  document.getElementById('bis-status').style.color = '#1B4D3E';
+  const submitBtn = document.getElementById('bis-submit');
+  submitBtn.disabled = false;
+  submitBtn.textContent = 'Notify Me';
+  submitBtn.onclick = submitStockAlert;
+  document.getElementById('bis-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('bis-email').focus(), 50);
+}
+function closeStockAlert() {
+  document.getElementById('bis-overlay').classList.remove('open');
+  bisTarget = null;
+}
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest && e.target.closest('.notify-btn');
+  if (btn) openStockAlert(btn.getAttribute('data-pid'), btn.getAttribute('data-vid'), btn.getAttribute('data-pname'));
+  if (e.target && e.target.id === 'bis-overlay') closeStockAlert();
+});
+async function submitStockAlert() {
+  if (!bisTarget) return;
+  const status = document.getElementById('bis-status');
+  const email = document.getElementById('bis-email').value.trim();
+  const phone = document.getElementById('bis-phone').value.trim();
+  const name = document.getElementById('bis-name').value.trim();
+  if (!email && !phone) {
+    status.style.color = '#b3261e';
+    status.textContent = 'Enter an email or phone number so we can reach you.';
+    return;
+  }
+  const btn = document.getElementById('bis-submit');
+  btn.disabled = true;
+  status.style.color = '#555';
+  status.textContent = 'Saving...';
+  try {
+    const res = await fetch('/.netlify/functions/stock-alerts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'subscribe',
+        productId: bisTarget.productId,
+        vendorId: bisTarget.vendorId,
+        productName: bisTarget.productName,
+        customerName: name,
+        customerEmail: email,
+        customerPhone: phone
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.ok) {
+      status.style.color = '#1B4D3E';
+      status.textContent = data.message || "You're on the list! We'll let you know when it's back in stock.";
+      btn.textContent = 'Done';
+      btn.disabled = false;
+      btn.onclick = closeStockAlert;
+    } else {
+      status.style.color = '#b3261e';
+      status.textContent = data.error || 'Could not save your alert. Please try again.';
+      btn.disabled = false;
+    }
+  } catch (e) {
+    status.style.color = '#b3261e';
+    status.textContent = 'Could not save your alert. Please try again.';
+    btn.disabled = false;
   }
 }
 </script>

@@ -44,6 +44,12 @@
       answer: 'To add a product with a photo, open the Products tab on your Producer Dashboard and tap + Add Product. Choose or take a product photo, then tap Auto-Fill from Photo. The helper fills in the product name and the best matching category, and suggests a description, so review them before saving. If the product has a barcode, tap Photo Barcode next to the Barcode box and photograph it. If it has no barcode, tap Generate, or leave Barcode blank, and a unique Farm Fresh Montana barcode is created when you save.'
     },
     {
+      id: 'back_in_stock', title: 'Back in Stock Shopper Alerts',
+      phrases: [['back in stock', 14], ['notify me', 12], ['notify me when back in stock', 16], ['sold out', 8], ['stock alert', 12], ['stock alerts', 12], ['waiting shoppers', 12], ['restock alert', 12]],
+      keywords: { backinstock: 5, notify: 4, soldout: 3, alert: 3, alerts: 3, restock: 2 },
+      answer: 'When a product is sold out on the Market page, shoppers can tap Notify Me When Back in Stock and enter an email, a phone number, or both. When the producer restocks that product with Add Production, or changes its inventory from zero to more than zero in Edit Product, waiting shoppers are automatically emailed and texted that it is back in stock. The producer sees a confirmation such as Production saved, notified 2 waiting shoppers. Hidden products stay hidden and do not send alerts.'
+    },
+    {
       id: 'inventory', title: 'Adding & updating inventory',
       phrases: [['add inventory', 9], ['adding inventory', 9], ['update inventory', 8], ['inventory', 4], ['restock', 7], ['add stock', 7], ['stock count', 6], ['out of stock', 6], ['add production', 8], ['on hand', 4], ['low stock', 5], ['how much inventory', 6]],
       keywords: { inventory: 4, stock: 3, restock: 4, production: 2, quantity: 2, quantities: 2 },
