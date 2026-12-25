@@ -4,7 +4,7 @@
 // POST JSON: { eventTitle, themeStyle, highlights, format: 'square'|'story', locationId, locationName }
 //
 // Provider selection (whichever key is configured in Netlify):
-//   XAI_API_KEY     -> https://api.x.ai/v1/images/generations (XAI_IMAGE_MODEL || 'grok-2-image')
+//   XAI_API_KEY     -> https://api.x.ai/v1/images/generations (XAI_IMAGE_MODEL || 'grok-imagine-image')
 //   OPENAI_API_KEY  -> https://api.openai.com/v1/images/generations (OPENAI_IMAGE_MODEL || 'gpt-image-1')
 //   neither         -> { ok: true, mode: 'styled-fallback' } so the browser draws built-in Montana artwork.
 //
@@ -173,13 +173,28 @@ async function callProvider(url, apiKey, body, f) {
 }
 
 async function generateWithXai(apiKey, prompt, format, f) {
-  const model = process.env.XAI_IMAGE_MODEL || 'grok-2-image';
-  // Ask for base64 directly; if the model rejects that option, retry with defaults (URL) and download it.
-  let r = await callProvider(XAI_IMAGE_URL, apiKey, { model, prompt, n: 1, response_format: 'b64_json' }, f);
-  if (!r.ok && r.status >= 400 && r.status < 500) {
-    r = await callProvider(XAI_IMAGE_URL, apiKey, { model, prompt, n: 1 }, f);
+  const preferred = process.env.XAI_IMAGE_MODEL || 'grok-imagine-image';
+  const models = preferred === 'grok-imagine-image-2.0'
+    ? ['grok-imagine-image-2.0', 'grok-imagine-image']
+    : [preferred, 'grok-imagine-image-2.0'];
+  const aspect_ratio = format === 'story' ? '9:16' : '1:1';
+  let last = { ok: false, status: 0 };
+  for (const model of models) {
+    // Try base64 with aspect_ratio first; if rejected (4xx), retry with minimal payload.
+    let r = await callProvider(XAI_IMAGE_URL, apiKey, { model, prompt, n: 1, aspect_ratio, response_format: 'b64_json' }, f);
+    if (r.ok) return r;
+    last = r;
+    if (r.status >= 400 && r.status < 500) {
+      r = await callProvider(XAI_IMAGE_URL, apiKey, { model, prompt, n: 1 }, f);
+      if (r.ok) return r;
+      last = r;
+      // Only try next model on 404/400 (model slug / parameter rejection); stop on 401/403/429 (auth/billing/quota).
+      if (r.status === 401 || r.status === 403 || r.status === 429) return r;
+    } else {
+      return r;
+    }
   }
-  return r;
+  return last;
 }
 
 async function generateWithOpenai(apiKey, prompt, format, f) {
@@ -235,7 +250,7 @@ async function handle(event, fetchImpl) {
   if (result && result.ok && result.dataUrl) {
     return json(200, { ok: true, mode: 'ai', provider, format, dataUrl: result.dataUrl });
   }
-  return fallback('The AI image service did not return artwork this time. Using built-in Montana styled artwork instead — tap Regenerate Artwork to try again.', { reason: 'upstream_failed', provider });
+  return fallback('The AI image service did not return artwork this time. Using built-in Montana styled artwork instead — tap Regenerate Artwork to try again.', { reason: 'upstream_failed', provider, upstreamStatus: (result && result.status) || 0 });
 }
 
 exports.handler = async (event) => {
