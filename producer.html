@@ -244,6 +244,47 @@ const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY,
 
 let products = [];
 
+/* Item-level Home Kitchen Disclosure (MCA 50-49-203).
+   products.home_kitchen: true = marked with * on receipts, false = not marked,
+   null / column not migrated yet = inherit from this producer's vendors.producer_type. */
+let producerType = null;
+let producerTypeLoaded = false;
+async function loadProducerType() {
+  const vendorId = localStorage.getItem('ffm_vendor_id');
+  if (!vendorId) return;
+  try {
+    const rows = await api('vendors?id=eq.' + vendorId + '&select=producer_type');
+    if (Array.isArray(rows) && rows[0]) producerType = rows[0].producer_type || null;
+    producerTypeLoaded = true;
+  } catch (e) { /* producer_type not readable: leave default unchecked */ }
+}
+function producerHomeKitchenDefault() {
+  return producerType === 'cottage_food' || producerType === 'mlfca_homemade';
+}
+function productHomeKitchenChecked(p) {
+  if (p && p.home_kitchen === true) return true;
+  if (p && p.home_kitchen === false) return false;
+  return producerHomeKitchenDefault();
+}
+function homeKitchenFieldHtml(prefix, checked) {
+  return '<div class="form-group"><input type="checkbox" id="' + prefix + '-home-kitchen"' + (checked ? ' checked' : '') + '> <label style="display:inline" for="' + prefix + '-home-kitchen">Subject to Home Kitchen Disclosure (MCA 50-49-203)</label><div class="ffm-ai-hint">Marks this item with * on receipts and requires customer acknowledgment at checkout</div></div>';
+}
+function isMissingHomeKitchenColumn(e) {
+  return /home_kitchen/i.test((e && e.message) || '');
+}
+async function writeProductWithHomeKitchenFallback(path, method, data) {
+  try {
+    return await api(path, { method, body: data });
+  } catch (e) {
+    if ('home_kitchen' in data && isMissingHomeKitchenColumn(e)) {
+      const copy = Object.assign({}, data);
+      delete copy.home_kitchen;
+      return await api(path, { method, body: copy });
+    }
+    throw e;
+  }
+}
+
 function logout() {
   if (window.FFMAuth) window.FFMAuth.clearSession();
   localStorage.removeItem('ffm_vendor_id');
@@ -313,7 +354,14 @@ async function loadProducts() {
   const vendorId = localStorage.getItem('ffm_vendor_id');
   if (!vendorId) { document.getElementById('product-list').innerHTML = '<p class="empty">Please log in</p>'; return; }
   try {
-    const data = await api('products?vendor_id=eq.' + vendorId + '&select=id,name,price,inventory,barcode,image_url,category,taxable,active&order=name');
+    if (!producerTypeLoaded) await loadProducerType();
+    let data;
+    try {
+      data = await api('products?vendor_id=eq.' + vendorId + '&select=id,name,price,inventory,barcode,image_url,category,taxable,active,home_kitchen&order=name');
+    } catch (e) {
+      if (!isMissingHomeKitchenColumn(e)) throw e;
+      data = await api('products?vendor_id=eq.' + vendorId + '&select=id,name,price,inventory,barcode,image_url,category,taxable,active&order=name');
+    }
     products = data || [];
     const visible = products.filter(p => p.active !== false);
     const hidden = products.filter(p => p.active === false);
@@ -535,11 +583,12 @@ async function onBarcodePhoto(prefix, input) {
 async function editProduct(id) {
   const p = products.find(x => x.id === id);
   if (!p) return;
+  if (!producerTypeLoaded) await loadProducerType();
   let cats = [];
   try { cats = await api('categories?select=id,name&order=name') || []; } catch(e) { console.log('cat error', e); }
   const catOpts = '<option value="">Select category</option>' + cats.map(c => '<option value="' + c.name + '"' + (c.name === p.category ? ' selected' : '') + '>' + c.name + '</option>').join('');
   const imgPreview = p.image_url ? '<img src="' + p.image_url + '" style="width:80px;height:80px;object-fit:cover;border-radius:8px;margin-bottom:8px">' : '<div style="width:80px;height:80px;background:#eee;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#999;margin-bottom:8px">No Image</div>';
-  document.getElementById('product-list').innerHTML = '<h3>Edit Product</h3><div style="max-width:400px">' + imgPreview + '<div class="form-group"><label>Product Image</label><input type="file" id="edit-image" accept="image/*" style="width:100%" onchange="onProductPhotoPicked(\'edit\')"><div class="ffm-ai-row"><button type="button" class="btn sm ffm-ai" id="edit-ai-btn" onclick="aiAutoFillFromPhoto(\'edit\')">&#10024; Auto-Fill from Photo</button></div><div class="ffm-ai-status" id="edit-ai-status" role="status" aria-live="polite"></div></div><div class="form-group"><label>Name</label><input id="edit-name" value="' + (p.name||'').replace(/"/g, '"') + '" style="width:100%"></div><div class="form-group"><label>Price</label><input id="edit-price" type="number" step="0.01" value="' + (p.price||0) + '" style="width:100%"></div><div class="form-group"><label>Inventory</label><input id="edit-inv" type="number" value="' + (p.inventory||0) + '" style="width:100%"></div><div class="form-group"><label>Min Stock Alert</label><input id="edit-min" type="number" value="' + (p.min_stock||5) + '" style="width:100%"></div><div class="form-group"><label>Barcode</label><input id="edit-barcode" value="' + (p.barcode||'') + '" style="width:100%"></div><div class="ffm-ai-row"><button type="button" class="btn sm ffm-ai-alt" onclick="photoBarcode(\'edit\')">&#128247; Photo Barcode</button><button type="button" class="btn sm ffm-ai-alt" onclick="generateBarcodeInto(\'edit\')">Generate</button><input type="file" id="edit-barcode-photo" accept="image/*" capture="environment" style="display:none" onchange="onBarcodePhoto(\'edit\', this)"></div><div class="ffm-ai-status" id="edit-barcode-status" role="status" aria-live="polite"></div><div class="ffm-ai-hint">Snap a photo of the barcode if the product has one. If not, leave it blank and a Farm Fresh Montana barcode is created when you save.</div><div class="form-group"><label>Category</label><select id="edit-cat" style="width:100%">' + catOpts + '</select></div><div class="form-group"><input type="checkbox" id="edit-taxable" ' + (p.taxable !== false ? 'checked' : '') + '> <label style="display:inline">Taxable</label></div><button class="btn" onclick="saveProduct(' + id + ')">Save</button> <button class="btn" style="background:#666" onclick="loadProducts()">Cancel</button> <button class="btn" style="background:#c0392b" onclick="hideProduct(' + id + ')">Hide</button></div>';
+  document.getElementById('product-list').innerHTML = '<h3>Edit Product</h3><div style="max-width:400px">' + imgPreview + '<div class="form-group"><label>Product Image</label><input type="file" id="edit-image" accept="image/*" style="width:100%" onchange="onProductPhotoPicked(\'edit\')"><div class="ffm-ai-row"><button type="button" class="btn sm ffm-ai" id="edit-ai-btn" onclick="aiAutoFillFromPhoto(\'edit\')">&#10024; Auto-Fill from Photo</button></div><div class="ffm-ai-status" id="edit-ai-status" role="status" aria-live="polite"></div></div><div class="form-group"><label>Name</label><input id="edit-name" value="' + (p.name||'').replace(/"/g, '"') + '" style="width:100%"></div><div class="form-group"><label>Price</label><input id="edit-price" type="number" step="0.01" value="' + (p.price||0) + '" style="width:100%"></div><div class="form-group"><label>Inventory</label><input id="edit-inv" type="number" value="' + (p.inventory||0) + '" style="width:100%"></div><div class="form-group"><label>Min Stock Alert</label><input id="edit-min" type="number" value="' + (p.min_stock||5) + '" style="width:100%"></div><div class="form-group"><label>Barcode</label><input id="edit-barcode" value="' + (p.barcode||'') + '" style="width:100%"></div><div class="ffm-ai-row"><button type="button" class="btn sm ffm-ai-alt" onclick="photoBarcode(\'edit\')">&#128247; Photo Barcode</button><button type="button" class="btn sm ffm-ai-alt" onclick="generateBarcodeInto(\'edit\')">Generate</button><input type="file" id="edit-barcode-photo" accept="image/*" capture="environment" style="display:none" onchange="onBarcodePhoto(\'edit\', this)"></div><div class="ffm-ai-status" id="edit-barcode-status" role="status" aria-live="polite"></div><div class="ffm-ai-hint">Snap a photo of the barcode if the product has one. If not, leave it blank and a Farm Fresh Montana barcode is created when you save.</div><div class="form-group"><label>Category</label><select id="edit-cat" style="width:100%">' + catOpts + '</select></div><div class="form-group"><input type="checkbox" id="edit-taxable" ' + (p.taxable !== false ? 'checked' : '') + '> <label style="display:inline">Taxable</label></div>' + homeKitchenFieldHtml('edit', productHomeKitchenChecked(p)) + '<button class="btn" onclick="saveProduct(' + id + ')">Save</button> <button class="btn" style="background:#666" onclick="loadProducts()">Cancel</button> <button class="btn" style="background:#c0392b" onclick="hideProduct(' + id + ')">Hide</button></div>';
 }
 
 async function saveProduct(id) {
@@ -550,7 +599,8 @@ async function saveProduct(id) {
     min_stock: parseInt(document.getElementById('edit-min').value) || 5,
     barcode: document.getElementById('edit-barcode').value.trim() || await generateUniqueFfmBarcode(),
     taxable: document.getElementById('edit-taxable')?.checked !== false,
-    category: document.getElementById('edit-cat').value
+    category: document.getElementById('edit-cat').value,
+    home_kitchen: document.getElementById('edit-home-kitchen') ? document.getElementById('edit-home-kitchen').checked === true : producerHomeKitchenDefault()
   };
   
   // Handle image upload with resize
@@ -585,7 +635,7 @@ async function saveProduct(id) {
       const prev = await api('products?id=eq.' + id + '&select=inventory');
       if (Array.isArray(prev) && prev[0]) beforeInv = Number(prev[0].inventory || 0);
     } catch (e) { beforeInv = null; }
-    const result = await api('products?id=eq.' + id, { method: 'PATCH', body: data });
+    const result = await writeProductWithHomeKitchenFallback('products?id=eq.' + id, 'PATCH', data);
     console.log('Save result:', result);
     let note = '';
     if (beforeInv !== null && beforeInv <= 0 && Number(data.inventory || 0) > 0) {
@@ -600,10 +650,11 @@ async function saveProduct(id) {
 }
 
 async function showAddProduct() {
+  if (!producerTypeLoaded) await loadProducerType();
   let cats = [];
   try { cats = await api('categories?select=id,name&order=name') || []; } catch(e) { console.log('cat error', e); }
   const catOpts = '<option value="">Select category</option>' + cats.map(c => '<option value="' + c.name + '">' + c.name + '</option>').join('');
-  document.getElementById('product-list').innerHTML = '<h3>Add Product</h3><div style="max-width:400px"><div class="form-group"><label>Product Image</label><input type="file" id="add-image" accept="image/*" style="width:100%" onchange="onProductPhotoPicked(\'add\')"><div class="ffm-ai-row"><button type="button" class="btn sm ffm-ai" id="add-ai-btn" onclick="aiAutoFillFromPhoto(\'add\')">&#10024; Auto-Fill from Photo</button></div><div class="ffm-ai-status" id="add-ai-status" role="status" aria-live="polite"></div></div><div class="form-group"><label>Name</label><input id="add-name" style="width:100%"></div><div class="form-group"><label>Price</label><input id="add-price" type="number" step="0.01" style="width:100%"></div><div class="form-group"><label>Inventory</label><input id="add-inv" type="number" value="0" style="width:100%"></div><div class="form-group"><label>Min Stock Alert</label><input id="add-min" type="number" value="5" style="width:100%"></div><div class="form-group"><label>Barcode</label><input id="add-barcode" style="width:100%" placeholder="Leave blank to auto-generate"></div><div class="ffm-ai-row"><button type="button" class="btn sm ffm-ai-alt" onclick="photoBarcode(\'add\')">&#128247; Photo Barcode</button><button type="button" class="btn sm ffm-ai-alt" onclick="generateBarcodeInto(\'add\')">Generate</button><input type="file" id="add-barcode-photo" accept="image/*" capture="environment" style="display:none" onchange="onBarcodePhoto(\'add\', this)"></div><div class="ffm-ai-status" id="add-barcode-status" role="status" aria-live="polite"></div><div class="ffm-ai-hint">Snap a photo of the barcode if the product has one. If not, leave it blank and a Farm Fresh Montana barcode is created when you save.</div><div class="form-group"><label>Category</label><select id="add-cat" style="width:100%">' + catOpts + '</select></div><div class="form-group"><input type="checkbox" id="add-taxable" checked> <label style="display:inline">Taxable</label></div><button class="btn" onclick="addProduct()">Add</button> <button class="btn" style="background:#666" onclick="loadProducts()">Cancel</button></div>';
+  document.getElementById('product-list').innerHTML = '<h3>Add Product</h3><div style="max-width:400px"><div class="form-group"><label>Product Image</label><input type="file" id="add-image" accept="image/*" style="width:100%" onchange="onProductPhotoPicked(\'add\')"><div class="ffm-ai-row"><button type="button" class="btn sm ffm-ai" id="add-ai-btn" onclick="aiAutoFillFromPhoto(\'add\')">&#10024; Auto-Fill from Photo</button></div><div class="ffm-ai-status" id="add-ai-status" role="status" aria-live="polite"></div></div><div class="form-group"><label>Name</label><input id="add-name" style="width:100%"></div><div class="form-group"><label>Price</label><input id="add-price" type="number" step="0.01" style="width:100%"></div><div class="form-group"><label>Inventory</label><input id="add-inv" type="number" value="0" style="width:100%"></div><div class="form-group"><label>Min Stock Alert</label><input id="add-min" type="number" value="5" style="width:100%"></div><div class="form-group"><label>Barcode</label><input id="add-barcode" style="width:100%" placeholder="Leave blank to auto-generate"></div><div class="ffm-ai-row"><button type="button" class="btn sm ffm-ai-alt" onclick="photoBarcode(\'add\')">&#128247; Photo Barcode</button><button type="button" class="btn sm ffm-ai-alt" onclick="generateBarcodeInto(\'add\')">Generate</button><input type="file" id="add-barcode-photo" accept="image/*" capture="environment" style="display:none" onchange="onBarcodePhoto(\'add\', this)"></div><div class="ffm-ai-status" id="add-barcode-status" role="status" aria-live="polite"></div><div class="ffm-ai-hint">Snap a photo of the barcode if the product has one. If not, leave it blank and a Farm Fresh Montana barcode is created when you save.</div><div class="form-group"><label>Category</label><select id="add-cat" style="width:100%">' + catOpts + '</select></div><div class="form-group"><input type="checkbox" id="add-taxable" checked> <label style="display:inline">Taxable</label></div>' + homeKitchenFieldHtml('add', producerHomeKitchenDefault()) + '<button class="btn" onclick="addProduct()">Add</button> <button class="btn" style="background:#666" onclick="loadProducts()">Cancel</button></div>';
 }
 
 async function addProduct() {
@@ -646,10 +697,11 @@ async function addProduct() {
     barcode: barcode,
     taxable: document.getElementById('add-taxable')?.checked !== false,
     category: document.getElementById('add-cat').value,
-    image_url: imageUrl
+    image_url: imageUrl,
+    home_kitchen: document.getElementById('add-home-kitchen') ? document.getElementById('add-home-kitchen').checked === true : producerHomeKitchenDefault()
   };
   try {
-    const result = await api('products', { method: 'POST', body: data });
+    const result = await writeProductWithHomeKitchenFallback('products', 'POST', data);
     console.log('Product added:', result);
     showMsg('Product added');
     loadProducts();

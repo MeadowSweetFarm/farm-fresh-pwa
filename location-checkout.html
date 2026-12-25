@@ -86,6 +86,8 @@ button:disabled { opacity: 0.55; cursor: default; }
 .totals .fee-note { font-size: 0.72rem; color: #6b7280; justify-content: flex-end; padding-top: 0; }
 .ack-label { display: flex; align-items: flex-start; gap: 8px; font-size: 0.82rem; margin-bottom: 10px; cursor: pointer; color: #374151; line-height: 1.3; }
 .ack-label input { width: 20px; height: 20px; flex: none; accent-color: #1B4D3E; }
+.ack-label[hidden] { display: none; }
+.hk-star { color: #1B4D3E; font-weight: 700; }
 .pay-btns { display: flex; gap: 10px; }
 .pay-btns button { flex: 1; padding: 15px 8px; border-radius: 12px; font-size: 1.02rem; font-weight: 700; cursor: pointer; min-width: 0; }
 .btn-cash { background: #fff; border: 2px solid #1B4D3E; color: #1B4D3E; }
@@ -259,9 +261,9 @@ button:disabled { opacity: 0.55; cursor: default; }
     <div class="cart-footer">
       <div id="msg" class="msg"></div>
       <div class="totals" id="totals"></div>
-      <label class="ack-label">
+      <label class="ack-label" hidden>
         <input type="checkbox" id="ack">
-        <span>Customer understands this food has not been licensed or inspected</span>
+        <span>Customer understands items marked with * were produced in a home kitchen not subject to state licensure or inspection (MCA 50-49-203)</span>
       </label>
       <div id="pay-mode-badge" style="display:none;margin:6px 0 2px;"><span style="display:inline-block;padding:2px 9px;border-radius:10px;font-size:0.75rem;font-weight:600;background:#E8F2EE;color:#1B4D3E;border:1px solid #CFE3DA;"></span></div>
       <div class="pay-btns">
@@ -349,6 +351,45 @@ function esc(v) {
   return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 function money(n) { return '$' + (Number(n) || 0).toFixed(2); }
+
+/* Item-level Home Kitchen Disclosure (MCA 50-49-203).
+   products.home_kitchen: true = marked with *, false = not marked, null / not migrated yet = inherit from
+   the producer's vendors.producer_type (cottage_food or mlfca_homemade). */
+const HOME_KITCHEN_TYPES = ['cottage_food', 'mlfca_homemade'];
+function isHomeKitchen(item) {
+  if (!item) return false;
+  if (item.home_kitchen === true) return true;
+  if (item.home_kitchen === false) return false;
+  return HOME_KITCHEN_TYPES.includes(String(item.producer_type || ''));
+}
+function cartHasHomeKitchen() { return cart.some(i => isHomeKitchen(i)); }
+function itemsHaveHomeKitchen(items) { return (items || []).some(i => i && (i.home_kitchen === true || isHomeKitchen(i))); }
+function disclosureSatisfied() {
+  if (!cartHasHomeKitchen()) return true;
+  const ack = document.getElementById('ack');
+  return !!(ack && ack.checked);
+}
+function updateAckVisibility() {
+  const label = document.querySelector('.ack-label');
+  const need = cartHasHomeKitchen();
+  if (label) label.hidden = !need;
+  if (!need) {
+    const ack = document.getElementById('ack');
+    if (ack) ack.checked = false;
+  }
+}
+const HOME_KITCHEN_NOTICE_HTML = '<strong>Informed Consumer Disclosure (MCA 50-49-203):</strong> Items marked with <strong>*</strong> were produced in a home kitchen that is not subject to state licensure or inspection under the Montana Local Food Choice Act (MCA 50-49-203). Marked items are not intended for resale.';
+
+/* Some saved location addresses run the street straight into the city
+   (e.g. "100 Riverside RdKalispell, MT 59901" or "6575 MT Highway 35Bigfork,  MT 59911"). */
+function normalizeLocationAddress(addr) {
+  let s = String(addr == null ? '' : addr).replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  s = s.replace(/\b(Rd|Road|St|Street|Ave|Avenue|Dr|Drive|Ln|Lane|Blvd|Boulevard|Ct|Court|Way|Hwy|Highway|Pl|Place|Trl|Trail|Cir|Circle|Pkwy|Parkway|Ter|Terrace|Loop|Pike)\.?(?=[A-Z][a-z])/g, '$1, ');
+  s = s.replace(/(\d)(?=[A-Z][a-z]{2,})/g, '$1, ');
+  s = s.replace(/\s*,\s*/g, ', ');
+  return s;
+}
 
 
 /* Location Checkout sign-in gate: only a signed-in Location Admin (own location) or System Admin may use the register. */
@@ -519,7 +560,7 @@ function printReceipt(total, method, items, extra) {
     html += '<div class="producer"><h3>' + esc(p) + '</h3>' +
       '<table><tr><th>ITEM</th><th>QTY</th><th>UNIT PRICE</th><th>TOTAL</th></tr>';
     byProducer[p].items.forEach(i => {
-      html += '<tr><td>' + esc(i.name) + '</td><td>' + i.qty + '</td><td>$' + Number(i.price).toFixed(2) + '</td><td>$' + (i.price*i.qty).toFixed(2) + '</td></tr>';
+      html += '<tr><td>' + esc(i.name) + (isHomeKitchen(i) ? ' *' : '') + '</td><td>' + i.qty + '</td><td>$' + Number(i.price).toFixed(2) + '</td><td>$' + (i.price*i.qty).toFixed(2) + '</td></tr>';
     });
     html += '</table><div class="subtotal">Subtotal $' + byProducer[p].sub.toFixed(2) + '</div></div>';
   }
@@ -529,7 +570,10 @@ function printReceipt(total, method, items, extra) {
     html += '<div class="payment"><span>Cash Tendered:</span><span>$' + Number(extra.tendered).toFixed(2) + '</span></div>' +
       '<div class="payment"><span>Change:</span><span>$' + Number(extra.change || 0).toFixed(2) + '</span></div>';
   }
-  html += '<div style="margin-top:14px;padding:10px;background:#f5f5f5;border-left:3px solid #1B4D3E;font-size:0.78rem;color:#444;line-height:1.35"><strong>Informed Consumer Disclosure (MCA 50-49-203):</strong> This product was produced in a home kitchen that is not subject to state licensure or inspection. This product is not intended for resale.</div>' +
+  if (itemsHaveHomeKitchen(items)) {
+    html += '<div style="margin-top:14px;padding:10px;background:#f5f5f5;border-left:3px solid #1B4D3E;font-size:0.78rem;color:#444;line-height:1.35">' + HOME_KITCHEN_NOTICE_HTML + '</div>';
+  }
+  html += 
     '<div class="thanks">Thank you for stopping by ' + esc(loc) + '</div>' +
     '</body></html>';
   w.document.write(html);
@@ -579,7 +623,7 @@ async function loadLocations() {
   const sel = document.getElementById('loc-select');
   sel.innerHTML = '<option value="">Choose Location</option>' + allLocations.map(l => '<option value="' + l.id + '"' + (l.id == locationId ? ' selected' : '') + '>' + esc(l.name) + '</option>').join('');
   const currentLoc = allLocations.find(l => l.id == locationId);
-  locationAddress = currentLoc?.address || '';
+  locationAddress = normalizeLocationAddress(currentLoc?.address);
   lockLocationSelector();
   applyPaymentMode();
 }
@@ -598,16 +642,25 @@ async function loadLocationProducts() {
 
   // Load products from those vendors only
   if (vendorIds.length) {
-    const prods = await api('products?vendor_id=in.(' + vendorIds.join(',') + ')&select=id,name,price,image_url,barcode,category,vendor_id,taxable&active=neq.false&order=name');
+    const prodBase = 'products?vendor_id=in.(' + vendorIds.join(',') + ')&select=id,name,price,image_url,barcode,category,vendor_id,taxable';
+    let prods = await api(prodBase + ',home_kitchen&active=neq.false&order=name');
+    // Before the home_kitchen column is added/granted, fall back (null = inherit from producer type)
+    if (!Array.isArray(prods)) prods = await api(prodBase + '&active=neq.false&order=name');
     allProducts = Array.isArray(prods) ? prods : [];
     // Get vendor names
-    const vendors = await api('vendors?id=in.(' + vendorIds.join(',') + ')&select=id,name,fee_pass_percent') || [];
+    const vendBase = 'vendors?id=in.(' + vendorIds.join(',') + ')&select=id,name,fee_pass_percent';
+    let vendors = await api(vendBase + ',producer_type');
+    if (!Array.isArray(vendors)) vendors = await api(vendBase);
+    if (!Array.isArray(vendors)) vendors = [];
     const vendorMap = {};
     const feeMap = {};
-    if (Array.isArray(vendors)) vendors.forEach(v => { vendorMap[v.id] = v.name; feeMap[v.id] = v.fee_pass_percent || 0; });
+    const typeMap = {};
+    vendors.forEach(v => { vendorMap[v.id] = v.name; feeMap[v.id] = v.fee_pass_percent || 0; typeMap[v.id] = v.producer_type || null; });
     allProducts.forEach(p => {
       p.vendor_name = vendorMap[p.vendor_id] || 'Producer';
       p.fee_pass_percent = feeMap[p.vendor_id] || 0;
+      p.producer_type = typeMap[p.vendor_id] || null;
+      if (p.home_kitchen !== true && p.home_kitchen !== false) p.home_kitchen = null;
     });
 
     // Load active promotions for this location and today
@@ -668,7 +721,7 @@ async function changeLocation() {
   localStorage.setItem('ffm_location_id', id);
   locationId = id;
   const currentLoc = allLocations.find(l => l.id == locationId);
-  locationAddress = currentLoc?.address || '';
+  locationAddress = normalizeLocationAddress(currentLoc?.address);
   applyPaymentMode();
   cart = [];
   document.getElementById('ack').checked = false;
@@ -733,7 +786,7 @@ function addProduct(id) {
   if (!p) return;
   const existing = cart.find(i => i.id === id);
   if (existing) existing.qty++;
-  else cart.push({ id: p.id, name: p.name, price: Number(p.price||0), qty: 1, vendor_id: p.vendor_id, vendor_name: p.vendor_name || 'Producer', taxable: p.taxable !== false, fee_pass_percent: p.fee_pass_percent || 0, category: p.category || '', image_url: p.image_url || '' });
+  else cart.push({ id: p.id, name: p.name, price: Number(p.price||0), qty: 1, vendor_id: p.vendor_id, vendor_name: p.vendor_name || 'Producer', taxable: p.taxable !== false, fee_pass_percent: p.fee_pass_percent || 0, category: p.category || '', image_url: p.image_url || '', producer_type: p.producer_type || null, home_kitchen: isHomeKitchen(p) });
   renderCart();
 }
 
@@ -862,7 +915,7 @@ function renderCart() {
           const initial = esc(String(i.name || '?').trim().charAt(0).toUpperCase());
           const thumb = i.image_url ? '<img class="ci-thumb" src="' + esc(i.image_url) + '" alt="">' : '<div class="ci-thumb">' + initial + '</div>';
           return '<div class="cart-item">' + thumb +
-            '<div class="ci-info"><div class="ci-name">' + esc(i.name) + '</div><div class="ci-unit">' + money(i.price) + ' each</div></div>' +
+            '<div class="ci-info"><div class="ci-name">' + esc(i.name) + (isHomeKitchen(i) ? ' <span class="hk-star">*</span>' : '') + '</div><div class="ci-unit">' + money(i.price) + ' each</div></div>' +
             '<span class="qty-btns">' +
               '<button onclick="changeQty(' + i.id + ',-1)" aria-label="Decrease">−</button>' +
               '<span class="q">' + i.qty + '</span>' +
@@ -875,6 +928,7 @@ function renderCart() {
       '</div>'
     ).join('');
   }
+  updateAckVisibility();
   renderTotals();
   renderGrid();
 }
@@ -971,7 +1025,7 @@ function payCash() {
   if (processing) return;
   if (currentPaymentMode() === 'card_only') return show('This location accepts card payments only', 'err');
   if (!cart.length) return show('Cart is empty', 'err');
-  if (!document.getElementById('ack').checked) return show('Customer must acknowledge food is not licensed or inspected', 'err');
+  if (!disclosureSatisfied()) return show('Customer must acknowledge items marked with * were produced in a home kitchen (MCA 50-49-203)', 'err');
   openCashModal();
 }
 
@@ -1028,7 +1082,7 @@ async function completeCashSale() {
   if (processing) return;
   if (currentPaymentMode() === 'card_only') { closeCashModal(); return show('This location accepts card payments only', 'err'); }
   if (!cart.length) return show('Cart is empty', 'err');
-  if (!document.getElementById('ack').checked) return show('Customer must acknowledge food is not licensed or inspected', 'err');
+  if (!disclosureSatisfied()) return show('Customer must acknowledge items marked with * were produced in a home kitchen (MCA 50-49-203)', 'err');
   const total = roundCents(calcTotals().cashTotal);
   if (cashTendered == null) { cashTendered = total; }
   cashTendered = roundCents(cashTendered);
@@ -1041,9 +1095,9 @@ async function completeCashSale() {
     const payload = {
       location_id: parseInt(locationId),
       payment_method: 'cash',
-      items: snapshot.map(i => ({ id: i.id, qty: i.qty, price: i.price, vendor_id: i.vendor_id, vendor_name: i.vendor_name, name: i.name, category: i.category, fee_pass_percent: i.fee_pass_percent, taxable: i.taxable })),
+      items: snapshot.map(i => ({ id: i.id, qty: i.qty, price: i.price, vendor_id: i.vendor_id, vendor_name: i.vendor_name, name: i.name, category: i.category, fee_pass_percent: i.fee_pass_percent, taxable: i.taxable, home_kitchen: isHomeKitchen(i) })),
       total_amount: total,
-      disclosure_acknowledged: true
+      disclosure_acknowledged: itemsHaveHomeKitchen(snapshot) && document.getElementById('ack').checked === true
     };
     if (currentCustomer) payload.customer_id = currentCustomer.id;
     // Recorded server-side with the service key: the register may be a kiosk that is not
@@ -1142,13 +1196,13 @@ async function payCard() {
   if (processing) return;
   if (currentPaymentMode() === 'cash_only') return show('This location accepts cash payments only', 'err');
   if (!cart.length) return show('Cart is empty', 'err');
-  if (!document.getElementById('ack').checked) return show('Customer must acknowledge food is not licensed or inspected', 'err');
+  if (!disclosureSatisfied()) return show('Customer must acknowledge items marked with * were produced in a home kitchen (MCA 50-49-203)', 'err');
   const t = calcTotals();
   const total = t.cardTotal;
   setProcessing(true, 'Processing...');
   show('Creating payment...', 'ok');
   try {
-    sessionStorage.setItem('ffm_pending_sale', JSON.stringify({ cart, total, customer: currentCustomer, location_id: locationId }));
+    sessionStorage.setItem('ffm_pending_sale', JSON.stringify({ cart, total, customer: currentCustomer, location_id: locationId, disclosure_acknowledged: cartHasHomeKitchen() && document.getElementById('ack').checked === true }));
     const locName = document.getElementById('loc-select').selectedOptions[0]?.text || 'Farm Fresh';
     const res = await fetch('/.netlify/functions/create-checkout', {
       method: 'POST',
@@ -1253,7 +1307,7 @@ async function sendDigitalReceipt() {
     locationName: sel && sel.value ? sel.text : 'Farm Fresh Montana',
     locationAddress: locationAddress || '',
     paymentMethod: sale.method === 'card' ? 'card' : 'cash',
-    items: (sale.cart || []).map(i => ({ name: i.name, qty: i.qty, price: Number(i.price || 0), total: roundCents(Number(i.price || 0) * Number(i.qty || 0)), vendor_id: i.vendor_id })),
+    items: (sale.cart || []).map(i => ({ name: i.name, qty: i.qty, price: Number(i.price || 0), total: roundCents(Number(i.price || 0) * Number(i.qty || 0)), vendor_id: i.vendor_id, home_kitchen: isHomeKitchen(i) })),
     subtotal: t.subtotal,
     tax: t.tax,
     serviceFee: sale.method === 'card' ? t.serviceFee : 0,
@@ -1379,13 +1433,13 @@ async function verifyStripeSession(sessionId) {
 
 async function recordCardReturn(data, sessionId) {
   const saleLocationId = data.location_id || locationId;
-  const items = (data.cart || []).map(i => ({ id: i.id, qty: i.qty, price: i.price, vendor_id: i.vendor_id, vendor_name: i.vendor_name, name: i.name, category: i.category, fee_pass_percent: i.fee_pass_percent, taxable: i.taxable }));
+  const items = (data.cart || []).map(i => ({ id: i.id, qty: i.qty, price: i.price, vendor_id: i.vendor_id, vendor_name: i.vendor_name, name: i.name, category: i.category, fee_pass_percent: i.fee_pass_percent, taxable: i.taxable, home_kitchen: isHomeKitchen(i) }));
   const payload = {
     location_id: parseInt(saleLocationId),
     payment_method: 'card',
     items,
     total_amount: data.total,
-    disclosure_acknowledged: true,
+    disclosure_acknowledged: itemsHaveHomeKitchen(items) && data.disclosure_acknowledged !== false,
     stripe_session_id: sessionId
   };
   if (data.customer?.id) payload.customer_id = data.customer.id;

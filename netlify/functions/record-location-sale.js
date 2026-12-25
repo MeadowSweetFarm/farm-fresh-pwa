@@ -160,6 +160,35 @@ async function verifyStripePaid(sessionId) {
   }
 }
 
+// Returns { productId: boolean } or null if the lookup failed.
+// products.home_kitchen true/false wins; null or column missing inherits from vendors.producer_type.
+const HOME_KITCHEN_TYPES = ['cottage_food', 'mlfca_homemade'];
+async function lookupHomeKitchen(ctx, items) {
+  try {
+    const ids = [...new Set(items.map(i => Number(i.id)).filter(n => Number.isInteger(n) && n > 0))];
+    if (!ids.length) return {};
+    let res = await sb(ctx, 'products?id=in.(' + ids.join(',') + ')&select=id,vendor_id,home_kitchen');
+    if (!res.ok && missingColumn(res, 'home_kitchen')) {
+      res = await sb(ctx, 'products?id=in.(' + ids.join(',') + ')&select=id,vendor_id');
+    }
+    if (!res.ok || !Array.isArray(res.data)) return null;
+    const vendorIds = [...new Set(res.data.map(p => Number(p.vendor_id)).filter(n => Number.isInteger(n) && n > 0))];
+    const types = {};
+    if (vendorIds.length) {
+      const vr = await sb(ctx, 'vendors?id=in.(' + vendorIds.join(',') + ')&select=id,producer_type');
+      if (vr.ok && Array.isArray(vr.data)) vr.data.forEach(v => { types[String(v.id)] = v.producer_type; });
+    }
+    const out = {};
+    res.data.forEach(p => {
+      const hk = p.home_kitchen;
+      out[String(p.id)] = hk === true ? true : hk === false ? false : HOME_KITCHEN_TYPES.includes(String(types[String(p.vendor_id)] || ''));
+    });
+    return out;
+  } catch (e) {
+    return null;
+  }
+}
+
 const SIGNIN_REQUIRED = 'Location Admin or System Admin sign-in required';
 
 // Same JWT verification pattern as send-email.js / send-sms.js: ask Supabase Auth who the token belongs to,
@@ -241,7 +270,6 @@ exports.handler = async (event) => {
     });
   }
 
-  if (body.disclosure_acknowledged !== true) return fail(400, 'Customer must acknowledge food is not licensed or inspected');
 
   const total = Number(body.total_amount);
   if (!Number.isFinite(total) || total < 0) return fail(400, 'total_amount must be a valid amount');
@@ -261,6 +289,20 @@ exports.handler = async (event) => {
   const serviceKey = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
   if (!serviceKey) return fail(500, 'Sale recording is not configured on the server (SUPABASE_SERVICE_KEY missing)');
   const ctx = { url: (process.env.SUPABASE_URL || DEFAULT_SUPABASE_URL).replace(/\/+$/, ''), key: serviceKey };
+
+  // Home Kitchen Disclosure (MCA 50-49-203) is item-level. The acknowledgment is required only when
+  // at least one item is a home-kitchen item. The flag is recomputed from the database
+  // (products.home_kitchen, else the producer's vendors.producer_type) so it cannot be skipped by
+  // omitting it; the register's own home_kitchen flag is also honored.
+  const dbHomeKitchen = await lookupHomeKitchen(ctx, items);
+  const hasHomeKitchen = items.some((i, idx) => {
+    if (body.items[idx] && body.items[idx].home_kitchen === true) return true;
+    return dbHomeKitchen ? dbHomeKitchen[String(i.id)] === true : false;
+  });
+  if (hasHomeKitchen && body.disclosure_acknowledged !== true) {
+    return fail(400, 'Customer must acknowledge items marked with * were produced in a home kitchen (MCA 50-49-203)');
+  }
+  const disclosureAcknowledged = hasHomeKitchen && body.disclosure_acknowledged === true;
 
   try {
     const loc = await loadLocation(ctx, locationId);
@@ -308,8 +350,8 @@ exports.handler = async (event) => {
       total_amount: total,
       payment_method: method,
       location_id: locationId,
-      disclosure_acknowledged: true,
-      disclosure_timestamp: new Date().toISOString()
+      disclosure_acknowledged: disclosureAcknowledged,
+      disclosure_timestamp: disclosureAcknowledged ? new Date().toISOString() : null
     };
     if (customerId) saleBody.customer_id = customerId;
     saleBody.admin_fee = adminFee;

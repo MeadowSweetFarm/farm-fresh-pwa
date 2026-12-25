@@ -64,13 +64,27 @@ function denverNow() {
   }) + ' MT';
 }
 
+const HOME_KITCHEN_NOTICE_HTML = '<strong>Informed Consumer Disclosure (MCA 50-49-203):</strong> Items marked with <strong>*</strong> were produced in a home kitchen that is not subject to state licensure or inspection under the Montana Local Food Choice Act (MCA 50-49-203). Marked items are not intended for resale.';
+const HOME_KITCHEN_NOTICE_TEXT = 'Informed Consumer Disclosure (MCA 50-49-203): Items marked with * were produced in a home kitchen that is not subject to state licensure or inspection under the Montana Local Food Choice Act (MCA 50-49-203). Marked items are not intended for resale.';
+
+// Some saved location addresses run the street straight into the city
+// (e.g. "100 Riverside RdKalispell, MT 59901" or "6575 MT Highway 35Bigfork,  MT 59911").
+function normalizeLocationAddress(addr) {
+  let s = String(addr == null ? '' : addr).replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  s = s.replace(/\b(Rd|Road|St|Street|Ave|Avenue|Dr|Drive|Ln|Lane|Blvd|Boulevard|Ct|Court|Way|Hwy|Highway|Pl|Place|Trl|Trail|Cir|Circle|Pkwy|Parkway|Ter|Terrace|Loop|Pike)\.?(?=[A-Z][a-z])/g, '$1, ');
+  s = s.replace(/(\d)(?=[A-Z][a-z]{2,})/g, '$1, ');
+  s = s.replace(/\s*,\s*/g, ', ');
+  return s;
+}
+
 function buildReceipt(b) {
   const method = b.paymentMethod === 'card' ? 'card' : 'cash';
   const items = (Array.isArray(b.items) ? b.items : []).slice(0, 200).map(i => {
     const qty = Math.max(0, Number(i && i.qty) || 0) || 1;
     const price = num(i && i.price);
     const total = i && i.total != null && isFinite(Number(i.total)) ? num(i.total) : Math.round(price * qty * 100) / 100;
-    return { name: clean(i && i.name, 120) || 'Item', qty, price, total };
+    return { name: clean(i && i.name, 120) || 'Item', qty, price, total, home_kitchen: !!(i && i.home_kitchen === true) };
   });
   const subtotal = b.subtotal != null ? num(b.subtotal) : items.reduce((s, i) => s + i.total, 0);
   const tax = num(b.tax);
@@ -78,7 +92,9 @@ function buildReceipt(b) {
   const serviceFee = method === 'card' ? num(b.serviceFee) : 0;
   const total = b.total != null ? num(b.total) : Math.round((subtotal + tax + serviceFee) * 100) / 100;
   const locationName = clean(b.locationName, 120) || 'Farm Fresh Montana';
-  const locationAddress = clean(b.locationAddress, 200);
+  const locationAddress = normalizeLocationAddress(clean(b.locationAddress, 200));
+  const hasHomeKitchen = items.some(i => i.home_kitchen);
+  const itemLabel = i => i.name + (i.home_kitchen ? ' *' : '');
   const customerName = clean(b.customerName, 80);
   const when = denverNow();
   const methodLabel = method === 'card' ? 'Card' : 'Cash';
@@ -87,7 +103,7 @@ function buildReceipt(b) {
   const saleId = b.saleId != null ? clean(b.saleId, 40) : '';
 
   const rows = items.map(i =>
-    '<tr><td style="padding:8px 4px;border-bottom:1px solid #eee">' + esc(i.name) + '</td>' +
+    '<tr><td style="padding:8px 4px;border-bottom:1px solid #eee">' + esc(itemLabel(i)) + '</td>' +
     '<td style="padding:8px 4px;border-bottom:1px solid #eee;text-align:center">' + esc(i.qty) + '</td>' +
     '<td style="padding:8px 4px;border-bottom:1px solid #eee;text-align:right">' + money(i.total) + '</td></tr>'
   ).join('');
@@ -119,7 +135,7 @@ function buildReceipt(b) {
         rows + totals +
       '</table>' +
       (locationAddress ? '<p style="margin:14px 0 0;color:#374151;font-size:0.9rem">' + esc(locationName) + '<br>' + esc(locationAddress) + '</p>' : '') +
-      '<p style="margin:14px 0 0;padding:10px;background:#f5f5f5;border-left:3px solid #1B4D3E;font-size:0.78rem;color:#444;line-height:1.35"><strong>Informed Consumer Disclosure (MCA 50-49-203):</strong> This product was produced in a home kitchen that is not subject to state licensure or inspection. This product is not intended for resale.</p>' +
+      (hasHomeKitchen ? '<p style="margin:14px 0 0;padding:10px;background:#f5f5f5;border-left:3px solid #1B4D3E;font-size:0.78rem;color:#444;line-height:1.35">' + HOME_KITCHEN_NOTICE_HTML + '</p>' : '') +
       '<p style="text-align:center;margin:16px 0 4px;color:#1B4D3E">Thank you for supporting local Montana food!</p>' +
       '<p style="text-align:center;margin:0;color:#6b7280;font-size:0.82rem">Powered by Farm Fresh Montana &middot; <a href="https://www.farmfreshmt.com" style="color:#1B4D3E">www.farmfreshmt.com</a></p>' +
     '</div></div>';
@@ -129,7 +145,7 @@ function buildReceipt(b) {
     when + (saleId ? ' - Sale #' + saleId : ''),
     customerName ? 'Hi ' + customerName + ',' : '',
     ''
-  ].concat(items.map(i => i.qty + ' x ' + i.name + '  ' + money(i.total)))
+  ].concat(items.map(i => i.qty + ' x ' + itemLabel(i) + '  ' + money(i.total)))
    .concat(['', 'Subtotal: ' + money(subtotal)]);
   if (tax > 0) textLines.push('Sales Tax: ' + money(tax));
   if (method === 'card' && serviceFee > 0) textLines.push('Service Fee: ' + money(serviceFee));
@@ -137,12 +153,17 @@ function buildReceipt(b) {
   if (tendered != null) textLines.push('Cash Tendered: ' + money(tendered));
   if (change != null) textLines.push('Change: ' + money(change));
   if (locationAddress) textLines.push('', locationName, locationAddress);
+  if (hasHomeKitchen) textLines.push('', HOME_KITCHEN_NOTICE_TEXT);
   textLines.push('', 'Thank you for supporting local Montana food!', 'Powered by Farm Fresh Montana - www.farmfreshmt.com');
   const text = textLines.filter((l, idx) => l !== '' || idx > 2).join('\n');
 
   const count = items.reduce((s, i) => s + i.qty, 0);
-  const sms = locationName + ' Receipt: ' + count + ' item' + (count === 1 ? '' : 's') + ', Total ' + money(total) +
+  let sms = locationName + ' Receipt: ' + count + ' item' + (count === 1 ? '' : 's') + ', Total ' + money(total) +
     ' (' + methodLabel + '). Thanks for supporting local Montana food! - Farm Fresh Montana';
+  if (hasHomeKitchen) {
+    sms = locationName + ' Receipt: ' + items.map(i => i.qty + ' x ' + itemLabel(i)).join(', ') + '. Total ' + money(total) +
+      ' (' + methodLabel + '). ' + HOME_KITCHEN_NOTICE_TEXT + ' - Farm Fresh Montana';
+  }
 
   return { html, text, sms, subject: 'Your receipt from ' + locationName, method, total, serviceFee, itemCount: count };
 }
@@ -320,4 +341,4 @@ exports.handler = async (event) => {
   });
 };
 
-exports._test = { buildReceipt, normalizePhone, validEmail };
+exports._test = { buildReceipt, normalizePhone, validEmail, normalizeLocationAddress };
