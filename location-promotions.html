@@ -37,6 +37,37 @@
   .format-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; justify-content: center; }
   .format-pill { border: 1px solid #C9C1B4; background: #fff; color: #333; padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
   .format-pill.active { background: var(--green); color: #fff; border-color: var(--green); }
+
+  .egb { border-top: 5px solid var(--gold); margin-top: 22px; }
+  .egb-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .egb-head h2 { margin: 0 0 6px; }
+  .egb-badge { font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #FBF3DC; color: #7A5B12; border: 1px solid #E6D29A; white-space: nowrap; }
+  .egb-badge.ai { background: #e8f0ec; color: var(--green); border-color: #B9D3C6; }
+  .egb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .egb-span2 { grid-column: 1 / -1; }
+  .egb-field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--green); margin-bottom: 5px; }
+  .egb-optional { font-weight: 500; color: #888; }
+  .egb-field input { width: 100%; padding: 10px 11px; border: 1.5px solid #D8D0C2; border-radius: 8px; font-size: 0.95rem; background: #fffdf9; color: #1E2421; font-family: inherit; }
+  .egb-field input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(27,77,62,0.12); }
+  .egb-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .egb-chip { border: 1px solid #D9C58A; background: #FBF7EC; color: #5E4A12; padding: 6px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+  .egb-chip.active { background: var(--gold); color: #1b2514; border-color: var(--gold); }
+  .egb-formats { display: flex; gap: 6px; flex-wrap: wrap; }
+  .egb-generate { background: linear-gradient(135deg, #1B4D3E, #0b2514); padding: 11px 18px; font-size: 0.92rem; }
+  .egb .btn[disabled] { opacity: 0.6; cursor: progress; }
+  .egb-status { font-size: 0.84rem; color: #555; margin-top: 10px; min-height: 1.1em; }
+  .egb-status.err { color: #8a2b2b; }
+  .egb-preview { background: #E9E4DA; border-radius: 12px; padding: 14px 10px; margin-top: 12px; }
+  .egb-canvas-wrap { display: flex; justify-content: center; }
+  .egb-canvas-wrap canvas { width: 100%; max-width: 520px; height: auto; border-radius: 10px; box-shadow: 0 8px 26px rgba(11,37,20,0.28); background: #0b2514; display: block; }
+  .egb-canvas-wrap.story canvas { max-width: 340px; }
+  .egb-live-note { text-align: center; font-size: 0.78rem; color: #666; margin: 10px 0 0; }
+  .egb-actions { justify-content: center; }
+  .egb-mode-note { text-align: center; font-size: 0.76rem; color: #6b6b6b; margin-top: 10px; }
+  @media (max-width: 560px) {
+    .egb-grid { grid-template-columns: 1fr; }
+    .egb-actions .btn { flex: 1 1 45%; }
+  }
 </style>
 <link rel="stylesheet" href="ffm-ui.css">
 <script src="shared/ffm-auth.js"></script>
@@ -60,6 +91,81 @@
   <div id="loc-promo-social"></div>
   <div id="list"><p class="empty">Loading...</p></div>
 </div>
+
+  <!-- AI Event Graphic Builder (ffm-v132) -->
+  <section class="card egb" id="event-graphic-builder" aria-labelledby="egb-title">
+    <div class="egb-head">
+      <h2 id="egb-title">✨ AI Event Graphic Builder</h2>
+      <span class="egb-badge" id="egb-mode-badge">Built-in Montana Theme</span>
+    </div>
+    <p class="subtitle" style="margin-bottom:14px;">Enter your event details and a theme, then tap <strong>Generate Event Graphic</strong>. The artwork is created for you and your event name, date, time, and address are placed on top in Farm Fresh Montana style — ready to download or post to social media.</p>
+
+    <div class="egb-grid">
+      <div class="egb-field egb-span2">
+        <label for="egb-event-title">Event Title</label>
+        <input id="egb-event-title" type="text" maxlength="80" placeholder="Saturday Farmstead Market" autocomplete="off">
+      </div>
+      <div class="egb-field">
+        <label for="egb-date">Event Date</label>
+        <input id="egb-date" type="text" maxlength="40" placeholder="Sat, June 14" autocomplete="off">
+      </div>
+      <div class="egb-field">
+        <label for="egb-time">Event Time</label>
+        <input id="egb-time" type="text" maxlength="40" placeholder="9:00 AM – 2:00 PM" autocomplete="off">
+      </div>
+      <div class="egb-field">
+        <label for="egb-location-name">Location Name</label>
+        <input id="egb-location-name" type="text" maxlength="60" placeholder="Your farmstead location" autocomplete="off">
+      </div>
+      <div class="egb-field">
+        <label for="egb-address">Address</label>
+        <input id="egb-address" type="text" maxlength="90" placeholder="123 Farm Road, Montana" autocomplete="off">
+      </div>
+      <div class="egb-field egb-span2">
+        <label for="egb-highlights">Featured Highlights / Producers <span class="egb-optional">(optional)</span></label>
+        <input id="egb-highlights" type="text" maxlength="160" placeholder="Fresh sourdough, heirloom tomatoes, local honey &amp; farm eggs" autocomplete="off">
+      </div>
+      <div class="egb-field egb-span2">
+        <label for="egb-theme">Theme &amp; Style Request</label>
+        <input id="egb-theme" type="text" maxlength="160" placeholder="e.g. golden-hour Montana barn harvest" autocomplete="off">
+        <div class="egb-chips" id="egb-chips" role="group" aria-label="Theme presets">
+          <button type="button" class="egb-chip" data-theme="Montana Golden Hour">Montana Golden Hour</button>
+          <button type="button" class="egb-chip" data-theme="Rustic Barn Harvest">Rustic Barn Harvest</button>
+          <button type="button" class="egb-chip" data-theme="Spring Wildflower Market">Spring Wildflower Market</button>
+          <button type="button" class="egb-chip" data-theme="Cozy Holiday Farmstand">Cozy Holiday Farmstand</button>
+          <button type="button" class="egb-chip" data-theme="Clean Fresh Modern">Clean Fresh Modern</button>
+        </div>
+      </div>
+      <div class="egb-field egb-span2">
+        <label>Format</label>
+        <div class="egb-formats" role="group" aria-label="Graphic format">
+          <button type="button" class="format-pill active" id="egb-fmt-square" data-format="square">Square (1:1 Feed)</button>
+          <button type="button" class="format-pill" id="egb-fmt-story" data-format="story">Story (9:16)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <button type="button" class="btn egb-generate" id="egb-generate">✨ Generate Event Graphic</button>
+      <button type="button" class="btn btn-outline" id="egb-regenerate-top" style="display:none">↻ Regenerate Artwork</button>
+    </div>
+    <div class="egb-status" id="egb-status" role="status" aria-live="polite"></div>
+
+    <div class="egb-preview" id="egb-preview" style="display:none">
+      <div class="egb-canvas-wrap" id="egb-canvas-wrap">
+        <canvas id="egb-canvas" width="1080" height="1080" aria-label="Event graphic preview"></canvas>
+      </div>
+      <p class="egb-live-note">Edit any detail above and the graphic updates instantly — no need to generate again.</p>
+      <div class="actions-row egb-actions">
+        <button type="button" class="btn" id="egb-download">⬇ Download PNG</button>
+        <button type="button" class="btn btn-outline" id="egb-regenerate">↻ Regenerate Artwork</button>
+        <button type="button" class="btn btn-outline" id="egb-share">📣 Share to Social Media</button>
+      </div>
+      <div class="egb-mode-note" id="egb-mode-note"></div>
+      <div id="egb-social" style="display:none;margin-top:12px"></div>
+    </div>
+  </section>
+
 
 <script src="marketing-templates.js"></script>
 <script>
@@ -288,6 +394,824 @@ async function postPromoSocial(id) {
   }));
 }
 initLocPromoSocial();
+</script>
+<script>
+// AI Event Graphic Builder (ffm-v132)
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var F = {
+    title: $('egb-event-title'), date: $('egb-date'), time: $('egb-time'),
+    loc: $('egb-location-name'), addr: $('egb-address'), hi: $('egb-highlights'), theme: $('egb-theme')
+  };
+  if (!F.title) return;
+
+  var SERIF = 'Georgia, "Times New Roman", "Liberation Serif", serif';
+  var SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+  var C = { deep: '#0b2514', forest: '#1B4D3E', gold: '#D4A84F', goldLight: '#F0D48A', cream: '#FAF6EE' };
+
+  var state = { format: 'square', bg: null, bgUrl: '', mode: 'builtin', provider: 'none', generated: false, busy: false, seed: 7 };
+  var socialPanel = null;
+
+  // ---------- Location auto-fill ----------
+  (async function fillLocation() {
+    var name = localStorage.getItem('ffm_location_name') || '';
+    var addr = '';
+    if (locationId) {
+      try {
+        var rows = await api('locations?id=eq.' + encodeURIComponent(locationId) + '&select=id,name,address');
+        if (rows && rows[0]) { name = rows[0].name || name; addr = rows[0].address || ''; }
+      } catch (e) {}
+    }
+    if (!F.loc.value && name) F.loc.value = name;
+    if (!F.addr.value && addr) F.addr.value = addr;
+    if (state.generated) render();
+  })();
+
+  // ---------- Helpers ----------
+  function val(el) { return String(el.value || '').replace(/\s+/g, ' ').trim(); }
+  function slug(s) {
+    return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'farmstead';
+  }
+  function setStatus(text, err) {
+    var s = $('egb-status');
+    s.textContent = text || '';
+    s.className = 'egb-status' + (err ? ' err' : '');
+  }
+  function hashSeed(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0) || 7;
+  }
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function themeKey(theme) {
+    var t = String(theme || '').toLowerCase();
+    if (/holiday|christmas|winter|snow|cozy|festive|december/.test(t)) return 'holiday';
+    if (/spring|wildflower|flower|bloom|easter|garden/.test(t)) return 'spring';
+    if (/modern|clean|fresh|minimal|bright/.test(t)) return 'modern';
+    if (/barn|rustic|harvest|autumn|fall|pumpkin|timber/.test(t)) return 'barn';
+    return 'golden';
+  }
+
+  var PALETTES = {
+    golden: { sky: [[0, '#2f5f86'], [0.28, '#7f9fb0'], [0.5, '#f2c27a'], [0.66, '#f6a64f'], [1, '#b8642c']], sun: '#fff1c2', glow: 'rgba(255,206,120,0.85)', mtn: ['#8d7a86', '#6a5560', '#463640', '#2a2320'], field: ['#c99a3e', '#8a6422', '#4a3412'], accent: '#e8c25a', flowers: false, snow: false, barn: true },
+    barn:   { sky: [[0, '#3b4a63'], [0.3, '#9a7f78'], [0.52, '#e9a45e'], [0.68, '#d97a3c'], [1, '#7a3d22']], sun: '#ffe7b0', glow: 'rgba(255,180,90,0.8)', mtn: ['#7d6a70', '#5b4750', '#3a2c30', '#221a18'], field: ['#b9852f', '#7a521c', '#3b2710'], accent: '#d9a441', flowers: false, snow: false, barn: true },
+    spring: { sky: [[0, '#5aa3d6'], [0.35, '#a9d3ea'], [0.58, '#e6f1e4'], [0.75, '#f6e7c8'], [1, '#cfe0b0']], sun: '#fffbe6', glow: 'rgba(255,250,210,0.8)', mtn: ['#9fb4c9', '#7d97ad', '#5d7f86', '#3f6652'], field: ['#8fbf5a', '#5f9440', '#2f5a2a'], accent: '#f3d36b', flowers: true, snow: false, barn: true },
+    holiday:{ sky: [[0, '#1d2f4d'], [0.32, '#4d5f80'], [0.55, '#b58aa0'], [0.7, '#f0b48a'], [1, '#8a6a78']], sun: '#fff0dc', glow: 'rgba(255,214,170,0.75)', mtn: ['#b9c3d6', '#8c98b3', '#5d6885', '#39415a'], field: ['#e9eef5', '#c9d3e2', '#8e9bb3'], accent: '#f2d27a', flowers: false, snow: true, barn: true },
+    modern: { sky: [[0, '#6fb7c9'], [0.36, '#b9dfe0'], [0.6, '#f3f1dc'], [0.78, '#f7e7b8'], [1, '#d9e3b8']], sun: '#fffdf0', glow: 'rgba(255,248,214,0.85)', mtn: ['#a9c3c4', '#7fa5a3', '#4f7f74', '#2c5a4c'], field: ['#9cc46a', '#6a9a4a', '#345f34'], accent: '#e6c25c', flowers: false, snow: false, barn: false }
+  };
+
+  // ---------- Procedural Montana artwork ----------
+  function ridge(ctx, W, baseY, amp, rand, rough) {
+    var pts = [];
+    var n = 9 + Math.floor(rand() * 4);
+    for (var i = 0; i <= n; i++) {
+      var x = (W * i) / n;
+      var peak = Math.pow(rand(), rough || 1) * amp;
+      pts.push([x, baseY - peak]);
+    }
+    ctx.beginPath();
+    ctx.moveTo(0, baseY + amp * 3);
+    ctx.lineTo(pts[0][0], pts[0][1]);
+    for (var j = 1; j < pts.length; j++) {
+      var mx = (pts[j - 1][0] + pts[j][0]) / 2;
+      ctx.quadraticCurveTo(pts[j - 1][0] + (mx - pts[j - 1][0]) * 0.6, pts[j - 1][1], mx, (pts[j - 1][1] + pts[j][1]) / 2);
+      ctx.lineTo(pts[j][0], pts[j][1]);
+    }
+    ctx.lineTo(W, baseY + amp * 3);
+    ctx.closePath();
+    return pts;
+  }
+
+  function drawBarn(ctx, x, y, s, key, rand) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    var wall = key === 'holiday' ? '#6e2a24' : '#7a2f24';
+    // shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.beginPath(); ctx.ellipse(0, 6, 190, 16, 0, 0, Math.PI * 2); ctx.fill();
+    // body
+    var g = ctx.createLinearGradient(-150, 0, 150, 0);
+    g.addColorStop(0, '#4e1d17'); g.addColorStop(0.45, wall); g.addColorStop(1, '#5a231c');
+    ctx.fillStyle = g;
+    ctx.fillRect(-150, -150, 300, 156);
+    // gambrel roof
+    ctx.fillStyle = '#2c2622';
+    ctx.beginPath();
+    ctx.moveTo(-172, -146); ctx.lineTo(-118, -214); ctx.lineTo(0, -262); ctx.lineTo(118, -214); ctx.lineTo(172, -146);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,210,140,0.12)';
+    ctx.beginPath(); ctx.moveTo(0, -262); ctx.lineTo(118, -214); ctx.lineTo(172, -146); ctx.lineTo(150, -146); ctx.lineTo(0, -250); ctx.closePath(); ctx.fill();
+    // loft door
+    ctx.fillStyle = '#efe3c8';
+    ctx.fillRect(-30, -206, 60, 50);
+    ctx.fillStyle = '#3a2a20';
+    ctx.fillRect(-25, -201, 50, 45);
+    // big doors
+    ctx.fillStyle = '#efe3c8';
+    ctx.fillRect(-62, -104, 124, 110);
+    ctx.fillStyle = '#8d3a2b';
+    ctx.fillRect(-56, -98, 52, 104);
+    ctx.fillRect(4, -98, 52, 104);
+    ctx.strokeStyle = '#efe3c8'; ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(-54, -96); ctx.lineTo(-6, 4); ctx.moveTo(-6, -96); ctx.lineTo(-54, 4);
+    ctx.moveTo(6, -96); ctx.lineTo(54, 4); ctx.moveTo(54, -96); ctx.lineTo(6, 4);
+    ctx.stroke();
+    // warm windows
+    ctx.fillStyle = key === 'holiday' ? '#ffd27a' : '#f6c56a';
+    ctx.fillRect(-124, -96, 36, 44);
+    ctx.fillRect(88, -96, 36, 44);
+    if (key === 'holiday') {
+      // snow on roof + wreath
+      ctx.fillStyle = 'rgba(245,248,252,0.95)';
+      ctx.beginPath(); ctx.moveTo(-172, -146); ctx.lineTo(-118, -214); ctx.lineTo(0, -262); ctx.lineTo(118, -214); ctx.lineTo(172, -146);
+      ctx.lineTo(160, -140); ctx.lineTo(110, -204); ctx.lineTo(0, -250); ctx.lineTo(-110, -204); ctx.lineTo(-160, -140); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#2f6b3a'; ctx.lineWidth = 9;
+      ctx.beginPath(); ctx.arc(0, -176, 17, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#b3262e'; ctx.beginPath(); ctx.arc(0, -158, 5, 0, Math.PI * 2); ctx.fill();
+      // string lights
+      var cols = ['#ffd166', '#ef476f', '#7bd389', '#6fb7ff'];
+      for (var i = 0; i <= 14; i++) {
+        var lx = -150 + i * (300 / 14);
+        ctx.fillStyle = cols[i % cols.length];
+        ctx.beginPath(); ctx.arc(lx, -136 + Math.sin(i * 1.3) * 3 + 4, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawWheat(ctx, x, baseY, h, color, rand) {
+    ctx.save();
+    ctx.translate(x, baseY);
+    ctx.rotate((rand() - 0.5) * 0.25);
+    ctx.strokeStyle = color; ctx.lineWidth = Math.max(2, h * 0.018);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(h * 0.04, -h * 0.5, 0, -h * 0.78); ctx.stroke();
+    ctx.fillStyle = color;
+    var grains = 7;
+    for (var i = 0; i < grains; i++) {
+      var gy = -h * 0.74 - i * h * 0.035;
+      [-1, 1].forEach(function (side) {
+        ctx.save();
+        ctx.translate(0, gy);
+        ctx.rotate(side * 0.6);
+        ctx.beginPath(); ctx.ellipse(side * h * 0.035, -h * 0.02, h * 0.018, h * 0.045, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+    }
+    ctx.beginPath(); ctx.ellipse(0, -h * 0.74 - grains * h * 0.035, h * 0.016, h * 0.04, 0, 0, Math.PI * 2); ctx.fill();
+    // awns
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(0, -h * 0.8); ctx.lineTo(-h * 0.05, -h * 1.02); ctx.moveTo(0, -h * 0.8); ctx.lineTo(h * 0.05, -h * 1.02); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawFlower(ctx, x, y, r, petal, center) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = petal;
+    for (var i = 0; i < 6; i++) {
+      ctx.rotate(Math.PI / 3);
+      ctx.beginPath(); ctx.ellipse(0, -r * 0.75, r * 0.38, r * 0.7, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = center; ctx.beginPath(); ctx.arc(0, 0, r * 0.32, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawProcedural(ctx, W, H, key, seed) {
+    var p = PALETTES[key] || PALETTES.golden;
+    var rand = rng(seed);
+    var story = H > W;
+    var horizon = H * (story ? 0.46 : 0.56);
+
+    // sky
+    var sky = ctx.createLinearGradient(0, 0, 0, horizon * 1.05);
+    p.sky.forEach(function (s) { sky.addColorStop(s[0], s[1]); });
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // stars / snow sky specks for holiday
+    if (p.snow) {
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      for (var s = 0; s < 40; s++) { ctx.beginPath(); ctx.arc(rand() * W, rand() * horizon * 0.5, rand() * 1.8 + 0.4, 0, Math.PI * 2); ctx.fill(); }
+    }
+
+    // soft clouds
+    ctx.save();
+    for (var c = 0; c < 5; c++) {
+      var cx = rand() * W, cy = horizon * (0.08 + rand() * 0.3), cw = W * (0.12 + rand() * 0.16);
+      var cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, cw);
+      cg.addColorStop(0, key === 'modern' || key === 'spring' ? 'rgba(255,255,255,0.55)' : 'rgba(255,226,180,0.38)');
+      cg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.ellipse(cx, cy, cw, cw * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // sun + glow
+    var sunX = W * (0.62 + rand() * 0.12), sunY = horizon * (story ? 0.62 : 0.7), sunR = W * 0.075;
+    var glow = ctx.createRadialGradient(sunX, sunY, sunR * 0.2, sunX, sunY, W * 0.55);
+    glow.addColorStop(0, p.glow);
+    glow.addColorStop(0.35, p.glow.replace(/[\d.]+\)$/, '0.28)'));
+    glow.addColorStop(1, 'rgba(255,200,120,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+    var sg = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, sunR);
+    sg.addColorStop(0, '#ffffff'); sg.addColorStop(0.55, p.sun); sg.addColorStop(1, 'rgba(255,230,170,0.0)');
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2); ctx.fill();
+
+    // mountain layers
+    var layers = [
+      { base: horizon - H * 0.07, amp: H * (story ? 0.11 : 0.15) },
+      { base: horizon - H * 0.035, amp: H * (story ? 0.08 : 0.11) },
+      { base: horizon + H * 0.005, amp: H * (story ? 0.05 : 0.07) },
+      { base: horizon + H * 0.035, amp: H * 0.035 }
+    ];
+    layers.forEach(function (L, i) {
+      var pts = ridge(ctx, W, L.base, L.amp, rand, i === 0 ? 0.6 : 1);
+      ctx.fillStyle = p.mtn[i];
+      ctx.fill();
+      if (i < 2 && (p.snow || key === 'golden' || key === 'barn')) {
+        // snow caps on the tallest peaks
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = p.snow ? 'rgba(240,245,252,0.85)' : 'rgba(255,240,220,0.28)';
+        pts.forEach(function (pt) {
+          if (pt[1] < L.base - L.amp * 0.55) {
+            ctx.beginPath();
+            ctx.moveTo(pt[0], pt[1]);
+            ctx.lineTo(pt[0] - L.amp * 0.22, pt[1] + L.amp * 0.26);
+            ctx.lineTo(pt[0] - L.amp * 0.08, pt[1] + L.amp * 0.2);
+            ctx.lineTo(pt[0] + L.amp * 0.05, pt[1] + L.amp * 0.3);
+            ctx.lineTo(pt[0] + L.amp * 0.2, pt[1] + L.amp * 0.24);
+            ctx.closePath(); ctx.fill();
+          }
+        });
+        ctx.restore();
+      }
+      // atmospheric haze between layers
+      if (i < 3) {
+        var hz = ctx.createLinearGradient(0, L.base - L.amp, 0, L.base + L.amp);
+        hz.addColorStop(0, 'rgba(255,220,170,0)');
+        hz.addColorStop(1, key === 'holiday' ? 'rgba(200,190,220,0.18)' : 'rgba(255,200,140,0.16)');
+        ctx.fillStyle = hz;
+        ctx.fillRect(0, L.base - L.amp, W, L.amp * 2);
+      }
+    });
+
+    // fields
+    var fg = ctx.createLinearGradient(0, horizon, 0, H);
+    fg.addColorStop(0, p.field[0]); fg.addColorStop(0.45, p.field[1]); fg.addColorStop(1, p.field[2]);
+    ctx.fillStyle = fg;
+    ctx.beginPath();
+    ctx.moveTo(0, horizon + H * 0.02);
+    ctx.quadraticCurveTo(W * 0.5, horizon - H * 0.015, W, horizon + H * 0.025);
+    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+    ctx.fill();
+
+    // field rows converging toward the sun
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, horizon, W, H - horizon); ctx.clip();
+    ctx.strokeStyle = 'rgba(255,230,160,0.10)';
+    for (var r = 0; r < 26; r++) {
+      var fx = -W * 0.6 + (W * 2.2 * r) / 25;
+      ctx.lineWidth = 2 + r % 3;
+      ctx.beginPath(); ctx.moveTo(sunX, horizon + H * 0.005); ctx.lineTo(fx, H); ctx.stroke();
+    }
+    ctx.restore();
+
+    // tree line at horizon edges
+    ctx.fillStyle = key === 'holiday' ? 'rgba(30,45,50,0.85)' : 'rgba(28,48,30,0.8)';
+    for (var t = 0; t < 34; t++) {
+      var side = t < 17 ? 0 : 1;
+      var tx = side === 0 ? rand() * W * 0.3 : W * 0.72 + rand() * W * 0.28;
+      var th = H * (0.025 + rand() * 0.03);
+      var ty = horizon + H * 0.02;
+      ctx.beginPath(); ctx.moveTo(tx, ty - th); ctx.lineTo(tx - th * 0.32, ty); ctx.lineTo(tx + th * 0.32, ty); ctx.closePath(); ctx.fill();
+      if (p.snow) { ctx.save(); ctx.fillStyle = 'rgba(240,245,252,0.7)'; ctx.beginPath(); ctx.moveTo(tx, ty - th); ctx.lineTo(tx - th * 0.14, ty - th * 0.55); ctx.lineTo(tx + th * 0.14, ty - th * 0.55); ctx.closePath(); ctx.fill(); ctx.restore(); }
+    }
+
+    // barn
+    if (p.barn) {
+      var bs = W / 1080 * (story ? 1.05 : 0.95);
+      drawBarn(ctx, W * 0.27, horizon + H * (story ? 0.1 : 0.12), bs, key, rand);
+    } else {
+      // modern: farm stand table with produce crates
+      var sx = W * 0.27, sy = horizon + H * 0.12, ss = W / 1080;
+      ctx.save(); ctx.translate(sx, sy); ctx.scale(ss, ss);
+      ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.ellipse(0, 10, 200, 14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f7f2e6'; ctx.fillRect(-190, -150, 380, 16);
+      ctx.fillStyle = '#1B4D3E';
+      for (var st = 0; st < 8; st++) ctx.fillRect(-190 + st * 48 + 24, -150, 24, 16);
+      ctx.fillStyle = '#8a5a2b'; ctx.fillRect(-170, -134, 12, 140); ctx.fillRect(158, -134, 12, 140);
+      ctx.fillStyle = '#a8703a'; ctx.fillRect(-180, -40, 360, 46);
+      var pc = ['#d94b3a', '#f0a830', '#6aa84f', '#e8d36a', '#b85c38'];
+      for (var q = 0; q < 16; q++) { ctx.fillStyle = pc[q % pc.length]; ctx.beginPath(); ctx.arc(-160 + q * 21, -52 - (q % 2) * 8, 13, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
+    }
+
+    // foreground wheat / botanicals on the edges
+    var wheatColor = p.snow ? 'rgba(226,206,160,0.85)' : (key === 'spring' || key === 'modern' ? 'rgba(214,196,110,0.9)' : 'rgba(236,196,96,0.92)');
+    var base = H * (story ? 0.7 : 0.74);
+    for (var w = 0; w < 9; w++) {
+      drawWheat(ctx, W * 0.02 + w * W * 0.022, base + rand() * H * 0.05, H * (story ? 0.13 : 0.17) * (0.8 + rand() * 0.4), wheatColor, rand);
+      drawWheat(ctx, W * 0.98 - w * W * 0.022, base + rand() * H * 0.05, H * (story ? 0.13 : 0.17) * (0.8 + rand() * 0.4), wheatColor, rand);
+    }
+    if (p.flowers) {
+      var petals = ['#f4f0ff', '#f7c6d9', '#fff4b8', '#d9c8f2', '#ffffff'];
+      for (var fl = 0; fl < 26; fl++) {
+        var fxx = rand() < 0.5 ? rand() * W * 0.32 : W * 0.68 + rand() * W * 0.32;
+        drawFlower(ctx, fxx, horizon + H * 0.08 + rand() * H * 0.16, W * (0.012 + rand() * 0.012), petals[fl % petals.length], '#e0a526');
+      }
+    }
+    if (p.snow) {
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      for (var sn = 0; sn < 120; sn++) { ctx.beginPath(); ctx.arc(rand() * W, rand() * H * 0.8, rand() * 3 + 1, 0, Math.PI * 2); ctx.fill(); }
+    }
+
+    // warm vignette
+    var vg = ctx.createRadialGradient(W / 2, H * 0.4, W * 0.3, W / 2, H * 0.45, W * 0.95);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(11,20,12,0.38)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawCover(ctx, img, W, H) {
+    var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    var scale = Math.max(W / iw, H / ih);
+    var dw = iw * scale, dh = ih * scale;
+    ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  }
+
+  // ---------- Typography ----------
+  function wrapLines(ctx, text, maxW, maxLines) {
+    var words = String(text || '').split(/\s+/).filter(Boolean);
+    var lines = [], cur = '';
+    words.forEach(function (wd) {
+      var test = cur ? cur + ' ' + wd : wd;
+      if (ctx.measureText(test).width <= maxW || !cur) cur = test;
+      else { lines.push(cur); cur = wd; }
+    });
+    if (cur) lines.push(cur);
+    if (maxLines && lines.length > maxLines) {
+      var keep = lines.slice(0, maxLines);
+      keep[maxLines - 1] = lines.slice(maxLines - 1).join(' ');
+      lines = keep;
+    }
+    return lines;
+  }
+
+  function fitLines(ctx, text, maxW, maxLines, startPx, minPx, weight, family) {
+    var size = startPx, lines;
+    do {
+      ctx.font = weight + ' ' + size + 'px ' + family;
+      lines = wrapLines(ctx, text, maxW, 0);
+      if (lines.length <= maxLines && lines.every(function (l) { return ctx.measureText(l).width <= maxW; })) break;
+      size -= 2;
+    } while (size > minPx);
+    ctx.font = weight + ' ' + size + 'px ' + family;
+    lines = wrapLines(ctx, text, maxW, maxLines);
+    return { size: size, lines: lines };
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function spaced(ctx, text, cx, y, spacing) {
+    var chars = String(text).split('');
+    var widths = chars.map(function (ch) { return ctx.measureText(ch).width; });
+    var total = widths.reduce(function (a, b) { return a + b; }, 0) + spacing * (chars.length - 1);
+    var x = cx - total / 2;
+    chars.forEach(function (ch, i) { ctx.fillText(ch, x + widths[i] / 2, y); x += widths[i] + spacing; });
+    return total;
+  }
+
+  function diamond(ctx, x, y, r, color) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = color; ctx.fillRect(-r, -r, r * 2, r * 2);
+    ctx.restore();
+  }
+
+  function drawBadge(ctx, W, name, top) {
+    var label = (name || 'Montana Farmstead').toUpperCase();
+    var size = 34;
+    ctx.font = '700 ' + size + 'px ' + SANS;
+    var maxText = W * 0.62;
+    while (ctx.measureText(label).width + label.length * 5 > maxText && size > 20) { size -= 1; ctx.font = '700 ' + size + 'px ' + SANS; }
+    var textW = ctx.measureText(label).width + label.length * 5;
+    var bw = Math.max(W * 0.42, textW + 150), bh = 118;
+    var x = (W - bw) / 2, y = top;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 10;
+    var bg = ctx.createLinearGradient(0, y, 0, y + bh);
+    bg.addColorStop(0, '#143d2a'); bg.addColorStop(0.5, C.forest); bg.addColorStop(1, C.deep);
+    ctx.fillStyle = bg;
+    roundRect(ctx, x, y, bw, bh, 18); ctx.fill();
+    ctx.restore();
+    // ornate double gold border
+    ctx.strokeStyle = C.gold; ctx.lineWidth = 3;
+    roundRect(ctx, x + 7, y + 7, bw - 14, bh - 14, 13); ctx.stroke();
+    ctx.strokeStyle = 'rgba(240,212,138,0.55)'; ctx.lineWidth = 1.2;
+    roundRect(ctx, x + 14, y + 14, bw - 28, bh - 28, 9); ctx.stroke();
+    // corner diamonds
+    [[x + 7, y + 7], [x + bw - 7, y + 7], [x + 7, y + bh - 7], [x + bw - 7, y + bh - 7]].forEach(function (c) { diamond(ctx, c[0], c[1], 6, C.goldLight); });
+
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = C.goldLight;
+    ctx.font = '700 ' + size + 'px ' + SANS;
+    spaced(ctx, label, W / 2, y + 48, 5);
+    // small flourish line + "Farmstead Event"
+    ctx.fillStyle = 'rgba(250,246,238,0.92)';
+    ctx.font = '600 22px ' + SANS;
+    var sub = 'FARMSTEAD EVENT';
+    ctx.font = '600 22px ' + SANS;
+    var sw = ctx.measureText(sub).width + sub.length * 6;
+    spaced(ctx, sub, W / 2, y + 86, 6);
+    ctx.strokeStyle = C.gold; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(W / 2 - sw / 2 - 60, y + 86); ctx.lineTo(W / 2 - sw / 2 - 16, y + 86);
+    ctx.moveTo(W / 2 + sw / 2 + 16, y + 86); ctx.lineTo(W / 2 + sw / 2 + 60, y + 86); ctx.stroke();
+    diamond(ctx, W / 2 - sw / 2 - 68, y + 86, 4, C.gold);
+    diamond(ctx, W / 2 + sw / 2 + 68, y + 86, 4, C.gold);
+  }
+
+  function drawOverlay(ctx, W, H) {
+    var story = H > W;
+    var d = {
+      title: val(F.title) || 'Farmstead Market Event',
+      date: val(F.date), time: val(F.time),
+      loc: val(F.loc), addr: val(F.addr), hi: val(F.hi)
+    };
+
+    // lower scrim
+    var scrimTop = H * (story ? 0.46 : 0.36);
+    var sc = ctx.createLinearGradient(0, scrimTop, 0, H);
+    sc.addColorStop(0, 'rgba(11,37,20,0)');
+    sc.addColorStop(0.28, 'rgba(11,37,20,0.62)');
+    sc.addColorStop(0.6, 'rgba(11,37,20,0.9)');
+    sc.addColorStop(1, 'rgba(7,24,13,0.97)');
+    ctx.fillStyle = sc;
+    ctx.fillRect(0, scrimTop, W, H - scrimTop);
+    // subtle top scrim behind badge
+    var ts = ctx.createLinearGradient(0, 0, 0, H * 0.22);
+    ts.addColorStop(0, 'rgba(11,37,20,0.38)'); ts.addColorStop(1, 'rgba(11,37,20,0)');
+    ctx.fillStyle = ts; ctx.fillRect(0, 0, W, H * 0.22);
+
+    drawBadge(ctx, W, d.loc, story ? 110 : 54);
+
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    var maxW = W * 0.86;
+    var footerY = H - (story ? 96 : 62);
+
+    // Build content blocks bottom-up from footer
+    var blocks = [];
+    var titleFit = fitLines(ctx, d.title, maxW, story ? 3 : 2, story ? 118 : 104, 52, '700', SERIF);
+    var when = [d.date, d.time].filter(Boolean).join('  ·  ');
+    var hiFit = d.hi ? fitLines(ctx, d.hi, maxW * 0.94, 2, story ? 42 : 38, 26, '500', SANS) : null;
+    ctx.font = '500 ' + (story ? 36 : 32) + 'px ' + SANS;
+    var addrLines = d.addr ? wrapLines(ctx, d.addr, maxW, 2) : [];
+
+    var gapTitlePill = story ? 54 : 40;
+    var pillH = story ? 84 : 74;
+    var total = titleFit.lines.length * titleFit.size * 1.08;
+    if (when) total += gapTitlePill + pillH;
+    if (hiFit) total += (story ? 50 : 38) + hiFit.lines.length * hiFit.size * 1.3;
+    if (addrLines.length) total += (story ? 30 : 22) + addrLines.length * (story ? 46 : 42);
+
+    // Stack the text upward from just above the footer rule so the address never collides with the footer.
+    var bottomLimit = footerY - (story ? 96 : 70);
+    var startY = bottomLimit - total;
+
+    var y = startY;
+    // Title
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 4;
+    ctx.fillStyle = C.cream;
+    ctx.font = '700 ' + titleFit.size + 'px ' + SERIF;
+    titleFit.lines.forEach(function (ln) {
+      y += titleFit.size * 0.86;
+      ctx.fillText(ln, W / 2, y);
+      y += titleFit.size * 0.22;
+    });
+    ctx.restore();
+
+    // Date · Time gold pill
+    if (when) {
+      y += gapTitlePill;
+      var ps = story ? 42 : 38;
+      ctx.font = '700 ' + ps + 'px ' + SANS;
+      while (ctx.measureText(when).width > maxW - 90 && ps > 24) { ps -= 2; ctx.font = '700 ' + ps + 'px ' + SANS; }
+      var pw = Math.min(W * 0.9, ctx.measureText(when).width + 96);
+      var px = (W - pw) / 2;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
+      var pg = ctx.createLinearGradient(px, y, px + pw, y + pillH);
+      pg.addColorStop(0, '#E6C26A'); pg.addColorStop(0.5, C.gold); pg.addColorStop(1, '#C2933B');
+      ctx.fillStyle = pg;
+      roundRect(ctx, px, y, pw, pillH, pillH / 2); ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(250,246,238,0.55)'; ctx.lineWidth = 2;
+      roundRect(ctx, px + 5, y + 5, pw - 10, pillH - 10, (pillH - 10) / 2); ctx.stroke();
+      ctx.fillStyle = C.deep;
+      ctx.textBaseline = 'middle';
+      ctx.fillText(when, W / 2, y + pillH / 2 + 2);
+      ctx.textBaseline = 'alphabetic';
+      y += pillH;
+    }
+
+    // Highlights
+    if (hiFit) {
+      y += story ? 50 : 38;
+      ctx.fillStyle = C.cream;
+      ctx.font = '500 ' + hiFit.size + 'px ' + SANS;
+      hiFit.lines.forEach(function (ln) {
+        y += hiFit.size;
+        ctx.fillText(ln, W / 2, y);
+        y += hiFit.size * 0.3;
+      });
+    }
+
+    // Address
+    if (addrLines.length) {
+      y += story ? 30 : 22;
+      var as = story ? 36 : 32;
+      ctx.font = '600 ' + as + 'px ' + SANS;
+      ctx.fillStyle = C.goldLight;
+      addrLines.forEach(function (ln) {
+        y += as;
+        var tw = ctx.measureText(ln).width;
+        ctx.fillText(ln, W / 2 + 14, y);
+        // small pin
+        var pinX = W / 2 - tw / 2 - 8, pinY = y - as * 0.36;
+        ctx.save();
+        ctx.fillStyle = C.gold;
+        ctx.beginPath(); ctx.arc(pinX, pinY - 4, 9, Math.PI * 0.8, Math.PI * 0.2); ctx.lineTo(pinX, pinY + 14); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = C.deep; ctx.beginPath(); ctx.arc(pinX, pinY - 4, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        y += as * 0.3;
+      });
+    }
+
+    // Footer rule + text
+    var ruleY = footerY - (story ? 52 : 40);
+    var rg = ctx.createLinearGradient(W * 0.1, 0, W * 0.9, 0);
+    rg.addColorStop(0, 'rgba(212,168,79,0)'); rg.addColorStop(0.5, C.gold); rg.addColorStop(1, 'rgba(212,168,79,0)');
+    ctx.strokeStyle = rg; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(W * 0.1, ruleY); ctx.lineTo(W * 0.9, ruleY); ctx.stroke();
+    diamond(ctx, W / 2, ruleY, 7, C.goldLight);
+    ctx.fillStyle = 'rgba(250,246,238,0.92)';
+    ctx.font = '600 ' + (story ? 30 : 27) + 'px ' + SANS;
+    ctx.fillText('Powered by Farm Fresh Montana  ·  www.farmfreshmt.com', W / 2, footerY);
+
+    // thin gold frame
+    ctx.strokeStyle = 'rgba(212,168,79,0.75)'; ctx.lineWidth = 4;
+    ctx.strokeRect(22, 22, W - 44, H - 44);
+  }
+
+  function render() {
+    var canvas = $('egb-canvas');
+    var story = state.format === 'story';
+    var W = 1080, H = story ? 1920 : 1080;
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    $('egb-canvas-wrap').classList.toggle('story', story);
+    var ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+    if (state.bg) {
+      drawCover(ctx, state.bg, W, H);
+    } else {
+      drawProcedural(ctx, W, H, themeKey(val(F.theme)), state.seed);
+    }
+    drawOverlay(ctx, W, H);
+    updateCaption();
+  }
+
+  // ---------- Generate ----------
+  function loadImage(src) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+
+  function setMode(mode, message) {
+    state.mode = mode;
+    var badge = $('egb-mode-badge');
+    var note = $('egb-mode-note');
+    if (mode === 'ai') {
+      badge.textContent = 'Live AI Artwork';
+      badge.classList.add('ai');
+      note.textContent = message || 'Background artwork created with live AI. Your event text is placed on top, so it is always spelled exactly as you typed it.';
+    } else {
+      badge.textContent = 'Built-in Montana Theme';
+      badge.classList.remove('ai');
+      var hint = 'Admin: adding XAI_API_KEY or OPENAI_API_KEY in Netlify enables live AI photo backgrounds.';
+      note.textContent = (message && message.indexOf('XAI_API_KEY') !== -1) ? message : ((message ? message + ' ' : '') + hint);
+    }
+  }
+
+  async function generate(isRegen) {
+    if (state.busy) return;
+    if (!val(F.title)) {
+      setStatus('Please enter an Event Title first.', true);
+      F.title.focus();
+      return;
+    }
+    state.busy = true;
+    var btn = $('egb-generate'), btn2 = $('egb-regenerate'), btn3 = $('egb-regenerate-top');
+    [btn, btn2, btn3].forEach(function (b) { b.disabled = true; });
+    var oldLabel = btn.textContent;
+    btn.textContent = '✨ Creating artwork…';
+    setStatus('Creating your event artwork…');
+    if (isRegen || !state.generated) state.seed = hashSeed(val(F.theme) + '|' + val(F.title) + '|' + Date.now() + '|' + Math.random());
+    else state.seed = hashSeed(val(F.theme) + '|' + val(F.title));
+
+    var result = null;
+    try {
+      var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 30000) : null;
+      var res = await fetch('/.netlify/functions/generate-event-graphic', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          eventTitle: val(F.title), themeStyle: val(F.theme), highlights: val(F.hi),
+          format: state.format, locationId: locationId || '', locationName: val(F.loc)
+        }),
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      if (timer) clearTimeout(timer);
+      result = await res.json().catch(function () { return null; });
+    } catch (e) {
+      result = null;
+    }
+
+    var aiOk = false;
+    if (result && result.mode === 'ai' && typeof result.dataUrl === 'string' && result.dataUrl.indexOf('data:image/') === 0) {
+      try {
+        state.bg = await loadImage(result.dataUrl);
+        state.bgUrl = result.dataUrl;
+        aiOk = true;
+      } catch (e) { aiOk = false; }
+    }
+    if (!aiOk) { state.bg = null; state.bgUrl = ''; }
+
+    state.generated = true;
+    $('egb-preview').style.display = 'block';
+    btn3.style.display = '';
+    setMode(aiOk ? 'ai' : 'builtin', result && result.message);
+    render();
+    setStatus(aiOk ? 'Your AI event graphic is ready.' : 'Your event graphic is ready with built-in Montana artwork.');
+    btn.textContent = oldLabel;
+    [btn, btn2, btn3].forEach(function (b) { b.disabled = false; });
+    state.busy = false;
+    try { $('egb-preview').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+  }
+
+  // ---------- Export & share ----------
+  function fileName() {
+    return slug(val(F.title) || val(F.loc)) + '-event-graphic' + (state.format === 'story' ? '-story' : '') + '.png';
+  }
+  function canvasBlob() {
+    var canvas = $('egb-canvas');
+    return new Promise(function (resolve, reject) {
+      try {
+        canvas.toBlob(function (b) { b ? resolve(b) : reject(new Error('Could not export image')); }, 'image/png');
+      } catch (e) { reject(e); }
+    });
+  }
+  function downloadBlob(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+  async function downloadPng() {
+    try {
+      var blob = await canvasBlob();
+      downloadBlob(blob, fileName());
+      setStatus('Downloaded ' + fileName());
+      return true;
+    } catch (e) {
+      setStatus('Could not export the image: ' + e.message, true);
+      return false;
+    }
+  }
+
+  function locationLink() {
+    if (window.FFMSocial && locationId) return FFMSocial.publicUrl('location', locationId);
+    return 'https://farmfreshmt.com/market.html';
+  }
+  function buildEventCaption() {
+    var lines = [];
+    lines.push('🌿 ' + (val(F.title) || 'Farmstead Market Event') + (val(F.loc) ? ' at ' + val(F.loc) : '') + '!');
+    var when = [val(F.date), val(F.time)].filter(Boolean).join(' · ');
+    if (when) lines.push('📅 ' + when);
+    if (val(F.addr)) lines.push('📍 ' + val(F.addr));
+    if (val(F.hi)) lines.push('🥕 ' + val(F.hi));
+    lines.push('');
+    lines.push('Fresh, healthy local food from Montana farms, ranches, makers and bakers.');
+    lines.push(locationLink());
+    lines.push('');
+    lines.push('Shop, host a farmstead location, or join as a producer: https://farmfreshmt.com/join.html');
+    lines.push('');
+    lines.push('#FarmFreshMontana #MontanaEvents #ShopLocal #SupportLocal');
+    lines.push('Powered by Farm Fresh Montana · www.farmfreshmt.com');
+    return lines.join('\n');
+  }
+  function updateCaption() {
+    if (socialPanel && socialPanel.setCaption && $('egb-social').style.display === 'block') socialPanel.setCaption(buildEventCaption());
+  }
+
+  async function shareGraphic() {
+    var wrap = $('egb-social');
+    if (wrap.style.display === 'block') { wrap.style.display = 'none'; return; }
+    wrap.style.display = 'block';
+    if (!window.FFMSocial) { wrap.innerHTML = '<p>Sharing tools could not load. Use Download PNG instead.</p>'; return; }
+    socialPanel = await FFMSocial.renderSharePanel(wrap, {
+      kind: 'location', id: locationId, supabaseUrl: SB_URL, key: SB_KEY,
+      name: val(F.title) || 'Farm Fresh Montana Event',
+      title: 'Share Event Graphic',
+      url: locationLink(),
+      caption: buildEventCaption(),
+      getFile: async function () {
+        var blob = await canvasBlob();
+        return new File([blob], fileName(), { type: 'image/png' });
+      }
+    });
+    // Desktop fallback: make sure the graphic itself is easy to attach.
+    if (wrap && !document.getElementById('egb-share-download')) {
+      var card = wrap.querySelector('.ffm-social-actions') || wrap;
+      var b = document.createElement('button');
+      b.type = 'button'; b.id = 'egb-share-download'; b.className = 'btn btn-outline';
+      b.style.marginTop = '8px';
+      b.textContent = '⬇ Download Graphic to Attach';
+      b.onclick = downloadPng;
+      card.parentNode.insertBefore(b, card.nextSibling);
+    }
+  }
+
+  // ---------- Wiring ----------
+  $('egb-generate').onclick = function () { generate(false); };
+  $('egb-regenerate').onclick = function () { generate(true); };
+  $('egb-regenerate-top').onclick = function () { generate(true); };
+  $('egb-download').onclick = downloadPng;
+  $('egb-share').onclick = shareGraphic;
+
+  var liveTimer = null;
+  Object.keys(F).forEach(function (k) {
+    F[k].addEventListener('input', function () {
+      if (k === 'theme') syncChips();
+      if (!state.generated) return;
+      clearTimeout(liveTimer);
+      liveTimer = setTimeout(render, 60);
+    });
+  });
+
+  function syncChips() {
+    var t = val(F.theme).toLowerCase();
+    document.querySelectorAll('#egb-chips .egb-chip').forEach(function (c) {
+      c.classList.toggle('active', c.getAttribute('data-theme').toLowerCase() === t);
+    });
+  }
+  document.querySelectorAll('#egb-chips .egb-chip').forEach(function (c) {
+    c.onclick = function () {
+      F.theme.value = c.getAttribute('data-theme');
+      syncChips();
+      if (state.generated && !state.bg) { state.seed = hashSeed(val(F.theme) + '|' + val(F.title)); render(); }
+    };
+  });
+
+  [['egb-fmt-square', 'square'], ['egb-fmt-story', 'story']].forEach(function (pair) {
+    $(pair[0]).onclick = function () {
+      state.format = pair[1];
+      $('egb-fmt-square').classList.toggle('active', state.format === 'square');
+      $('egb-fmt-story').classList.toggle('active', state.format === 'story');
+      if (state.generated) render();
+    };
+  });
+
+  window.FFMEventGraphic = { render: render, state: state, themeKey: themeKey, caption: buildEventCaption };
+})();
 </script>
 <script src="shared/voice-help.js" defer></script>
 </body>
