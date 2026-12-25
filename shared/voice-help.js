@@ -32,6 +32,12 @@
       answer: 'To load a product, open the Products tab on your Producer Dashboard and tap + Add Product. Fill in the Product Image, Name, Price, Inventory, Min Stock Alert, Barcode, and Category, leave Taxable checked if sales tax applies, then tap Add. You can also use Import Excel to load several products at once.'
     },
     {
+      id: 'ai_product_listing', title: 'AI Product Listing Helper & photo barcodes',
+      phrases: [['auto-fill from photo', 14], ['auto fill from photo', 14], ['ai product listing', 14], ['product listing helper', 14], ['add a product with a photo', 14], ['add product with photo', 12], ['product photo', 8], ['photo of my product', 10], ['photo barcode', 14], ['barcode photo', 14], ['scan a barcode with my camera', 12], ['picture of a barcode', 12], ['generate a barcode', 12], ['generate barcode', 12], ['auto-generated barcode', 12], ['automatic barcode', 10]],
+      keywords: { photo: 3, picture: 2, camera: 2, autofill: 4, barcode: 2 },
+      answer: 'To add a product with a photo, open the Products tab on your Producer Dashboard and tap + Add Product. Choose or take a product photo, then tap Auto-Fill from Photo. The helper fills in the product name and the best matching category, and suggests a description, so review them before saving. If the product has a barcode, tap Photo Barcode next to the Barcode box and photograph it. If it has no barcode, tap Generate, or leave Barcode blank, and a unique Farm Fresh Montana barcode is created when you save.'
+    },
+    {
       id: 'inventory', title: 'Adding & updating inventory',
       phrases: [['add inventory', 9], ['adding inventory', 9], ['update inventory', 8], ['inventory', 4], ['restock', 7], ['add stock', 7], ['stock count', 6], ['out of stock', 6], ['add production', 8], ['on hand', 4], ['low stock', 5], ['how much inventory', 6]],
       keywords: { inventory: 4, stock: 3, restock: 4, production: 2, quantity: 2, quantities: 2 },
@@ -288,6 +294,7 @@
     if (/helper/.test(norm) && /close|work|checkout|where/.test(norm)) { best = findTopic('helper_close'); bestScore = Math.max(bestScore, 12); }
     if (/facebook|instagram|tiktok|twitter|social media/.test(norm) && !/quick launch/.test(norm)) { best = findTopic('social_media'); bestScore = Math.max(bestScore, 12); }
     if (/event graphic|event flyer|illustrated flyer|scenic photo|graphic builder/.test(norm) && !/social media links/.test(norm)) { best = findTopic('event_graphic'); bestScore = Math.max(bestScore, 14); }
+    if (/auto.?fill from photo|product listing helper|ai product|photo barcode|barcode photo|(photo|picture|camera).*(product|barcode)|(product|barcode).*(photo|picture|camera)|generate (a )?barcode|auto.?generated barcode/.test(norm) && !/event graphic|event flyer/.test(norm)) { best = findTopic('ai_product_listing'); bestScore = Math.max(bestScore, 14); }
     if (/approve|approval|go live/.test(norm) && !(/legal|documents?/.test(norm) || (/registration/.test(norm) && /need|without|require/.test(norm)))) {
       if (!best || ['quick_launch', 'legal_docs', 'admin_approval', 'both_setup'].indexOf(best.id) !== -1) { best = findTopic('admin_approval'); bestScore = Math.max(bestScore, 9); }
     }
