@@ -363,7 +363,8 @@ async function showPreorderCheckout() {
   html += '<div class="form-group"><label>Pickup Location</label><select id="pre-location" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px"><option value="">Select location</option>';
   (locs || []).forEach(l => { html += '<option value="' + l.id + '">' + l.name + '</option>'; });
   html += '</select></div>';
-  html += '<div class="form-group"><label>Requested Pickup Date</label><input type="date" id="pre-date" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px"></div>';
+  const _d = new Date(); const _minDate = _d.getFullYear() + '-' + String(_d.getMonth() + 1).padStart(2, '0') + '-' + String(_d.getDate()).padStart(2, '0');
+  html += '<div class="form-group"><label>Requested Pickup Date</label><input type="date" id="pre-date" min="' + _minDate + '" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px"></div>';
   html += "<div class=\"ffm-frequency\" style=\"margin:4px 0 10px\"><label for=\"pre-frequency\" style=\"font-weight:600;display:block;margin-bottom:4px\">Order Frequency</label><select id=\"pre-frequency\" onchange=\"ffmToggleRecurrenceNote('pre-frequency')\" style=\"width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:1rem;background:#fff\"><option value=\"none\" selected>One-time order</option><option value=\"weekly\">Repeat every week</option><option value=\"biweekly\">Repeat every 2 weeks</option></select><p id=\"pre-frequency-note\" class=\"ffm-recurrence-note\" style=\"display:none;margin:6px 0 0;padding:8px 10px;background:#e8f5e9;color:#1B4D3E;border-radius:6px;font-size:0.85rem;line-height:1.35\">Standing pre-order: after each pickup, your next order is queued automatically and your producer will send your confirm &amp; pay link before charging anything.</p></div>";
   html += '<div style="margin:16px 0"><strong>Items:</strong></div>';
   let total = 0;
@@ -417,11 +418,29 @@ async function ffmPostPredeliveryOrder(url, headers, body) {
 }
 
 async function submitPreorder() {
+  const _sess = window.FFMAuth && window.FFMAuth.getSession ? window.FFMAuth.getSession() : null;
+  const _hasJwt = !!(_sess && _sess.access_token && (!_sess.role || String(_sess.role).toLowerCase() === 'customer'));
+  if (!currentUser || !currentUser.id || !currentUser.email || !_hasJwt) {
+    alert('Customer account required to pre-order (no guest pre-ordering). Please sign in.');
+    location.href = 'login.html?role=customer&return=' + encodeURIComponent('/customer.html');
+    return;
+  }
   const locId = document.getElementById('pre-location').value;
   const date = document.getElementById('pre-date').value;
   if (!locId) { alert('Select a pickup location'); return; }
   if (!date) { alert('Select a pickup date'); return; }
+  const _now = new Date();
+  const _today = _now.getFullYear() + '-' + String(_now.getMonth() + 1).padStart(2, '0') + '-' + String(_now.getDate()).padStart(2, '0');
+  if (date < _today) { alert('Pickup date cannot be in the past'); return; }
   const items = Object.entries(preQtys).filter(([id, qty]) => qty > 0);
+  if (!items.length) { alert('Select at least one item'); return; }
+  for (const [pid, qty] of items) {
+    const p = (window.preorderProducts || []).find(x => x.id == pid);
+    if (p && p.inventory != null && qty > Number(p.inventory)) {
+      alert('Only ' + Number(p.inventory) + ' available for ' + (p.name || 'this product') + '.');
+      return;
+    }
+  }
   const order = {
     customer_id: currentUser?.id || null,
     customer_name: currentUser?.name || '',

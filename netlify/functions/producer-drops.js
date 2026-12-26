@@ -184,6 +184,43 @@ async function verifyCaller(event, ctx) {
   return { ok: false, status: 403, error: 'Only producers or admins can manage drops' };
 }
 
+async function verifyCustomerCaller(event, ctx) {
+  const h = event.headers || {};
+  const auth = String(h.authorization || h.Authorization || '');
+  const m = auth.match(/^Bearer\s+(.+)$/i);
+  if (!m) return { ok: false, status: 401, authRequired: true, error: 'Customer account required to pre-order (no guest pre-ordering).' };
+  const token = m[1].trim();
+  const anon = process.env.SUPABASE_ANON_KEY || '';
+  if (!token || token === anon || token.split('.').length !== 3) {
+    return { ok: false, status: 401, authRequired: true, error: 'Customer account required to pre-order (no guest pre-ordering).' };
+  }
+  try {
+    const payload = JSON.parse(Buffer.from(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
+    if (payload && payload.role === 'anon') {
+      return { ok: false, status: 401, authRequired: true, error: 'Customer account required to pre-order (no guest pre-ordering).' };
+    }
+  } catch (_) {
+    return { ok: false, status: 401, authRequired: true, error: 'Customer account required to pre-order (no guest pre-ordering).' };
+  }
+
+  const res = await fetch(ctx.url + '/auth/v1/user', {
+    headers: { apikey: ctx.key, Authorization: 'Bearer ' + token }
+  });
+  if (!res.ok) {
+    return { ok: false, status: 401, authRequired: true, error: 'Customer account required to pre-order (no guest pre-ordering).' };
+  }
+  const user = await res.json().catch(() => null);
+  const meta = (user && user.app_metadata) || {};
+  const role = String(meta.ffm_role || '').toLowerCase();
+  if (role !== 'customer') {
+    return { ok: false, status: 401, authRequired: true, error: 'Customer account required to pre-order (no guest pre-ordering).' };
+  }
+  const cid = parseIntId(meta.ffm_customer_id);
+  const email = String(meta.ffm_email || (user && user.email) || '').toLowerCase();
+  return { ok: true, role: 'customer', customerId: cid, email };
+}
+
+
 function resolveVendorId(caller, requestedVendorId) {
   if (caller.role === 'admin') return parseIntId(requestedVendorId) || caller.vendorId;
   return caller.vendorId;
@@ -354,7 +391,7 @@ async function subscribe(event, b, ctx) {
   const vendorId = parseIntId(b.vendorId);
   if (!vendorId) return json(400, { ok: false, error: 'A valid producer is required' });
 
-  const rawEmail = clean(b.customerEmail, 254).toLowerCase();
+  const rawEmail = clean(b.customerEmail || caller.email, 254).toLowerCase();
   const rawPhone = clean(b.customerPhone, 40);
   const email = rawEmail && validEmail(rawEmail) ? rawEmail : '';
   const phone = rawPhone ? normalizePhone(rawPhone) : '';
@@ -438,6 +475,11 @@ async function subscribe(event, b, ctx) {
 // ---- PUBLIC: place_drop_order ----
 async function placeDropOrder(event, b, ctx) {
   if (rateLimited(clientIp(event))) return json(429, { ok: false, error: 'Too many order requests. Please try again in a moment.' });
+
+  const caller = await verifyCustomerCaller(event, ctx);
+  if (!caller.ok) {
+    return json(401, { ok: false, authRequired: true, error: 'Customer account required to pre-order (no guest pre-ordering).' });
+  }
 
   const dropId = parseUuid(b.dropId);
   if (!dropId) return json(400, { ok: false, error: 'Valid drop is required' });
@@ -560,6 +602,7 @@ async function placeDropOrder(event, b, ctx) {
     vendor_id: drop.vendor_id,
     location_id: chosenWin.location_id || null,
     customer_name: customerName,
+    ...(caller.customerId ? { customer_id: caller.customerId } : {}),
     customer_email: email,
     customer_phone: phone || null,
     requested_pickup_date: chosenWin.pickup_date || null,

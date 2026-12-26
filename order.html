@@ -24,38 +24,49 @@ h2 { color: var(--green); margin-bottom: 10px; }
 .prod input { width: 60px; padding: 8px; text-align: center; border: 1px solid #ddd; border-radius: 4px; }
 label { font-weight: 600; display: block; margin-bottom: 4px; }
 select, input[type="text"], input[type="email"] { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 12px; }
-button { background: var(--green); color: white; border: none; padding: 14px 24px; border-radius: 6px; cursor: pointer; font-size: 1rem; width: 100%; margin-top: 10px; }
+button, .cta-link { background: var(--green); color: white; border: none; padding: 14px 24px; border-radius: 6px; cursor: pointer; font-size: 1rem; width: 100%; margin-top: 10px; text-align: center; text-decoration: none; display: inline-block; font-weight: 600; }
+.cta-link.secondary { background: #fff; color: var(--green); border: 1.5px solid var(--green); }
+.auth-gate { background: #fff9eb; border: 1.5px solid #dda94c; border-radius: 8px; padding: 14px 16px; margin-bottom: 16px; }
+.auth-gate strong { color: var(--green); display: block; margin-bottom: 6px; }
+.auth-gate p { font-size: 0.9rem; color: #444; line-height: 1.4; margin-bottom: 10px; }
+.auth-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.auth-actions .cta-link { flex: 1; min-width: 130px; margin-top: 0; padding: 11px 14px; font-size: 0.95rem; }
+.signed-in-note { background: #e8f5e9; color: var(--green); border-radius: 6px; padding: 10px 12px; font-size: 0.9rem; margin-bottom: 12px; }
 .pickup-info { background: #e8f5e9; padding: 10px; border-radius: 6px; margin-bottom: 12px; }
 .total { font-size: 1.2rem; font-weight: 700; text-align: right; margin: 12px 0; }
 </style>
 <link rel="stylesheet" href="ffm-ui.css">
+<script src="shared/ffm-auth.js"></script>
 </head>
 <body>
 <header><h1 id="producer-name" style="font-size:1.4rem">Loading...</h1><div style="font-size:0.8rem;opacity:0.8">Farm Fresh Montana</div><div id="camp-name" style="font-size:0.9rem;margin-top:4px"></div></header>
 <main>
   <div class="card" id="desc-card"></div>
-  
+
+  <div id="auth-gate-slot"></div>
+
   <div class="card">
     <label>Pickup Location</label>
     <select id="location" onchange="showPickup()"></select>
     <div id="pickup-info" class="pickup-info" style="display:none"></div>
   </div>
-  
+
   <div class="card">
     <h2>Products</h2>
     <div id="products"></div>
     <div class="total">Total: $<span id="total">0.00</span></div>
   </div>
-  
-  <div class="card">
+
+  <div class="card" id="order-submit-card">
+    <div id="signed-in-banner" class="signed-in-note" style="display:none"></div>
     <label>Your Name</label>
-    <input type="text" id="name" placeholder="Name">
+    <input type="text" id="name" placeholder="Name" readonly>
     <label>Email</label>
-    <input type="email" id="email" placeholder="Email">
+    <input type="email" id="email" placeholder="Email" readonly>
     <label>Phone</label>
-    <input type="text" id="phone" placeholder="Phone">
+    <input type="text" id="phone" placeholder="Phone (optional)">
     <div class="ffm-frequency" style="margin:4px 0 10px"><label for="order-frequency" style="font-weight:600;display:block;margin-bottom:4px">Order Frequency</label><select id="order-frequency" onchange="ffmToggleRecurrenceNote('order-frequency')" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:1rem;background:#fff"><option value="none" selected>One-time order</option><option value="weekly">Repeat every week</option><option value="biweekly">Repeat every 2 weeks</option></select><p id="order-frequency-note" class="ffm-recurrence-note" style="display:none;margin:6px 0 0;padding:8px 10px;background:#e8f5e9;color:#1B4D3E;border-radius:6px;font-size:0.85rem;line-height:1.35">Standing pre-order: after each pickup, your next order is queued automatically and your producer will send your confirm &amp; pay link before charging anything.</p></div>
-    <button onclick="submitOrder()">Place Order</button>
+    <button id="place-order-btn" onclick="submitOrder()">Place Order</button>
   </div>
 </main>
 <script>
@@ -63,7 +74,58 @@ const SB = 'https://hypkxnzjljqlryxsixyp.supabase.co/rest/v1';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
 const params = new URLSearchParams(location.search);
 const campId = params.get('c');
-let campLocs = [], products = [];
+let campLocs = [], products = [], campVendorId = null;
+
+function todayLocalIso() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function getSignedInCustomer() {
+  let cust = null;
+  try { cust = JSON.parse(localStorage.getItem('ffm_customer') || 'null'); } catch (_) {}
+  const sess = window.FFMAuth && window.FFMAuth.getSession ? window.FFMAuth.getSession() : null;
+  const hasJwt = !!(sess && sess.access_token && (!sess.role || String(sess.role).toLowerCase() === 'customer'));
+  if (!cust || !cust.email || !hasJwt) return null;
+  return cust;
+}
+
+function authLinks() {
+  const ret = encodeURIComponent(location.pathname + location.search);
+  return {
+    login: 'login.html?role=customer&return=' + ret,
+    signup: 'signup.html?return=' + ret
+  };
+}
+
+function renderAuthState() {
+  const cust = getSignedInCustomer();
+  const slot = document.getElementById('auth-gate-slot');
+  const card = document.getElementById('order-submit-card');
+  const banner = document.getElementById('signed-in-banner');
+  const links = authLinks();
+
+  if (!cust) {
+    slot.innerHTML =
+      '<div class="auth-gate">' +
+        '<strong>Customer account required to pre-order (no guest pre-ordering)</strong>' +
+        '<p>Sign in or create a free customer account to place your pre-order online and pick up at a local farmstead location.</p>' +
+        '<div class="auth-actions">' +
+          '<a class="cta-link" href="' + links.login + '">Sign In</a>' +
+          '<a class="cta-link secondary" href="' + links.signup + '">Create Account</a>' +
+        '</div>' +
+      '</div>';
+    card.style.display = 'none';
+  } else {
+    slot.innerHTML = '';
+    card.style.display = 'block';
+    banner.style.display = 'block';
+    banner.textContent = 'Signed in as ' + (cust.name || cust.email) + ' (' + cust.email + ')';
+    document.getElementById('name').value = cust.name || '';
+    document.getElementById('email').value = cust.email || '';
+    if (cust.phone) document.getElementById('phone').value = cust.phone;
+  }
+}
 
 async function api(path, opts = {}) {
   const res = await fetch(SB + '/' + path, {
@@ -74,22 +136,24 @@ async function api(path, opts = {}) {
 }
 
 async function init() {
+  renderAuthState();
   if (!campId) { document.body.innerHTML = '<p style="padding:20px">Invalid campaign link</p>'; return; }
-  
+
   const camp = await api('campaigns?id=eq.' + campId + '&select=name,description,template,vendor_id,vendors(name)');
   if (!camp[0]) { document.body.innerHTML = '<p style="padding:20px">Campaign not found</p>'; return; }
+  campVendorId = camp[0].vendor_id || null;
   document.body.className = 'template-' + (camp[0].template || 'standard');
   document.getElementById('producer-name').textContent = camp[0].vendors?.name || 'Producer';
   document.getElementById('camp-name').textContent = camp[0].name;
   if (camp[0].description) document.getElementById('desc-card').innerHTML = '<p>' + camp[0].description + '</p>';
-  
+
   campLocs = await api('campaign_locations?campaign_id=eq.' + campId + '&select=location_id,pickup_date,locations(name)');
-  document.getElementById('location').innerHTML = '<option value="">Select location</option>' + 
+  document.getElementById('location').innerHTML = '<option value="">Select location</option>' +
     campLocs.map(l => '<option value="' + l.location_id + '">' + l.locations.name + '</option>').join('');
-  
+
   const prods = await api('campaign_products?campaign_id=eq.' + campId + '&select=product_id,products(name,price)');
   products = prods.map(p => ({ id: p.product_id, name: p.products.name, price: p.products.price }));
-  document.getElementById('products').innerHTML = products.map(p => 
+  document.getElementById('products').innerHTML = products.map(p =>
     '<div class="prod"><span>' + p.name + ' — $' + p.price + '</span><input type="number" min="0" value="0" data-id="' + p.id + '" data-price="' + p.price + '" onchange="calcTotal()"></div>'
   ).join('');
 }
@@ -109,12 +173,11 @@ function showPickup() {
 function calcTotal() {
   let total = 0;
   document.querySelectorAll('#products input').forEach(i => {
-    total += (parseInt(i.value) || 0) * parseFloat(i.dataset.price);
+    total += Math.max(0, parseInt(i.value, 10) || 0) * parseFloat(i.dataset.price);
   });
   document.getElementById('total').textContent = total.toFixed(2);
 }
 
-// Weekly / Bi-Weekly Recurring Pre-Orders
 function ffmToggleRecurrenceNote(selId) {
   const sel = document.getElementById(selId);
   const note = document.getElementById(selId + '-note');
@@ -134,8 +197,6 @@ function ffmStripRecurrence(body) {
   delete copy.recurrence_frequency; delete copy.recurrence_active; delete copy.parent_order_id; delete copy.next_order_created;
   return copy;
 }
-// POST the order; if Supabase does not have the recurrence columns yet, retry without them
-// so one-time Pre-Delivery orders keep working before the SQL migration is run.
 async function ffmPostPredeliveryOrder(url, headers, body) {
   const post = async (payload) => {
     const r = await fetch(url, { method: 'POST', headers, body: JSON.stringify(payload) });
@@ -150,42 +211,73 @@ async function ffmPostPredeliveryOrder(url, headers, body) {
 }
 
 async function submitOrder() {
+  const cust = getSignedInCustomer();
+  if (!cust) {
+    alert('Customer account required to pre-order (no guest pre-ordering).');
+    location.href = authLinks().login;
+    return;
+  }
+
   const locId = document.getElementById('location').value;
-  const name = document.getElementById('name').value;
-  const email = document.getElementById('email').value;
   if (!locId) { alert('Select a location'); return; }
-  if (!name || !email) { alert('Enter name and email'); return; }
-  
+  const loc = campLocs.find(l => l.location_id == locId);
+  if (!loc) { alert('Select a valid location'); return; }
+  if (loc.pickup_date && String(loc.pickup_date).slice(0, 10) < todayLocalIso()) {
+    alert('This campaign pickup date has already passed.');
+    return;
+  }
+
   const items = [];
   document.querySelectorAll('#products input').forEach(i => {
-    const qty = parseInt(i.value) || 0;
-    if (qty > 0) items.push({ product_id: parseInt(i.dataset.id), qty, price: parseFloat(i.dataset.price) });
+    const qty = parseInt(i.value, 10) || 0;
+    if (qty > 0) items.push({ product_id: parseInt(i.dataset.id, 10), qty, price: parseFloat(i.dataset.price) });
   });
   if (!items.length) { alert('Add at least one item'); return; }
-  
+
   const total = items.reduce((s, i) => s + i.qty * i.price, 0);
-  const loc = campLocs.find(l => l.location_id == locId);
-  
   const freq = ffmRecurrenceFrequency('order-frequency');
-  const posted = await ffmPostPredeliveryOrder(SB + '/predelivery_orders', { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' }, {
-    campaign_id: parseInt(campId),
-    location_id: parseInt(locId),
-    customer_name: name,
-    customer_email: email,
-    customer_phone: document.getElementById('phone').value,
+  const orderNum = 'ORD-' + Date.now().toString(36).toUpperCase();
+  const payload = {
+    order_number: orderNum,
+    campaign_id: parseInt(campId, 10),
+    location_id: parseInt(locId, 10),
+    customer_name: cust.name || cust.email,
+    customer_email: cust.email,
+    customer_phone: document.getElementById('phone').value.trim() || cust.phone || '',
     requested_pickup_date: loc.pickup_date,
     total,
     status: 'pending',
     recurrence_frequency: freq,
     recurrence_active: freq !== 'none'
-  });
+  };
+  if (cust.id) payload.customer_id = cust.id;
+  if (campVendorId) payload.vendor_id = campVendorId;
+
+  const posted = await ffmPostPredeliveryOrder(
+    SB + '/predelivery_orders',
+    { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+    payload
+  );
   const order = Array.isArray(posted.data) ? posted.data : [];
-  
+
   if (posted.ok) {
-    alert('Order placed! Pickup: ' + loc.pickup_date + ' at ' + loc.locations.name);
+    if (order[0] && order[0].id) {
+      const lineRows = items.map(it => ({
+        order_id: order[0].id,
+        product_id: it.product_id,
+        quantity: it.qty,
+        price: it.price
+      }));
+      await fetch(SB + '/predelivery_order_items', {
+        method: 'POST',
+        headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+        body: JSON.stringify(lineRows)
+      }).catch(() => {});
+    }
+    alert('Order placed! Order #' + orderNum + ' · Pickup: ' + loc.pickup_date + ' at ' + loc.locations.name);
     location.reload();
   } else {
-    alert('Failed to place order');
+    alert('Failed to place order. Please make sure you are signed in with your customer account.');
   }
 }
 

@@ -8,19 +8,21 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f6f3; color: #2c2c2c; }
   .header { background: #1B4D3E; color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
-  .header a { color: white; text-decoration: none; }
+  .header a { color: white; text-decoration: none; font-weight: 600; }
   .container { max-width: 500px; margin: 0 auto; padding: 16px; }
-  .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+  .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
   h2 { color: #1B4D3E; margin-bottom: 8px; }
   .item { padding: 12px; border-bottom: 1px solid #eee; }
   .item a { color: #1B4D3E; text-decoration: none; font-weight: 600; }
-  .meta { font-size: 0.85rem; color: #666; }
+  .meta { font-size: 0.88rem; color: #555; margin-top: 4px; }
+  .desc { font-size: 0.92rem; color: #333; margin-top: 10px; line-height: 1.45; }
+  .cta { display: inline-block; margin-top: 12px; padding: 10px 16px; background: #1B4D3E; color: white; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.92rem; }
 </style>
 <link rel="stylesheet" href="ffm-ui.css">
 </head>
 <body>
 <div class="header">
-  <a href='/'>← Back</a>
+  <a href="market.html">← Back to Market</a>
   <span>Product</span>
 </div>
 <div class="container">
@@ -28,19 +30,21 @@
     <div id="photo" style="margin-bottom:12px"></div>
     <h2 id="name">Loading...</h2>
     <div id="info" class="meta"></div>
+    <div id="producer" class="meta"></div>
+    <div id="desc" class="desc"></div>
+    <div id="actions"></div>
   </div>
-  <h3 style="margin:16px 0 8px">Available at</h3>
+  <h3 style="margin:16px 0 8px;color:#1B4D3E">Available at</h3>
   <div id="locations"></div>
 </div>
-<script>
-// Auth check - redirect if not logged in
-const user = localStorage.getItem('ffm_user') || localStorage.getItem('ffm_vendor_id') || localStorage.getItem('ffm_location_id') || localStorage.getItem('producer_id') || localStorage.getItem('vendor_id');
-if (!user) location.href = 'index.html';
-</script>
 <script>
 const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
 const id = new URLSearchParams(location.search).get('id');
+
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
 
 async function api(path) {
   const r = await fetch(URL + '/rest/v1/' + path, { headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY } });
@@ -48,25 +52,41 @@ async function api(path) {
 }
 
 async function load() {
-  if (!id) return;
-  const prods = await api('products?id=eq.' + id + '&select=*');
-  if (!Array.isArray(prods) || !prods[0]) return;
+  if (!id) {
+    document.getElementById('name').textContent = 'Product not specified';
+    return;
+  }
+  const prods = await api('products?id=eq.' + encodeURIComponent(id) + '&select=*');
+  if (!Array.isArray(prods) || !prods[0]) {
+    document.getElementById('name').textContent = 'Product not found';
+    return;
+  }
   const p = prods[0];
   document.getElementById('name').textContent = p.name;
-  document.getElementById('info').textContent = (p.category||'') + ' · $' + Number(p.price||0).toFixed(2);
-  if (p.image_url) document.getElementById('photo').innerHTML = `<img src="${p.image_url}" style="width:80px;height:80px;object-fit:cover;border-radius:8px">`;
-  const inv = await api('location_inventory?product_id=eq.' + id + '&select=*');
+  document.getElementById('info').textContent = (p.category || '') + ' · $' + Number(p.price || 0).toFixed(2);
+  if (p.description) document.getElementById('desc').textContent = p.description;
+  if (p.image_url) {
+    document.getElementById('photo').innerHTML = '<img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" style="width:100px;height:100px;object-fit:contain;border-radius:8px;background:#faf8f5;border:1px solid #eee">';
+  }
+  if (p.vendor_id) {
+    const vends = await api('vendors?id=eq.' + encodeURIComponent(p.vendor_id) + '&select=id,name');
+    if (Array.isArray(vends) && vends[0]) {
+      document.getElementById('producer').innerHTML = 'Producer: <a href="producer-public.html?id=' + encodeURIComponent(vends[0].id) + '" style="color:#1B4D3E;font-weight:600;text-decoration:none">' + esc(vends[0].name) + '</a>';
+    }
+    document.getElementById('actions').innerHTML = '<a class="cta" href="predelivery.html?producer=' + encodeURIComponent(p.vendor_id) + '">Pre-Order Online</a>';
+  }
+  const inv = await api('location_inventory?product_id=eq.' + encodeURIComponent(id) + '&select=*');
   let html = '';
   if (Array.isArray(inv) && inv.length > 0) {
     for (const i of inv) {
       if (i.inventory > 0) {
-        const locs = await api('locations?id=eq.' + i.location_id + '&select=name,address');
+        const locs = await api('locations?id=eq.' + encodeURIComponent(i.location_id) + '&select=name,address');
         const loc = Array.isArray(locs) && locs[0] ? locs[0] : { name: 'Location ' + i.location_id, address: '' };
-        html += `<div class="card item"><a href="location.html?id=${i.location_id}&cat=${encodeURIComponent(p.category||'')}">${loc.name}</a><div class="meta">${i.inventory} available · ${loc.address||''}</div></div>`;
+        html += '<div class="card item"><a href="location.html?id=' + encodeURIComponent(i.location_id) + '&cat=' + encodeURIComponent(p.category || '') + '">' + esc(loc.name) + '</a><div class="meta">' + Number(i.inventory) + ' available' + (loc.address ? ' · ' + esc(loc.address) : '') + '</div></div>';
       }
     }
   }
-  document.getElementById('locations').innerHTML = html || '<p style="color:#888">Not currently available at any location</p>';
+  document.getElementById('locations').innerHTML = html || '<p style="color:#666">Not currently in stock at a walk-in location. Use Pre-Order Online above to order for pickup.</p>';
 }
 load();
 </script>
