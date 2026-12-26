@@ -65,6 +65,21 @@
   .ql-reg.no { background:#FDECEF; color:#9B1C2E; }
   .ql-reg.unknown { background:#F4F1EC; color:#52606D; }
   .ql-pending-actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+  .container.join-posts-wide { max-width: 980px; }
+  .jp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 760px) { .jp-grid { grid-template-columns: 1fr; } }
+  .jp-card { margin-bottom: 0; }
+  .jp-card h3 { color: #1B4D3E; }
+  .jp-preview { display: block; background: #F4F1EC; border: 1px solid #EFECE5; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+  .jp-preview img { display: block; width: 100%; height: auto; }
+  .jp-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  .jp-actions .btn, .jp-share .btn { text-decoration: none; display: inline-block; text-align: center; }
+  .jp-label { display: block; font-size: .8rem; font-weight: 600; color: #1B4D3E; margin: 12px 0 6px; }
+  .jp-text { width: 100%; min-height: 96px; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font: inherit; font-size: .9rem; line-height: 1.4; resize: vertical; background: #fff; color: #2c2c2c; margin: 0; }
+  .jp-note { font-size: .78rem; color: #52606D; margin-top: 8px; }
+  .jp-status { font-size: .8rem; color: #1E7E4C; font-weight: 600; }
+  .jp-status.err { color: #9B1C2E; }
+  @media (max-width: 520px) { #jp-url-join { flex: 1 1 100% !important; min-width: 0 !important; } }
 </style>
 <link rel="stylesheet" href="ffm-ui.css">
 <script src="shared/ffm-auth.js"></script>
@@ -91,6 +106,7 @@
     <button onclick="showTab('categories')">Categories</button>
     <button onclick="showTab('reports')">Reports</button>
     <button onclick="showTab('disbursements')">Disbursements</button>
+    <button onclick="showTab('join-posts')">Join &amp; Social Posts</button>
     <button onclick="location.href='system-files.html'">System Files</button>
     <button onclick="location.href='test-comms.html'">System Test</button>
   </div>
@@ -101,6 +117,53 @@
   <div id="categories" class="panel"></div>
   <div id="reports" class="panel"></div>
   <div id="disbursements" class="panel"></div>
+  <div id="join-posts" class="panel">
+    <div class="card jp-share" style="background:#E8F2EE;border:1px solid #CFE3DA">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Join &amp; Social Posts</h2><span class="jp-status" id="jp-status-share"></span></div>
+      <div style="font-size:.85rem;color:#52606D;margin-top:6px">Your saved join graphics and ready-to-send messages for the Farm Fresh Montana join page. Share the link by text, email, or social post anytime.</div>
+      <label class="jp-label" for="jp-url-join">Join page link</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input readonly id="jp-url-join" value="https://farmfreshmt.com/join.html" onclick="this.select()" style="flex:1;min-width:220px;margin:0;padding:8px 10px;font-size:.85rem;background:#fff">
+        <button class="btn sm" type="button" onclick="jpCopy('jp-url-join', 'jp-status-share', 'Link copied!')">Copy Link</button>
+        <a class="btn sm sec" href="join.html" target="_blank" rel="noopener">Open Join Page</a>
+        <a class="btn sm" href="sms:?&amp;body=Fresh%2C%20healthy%20local%20food%20straight%20from%20Montana%20farms%2C%20ranches%2C%20makers%20and%20bakers%20%E2%80%94%20shop%2C%20host%20a%20farmstead%20location%2C%20or%20join%20as%20a%20producer%3A%20https%3A%2F%2Ffarmfreshmt.com%2Fjoin.html">Send via Text (SMS)</a>
+        <a class="btn sm" href="mailto:?subject=Join%20Farm%20Fresh%20Montana&amp;body=Fresh%2C%20healthy%20local%20food%20straight%20from%20Montana%20farms%2C%20ranches%2C%20makers%20and%20bakers%20%E2%80%94%20shop%2C%20host%20a%20farmstead%20location%2C%20or%20join%20as%20a%20producer%3A%20https%3A%2F%2Ffarmfreshmt.com%2Fjoin.html">Send via Email</a>
+      </div>
+    </div>
+    <div class="jp-grid" style="margin-top:14px">
+      <div class="card jp-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap"><h3>Post 1 &mdash; Social Media Graphic (Square/Feed Post)</h3><span class="jp-status" id="jp-status-social"></span></div>
+        <a class="jp-preview" href="images/ffm-promo-card-v2.jpg" target="_blank" rel="noopener" title="Open full size"><img src="images/ffm-promo-card-v2.jpg" alt="Farm Fresh Montana square join graphic: Fresh. Healthy. Produced Right Here. Supporting a Healthy Montana" loading="lazy"></a>
+        <div class="jp-note" style="margin-top:0">Tap the image to open it full size. Square 1024&times;1024.</div>
+        <div class="jp-actions">
+          <a class="btn sm" href="images/ffm-promo-card-v2.jpg" download="farm-fresh-montana-join-social.jpg">Download Image</a>
+          <button class="btn sm sec" type="button" onclick="jpCopyText('https://farmfreshmt.com/images/ffm-promo-card-v2.jpg', 'jp-status-social', 'Image link copied!')">Copy Image Link</button>
+        </div>
+        <label class="jp-label" for="jp-text-social">Ready-to-paste social caption</label>
+        <textarea class="jp-text" id="jp-text-social" onclick="this.select()">Fresh, healthy local food straight from Montana farms, ranches, makers and bakers — shop, host a farmstead location, or join as a producer: https://farmfreshmt.com/join.html</textarea>
+        <div class="jp-actions">
+          <button class="btn sm" type="button" onclick="jpCopy('jp-text-social', 'jp-status-social', 'Social post copied!')">Copy Social Post</button>
+        </div>
+        <div class="jp-note">This square graphic is ideal for Facebook, Instagram, and community group posts. Download it, then paste the caption with your post.</div>
+      </div>
+      <div class="card jp-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap"><h3>Post 2 &mdash; Text Message &amp; Link Preview Graphic (Landscape)</h3><span class="jp-status" id="jp-status-text"></span></div>
+        <a class="jp-preview" href="images/ffm-promo-card-og-v2.jpg" target="_blank" rel="noopener" title="Open full size"><img src="images/ffm-promo-card-og-v2.jpg" alt="Farm Fresh Montana landscape join link preview: Fresh. Healthy. Produced Right Here." loading="lazy"></a>
+        <div class="jp-note" style="margin-top:0">Tap the image to open it full size. Landscape 1152&times;864.</div>
+        <div class="jp-actions">
+          <a class="btn sm" href="images/ffm-promo-card-og-v2.jpg" download="farm-fresh-montana-join-text-card.jpg">Download Image</a>
+          <button class="btn sm sec" type="button" onclick="jpCopyText('https://farmfreshmt.com/images/ffm-promo-card-og-v2.jpg', 'jp-status-text', 'Image link copied!')">Copy Image Link</button>
+        </div>
+        <label class="jp-label" for="jp-text-sms">Ready-to-paste text message</label>
+        <textarea class="jp-text" id="jp-text-sms" onclick="this.select()">Fresh, healthy local food straight from Montana farms, ranches, makers and bakers — shop, host a farmstead location, or join as a producer: https://farmfreshmt.com/join.html</textarea>
+        <div class="jp-actions">
+          <button class="btn sm" type="button" onclick="jpCopy('jp-text-sms', 'jp-status-text', 'Text message copied!')">Copy Text Message</button>
+          <a class="btn sm sec" id="jp-sms-open" href="sms:?&amp;body=Fresh%2C%20healthy%20local%20food%20straight%20from%20Montana%20farms%2C%20ranches%2C%20makers%20and%20bakers%20%E2%80%94%20shop%2C%20host%20a%20farmstead%20location%2C%20or%20join%20as%20a%20producer%3A%20https%3A%2F%2Ffarmfreshmt.com%2Fjoin.html">Open in Messages</a>
+        </div>
+        <div class="jp-note">When you text <strong>https://farmfreshmt.com/join.html</strong>, the message automatically pulls this landscape graphic as the rich link preview.</div>
+      </div>
+    </div>
+  </div>
 </div>
 <script>
 const URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
@@ -543,6 +606,8 @@ function showTab(tab) {
   document.getElementById(tab).classList.add('active'); 
   document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active')); 
   event.target.classList.add('active');
+  const jpBox = document.querySelector('.container');
+  if (jpBox) jpBox.classList.toggle('join-posts-wide', tab === 'join-posts');
   if (tab === 'disbursements') renderDisbursements();
 }
 
@@ -905,6 +970,27 @@ async function approveQuickLaunch(role, id) {
 function showMsg(text, type) { const m = document.getElementById('msg'); m.textContent = text; m.className = 'msg '+type; setTimeout(()=>m.className='msg', 2000); }
 function logout() { localStorage.clear(); location.href = 'index.html'; }
 load();
+
+async function jpCopyText(text, statusId, okMsg) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    try { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length); ok = document.execCommand('copy'); ta.remove(); } catch (e2) { ok = false; }
+  }
+  const status = document.getElementById(statusId);
+  if (status) {
+    status.textContent = ok ? (okMsg || 'Copied!') : 'Copy failed - select the text and copy it';
+    status.classList.toggle('err', !ok);
+    clearTimeout(status._jpTimer);
+    status._jpTimer = setTimeout(() => { status.textContent = ''; }, 2500);
+  }
+  return ok;
+}
+function jpCopy(fieldId, statusId, okMsg) {
+  const el = document.getElementById(fieldId);
+  if (!el) return;
+  return jpCopyText(el.value, statusId, okMsg);
+}
+
 </script>
 <script src="shared/voice-help.js" defer></script>
 </body>
