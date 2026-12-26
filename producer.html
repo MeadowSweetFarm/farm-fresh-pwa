@@ -119,10 +119,29 @@ body { background: #FAF6F0; }
   .producer-brand-sub { max-width: 150px; }
   .producer-topbar { padding-left: 10px !important; padding-right: 10px !important; }
 }
+
+/* Producer / Location one-tap toggle for dual accounts (ffm-v174) */
+.ffm-role-toggle { display: none; margin: 2px 0 12px; padding: 3px; background: #f1ebe0; border: 1px solid #e6dfd2; border-radius: 999px; gap: 3px; }
+.ffm-role-toggle.ffm-role-toggle-visible { display: flex; }
+.ffm-role-toggle button { flex: 1 1 0; border: none; background: transparent; color: #3b4640; font: inherit; font-size: 0.82rem; font-weight: 700; padding: 7px 6px; border-radius: 999px; cursor: pointer; line-height: 1.2; white-space: nowrap; }
+.ffm-role-toggle button[aria-pressed="true"] { background: #1B4D3E; color: #fff; box-shadow: 0 1px 3px rgba(11,37,20,0.18); cursor: default; }
+.ffm-role-toggle button:focus-visible { outline: 2px solid #dda94c; outline-offset: 1px; }
+.ffm-role-toggle button[disabled] { opacity: 0.75; cursor: progress; }
+.ffm-role-toggle-status { display: none; margin: -6px 0 10px; font-size: 0.78rem; color: #6b5a3e; text-align: center; }
+.ffm-role-toggle-status.ffm-show { display: block; }
+.ffm-role-toggle-status.ffm-err { color: #c0392b; }
 </style>
 <script>
 const user = JSON.parse(localStorage.getItem('ffm_user') || 'null');
-if (!user || user.role !== 'producer') location.href = 'login.html';
+// A saved producer session (ffm_auth_session) also counts, so an expired access token can be
+// refreshed silently below instead of bouncing straight to the login form.
+var ffmProducerSessionSaved = false;
+try {
+  var ffmSavedSess = JSON.parse(localStorage.getItem('ffm_auth_session') || 'null');
+  ffmProducerSessionSaved = !!(ffmSavedSess && ffmSavedSess.access_token && String(ffmSavedSess.role || (ffmSavedSess.user && ffmSavedSess.user.role) || '').toLowerCase() === 'producer');
+} catch (e) {}
+window.__ffmProducerLegacyOk = !!((user && user.role === 'producer') || localStorage.getItem('ffm_vendor_id'));
+if (!window.__ffmProducerLegacyOk && !ffmProducerSessionSaved) location.href = 'login.html';
 if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js")</script>
 <link rel="stylesheet" href="ffm-ui.css">
 <script src="shared/ffm-auth.js"></script>
@@ -146,6 +165,11 @@ if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js")</scrip
     <span>Producer Menu</span>
     <button type="button" class="producer-drawer-close" onclick="closeProducerNav()" aria-label="Close menu">&times;</button>
   </div>
+    <div class="ffm-role-toggle" role="group" aria-label="Switch between Location and Producer">
+      <button type="button" data-role="location" aria-pressed="false" onclick="ffmSwitchRole('location', this)">Location</button>
+      <button type="button" data-role="producer" aria-pressed="true">Producer</button>
+    </div>
+    <div class="ffm-role-toggle-status" role="status" aria-live="polite"></div>
   <nav class="producer-nav" aria-label="Producer dashboard sections">
     <div class="producer-nav-group" role="group" aria-labelledby="producer-nav-g0">
       <div class="producer-nav-heading" id="producer-nav-g0">Catalog &amp; Stock</div>
@@ -325,9 +349,39 @@ if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js")</scrip
 </div>
 
 <script>
-// Auth check - redirect if not logged in as producer
-const vendorId = localStorage.getItem('ffm_vendor_id');
-if (!vendorId) {
+// Auth check - redirect if not logged in as producer.
+// Silently refresh an expired producer access token before deciding (same as Location Admin).
+async function ffmProducerGate() {
+  var A = window.FFMAuth;
+  var restored = null;
+  try {
+    if (A && typeof A.tryRestoreRoleSession === 'function') restored = await A.tryRestoreRoleSession('producer');
+  } catch (e) { restored = null; }
+  if (restored) {
+    try {
+      var u = restored.user || {};
+      if (!localStorage.getItem('ffm_vendor_id') && u.id != null) {
+        localStorage.setItem('ffm_vendor_id', String(u.id));
+        if (u.email) localStorage.setItem('ffm_vendor_email', String(u.email));
+        localStorage.setItem('producer', JSON.stringify(u));
+        localStorage.setItem('ffm_user', JSON.stringify({ id: u.id, name: u.name, email: u.email, role: 'producer' }));
+      }
+    } catch (e) {}
+    vendorId = localStorage.getItem('ffm_vendor_id') || vendorId;
+    return true;
+  }
+  if (window.__ffmProducerLegacyOk && localStorage.getItem('ffm_vendor_id')) return true;
+  location.replace('login.html?role=producer');
+  return false;
+}
+let vendorId = localStorage.getItem('ffm_vendor_id') || (function () {
+  try {
+    var s = JSON.parse(localStorage.getItem('ffm_auth_session') || 'null');
+    if (s && String(s.role || '').toLowerCase() === 'producer' && s.user && s.user.id != null) return String(s.user.id);
+  } catch (e) {}
+  return null;
+})();
+if (!vendorId && !ffmProducerSessionSaved) {
   location.href = 'login.html';
 }
 
@@ -379,9 +433,11 @@ async function writeProductWithHomeKitchenFallback(path, method, data) {
 }
 
 function logout() {
-  if (window.FFMAuth) window.FFMAuth.clearSession();
+  if (window.FFMAuth && typeof window.FFMAuth.logout === 'function') window.FFMAuth.logout();
+  else if (window.FFMAuth) window.FFMAuth.clearSession();
   localStorage.removeItem('ffm_vendor_id');
-  location.href = 'index.html';
+  localStorage.removeItem('ffm_user');
+  location.href = 'index.html?browse=1';
 }
 
 function showMsg(text, type) {
@@ -1654,7 +1710,7 @@ async function unhideProduct(id) {
   loadProducts();
 }
 
-loadProducts();
+ffmProducerGate().then(function (ok) { if (ok) { loadProducts(); if (window.ffmInitRoleToggle) window.ffmInitRoleToggle('producer'); } });
 
 async function loadTransferLocations() {
   const vendorId = localStorage.getItem('ffm_vendor_id');
@@ -1855,6 +1911,62 @@ async function applyBulk() {
   loadProducts();
 }
 
+</script>
+<script>
+/* Producer / Location one-tap toggle (dual accounts only, ffm-v174) */
+(function () {
+  function dualFromSession() {
+    var A = window.FFMAuth;
+    var s = A && A.getSession ? A.getSession() : null;
+    var lr = s && s.linked_roles;
+    return Boolean(lr && lr.has_producer === true && lr.has_location === true);
+  }
+  function render(show) {
+    document.querySelectorAll('.ffm-role-toggle').forEach(function (el) {
+      el.classList.toggle('ffm-role-toggle-visible', !!show);
+    });
+  }
+  function status(text, isErr) {
+    document.querySelectorAll('.ffm-role-toggle-status').forEach(function (el) {
+      el.textContent = text || '';
+      el.classList.toggle('ffm-show', !!text);
+      el.classList.toggle('ffm-err', !!isErr);
+    });
+  }
+  window.ffmSwitchRole = async function (target, btn) {
+    var A = window.FFMAuth;
+    if (!A || typeof A.switchRole !== 'function') return;
+    var buttons = document.querySelectorAll('.ffm-role-toggle button');
+    buttons.forEach(function (b) { b.disabled = true; });
+    var label = btn ? btn.textContent : '';
+    if (btn) btn.textContent = 'Switching…';
+    status('Switching…', false);
+    var res = null;
+    try { res = await A.switchRole(target); } catch (e) { res = { ok: false, error: 'Could not switch right now. Please try again.' }; }
+    if (res && res.ok && res.redirect) {
+      location.replace(res.redirect);
+      return;
+    }
+    if (btn) btn.textContent = label;
+    buttons.forEach(function (b) { b.disabled = false; });
+    status((res && res.error) || 'Could not switch right now. Please try again.', true);
+  };
+  window.ffmInitRoleToggle = async function (currentRole) {
+    var A = window.FFMAuth;
+    if (!A || !A.getSession) return;
+    var s = A.getSession();
+    if (!s) { render(false); return; }
+    var role = String(s.role || (s.user && s.user.role) || '').toLowerCase();
+    if (role !== 'producer' && role !== 'location') { render(false); return; }
+    render(dualFromSession());
+    if (!s.linked_roles && typeof A.checkLinkedRoles === 'function') {
+      try { await A.checkLinkedRoles(); } catch (e) {}
+      render(dualFromSession());
+    }
+  };
+  // The dashboard gate may resolve before this script runs, so also initialize here.
+  window.ffmInitRoleToggle('producer');
+})();
 </script>
 <script src="shared/social-share.js"></script>
 <script>

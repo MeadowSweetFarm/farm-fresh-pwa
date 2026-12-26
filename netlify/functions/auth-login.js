@@ -136,6 +136,91 @@ async function upsertAuthUser(supabaseUrl, serviceKey, canonicalEmail, derivedPa
   return await updateRes.json();
 }
 
+function serviceHeaders(serviceKey) {
+  const h = { apikey: serviceKey, 'Content-Type': 'application/json' };
+  if (!String(serviceKey).startsWith('sb_secret_')) h.Authorization = 'Bearer ' + serviceKey;
+  return h;
+}
+
+function isInactiveRow(row) {
+  if (!row) return true;
+  if (row.active === false) return true;
+  if (row.suspended === true) return true;
+  return false;
+}
+
+// Find the row in vendors/locations whose email matches (case-insensitive, trimmed).
+// Returns { row, active } or null. Never selects password_hash.
+async function findAccountByEmail(supabaseUrl, serviceKey, table, email) {
+  const want = String(email || '').trim().toLowerCase();
+  if (!want || (table !== 'vendors' && table !== 'locations')) return null;
+  const headers = serviceHeaders(serviceKey);
+  const selects = ['id,name,email,active,suspended', 'id,name,email,active', 'id,name,email,suspended', 'id,name,email'];
+  // ilike without wildcards is a case-insensitive exact match; escape LIKE wildcards in the email.
+  const pattern = want.replace(/[\\%_]/g, m => '\\' + m);
+  let rows = null;
+  for (const sel of selects) {
+    const url = supabaseUrl + '/rest/v1/' + table + '?select=' + sel +
+      '&email=ilike.' + encodeURIComponent(pattern) + '&limit=20';
+    const res = await fetch(url, { method: 'GET', headers });
+    if (res.ok) {
+      try { rows = await res.json(); } catch (_) { rows = null; }
+      break;
+    }
+    if (res.status !== 400) return null;
+  }
+  if (!Array.isArray(rows)) {
+    // Fallback: exact match on the lowercased email
+    const res = await fetch(supabaseUrl + '/rest/v1/' + table + '?select=id,name,email&email=eq.' + encodeURIComponent(want) + '&limit=20', { method: 'GET', headers });
+    if (!res.ok) return null;
+    try { rows = await res.json(); } catch (_) { return null; }
+  }
+  if (!Array.isArray(rows)) return null;
+  const matches = rows.filter(r => r && String(r.email || '').trim().toLowerCase() === want);
+  if (!matches.length) return null;
+  const active = matches.find(r => !isInactiveRow(r)) || null;
+  return { row: active || matches[0], active: Boolean(active) };
+}
+
+async function buildLinkedRoles(supabaseUrl, serviceKey, role, user, email) {
+  const linked = {
+    has_producer: false,
+    has_location: false,
+    producer_id: null,
+    producer_name: null,
+    location_id: null,
+    location_name: null
+  };
+  if (role !== 'producer' && role !== 'location') return linked;
+  const lookupEmail = String((user && user.email) || email || '').trim().toLowerCase();
+  if (role === 'producer') {
+    linked.has_producer = true;
+    linked.producer_id = user && user.id != null ? user.id : null;
+    linked.producer_name = (user && user.name) || null;
+  } else {
+    linked.has_location = true;
+    linked.location_id = user && user.id != null ? user.id : null;
+    linked.location_name = (user && user.name) || null;
+  }
+  if (!serviceKey || !lookupEmail) return linked;
+  try {
+    const otherTable = role === 'producer' ? 'locations' : 'vendors';
+    const found = await findAccountByEmail(supabaseUrl, serviceKey, otherTable, lookupEmail);
+    if (found && found.active && found.row) {
+      if (role === 'producer') {
+        linked.has_location = true;
+        linked.location_id = found.row.id;
+        linked.location_name = found.row.name || null;
+      } else {
+        linked.has_producer = true;
+        linked.producer_id = found.row.id;
+        linked.producer_name = found.row.name || null;
+      }
+    }
+  } catch (_) {}
+  return linked;
+}
+
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') {
     return { statusCode: 204, headers: CORS_HEADERS, body: '' };
@@ -199,11 +284,13 @@ exports.handler = async (event) => {
 
     // 2. If SUPABASE_SERVICE_KEY is not configured yet, return graceful rpc-only fallback
     if (!serviceKey) {
+      const linkedNoKey = await buildLinkedRoles(supabaseUrl, '', role, verifiedUser, email);
       return jsonResponse(200, {
         ok: true,
         mode: 'rpc-only',
         user: verifiedUser,
         session: null,
+        linked_roles: linkedNoKey,
         warning: 'SUPABASE_SERVICE_KEY not configured on Netlify'
       });
     }
@@ -252,10 +339,13 @@ exports.handler = async (event) => {
         ? Number(tokenRes.data.expires_at)
         : nowSec + Number(tokenRes.data.expires_in || 3600);
 
+      const linkedRoles = await buildLinkedRoles(supabaseUrl, serviceKey, role, verifiedUser, email);
+
       return jsonResponse(200, {
         ok: true,
         mode: 'jwt',
         user: verifiedUser,
+        linked_roles: linkedRoles,
         session: {
           access_token: tokenRes.data.access_token,
           refresh_token: tokenRes.data.refresh_token || null,
@@ -270,6 +360,7 @@ exports.handler = async (event) => {
         mode: 'rpc-only',
         user: verifiedUser,
         session: null,
+        linked_roles: await buildLinkedRoles(supabaseUrl, serviceKey, role, verifiedUser, email),
         warning: `JWT issuance unavailable: ${jwtErr.message}`
       });
     }

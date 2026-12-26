@@ -240,9 +240,15 @@ checkInvite();
     if (wanted && wanted !== 'location') return;
     if (!window.FFMAuth || typeof FFMAuth.tryRestoreRoleSession !== 'function') return;
     var sess = await FFMAuth.tryRestoreRoleSession('location');
-    if (!sess) return;
+    var dest = sess ? 'location-admin.html' : null;
+    if (!sess && !wanted && typeof FFMAuth.tryRestoreLastWorkspace === 'function') {
+      // Dual Producer + Location account whose last view was Producer.
+      var ws = await FFMAuth.tryRestoreLastWorkspace();
+      if (ws && ws.role === 'producer' && ws.url) dest = ws.url;
+    }
+    if (!dest) return;
     var next = safeReturnUrl(urlParams.get('next')) || safeReturnUrl(returnUrl);
-    location.replace(next || 'location-admin.html');
+    location.replace((dest === 'location-admin.html' && next) || dest);
   } catch (e) {}
 })();
 </script>

@@ -280,7 +280,7 @@
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js")</script>
 <script src="shared/ffm-auth.js"></script>
 <script>
-/* Straight-in launch for a signed-in Location Admin (ffm-v173). */
+/* Straight-in launch for a signed-in Location Admin, or a dual Producer + Location account whose last view was Producer (ffm-v174). */
 (function () {
   try {
     var p = new URLSearchParams(location.search);
@@ -288,8 +288,10 @@
     var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
     if (!standalone) return;
     var s = window.FFMAuth && FFMAuth.getSession ? FFMAuth.getSession() : null;
-    var role = s ? String(s.role || (s.user && s.user.role) || '').toLowerCase() : '';
-    if (s && role === 'location' && FFMAuth.isJwtActive()) {
+    var hint = window.FFMAuth && typeof FFMAuth.launchTargetHint === 'function'
+      ? FFMAuth.launchTargetHint()
+      : (s && String(s.role || (s.user && s.user.role) || '').toLowerCase() === 'location' && FFMAuth.isJwtActive() ? 'location-admin.html' : null);
+    if (hint) {
       document.documentElement.classList.add('ffm-launch-pending');
       setTimeout(function () { document.documentElement.classList.remove('ffm-launch-pending'); }, 5000);
     }
@@ -830,10 +832,18 @@ async function submitStockAlert() {
     var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
     if (!standalone) { reveal(); return; }
     if (!window.FFMAuth || typeof FFMAuth.tryRestoreRoleSession !== 'function') { reveal(); return; }
-    var sess = await FFMAuth.tryRestoreRoleSession('location');
-    if (sess) {
-      location.replace('location-admin.html');
-      return;
+    if (typeof FFMAuth.tryRestoreLastWorkspace === 'function') {
+      var ws = await FFMAuth.tryRestoreLastWorkspace();
+      if (ws && ws.url) {
+        location.replace(ws.url);
+        return;
+      }
+    } else {
+      var sess = await FFMAuth.tryRestoreRoleSession('location');
+      if (sess) {
+        location.replace('location-admin.html');
+        return;
+      }
     }
   } catch (e) {}
   reveal();

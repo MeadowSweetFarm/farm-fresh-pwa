@@ -185,6 +185,17 @@
     .kpi-grid { grid-template-columns: 1fr 1fr; }
     .ev-date-row { grid-template-columns: 1fr !important; }
   }
+
+/* Producer / Location one-tap toggle for dual accounts (ffm-v174) */
+.ffm-role-toggle { display: none; margin: 2px 0 12px; padding: 3px; background: #f1ebe0; border: 1px solid #e6dfd2; border-radius: 999px; gap: 3px; }
+.ffm-role-toggle.ffm-role-toggle-visible { display: flex; }
+.ffm-role-toggle button { flex: 1 1 0; border: none; background: transparent; color: #3b4640; font: inherit; font-size: 0.82rem; font-weight: 700; padding: 7px 6px; border-radius: 999px; cursor: pointer; line-height: 1.2; white-space: nowrap; }
+.ffm-role-toggle button[aria-pressed="true"] { background: #1B4D3E; color: #fff; box-shadow: 0 1px 3px rgba(11,37,20,0.18); cursor: default; }
+.ffm-role-toggle button:focus-visible { outline: 2px solid #dda94c; outline-offset: 1px; }
+.ffm-role-toggle button[disabled] { opacity: 0.75; cursor: progress; }
+.ffm-role-toggle-status { display: none; margin: -6px 0 10px; font-size: 0.78rem; color: #6b5a3e; text-align: center; }
+.ffm-role-toggle-status.ffm-show { display: block; }
+.ffm-role-toggle-status.ffm-err { color: #c0392b; }
 </style>
 <link rel="stylesheet" href="ffm-ui.css">
 <script src="shared/ffm-auth.js"></script>
@@ -216,6 +227,11 @@
       <span>Location Admin Menu</span>
       <button type="button" class="loc-drawer-close" onclick="closeLocNav()" aria-label="Close menu">&times;</button>
     </div>
+    <div class="ffm-role-toggle" role="group" aria-label="Switch between Location and Producer">
+      <button type="button" data-role="location" aria-pressed="true">Location</button>
+      <button type="button" data-role="producer" aria-pressed="false" onclick="ffmSwitchRole('producer', this)">Producer</button>
+    </div>
+    <div class="ffm-role-toggle-status" role="status" aria-live="polite"></div>
     <nav class="loc-nav">
       <div class="loc-nav-group">
         <div class="loc-nav-heading">Operations</div>
@@ -1426,7 +1442,63 @@ function logout() {
   try { localStorage.clear(); } catch (e) {}
   location.href = 'index.html?browse=1';
 }
-ffmLocationAdminGate().then(function (ok) { if (ok) load(); });
+ffmLocationAdminGate().then(function (ok) { if (ok) { load(); if (window.ffmInitRoleToggle) window.ffmInitRoleToggle('location'); } });
+</script>
+<script>
+/* Producer / Location one-tap toggle (dual accounts only, ffm-v174) */
+(function () {
+  function dualFromSession() {
+    var A = window.FFMAuth;
+    var s = A && A.getSession ? A.getSession() : null;
+    var lr = s && s.linked_roles;
+    return Boolean(lr && lr.has_producer === true && lr.has_location === true);
+  }
+  function render(show) {
+    document.querySelectorAll('.ffm-role-toggle').forEach(function (el) {
+      el.classList.toggle('ffm-role-toggle-visible', !!show);
+    });
+  }
+  function status(text, isErr) {
+    document.querySelectorAll('.ffm-role-toggle-status').forEach(function (el) {
+      el.textContent = text || '';
+      el.classList.toggle('ffm-show', !!text);
+      el.classList.toggle('ffm-err', !!isErr);
+    });
+  }
+  window.ffmSwitchRole = async function (target, btn) {
+    var A = window.FFMAuth;
+    if (!A || typeof A.switchRole !== 'function') return;
+    var buttons = document.querySelectorAll('.ffm-role-toggle button');
+    buttons.forEach(function (b) { b.disabled = true; });
+    var label = btn ? btn.textContent : '';
+    if (btn) btn.textContent = 'Switching…';
+    status('Switching…', false);
+    var res = null;
+    try { res = await A.switchRole(target); } catch (e) { res = { ok: false, error: 'Could not switch right now. Please try again.' }; }
+    if (res && res.ok && res.redirect) {
+      location.replace(res.redirect);
+      return;
+    }
+    if (btn) btn.textContent = label;
+    buttons.forEach(function (b) { b.disabled = false; });
+    status((res && res.error) || 'Could not switch right now. Please try again.', true);
+  };
+  window.ffmInitRoleToggle = async function (currentRole) {
+    var A = window.FFMAuth;
+    if (!A || !A.getSession) return;
+    var s = A.getSession();
+    if (!s) { render(false); return; }
+    var role = String(s.role || (s.user && s.user.role) || '').toLowerCase();
+    if (role !== 'producer' && role !== 'location') { render(false); return; }
+    render(dualFromSession());
+    if (!s.linked_roles && typeof A.checkLinkedRoles === 'function') {
+      try { await A.checkLinkedRoles(); } catch (e) {}
+      render(dualFromSession());
+    }
+  };
+  // The dashboard gate may resolve before this script runs, so also initialize here.
+  window.ffmInitRoleToggle('location');
+})();
 </script>
 <script src="shared/social-share.js"></script>
 <script>
