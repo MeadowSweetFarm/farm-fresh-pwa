@@ -6,192 +6,588 @@
 <title>Location Admin - Farm Fresh Montana</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f6f3; color: #2c2c2c; }
-  .header { background: #1B4D3E; color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
-  .header a { color: white; text-decoration: none; margin-right: 12px; }
-  .header button { background: #c0392b; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
-  .container { max-width: 560px; margin: 0 auto; padding: 16px; }
-  .card { background: white; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
-  .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #fafafa; border-radius: 8px; margin-bottom: 8px; border: 1px solid #eee; }
-  .btn { padding: 8px 14px; background: #1B4D3E; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #FAF6F0; color: #2c2c2c; overflow-x: hidden; }
+
+  /* Sticky Topbar (matching Producer grouped sidebar pattern) */
+  .loc-topbar {
+    position: sticky; top: 0; z-index: 700;
+    background: #0b2514; color: #fff;
+    border-bottom: 3px solid #dda94c;
+    padding: 10px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    min-height: 60px;
+  }
+  .loc-topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; }
+  .loc-brand-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+  .loc-brand-name { font-weight: 700; font-size: 1.02rem; color: #fff; white-space: nowrap; }
+  .loc-brand-sub { font-size: 0.78rem; color: #dda94c; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 280px; }
+  .loc-menu-toggle {
+    display: none; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.10); color: #fff;
+    border: 1px solid rgba(221,169,76,0.65); border-radius: 8px;
+    padding: 6px 11px; min-height: 38px; cursor: pointer; font: inherit;
+    flex-shrink: 0;
+  }
+  .loc-menu-toggle:hover { background: rgba(255,255,255,0.2); }
+  .loc-menu-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; }
+  .loc-menu-word { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; color: #dda94c; font-weight: 700; }
+  .loc-current-section { font-size: 0.86rem; font-weight: 700; color: #fff; white-space: nowrap; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+  .loc-logout-btn {
+    background: #c0392b; color: #fff; border: none;
+    padding: 8px 13px; border-radius: 7px; font-weight: 600; font-size: 0.84rem;
+    cursor: pointer; flex-shrink: 0;
+  }
+
+  /* Shell & Left Sidebar */
+  .loc-shell { display: flex; align-items: flex-start; min-height: calc(100vh - 60px); background: #FAF6F0; }
+  .loc-sidebar {
+    flex: 0 0 248px; width: 248px;
+    position: sticky; top: 60px; align-self: flex-start;
+    max-height: calc(100vh - 60px); overflow-y: auto; overflow-x: hidden;
+    background: #fffdf9; border-right: 1px solid #e6dfd2;
+    padding: 12px 12px 18px;
+  }
+  .loc-sidebar-head { display: none; }
+  .loc-nav { display: flex; flex-direction: column; gap: 10px; }
+  .loc-nav-group { display: flex; flex-direction: column; gap: 2px; }
+  .loc-nav-heading {
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.09em; color: #8a6d1f; padding: 2px 10px 3px;
+  }
+  .loc-nav-item {
+    display: flex; align-items: center; justify-content: flex-start; gap: 9px;
+    width: 100%; text-align: left; text-decoration: none;
+    background: transparent; border: none; border-left: 3px solid transparent;
+    border-radius: 8px; padding: 7px 10px; min-height: 36px;
+    color: #3b4640; font-family: inherit; font-size: 0.88rem; font-weight: 600;
+    cursor: pointer; white-space: normal;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .loc-nav-item:hover { background: #f1ebe0; color: #1B4D3E; }
+  .loc-nav-item.active {
+    background: #1B4D3E; color: #fff;
+    border-left-color: #dda94c;
+    box-shadow: 0 1px 3px rgba(11,37,20,0.18);
+  }
+  .loc-nav-item:focus-visible { outline: 2px solid #dda94c; outline-offset: 1px; }
+  .loc-nav-item .nav-ext { margin-left: auto; font-size: 0.78rem; opacity: 0.6; }
+  .loc-nav-badge {
+    margin-left: auto; background: #dda94c; color: #0b2514;
+    font-size: 0.72rem; font-weight: 700; padding: 1px 7px; border-radius: 999px;
+    display: none;
+  }
+  .loc-nav-item.active .loc-nav-badge { background: #fff; color: #1B4D3E; }
+  .loc-nav-badge.show { display: inline-block; }
+
+  .loc-backdrop { display: none; }
+
+  /* Main Workspace */
+  .loc-main {
+    flex: 1 1 auto; min-width: 0; max-width: 1020px;
+    margin: 0 auto; padding: 24px 28px 48px;
+  }
+  .loc-section { display: none; }
+  .loc-section.active { display: block; }
+  .section-head {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .section-head h2 { margin: 0; color: #1B4D3E; font-size: 1.3rem; }
+  .section-sub { font-size: 0.88rem; color: #5c6560; margin-top: 2px; }
+
+  /* Shared UI Elements */
+  .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid #ece5d8; }
+  .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #faf8f4; border-radius: 8px; margin-bottom: 8px; border: 1px solid #ebe4d7; gap: 10px; }
+  .btn { padding: 8px 14px; background: #1B4D3E; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 0.88rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { background: #153e32; }
   .btn.sec { background: #4a6b5f; }
-  input { width: 100%; padding: 10px; margin-bottom: 8px; border: 1px solid #ddd; border-radius: 6px; }
-  .msg { padding: 10px; border-radius: 6px; margin-bottom: 12px; display: none; }
-  .msg.ok { background: #d4edda; color: #155724; display: block; }
-  h2 { color: #1B4D3E; margin: 20px 0 10px; font-size: 1.15rem; }
-  .cash-summary { background: #fff3cd; border: 1px solid #ffeeba; color: #856404; padding: 12px; border-radius: 8px; margin-bottom: 10px; font-weight: 600; }
-  .badge { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+  .btn.sec:hover { background: #3b584d; }
+  .btn.outline { background: #fff; color: #1B4D3E; border: 1.5px solid #1B4D3E; }
+  .btn.danger { background: #b83227; }
+  input, select, textarea { width: 100%; padding: 10px; margin-bottom: 8px; border: 1px solid #d9d2c5; border-radius: 6px; font-family: inherit; font-size: 0.92rem; background: #fff; }
+  .msg { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; display: none; font-weight: 600; font-size: 0.9rem; }
+  .msg.ok { background: #d4edda; color: #155724; display: block; border: 1px solid #c3e6cb; }
+  .msg.err { background: #f8d7da; color: #721c24; display: block; border: 1px solid #f5c6cb; }
+  h2 { color: #1B4D3E; margin: 0 0 12px; font-size: 1.2rem; }
+  h3 { color: #1B4D3E; margin: 0 0 8px; font-size: 1rem; }
+  .cash-summary { background: #fff3cd; border: 1px solid #ffeeba; color: #856404; padding: 12px; border-radius: 8px; margin-bottom: 10px; font-weight: 600; font-size: 0.9rem; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
   .badge.open { background: #fff3cd; color: #856404; }
   .badge.ok { background: #d4edda; color: #155724; }
   .badge.warn { background: #f8d7da; color: #721c24; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-  th, td { padding: 8px 6px; border-bottom: 1px solid #eee; text-align: left; }
-  th { color: #1B4D3E; font-weight: 600; }
+  .badge.info { background: #e3f0eb; color: #1B4D3E; }
+
+  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 480px; }
+  th, td { padding: 9px 8px; border-bottom: 1px solid #eee; text-align: left; vertical-align: top; }
+  th { color: #1B4D3E; font-weight: 700; background: #faf8f4; white-space: nowrap; }
+
+  /* KPI Grid & Filters */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .kpi-card { background: #fff; border: 1px solid #e6dfd2; border-radius: 10px; padding: 12px 14px; }
+  .kpi-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #6a736e; margin-bottom: 4px; }
+  .kpi-val { font-size: 1.3rem; font-weight: 800; color: #1B4D3E; }
+  .kpi-note { font-size: 0.74rem; color: #666; margin-top: 2px; }
+
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .filter-bar input, .filter-bar select { margin-bottom: 0; width: auto; flex: 1 1 160px; min-width: 0; }
+  .pill-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .pill {
+    padding: 6px 12px; border-radius: 999px; border: 1px solid #d5ccb9;
+    background: #fff; color: #3b4640; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+  }
+  .pill.active { background: #1B4D3E; color: #fff; border-color: #1B4D3E; }
+
+  .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .invite-box { background: #faf8f4; border: 1px solid #e2dacb; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+  .invite-preview { white-space: pre-wrap; font-size: 0.84rem; color: #3b4640; background: #fff; border: 1px solid #e6dfd2; border-radius: 6px; padding: 10px; margin-top: 8px; line-height: 1.45; }
+
+  /* Responsive Mobile Drawer (< 960px) */
+  @media (max-width: 959px) {
+    .loc-menu-toggle { display: inline-flex; }
+    .loc-shell { display: block; }
+    .loc-sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0;
+      width: min(310px, 86vw); max-height: none; z-index: 820;
+      transform: translateX(-105%); transition: transform 0.25s ease;
+      box-shadow: 6px 0 24px rgba(11,37,20,0.28);
+      padding-top: 0; visibility: hidden;
+    }
+    body.loc-nav-open .loc-sidebar { transform: translateX(0); visibility: visible; }
+    .loc-sidebar-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 0 -12px 12px; padding: 14px 16px;
+      background: #0b2514; color: #fff; border-bottom: 3px solid #dda94c;
+      font-weight: 700; position: sticky; top: 0; z-index: 2;
+    }
+    .loc-drawer-close { background: transparent; border: none; color: #fff; font-size: 1.7rem; line-height: 1; cursor: pointer; padding: 0 4px; }
+    .loc-backdrop {
+      display: block; position: fixed; inset: 0;
+      background: rgba(11,37,20,0.45); z-index: 810;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    body.loc-nav-open .loc-backdrop { opacity: 1; pointer-events: auto; }
+    body.loc-nav-open { overflow: hidden; }
+    .loc-main { padding: 16px 14px 40px; max-width: 100%; }
+  }
+  @media (max-width: 560px) {
+    .loc-topbar { padding: 8px 10px; gap: 6px; }
+    .loc-brand-name { font-size: 0.88rem; }
+    .loc-brand-sub { max-width: 140px; font-size: 0.72rem; }
+    .loc-menu-toggle { padding: 6px 9px; gap: 6px; }
+    .loc-current-section { max-width: 105px; font-size: 0.8rem; }
+    .loc-logout-btn { padding: 7px 10px; font-size: 0.8rem; }
+    .form-grid-2 { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .ev-date-row { grid-template-columns: 1fr !important; }
+  }
 </style>
 <link rel="stylesheet" href="ffm-ui.css">
 <script src="shared/ffm-auth.js"></script>
 </head>
 <body>
-<div class="header">
-  <div><a href="products.html">← Products</a> <a href="location-checkout.html">Walk-In POS</a></div>
-  <button onclick="logout()">Logout</button>
-</div>
-<div class="container">
-  <div id="msg" class="msg"></div>
-  <h2 style="margin-top:4px">Location Settings</h2>
-  <div class="card" id="loc-settings">
-    <div id="loc-title" style="font-weight:600;color:#1B4D3E;margin-bottom:8px;"></div>
-    <label style="display:flex;align-items:center;gap:10px;font-size:0.95rem;">
-      <input type="checkbox" id="predelivery-only" style="width:20px;height:20px;margin:0;" onchange="saveLocationType()">
-      Pre-Delivery Only
-    </label>
-    <p style="font-size:0.8rem;color:#666;margin-top:6px;">When checked, location only accepts pre-delivery orders (no walk-in checkout)</p>
-    <div style="margin-top:14px;border-top:1px solid #eee;padding-top:12px;">
-      <label for="payment-mode" style="display:block;font-weight:600;color:#1B4D3E;font-size:0.95rem;margin-bottom:6px;">Accepted Payments</label>
-      <select id="payment-mode" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;font-size:0.95rem;background:#fff;">
-        <option value="both">Cash &amp; Card (Both)</option>
-        <option value="card_only">Card Only</option>
-        <option value="cash_only">Cash Only</option>
-      </select>
-      <p style="font-size:0.8rem;color:#666;margin-top:6px;">What walk-in shoppers can use at your in-person Location Checkout. Cash sales have no processing fee; only card sales have a Service Fee. Online orders, Pre-Delivery, and Producer Drops are always card-only.</p>
-      <button class="btn" type="button" onclick="savePaymentMode()">Save Accepted Payments</button>
-      <span id="payment-mode-note" style="display:block;font-size:0.8rem;color:#856404;margin-top:6px;"></span>
+
+<div class="loc-topbar">
+  <div class="loc-topbar-left">
+    <button type="button" class="loc-menu-toggle" id="loc-menu-toggle" onclick="toggleLocNav()" aria-controls="loc-sidebar" aria-expanded="false" aria-label="Open Location Admin Menu">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <span class="loc-menu-text">
+        <span class="loc-menu-word">Menu</span>
+        <span class="loc-current-section" id="loc-current-section">Open Transactions</span>
+      </span>
+    </button>
+    <div class="loc-brand-text">
+      <span class="loc-brand-name">Farm Fresh Montana</span>
+      <span class="loc-brand-sub" id="loc-header-name">Location Admin</span>
     </div>
   </div>
+  <button type="button" class="loc-logout-btn" onclick="logout()">Logout</button>
+</div>
 
-  <h2>Classes &amp; Training Events</h2>
-  <div class="card" id="loc-events-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-      <p style="font-size:0.86rem;color:#555;margin:0;flex:1;min-width:200px;">Host free or billable workshops (single date, multi-day series, or multiple sessions). Customer account required; card-only online with instant Stripe payout.</p>
-      <button class="btn" type="button" id="ev-new-btn" onclick="openEventEditor()">+ New Class / Event</button>
+<div class="loc-backdrop" id="loc-backdrop" onclick="closeLocNav()"></div>
+
+<div class="loc-shell">
+  <aside class="loc-sidebar" id="loc-sidebar" aria-label="Location Admin navigation">
+    <div class="loc-sidebar-head">
+      <span>Location Admin Menu</span>
+      <button type="button" class="loc-drawer-close" onclick="closeLocNav()" aria-label="Close menu">&times;</button>
     </div>
-    <div id="ev-editor" style="display:none;background:#faf8f4;border:1px solid #e2dacb;border-radius:10px;padding:14px;margin-bottom:14px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong id="ev-form-heading" style="color:#1B4D3E;font-size:1rem;">New Class / Training Event</strong>
-        <button type="button" class="btn sec" style="padding:4px 10px;font-size:0.8rem;" onclick="closeEventEditor()">Cancel</button>
+    <nav class="loc-nav">
+      <div class="loc-nav-group">
+        <div class="loc-nav-heading">Operations</div>
+        <button type="button" class="loc-nav-item active" data-section="open-transactions" onclick="switchSection('open-transactions')">
+          <span>Open Transactions</span>
+          <span class="loc-nav-badge" id="badge-open-tx">0</span>
+        </button>
+        <button type="button" class="loc-nav-item" data-section="inventory" onclick="switchSection('inventory')">
+          <span>Inventory on Hand</span>
+        </button>
+        <a class="loc-nav-item" href="location-checkout.html">
+          <span>Walk-In Checkout</span>
+          <span class="nav-ext">&#8599;</span>
+        </a>
+        <a class="loc-nav-item" href="products.html">
+          <span>Products &amp; Barcodes</span>
+          <span class="nav-ext">&#8599;</span>
+        </a>
       </div>
-      <input type="hidden" id="ev-id">
-      <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Event Title *</label>
-      <input id="ev-title" placeholder="e.g. Hands-On Sourdough Bread Workshop" maxlength="100">
-      <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Instructor / Host (optional)</label>
-      <input id="ev-instructor" placeholder="e.g. Sarah Miller, Meadowsweet Farm" maxlength="80">
-      <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Description</label>
-      <textarea id="ev-desc" rows="3" style="width:100%;padding:10px;margin-bottom:8px;border:1px solid #ddd;border-radius:6px;font-family:inherit;font-size:0.9rem;" placeholder="What attendees will learn, what to bring, what is included..."></textarea>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <div class="loc-nav-group">
+        <div class="loc-nav-heading">Producers</div>
+        <button type="button" class="loc-nav-item" data-section="producers" onclick="switchSection('producers')">
+          <span>Connected Producers</span>
+        </button>
+        <button type="button" class="loc-nav-item" data-section="producer-requests" onclick="switchSection('producer-requests')">
+          <span>Producer Requests</span>
+          <span class="loc-nav-badge" id="badge-prod-req">0</span>
+        </button>
+        <button type="button" class="loc-nav-item" data-section="producer-invite" onclick="switchSection('producer-invite')">
+          <span>Producer Invite</span>
+        </button>
+        <button type="button" class="loc-nav-item" data-section="compliance" onclick="switchSection('compliance')">
+          <span>Compliance Documents</span>
+        </button>
+      </div>
+
+      <div class="loc-nav-group">
+        <div class="loc-nav-heading">Events &amp; Marketing</div>
+        <button type="button" class="loc-nav-item" data-section="classes" onclick="switchSection('classes')">
+          <span>Classes &amp; Training Events</span>
+        </button>
+        <a class="loc-nav-item" href="location-promotions.html">
+          <span>Promotions &amp; AI Flyers</span>
+          <span class="nav-ext">&#8599;</span>
+        </a>
+        <button type="button" class="loc-nav-item" data-section="social" onclick="switchSection('social')">
+          <span>Social Posting</span>
+        </button>
+      </div>
+
+      <div class="loc-nav-group">
+        <div class="loc-nav-heading">Money &amp; Reports</div>
+        <button type="button" class="loc-nav-item" data-section="reports" onclick="switchSection('reports')">
+          <span>Reports</span>
+        </button>
+        <button type="button" class="loc-nav-item" data-section="cash-pickup" onclick="switchSection('cash-pickup')">
+          <span>Cash Pickup</span>
+        </button>
+      </div>
+
+      <div class="loc-nav-group">
+        <div class="loc-nav-heading">Account &amp; Settings</div>
+        <button type="button" class="loc-nav-item" data-section="settings" onclick="switchSection('settings')">
+          <span>Location Settings</span>
+        </button>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="loc-main">
+    <div id="msg" class="msg"></div>
+
+    <!-- SECTION: Open Transactions -->
+    <section class="loc-section active" id="sec-open-transactions" data-label="Open Transactions">
+      <div class="section-head">
         <div>
-          <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Schedule Type</label>
-          <select id="ev-mode" onchange="syncEvModeUi()" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;background:#fff;">
-            <option value="single">Single Date</option>
-            <option value="series">Multi-Day Series (1 ticket covers all dates)</option>
-            <option value="sessions">Multiple Sessions (separate dates &amp; seat caps)</option>
+          <h2>Open Transactions</h2>
+          <p class="section-sub">Open pre-delivery orders and pending pickups at this location.</p>
+        </div>
+        <button type="button" class="btn sec" onclick="loadOpenTransactions()">Refresh</button>
+      </div>
+      <div class="kpi-grid" id="open-tx-kpis"></div>
+      <div class="pill-row" id="open-tx-filters">
+        <button type="button" class="pill active" onclick="setOpenTxFilter('open', this)">All Open</button>
+        <button type="button" class="pill" onclick="setOpenTxFilter('pending', this)">Pending</button>
+        <button type="button" class="pill" onclick="setOpenTxFilter('confirmed', this)">Confirmed</button>
+        <button type="button" class="pill" onclick="setOpenTxFilter('paid', this)">Paid / Ready</button>
+        <button type="button" class="pill" onclick="setOpenTxFilter('all', this)">All Recent</button>
+      </div>
+      <div class="card" id="open-tx-list">
+        <p style="font-size:0.88rem;color:#666;">Loading open transactions...</p>
+      </div>
+    </section>
+
+    <!-- SECTION: Inventory on Hand -->
+    <section class="loc-section" id="sec-inventory" data-label="Inventory on Hand">
+      <div class="section-head">
+        <div>
+          <h2>Inventory on Hand</h2>
+          <p class="section-sub">Current stock levels at this location across connected producers.</p>
+        </div>
+        <button type="button" class="btn sec" onclick="loadInventoryOnHand()">Refresh</button>
+      </div>
+      <div class="kpi-grid" id="inv-kpis"></div>
+      <div class="card">
+        <div class="filter-bar">
+          <input type="search" id="inv-search" placeholder="Search product, category, or producer..." oninput="renderInventoryOnHand()">
+          <select id="inv-producer-filter" onchange="renderInventoryOnHand()">
+            <option value="">All Producers</option>
+          </select>
+          <select id="inv-stock-filter" onchange="renderInventoryOnHand()">
+            <option value="all">All Stock Levels</option>
+            <option value="in">In Stock (&gt; 0)</option>
+            <option value="low">Low Stock (1–5)</option>
+            <option value="out">Out of Stock (0)</option>
           </select>
         </div>
+        <div id="inv-list"><p style="font-size:0.88rem;color:#666;">Loading inventory...</p></div>
+      </div>
+    </section>
+
+    <!-- SECTION: Connected Producers -->
+    <section class="loc-section" id="sec-producers" data-label="Connected Producers">
+      <div class="section-head">
         <div>
-          <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Status</label>
-          <select id="ev-status" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;background:#fff;">
-            <option value="published">Published (Open)</option>
-            <option value="draft">Draft (Hidden)</option>
-            <option value="cancelled">Cancelled</option>
+          <h2>Connected Producers</h2>
+          <p class="section-sub">Manage Pickup % and Pre-Delivery % fees for producers selling at your location.</p>
+        </div>
+        <button type="button" class="btn sec" onclick="switchSection('producer-invite')">+ Invite Producer</button>
+      </div>
+      <div id="list"><p style="font-size:0.88rem;color:#666;">Loading producers...</p></div>
+    </section>
+
+    <!-- SECTION: Producer Requests -->
+    <section class="loc-section" id="sec-producer-requests" data-label="Producer Requests">
+      <div class="section-head">
+        <div>
+          <h2>Producer Requests</h2>
+          <p class="section-sub">Review and approve or decline producers requesting to sell at your location.</p>
+        </div>
+        <button type="button" class="btn sec" onclick="loadProducerRequests()">Refresh</button>
+      </div>
+      <div class="card" id="producer-requests-list">
+        <p style="font-size:0.88rem;color:#666;">Loading producer requests...</p>
+      </div>
+    </section>
+
+    <!-- SECTION: Producer Invite -->
+    <section class="loc-section" id="sec-producer-invite" data-label="Producer Invite">
+      <div class="section-head">
+        <div>
+          <h2>Producer Invite</h2>
+          <p class="section-sub">Invite local Montana farms, ranchers, bakers, and makers to sell at your location.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Direct Producer Sign-Up Link</h3>
+        <p style="font-size:0.86rem;color:#555;margin-bottom:10px;">Share this link with any producer. They can complete Quick Launch setup and request to connect with <strong id="invite-loc-name">your location</strong>.</p>
+        <div class="invite-box">
+          <input type="text" id="invite-link-input" readonly style="margin-bottom:10px;font-weight:600;color:#1B4D3E;background:#fff;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn" onclick="copyInviteLink()">Copy Invite Link</button>
+            <button type="button" class="btn sec" onclick="copyInviteSms()">Copy Text Message</button>
+            <button type="button" class="btn sec" onclick="copyInviteEmail()">Copy Email Invite</button>
+            <a id="invite-open-link" class="btn outline" href="quick-launch.html?type=producer" target="_blank" rel="noopener">Open Quick Launch</a>
+          </div>
+        </div>
+        <h3 style="margin-top:12px;">Ready-to-Send Invite Message</h3>
+        <div class="invite-preview" id="invite-message-preview"></div>
+      </div>
+    </section>
+
+    <!-- SECTION: Compliance Documents -->
+    <section class="loc-section" id="sec-compliance" data-label="Compliance Documents">
+      <div class="section-head">
+        <div>
+          <h2>Producer Compliance Documents</h2>
+          <p class="section-sub">Licenses, permits, and cottage food registrations uploaded by your connected producers.</p>
+        </div>
+      </div>
+      <div class="card" id="compliance-docs">
+        <p style="font-size:0.88rem;color:#666;">Loading producer documents...</p>
+      </div>
+    </section>
+
+    <!-- SECTION: Classes & Training Events -->
+    <section class="loc-section" id="sec-classes" data-label="Classes &amp; Events">
+      <div class="section-head">
+        <div>
+          <h2>Classes &amp; Training Events</h2>
+          <p class="section-sub">Host free or billable workshops (single date, multi-day series, or multiple sessions). Customer account required; card-only online with instant Stripe payout.</p>
+        </div>
+        <button class="btn" type="button" id="ev-new-btn" onclick="openEventEditor()">+ New Class / Event</button>
+      </div>
+      <div class="card" id="loc-events-card">
+        <div id="ev-editor" style="display:none;background:#faf8f4;border:1px solid #e2dacb;border-radius:10px;padding:14px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong id="ev-form-heading" style="color:#1B4D3E;font-size:1rem;">New Class / Training Event</strong>
+            <button type="button" class="btn sec" style="padding:4px 10px;font-size:0.8rem;" onclick="closeEventEditor()">Cancel</button>
+          </div>
+          <input type="hidden" id="ev-id">
+          <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Event Title *</label>
+          <input id="ev-title" placeholder="e.g. Hands-On Sourdough Bread Workshop" maxlength="100">
+          <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Instructor / Host (optional)</label>
+          <input id="ev-instructor" placeholder="e.g. Sarah Miller, Meadowsweet Farm" maxlength="80">
+          <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Description</label>
+          <textarea id="ev-desc" rows="3" placeholder="What attendees will learn, what to bring, what is included..."></textarea>
+
+          <div class="form-grid-2" style="margin-bottom:8px;">
+            <div>
+              <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Schedule Type</label>
+              <select id="ev-mode" onchange="syncEvModeUi()">
+                <option value="single">Single Date</option>
+                <option value="series">Multi-Day Series (1 ticket covers all dates)</option>
+                <option value="sessions">Multiple Sessions (separate dates &amp; seat caps)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Status</label>
+              <select id="ev-status">
+                <option value="published">Published (Open)</option>
+                <option value="draft">Draft (Hidden)</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;">Event Date(s) &amp; Times *</label>
+              <button type="button" class="btn sec" style="padding:4px 10px;font-size:0.78rem;" onclick="addEvDateRow()">+ Add Date</button>
+            </div>
+            <div id="ev-dates-wrap"></div>
+          </div>
+
+          <div class="form-grid-2">
+            <div>
+              <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Price per Seat ($ — 0 for Free)</label>
+              <input id="ev-price" type="number" min="0" step="0.01" value="0" placeholder="0.00">
+            </div>
+            <div>
+              <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Seat Limit (blank = Unlimited)</label>
+              <input id="ev-capacity" type="number" min="1" step="1" placeholder="e.g. 12">
+            </div>
+          </div>
+          <p style="font-size:0.76rem;color:#666;margin:-2px 0 8px;">Billable classes use the standard card billing matrix: customer pays card Service Fee, your location receives instant Stripe payout minus the 0.25% monthly admin fee.</p>
+
+          <div class="form-grid-2">
+            <div>
+              <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Max Seats / Customer</label>
+              <input id="ev-max-seats" type="number" min="1" max="20" value="4">
+            </div>
+            <div>
+              <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Registration Cutoff (optional)</label>
+              <input id="ev-cutoff" type="datetime-local">
+            </div>
+          </div>
+
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;margin:4px 0 10px;">
+            <input type="checkbox" id="ev-waitlist" style="width:18px;height:18px;margin:0;">
+            Allow waitlist when full
+          </label>
+
+          <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Cancellation Policy (optional)</label>
+          <input id="ev-policy" placeholder="e.g. Full refund up to 48 hours before class.">
+
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+            <button type="button" class="btn" id="ev-save-btn" onclick="saveLocationEvent()">Save Class / Event</button>
+            <button type="button" class="btn sec" onclick="closeEventEditor()">Cancel</button>
+          </div>
+        </div>
+
+        <div id="ev-roster-box" style="display:none;background:#f4f8f6;border:1px solid #c9ddd3;border-radius:10px;padding:14px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong id="ev-roster-title" style="color:#1B4D3E;">Attendee Roster</strong>
+            <button type="button" class="btn sec" style="padding:4px 10px;font-size:0.8rem;" onclick="closeEvRoster()">Close</button>
+          </div>
+          <div id="ev-roster-list" style="margin-bottom:12px;"></div>
+          <div style="border-top:1px solid #d7e4dd;padding-top:10px;">
+            <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Send Reminder / Update to Registered Attendees</label>
+            <textarea id="ev-update-msg" rows="2" placeholder="e.g. Reminder: please bring an apron and mixing bowl!"></textarea>
+            <button type="button" class="btn" style="font-size:0.84rem;" onclick="sendEvAttendeeUpdate()">Send Update (Email &amp; SMS)</button>
+          </div>
+        </div>
+
+        <div id="ev-list"><p style="font-size:0.85rem;color:#666">Loading classes &amp; events…</p></div>
+      </div>
+    </section>
+
+    <!-- SECTION: Social Posting -->
+    <section class="loc-section" id="sec-social" data-label="Social Posting">
+      <div class="section-head">
+        <div>
+          <h2>Social Media &amp; Posting</h2>
+          <p class="section-sub">Share your location link and keep your social links up to date.</p>
+        </div>
+      </div>
+      <div id="loc-social-post"></div>
+      <div id="loc-social-links"></div>
+    </section>
+
+    <!-- SECTION: Reports -->
+    <section class="loc-section" id="sec-reports" data-label="Reports">
+      <div class="section-head">
+        <div>
+          <h2>Location Reports</h2>
+          <p class="section-sub">Sales summary, Card vs. Cash breakdown, location commission, and 0.25% platform admin fee share.</p>
+        </div>
+        <button type="button" class="btn outline" onclick="exportReportCsv()">Export CSV</button>
+      </div>
+      <div class="card">
+        <div class="pill-row" id="report-range-pills">
+          <button type="button" class="pill" onclick="setReportPreset('today', this)">Today</button>
+          <button type="button" class="pill" onclick="setReportPreset('7d', this)">Last 7 Days</button>
+          <button type="button" class="pill active" onclick="setReportPreset('30d', this)">Last 30 Days</button>
+          <button type="button" class="pill" onclick="setReportPreset('all', this)">All Time</button>
+        </div>
+        <div class="filter-bar">
+          <input type="date" id="rfrom" aria-label="From date">
+          <input type="date" id="rto" aria-label="To date">
+          <button type="button" class="btn" onclick="genReport()">Sales Report</button>
+          <button type="button" class="btn sec" onclick="genInv()">Inventory Report</button>
+          <button type="button" class="btn sec" onclick="openMarketRecords()">Market Registration (MCA 50-50-121)</button>
+        </div>
+        <p style="font-size:0.78rem;color:#666;margin-top:4px;">Note: Cash walk-in sales have <strong>$0 processing fee</strong>; only card sales have a Card Service Fee.</p>
+      </div>
+      <div class="kpi-grid" id="report-kpis"></div>
+      <div id="report-out"></div>
+    </section>
+
+    <!-- SECTION: Cash Pickup -->
+    <section class="loc-section" id="sec-cash-pickup" data-label="Cash Pickup">
+      <div class="section-head">
+        <div>
+          <h2>Cash Pickup Owed to Producers</h2>
+          <p class="section-sub">Read-only cash pickup ledger. Only the Producer can verify cash pickup in the Producer Portal.</p>
+        </div>
+      </div>
+      <div class="card" id="cash-pickup-panel">
+        <p style="font-size:0.88rem;color:#666;">Loading cash pickup balances...</p>
+      </div>
+    </section>
+
+    <!-- SECTION: Location Settings -->
+    <section class="loc-section" id="sec-settings" data-label="Location Settings">
+      <div class="section-head">
+        <div>
+          <h2>Location Settings</h2>
+          <p class="section-sub">Configure service mode, accepted walk-in payment methods, and location profile.</p>
+        </div>
+      </div>
+      <div class="card" id="loc-settings">
+        <div id="loc-title" style="font-weight:700;font-size:1.08rem;color:#1B4D3E;margin-bottom:4px;"></div>
+        <div id="loc-meta" style="font-size:0.84rem;color:#666;margin-bottom:12px;"></div>
+        <label style="display:flex;align-items:center;gap:10px;font-size:0.95rem;">
+          <input type="checkbox" id="predelivery-only" style="width:20px;height:20px;margin:0;" onchange="saveLocationType()">
+          Pre-Delivery Only
+        </label>
+        <p style="font-size:0.8rem;color:#666;margin-top:6px;">When checked, location only accepts pre-delivery orders (no walk-in checkout)</p>
+        <div style="margin-top:14px;border-top:1px solid #eee;padding-top:12px;">
+          <label for="payment-mode" style="display:block;font-weight:600;color:#1B4D3E;font-size:0.95rem;margin-bottom:6px;">Accepted Payments</label>
+          <select id="payment-mode">
+            <option value="both">Cash &amp; Card (Both)</option>
+            <option value="card_only">Card Only</option>
+            <option value="cash_only">Cash Only</option>
           </select>
+          <p style="font-size:0.8rem;color:#666;margin-bottom:10px;">What walk-in shoppers can use at your in-person Location Checkout. Cash sales have no processing fee; only card sales have a Service Fee. Online orders, Pre-Delivery, and Producer Drops are always card-only.</p>
+          <button class="btn" type="button" onclick="savePaymentMode()">Save Accepted Payments</button>
+          <span id="payment-mode-note" style="display:block;font-size:0.8rem;color:#856404;margin-top:6px;"></span>
         </div>
       </div>
-
-      <div style="margin-bottom:10px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;">Event Date(s) &amp; Times *</label>
-          <button type="button" class="btn sec" style="padding:4px 10px;font-size:0.78rem;" onclick="addEvDateRow()">+ Add Date</button>
-        </div>
-        <div id="ev-dates-wrap"></div>
-      </div>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <div>
-          <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Price per Seat ($ — 0 for Free)</label>
-          <input id="ev-price" type="number" min="0" step="0.01" value="0" placeholder="0.00">
-        </div>
-        <div>
-          <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Seat Limit (blank = Unlimited)</label>
-          <input id="ev-capacity" type="number" min="1" step="1" placeholder="e.g. 12">
-        </div>
-      </div>
-      <p style="font-size:0.76rem;color:#666;margin:-2px 0 8px;">Billable classes use the standard card billing matrix: customer pays card Service Fee, your location receives instant Stripe payout minus the 0.25% monthly admin fee.</p>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <div>
-          <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Max Seats / Customer</label>
-          <input id="ev-max-seats" type="number" min="1" max="20" value="4">
-        </div>
-        <div>
-          <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Registration Cutoff (optional)</label>
-          <input id="ev-cutoff" type="datetime-local">
-        </div>
-      </div>
-
-      <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;margin:4px 0 10px;">
-        <input type="checkbox" id="ev-waitlist" style="width:18px;height:18px;margin:0;">
-        Allow waitlist when full
-      </label>
-
-      <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Cancellation Policy (optional)</label>
-      <input id="ev-policy" placeholder="e.g. Full refund up to 48 hours before class.">
-
-      <div style="display:flex;gap:8px;margin-top:8px;">
-        <button type="button" class="btn" id="ev-save-btn" onclick="saveLocationEvent()">Save Class / Event</button>
-        <button type="button" class="btn sec" onclick="closeEventEditor()">Cancel</button>
-      </div>
-    </div>
-
-    <div id="ev-roster-box" style="display:none;background:#f4f8f6;border:1px solid #c9ddd3;border-radius:10px;padding:14px;margin-bottom:14px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong id="ev-roster-title" style="color:#1B4D3E;">Attendee Roster</strong>
-        <button type="button" class="btn sec" style="padding:4px 10px;font-size:0.8rem;" onclick="closeEvRoster()">Close</button>
-      </div>
-      <div id="ev-roster-list" style="margin-bottom:12px;"></div>
-      <div style="border-top:1px solid #d7e4dd;padding-top:10px;">
-        <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Send Reminder / Update to Registered Attendees</label>
-        <textarea id="ev-update-msg" rows="2" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;font-family:inherit;font-size:0.86rem;margin-bottom:6px;" placeholder="e.g. Reminder: please bring an apron and mixing bowl!"></textarea>
-        <button type="button" class="btn" style="font-size:0.84rem;" onclick="sendEvAttendeeUpdate()">Send Update (Email &amp; SMS)</button>
-      </div>
-    </div>
-
-    <div id="ev-list"><p style="font-size:0.85rem;color:#666">Loading classes &amp; events…</p></div>
-  </div>
-
-  <h2>Social Media</h2>
-  <div id="loc-social-post"></div>
-  <div id="loc-social-links"></div>
-
-  <h2>Cash Pickup Owed to Producers</h2>
-  <div class="card" id="cash-pickup-panel">
-    <p style="font-size:0.85rem;color:#666">Loading cash pickup balances...</p>
-  </div>
-
-  <h2>Producers</h2>
-  <div id="list"></div>
-
-  <h2>Producer Compliance Documents</h2>
-  <div class="card" id="compliance-docs">
-    <p style="font-size:0.85rem;color:#666">Loading producer documents...</p>
-  </div>
-
-  <h2>Active Promotions</h2>
-  <div class="card">
-    <p style="font-size:0.9rem;margin-bottom:10px;">Promotions from producers for this location. Print posters for walk-in customers.</p>
-    <a href="location-promotions.html" class="btn" style="display:inline-block;text-decoration:none;">View Promotions</a>
-  </div>
-
-  <h2>Reports</h2>
-  <div class="card">
-    <input type="date" id="rfrom" style="margin-bottom:8px"><input type="date" id="rto" style="margin-bottom:8px">
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn" onclick="genReport()">Sales Report</button>
-      <button class="btn" onclick="genInv()">Inventory Report</button>
-      <button class="btn sec" onclick="openMarketRecords()">Market Registration (MCA 50-50-121)</button>
-    </div>
-  </div>
-  <div id="report-out"></div>
+    </section>
+  </main>
 </div>
+
 <script>
 const user = localStorage.getItem('ffm_user') || localStorage.getItem('ffm_vendor_id') || localStorage.getItem('ffm_location_id') || localStorage.getItem('location_id') || localStorage.getItem('producer_id') || localStorage.getItem('vendor_id');
 if (!user) location.href = 'login.html';
@@ -201,13 +597,40 @@ const SUPA_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
 let prods = [];
 let vendorMap = {};
+let locProfile = null;
+let openTxRows = [];
+let openTxItemsByOrder = {};
+let openTxFilter = 'open';
+let invRowsCache = [];
+let reportSalesCache = [];
+let reportDisbCache = [];
+let reportPreset = '30d';
+
+const VALID_SECTIONS = [
+  'open-transactions', 'inventory', 'producers', 'producer-requests',
+  'producer-invite', 'compliance', 'classes', 'social',
+  'reports', 'cash-pickup', 'settings'
+];
 
 function getLocId() {
   return localStorage.getItem('ffm_location_id') || localStorage.getItem('location_id') || '1';
 }
 
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
 async function api(path, opts = {}) {
-  const r = await fetch(SUPA_URL + '/rest/v1/' + path, { ...opts, headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...(opts.headers||{}) } });
+  const r = await fetch(SUPA_URL + '/rest/v1/' + path, {
+    ...opts,
+    headers: {
+      'apikey': KEY,
+      'Authorization': 'Bearer ' + KEY,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=representation',
+      ...(opts.headers || {})
+    }
+  });
   return r.json();
 }
 
@@ -216,22 +639,78 @@ function ffmPaymentMode(loc) {
   return (m === 'card_only' || m === 'cash_only') ? m : 'both';
 }
 
+/* ===== Navigation & Drawer ===== */
+function toggleLocNav() {
+  const open = document.body.classList.toggle('loc-nav-open');
+  const btn = document.getElementById('loc-menu-toggle');
+  if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+function closeLocNav() {
+  document.body.classList.remove('loc-nav-open');
+  const btn = document.getElementById('loc-menu-toggle');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+function switchSection(sectionId, pushHash = true) {
+  const id = VALID_SECTIONS.includes(sectionId) ? sectionId : 'open-transactions';
+  document.querySelectorAll('.loc-section').forEach(el => el.classList.remove('active'));
+  const target = document.getElementById('sec-' + id);
+  if (target) target.classList.add('active');
+
+  document.querySelectorAll('.loc-nav-item[data-section]').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-section') === id);
+  });
+
+  const label = target ? (target.getAttribute('data-label') || id) : id;
+  const curEl = document.getElementById('loc-current-section');
+  if (curEl) curEl.textContent = label;
+
+  if (pushHash && location.hash !== '#' + id) {
+    try { history.replaceState(null, '', '#' + id); } catch (_) { location.hash = id; }
+  }
+  closeLocNav();
+
+  if (id === 'reports' && !reportSalesCache.length) {
+    setReportPreset(reportPreset);
+  }
+}
+
+window.addEventListener('hashchange', () => {
+  const h = (location.hash || '').replace(/^#/, '');
+  if (VALID_SECTIONS.includes(h)) switchSection(h, false);
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeLocNav();
+});
+
+/* ===== Initial Load ===== */
 async function load() {
   const locId = getLocId();
+  const initialHash = (location.hash || '').replace(/^#/, '');
+  if (VALID_SECTIONS.includes(initialHash)) switchSection(initialHash, false);
+
   const [locRaw, lvRows, vendorsList] = await Promise.all([
-    api('locations?id=eq.' + locId + '&select=id,name,predelivery_only,payment_mode'),
+    api('locations?id=eq.' + locId + '&select=id,name,address,phone,email,predelivery_only,payment_mode'),
     api('location_vendors?location_id=eq.' + locId + '&select=id,location_id,vendor_id,fee_percent,predelivery_fee_percent'),
     api('vendors?select=id,name,email,allow_predelivery,producer_type,license_number,cottage_food_registration')
   ]);
 
-  // Before the Location Payment Mode database update is run, payment_mode doesn't exist: retry without it
   let loc = locRaw;
   if (!Array.isArray(loc)) loc = await api('locations?id=eq.' + locId + '&select=id,name,predelivery_only');
   if (Array.isArray(loc) && loc[0]) {
-    document.getElementById('loc-title').textContent = loc[0].name || ('Location #' + locId);
+    locProfile = loc[0];
+    const locName = loc[0].name || ('Location #' + locId);
+    document.getElementById('loc-title').textContent = locName;
+    document.getElementById('loc-header-name').textContent = locName;
+    const metaParts = [loc[0].address, loc[0].phone, loc[0].email].filter(Boolean);
+    document.getElementById('loc-meta').textContent = metaParts.join(' · ');
     document.getElementById('predelivery-only').checked = !!loc[0].predelivery_only;
     document.getElementById('payment-mode').value = ffmPaymentMode(loc[0]);
-    if (!('payment_mode' in loc[0])) document.getElementById('payment-mode-note').textContent = 'Accepted Payments will save after the Location Payment Mode database update is run.';
+    if (!('payment_mode' in loc[0])) {
+      document.getElementById('payment-mode-note').textContent = 'Accepted Payments will save after the Location Payment Mode database update is run.';
+    }
   }
 
   vendorMap = {};
@@ -239,16 +718,391 @@ async function load() {
 
   prods = Array.isArray(lvRows) ? lvRows.map(lv => ({ ...lv, vendor: vendorMap[lv.vendor_id] || {} })) : [];
   render();
-  await Promise.all([loadCashPickup(locId), loadComplianceDocs()]);
+  initProducerInvite();
+
+  await Promise.all([
+    loadOpenTransactions(),
+    loadInventoryOnHand(),
+    loadProducerRequests(),
+    loadCashPickup(locId),
+    loadComplianceDocs()
+  ]);
   initLocSocial();
+  setReportPreset('30d');
 }
 
+/* ===== Open Transactions ===== */
+async function loadOpenTransactions() {
+  const locId = getLocId();
+  const listEl = document.getElementById('open-tx-list');
+  try {
+    const orders = await api('predelivery_orders?location_id=eq.' + locId + '&select=*&order=created_at.desc&limit=100');
+    openTxRows = Array.isArray(orders) ? orders : [];
+    openTxItemsByOrder = {};
+
+    const orderIds = openTxRows.map(o => o.id).filter(Boolean).slice(0, 60);
+    if (orderIds.length) {
+      const items = await api('predelivery_order_items?order_id=in.(' + orderIds.join(',') + ')&select=*');
+      if (Array.isArray(items)) {
+        items.forEach(it => {
+          if (!openTxItemsByOrder[it.order_id]) openTxItemsByOrder[it.order_id] = [];
+          openTxItemsByOrder[it.order_id].push(it);
+        });
+      }
+    }
+    renderOpenTransactions();
+  } catch (e) {
+    listEl.innerHTML = '<p style="color:#c0392b;font-size:0.88rem;">Could not load open transactions.</p>';
+  }
+}
+
+function isOrderOpen(o) {
+  const st = String(o.status || 'pending').toLowerCase();
+  return !['completed', 'cancelled', 'canceled', 'picked_up', 'fulfilled', 'refunded'].includes(st);
+}
+
+function setOpenTxFilter(mode, btn) {
+  openTxFilter = mode;
+  document.querySelectorAll('#open-tx-filters .pill').forEach(p => p.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderOpenTransactions();
+}
+
+function renderOpenTransactions() {
+  const listEl = document.getElementById('open-tx-list');
+  const kpiEl = document.getElementById('open-tx-kpis');
+  const badgeEl = document.getElementById('badge-open-tx');
+
+  const openOnly = openTxRows.filter(isOrderOpen);
+  const openTotal = openOnly.reduce((s, o) => s + (Number(o.total || o.total_amount || 0)), 0);
+  const pendingCount = openOnly.filter(o => String(o.status || '').toLowerCase() === 'pending').length;
+  const readyCount = openOnly.filter(o => ['paid', 'ready', 'confirmed'].includes(String(o.status || '').toLowerCase())).length;
+
+  if (badgeEl) {
+    badgeEl.textContent = String(openOnly.length);
+    badgeEl.classList.toggle('show', openOnly.length > 0);
+  }
+
+  kpiEl.innerHTML =
+    '<div class="kpi-card"><div class="kpi-label">Open Pre-Orders</div><div class="kpi-val">' + openOnly.length + '</div><div class="kpi-note">Awaiting pickup / fulfillment</div></div>' +
+    '<div class="kpi-card"><div class="kpi-label">Open Value</div><div class="kpi-val">$' + openTotal.toFixed(2) + '</div><div class="kpi-note">Across open pre-orders</div></div>' +
+    '<div class="kpi-card"><div class="kpi-label">Pending Review</div><div class="kpi-val">' + pendingCount + '</div><div class="kpi-note">Awaiting confirmation</div></div>' +
+    '<div class="kpi-card"><div class="kpi-label">Confirmed / Paid</div><div class="kpi-val">' + readyCount + '</div><div class="kpi-note">Scheduled for pickup</div></div>';
+
+  let filtered = openTxRows;
+  if (openTxFilter === 'open') filtered = openOnly;
+  else if (openTxFilter === 'pending') filtered = openOnly.filter(o => String(o.status || '').toLowerCase() === 'pending');
+  else if (openTxFilter === 'confirmed') filtered = openOnly.filter(o => String(o.status || '').toLowerCase() === 'confirmed');
+  else if (openTxFilter === 'paid') filtered = openOnly.filter(o => ['paid', 'ready'].includes(String(o.status || '').toLowerCase()));
+
+  if (!filtered.length) {
+    listEl.innerHTML = '<p style="font-size:0.9rem;color:#666;">No matching transactions for this location right now.</p>';
+    return;
+  }
+
+  let html = '';
+  filtered.forEach(o => {
+    const st = String(o.status || 'pending');
+    const stLow = st.toLowerCase();
+    const badgeClass = ['paid', 'confirmed', 'ready', 'completed', 'picked_up'].includes(stLow) ? 'ok' : (['cancelled', 'canceled'].includes(stLow) ? 'warn' : 'open');
+    const vName = o.vendor_id && vendorMap[o.vendor_id] ? vendorMap[o.vendor_id].name : (o.vendor_id ? ('Producer #' + o.vendor_id) : '');
+    const pickupDate = o.confirmed_pickup_date || o.requested_pickup_date || '';
+    const total = Number(o.total || o.total_amount || 0);
+    const items = openTxItemsByOrder[o.id] || [];
+    let itemText = '';
+    if (items.length) {
+      itemText = items.map(it => (it.quantity || 1) + '× ' + (it.product_name || it.name || ('Item #' + (it.product_id || '')))).join(', ');
+    } else if (o.drop_items_json) {
+      try {
+        const arr = typeof o.drop_items_json === 'string' ? JSON.parse(o.drop_items_json) : o.drop_items_json;
+        if (Array.isArray(arr) && arr.length) itemText = arr.map(it => (it.qty || it.quantity || 1) + '× ' + (it.name || it.product_name || 'Item')).join(', ');
+      } catch (_) {}
+    }
+
+    html += '<div class="list-item" style="flex-direction:column;align-items:stretch;gap:6px;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">' +
+        '<div>' +
+          '<strong>' + esc(o.customer_name || o.customer_email || ('Order #' + (o.order_number || o.id))) + '</strong>' +
+          (o.order_number ? ' <span style="font-size:0.78rem;color:#666;">(' + esc(o.order_number) + ')</span>' : '') +
+          '<div style="font-size:0.8rem;color:#555;margin-top:2px;">' +
+            [vName, pickupDate ? 'Pickup: ' + pickupDate : '', o.pickup_window_label || '', o.customer_phone || o.customer_email || ''].filter(Boolean).map(esc).join(' · ') +
+          '</div>' +
+        '</div>' +
+        '<div style="text-align:right;">' +
+          '<span class="badge ' + badgeClass + '">' + esc(st) + '</span>' +
+          '<div style="font-weight:700;color:#1B4D3E;margin-top:4px;">$' + total.toFixed(2) + '</div>' +
+        '</div>' +
+      '</div>' +
+      (itemText ? '<div style="font-size:0.82rem;color:#3b4640;background:#fff;border:1px solid #ece5d8;border-radius:6px;padding:6px 8px;">' + esc(itemText) + '</div>' : '') +
+    '</div>';
+  });
+  listEl.innerHTML = html;
+}
+
+/* ===== Inventory on Hand ===== */
+async function loadInventoryOnHand() {
+  const locId = getLocId();
+  const listEl = document.getElementById('inv-list');
+  try {
+    const [invRows, prodsRaw] = await Promise.all([
+      api('location_inventory?location_id=eq.' + locId + '&select=id,product_id,inventory'),
+      api('products?select=id,name,category,price,vendor_id,is_home_kitchen,barcode')
+    ]);
+    let prodList = prodsRaw;
+    if (!Array.isArray(prodList)) {
+      prodList = await api('products?select=id,name,category,price,vendor_id,barcode');
+    }
+    const pMap = {};
+    if (Array.isArray(prodList)) prodList.forEach(p => pMap[p.id] = p);
+
+    invRowsCache = (Array.isArray(invRows) ? invRows : [])
+      .map(r => {
+        const p = pMap[r.product_id];
+        if (!p) return null;
+        const v = vendorMap[p.vendor_id] || {};
+        return {
+          id: r.id,
+          product_id: r.product_id,
+          inventory: Number(r.inventory || 0),
+          name: p.name || ('Product #' + r.product_id),
+          category: p.category || 'General',
+          price: Number(p.price || 0),
+          vendor_id: p.vendor_id,
+          vendor_name: v.name || (p.vendor_id ? ('Producer #' + p.vendor_id) : 'Unknown'),
+          is_home_kitchen: !!p.is_home_kitchen,
+          barcode: p.barcode || ''
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    const sel = document.getElementById('inv-producer-filter');
+    if (sel) {
+      const curVal = sel.value;
+      const producers = Array.from(new Map(invRowsCache.map(x => [String(x.vendor_id || ''), x.vendor_name])).entries())
+        .filter(([k]) => k)
+        .sort((a, b) => a[1].localeCompare(b[1]));
+      sel.innerHTML = '<option value="">All Producers</option>' +
+        producers.map(([id, name]) => '<option value="' + esc(id) + '">' + esc(name) + '</option>').join('');
+      sel.value = curVal;
+    }
+
+    renderInventoryOnHand();
+  } catch (e) {
+    listEl.innerHTML = '<p style="color:#c0392b;font-size:0.88rem;">Could not load inventory on hand.</p>';
+  }
+}
+
+function renderInventoryOnHand() {
+  const listEl = document.getElementById('inv-list');
+  const kpiEl = document.getElementById('inv-kpis');
+  const q = String((document.getElementById('inv-search') || {}).value || '').trim().toLowerCase();
+  const prodId = String((document.getElementById('inv-producer-filter') || {}).value || '');
+  const stockMode = String((document.getElementById('inv-stock-filter') || {}).value || 'all');
+
+  const totalSkus = invRowsCache.length;
+  const totalUnits = invRowsCache.reduce((s, r) => s + r.inventory, 0);
+  const lowCount = invRowsCache.filter(r => r.inventory > 0 && r.inventory <= 5).length;
+  const outCount = invRowsCache.filter(r => r.inventory <= 0).length;
+
+  kpiEl.innerHTML =
+    '<div class="kpi-card"><div class="kpi-label">Active SKUs</div><div class="kpi-val">' + totalSkus + '</div></div>' +
+    '<div class="kpi-card"><div class="kpi-label">Total Units</div><div class="kpi-val">' + totalUnits + '</div></div>' +
+    '<div class="kpi-card"><div class="kpi-label">Low Stock (1–5)</div><div class="kpi-val" style="color:#856404;">' + lowCount + '</div></div>' +
+    '<div class="kpi-card"><div class="kpi-label">Out of Stock</div><div class="kpi-val" style="color:#a94442;">' + outCount + '</div></div>';
+
+  const rows = invRowsCache.filter(r => {
+    if (prodId && String(r.vendor_id || '') !== prodId) return false;
+    if (stockMode === 'in' && r.inventory <= 0) return false;
+    if (stockMode === 'low' && !(r.inventory > 0 && r.inventory <= 5)) return false;
+    if (stockMode === 'out' && r.inventory > 0) return false;
+    if (q) {
+      const hay = (r.name + ' ' + r.category + ' ' + r.vendor_name + ' ' + r.barcode).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (!rows.length) {
+    listEl.innerHTML = '<p style="font-size:0.9rem;color:#666;">No inventory items match your filter.</p>';
+    return;
+  }
+
+  let hasHomeKitchen = false;
+  let html = '<div class="table-wrap"><table><tr><th>Product</th><th>Producer</th><th>Category</th><th>Price</th><th>On Hand</th></tr>';
+  rows.forEach(r => {
+    if (r.is_home_kitchen) hasHomeKitchen = true;
+    const qtyBadge = r.inventory <= 0
+      ? '<span class="badge warn">0 (Out)</span>'
+      : (r.inventory <= 5 ? '<span class="badge open">' + r.inventory + ' (Low)</span>' : '<span class="badge ok">' + r.inventory + '</span>');
+    html += '<tr>' +
+      '<td><strong>' + esc(r.name) + (r.is_home_kitchen ? ' <span title="Homemade food item (MCA 50-49-203)" style="color:#8a6d1f;">*</span>' : '') + '</strong>' +
+        (r.barcode ? '<div style="font-size:0.74rem;color:#777;">' + esc(r.barcode) + '</div>' : '') +
+      '</td>' +
+      '<td>' + esc(r.vendor_name) + '</td>' +
+      '<td>' + esc(r.category) + '</td>' +
+      '<td>$' + r.price.toFixed(2) + '</td>' +
+      '<td>' + qtyBadge + '</td>' +
+    '</tr>';
+  });
+  html += '</table></div>';
+  if (hasHomeKitchen) {
+    html += '<p style="font-size:0.76rem;color:#666;margin-top:8px;">* Homemade food item produced in a home kitchen (MCA 50-49-203).</p>';
+  }
+  listEl.innerHTML = html;
+}
+
+/* ===== Producer Requests ===== */
+async function loadProducerRequests() {
+  const locId = getLocId();
+  const el = document.getElementById('producer-requests-list');
+  const badgeEl = document.getElementById('badge-prod-req');
+  try {
+    const rows = await api('vendor_location_requests?location_id=eq.' + locId + '&select=*&order=created_at.desc&limit=100');
+    const all = Array.isArray(rows) ? rows : [];
+    const pending = all.filter(r => String(r.status || 'pending').toLowerCase() === 'pending');
+    const resolved = all.filter(r => String(r.status || 'pending').toLowerCase() !== 'pending');
+
+    if (badgeEl) {
+      badgeEl.textContent = String(pending.length);
+      badgeEl.classList.toggle('show', pending.length > 0);
+    }
+
+    if (!all.length) {
+      el.innerHTML = '<p style="font-size:0.9rem;color:#666;">No producer join requests yet. Share your link under <strong>Producer Invite</strong> to invite local producers.</p>';
+      return;
+    }
+
+    let html = '';
+    if (pending.length) {
+      html += '<h3 style="margin-bottom:10px;">Pending Requests (' + pending.length + ')</h3>';
+      pending.forEach(r => {
+        const v = vendorMap[r.vendor_id] || {};
+        const vName = v.name || ('Producer #' + r.vendor_id);
+        const dt = r.created_at ? new Date(r.created_at).toLocaleDateString() : '';
+        html += '<div class="list-item" style="flex-direction:column;align-items:stretch;gap:8px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">' +
+            '<div>' +
+              '<strong>' + esc(vName) + '</strong>' +
+              '<div style="font-size:0.8rem;color:#666;">' + [v.email || '', v.producer_type || 'producer', dt].filter(Boolean).map(esc).join(' · ') + '</div>' +
+              (r.message ? '<div style="font-size:0.84rem;color:#3b4640;margin-top:4px;">“' + esc(r.message) + '”</div>' : '') +
+            '</div>' +
+            '<span class="badge open">Pending</span>' +
+          '</div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+            '<button type="button" class="btn" onclick="approveProducerRequest(' + Number(r.id) + ',' + Number(r.vendor_id) + ')">Approve &amp; Connect</button>' +
+            '<button type="button" class="btn danger" onclick="declineProducerRequest(' + Number(r.id) + ')">Decline</button>' +
+          '</div>' +
+        '</div>';
+      });
+    } else {
+      html += '<p style="font-size:0.9rem;color:#155724;margin-bottom:12px;">All caught up — no pending producer requests right now.</p>';
+    }
+
+    if (resolved.length) {
+      html += '<h3 style="margin:14px 0 8px;">Recent Decisions</h3>';
+      resolved.slice(0, 15).forEach(r => {
+        const v = vendorMap[r.vendor_id] || {};
+        const vName = v.name || ('Producer #' + r.vendor_id);
+        const st = String(r.status || '');
+        const bCls = st.toLowerCase() === 'approved' ? 'ok' : 'warn';
+        html += '<div class="list-item">' +
+          '<div><strong>' + esc(vName) + '</strong><div style="font-size:0.78rem;color:#666;">' + (r.created_at ? new Date(r.created_at).toLocaleDateString() : '') + '</div></div>' +
+          '<span class="badge ' + bCls + '">' + esc(st) + '</span>' +
+        '</div>';
+      });
+    }
+
+    el.innerHTML = html;
+  } catch (e) {
+    el.innerHTML = '<p style="color:#c0392b;font-size:0.88rem;">Could not load producer requests.</p>';
+  }
+}
+
+async function approveProducerRequest(reqId, vendorId) {
+  const locId = Number(getLocId());
+  try {
+    await api('vendor_location_requests?id=eq.' + reqId, {
+      method: 'PATCH',
+      body: JSON.stringify({ status: 'approved' })
+    });
+    const alreadyConnected = prods.some(p => Number(p.vendor_id) === Number(vendorId));
+    if (!alreadyConnected && vendorId) {
+      await api('location_vendors', {
+        method: 'POST',
+        body: JSON.stringify({ location_id: locId, vendor_id: Number(vendorId), fee_percent: 0, predelivery_fee_percent: 10 })
+      });
+    }
+    showMsg('Producer approved and connected!');
+    const lvRows = await api('location_vendors?location_id=eq.' + locId + '&select=id,location_id,vendor_id,fee_percent,predelivery_fee_percent');
+    prods = Array.isArray(lvRows) ? lvRows.map(lv => ({ ...lv, vendor: vendorMap[lv.vendor_id] || {} })) : prods;
+    render();
+    await loadProducerRequests();
+  } catch (e) {
+    showMsg('Could not approve request. Please try again.', true);
+  }
+}
+
+async function declineProducerRequest(reqId) {
+  if (!confirm('Decline this producer request?')) return;
+  try {
+    await api('vendor_location_requests?id=eq.' + reqId, {
+      method: 'PATCH',
+      body: JSON.stringify({ status: 'declined' })
+    });
+    showMsg('Producer request declined.');
+    await loadProducerRequests();
+  } catch (e) {
+    showMsg('Could not decline request. Please try again.', true);
+  }
+}
+
+/* ===== Producer Invite ===== */
+function getProducerInviteUrl() {
+  return 'https://farmfreshmt.com/quick-launch.html?type=producer&location=' + encodeURIComponent(getLocId());
+}
+
+function getProducerInviteText() {
+  const locName = (locProfile && locProfile.name) || ('Location #' + getLocId());
+  const url = getProducerInviteUrl();
+  return 'Hi! We would love to carry your Montana-made products at ' + locName + ' on Farm Fresh Montana.\n\nUse this quick setup link to create your producer profile and connect with our location:\n' + url;
+}
+
+function initProducerInvite() {
+  const locName = (locProfile && locProfile.name) || ('Location #' + getLocId());
+  const url = getProducerInviteUrl();
+  const nameEl = document.getElementById('invite-loc-name');
+  if (nameEl) nameEl.textContent = locName;
+  const inp = document.getElementById('invite-link-input');
+  if (inp) inp.value = url;
+  const openA = document.getElementById('invite-open-link');
+  if (openA) openA.href = url;
+  const prev = document.getElementById('invite-message-preview');
+  if (prev) prev.textContent = getProducerInviteText();
+}
+
+function copyTextSafe(text, label) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showMsg(label + ' copied!')).catch(() => prompt('Copy ' + label + ':', text));
+  } else {
+    prompt('Copy ' + label + ':', text);
+  }
+}
+
+function copyInviteLink() { copyTextSafe(getProducerInviteUrl(), 'Producer invite link'); }
+function copyInviteSms() { copyTextSafe(getProducerInviteText(), 'Text message invite'); }
+function copyInviteEmail() {
+  const locName = (locProfile && locProfile.name) || ('Location #' + getLocId());
+  const emailBody = 'Subject: Sell your products at ' + locName + ' (Farm Fresh Montana)\n\n' + getProducerInviteText() + '\n\nLet us know if you have any questions!';
+  copyTextSafe(emailBody, 'Email invite');
+}
+
+/* ===== Cash Pickup (Read-only for Location) ===== */
 async function loadCashPickup(locId) {
   const panel = document.getElementById('cash-pickup-panel');
   try {
     const disbBase = 'cash_disbursements?location_id=eq.' + locId + '&select=id,vendor_id,status,payment_method,gross_amount,location_fee,net_amount,created_at';
     let rows = await api(disbBase + ',admin_fee,admin_fee_producer,admin_fee_location&order=created_at.desc');
-    // Before sql/SUPABASE_ADMIN_FEE_2026-12-24.sql is run the admin_fee columns don't exist: retry without them
     if (!Array.isArray(rows)) rows = await api(disbBase + '&order=created_at.desc');
     const all = Array.isArray(rows) ? rows : [];
     const openCash = all.filter(x => x.status === 'open' && (!x.payment_method || x.payment_method === 'cash'));
@@ -259,16 +1113,16 @@ async function loadCashPickup(locId) {
     const locNetTotal = Math.round((locFeeTotal - adminLocTotal + Number.EPSILON) * 100) / 100;
     let html = '<div class="cash-summary">Total Cash Pickup Owed to Producers: $' + totalOwed.toFixed(2) + '</div>';
     html += '<div class="cash-summary" style="margin-top:6px">Location Fees: $' + locFeeTotal.toFixed(2) + ' &nbsp;·&nbsp; Admin Fee (0.25%, location share): $' + adminLocTotal.toFixed(2) + ' &nbsp;·&nbsp; Net Location Fees: $' + locNetTotal.toFixed(2) + '</div>';
-    html += '<p style="font-size:0.8rem;color:#666;margin-bottom:10px;">Read-only for Location. Only the Producer can verify cash pickup in the Producer Portal.</p>';
+    html += '<p style="font-size:0.82rem;color:#666;margin-bottom:10px;">Read-only for Location. Only the Producer can verify cash pickup in the Producer Portal.</p>';
     if (!openCash.length) {
       html += '<p style="font-size:0.9rem;color:#155724">No open cash pickups owed right now.</p>';
     } else {
-      html += '<table><tr><th>Date</th><th>Producer</th><th>Gross</th><th>Loc Fee</th><th>Admin Fee (Loc)</th><th>Net Owed</th><th>Status</th></tr>';
+      html += '<div class="table-wrap"><table><tr><th>Date</th><th>Producer</th><th>Gross</th><th>Loc Fee</th><th>Admin Fee (Loc)</th><th>Net Owed</th><th>Status</th></tr>';
       openCash.forEach(x => {
         const vName = vendorMap[x.vendor_id]?.name || ('Producer #' + x.vendor_id);
-        html += '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>' + vName + '</td><td>$' + Number(x.gross_amount || 0).toFixed(2) + '</td><td>$' + Number(x.location_fee || 0).toFixed(2) + '</td><td>$' + Number(x.admin_fee_location || 0).toFixed(2) + '</td><td style="font-weight:600">$' + Number(x.net_amount || 0).toFixed(2) + '</td><td><span class="badge open">Awaiting Producer Pickup</span></td></tr>';
+        html += '<tr><td>' + new Date(x.created_at).toLocaleDateString() + '</td><td>' + esc(vName) + '</td><td>$' + Number(x.gross_amount || 0).toFixed(2) + '</td><td>$' + Number(x.location_fee || 0).toFixed(2) + '</td><td>$' + Number(x.admin_fee_location || 0).toFixed(2) + '</td><td style="font-weight:600">$' + Number(x.net_amount || 0).toFixed(2) + '</td><td><span class="badge open">Awaiting Producer Pickup</span></td></tr>';
       });
-      html += '</table>';
+      html += '</table></div>';
     }
     panel.innerHTML = html;
   } catch (e) {
@@ -276,38 +1130,40 @@ async function loadCashPickup(locId) {
   }
 }
 
+/* ===== Compliance Documents ===== */
 async function loadComplianceDocs() {
   const el = document.getElementById('compliance-docs');
   try {
     const vendorIds = prods.map(p => p.vendor_id).filter(Boolean);
     if (!vendorIds.length) {
-      el.innerHTML = '<p style="font-size:0.85rem;color:#666">No producers connected to this location yet.</p>';
+      el.innerHTML = '<p style="font-size:0.88rem;color:#666">No producers connected to this location yet.</p>';
       return;
     }
     const docs = await api('producer_documents?vendor_id=in.(' + vendorIds.join(',') + ')&select=id,vendor_id,document_type,document_name,file_url,file_data,expires_on,notes,uploaded_at&order=expires_on.asc');
     if (!Array.isArray(docs) || !docs.length) {
-      el.innerHTML = '<p style="font-size:0.85rem;color:#666">No compliance documents uploaded yet for connected producers.</p>';
+      el.innerHTML = '<p style="font-size:0.88rem;color:#666">No compliance documents uploaded yet for connected producers.</p>';
       return;
     }
     const today = new Date().toISOString().slice(0, 10);
-    let html = '<table><tr><th>Producer</th><th>Document</th><th>Expires</th><th>View</th></tr>';
+    let html = '<div class="table-wrap"><table><tr><th>Producer</th><th>Document</th><th>Expires</th><th>View</th></tr>';
     docs.forEach(d => {
       const vName = vendorMap[d.vendor_id]?.name || ('Producer #' + d.vendor_id);
       const expired = d.expires_on && d.expires_on < today;
       const expBadge = d.expires_on
-        ? '<span class="badge ' + (expired ? 'warn' : 'ok') + '">' + d.expires_on + '</span>'
+        ? '<span class="badge ' + (expired ? 'warn' : 'ok') + '">' + esc(d.expires_on) + '</span>'
         : '—';
       const href = d.file_url || d.file_data || '';
-      const link = href ? '<a href="' + href + '" target="_blank" style="color:#1B4D3E">Open</a>' : '—';
-      html += '<tr><td>' + vName + '</td><td>' + (d.document_name || d.document_type || 'Document') + '</td><td>' + expBadge + '</td><td>' + link + '</td></tr>';
+      const link = href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener" style="color:#1B4D3E;font-weight:600;">Open</a>' : '—';
+      html += '<tr><td>' + esc(vName) + '</td><td>' + esc(d.document_name || d.document_type || 'Document') + '</td><td>' + expBadge + '</td><td>' + link + '</td></tr>';
     });
-    html += '</table>';
+    html += '</table></div>';
     el.innerHTML = html;
   } catch (e) {
     el.innerHTML = '<p style="color:#c0392b">Error loading compliance documents</p>';
   }
 }
 
+/* ===== Location Settings ===== */
 async function savePaymentMode() {
   const locId = getLocId();
   const sel = document.getElementById('payment-mode');
@@ -319,12 +1175,12 @@ async function savePaymentMode() {
       document.getElementById('payment-mode-note').textContent = '';
       showMsg('Accepted Payments saved: ' + labels[mode]);
     } else if (Array.isArray(res)) {
-      showMsg('Could not save Accepted Payments (no permission to update this location).');
+      showMsg('Could not save Accepted Payments (no permission to update this location).', true);
     } else {
-      showMsg('Could not save Accepted Payments yet. The Location Payment Mode database update may still need to be run.');
+      showMsg('Could not save Accepted Payments yet. The Location Payment Mode database update may still need to be run.', true);
     }
   } catch (e) {
-    showMsg('Could not save Accepted Payments. Please try again.');
+    showMsg('Could not save Accepted Payments. Please try again.', true);
   }
 }
 
@@ -335,30 +1191,31 @@ async function saveLocationType() {
   showMsg(isPredeliveryOnly ? 'Set to Pre-Delivery Only' : 'Set to Full Service');
 }
 
+/* ===== Connected Producers ===== */
 function render() {
   let html = '';
   prods.forEach(p => {
     const name = p.vendor?.name || ('Producer #' + p.vendor_id);
     const email = p.vendor?.email || '';
     const allowPre = !!p.vendor?.allow_predelivery;
-    html += `<div class="list-item" style="flex-direction:column;align-items:stretch;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div><strong>${name}</strong><div style="font-size:0.8rem;color:#666">${email}</div></div>
-        <span style="font-size:0.75rem;color:#1B4D3E">${p.vendor?.producer_type || 'producer'}</span>
-      </div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:0.85rem;">
-        <label>Pickup %:</label>
-        <input type="number" value="${p.fee_percent ?? 0}" style="width:58px;padding:6px;margin:0;" id="fee-${p.id}" onchange="updateFee(${p.id})" title="Pickup fee %">
-        <label>Pre-Del %:</label>
-        <input type="number" value="${p.predelivery_fee_percent ?? 10}" style="width:58px;padding:6px;margin:0;" id="prefee-${p.id}" onchange="updateFee(${p.id})" title="Predelivery fee %">
-        <label style="display:flex;align-items:center;gap:4px;">
-          <input type="checkbox" ${allowPre ? 'checked' : ''} style="width:16px;height:16px;margin:0;" id="pre-${p.vendor_id}" onchange="updatePre(${p.vendor_id})">
-          Predelivery
-        </label>
-      </div>
-    </div>`;
+    html += '<div class="list-item" style="flex-direction:column;align-items:stretch;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+        '<div><strong>' + esc(name) + '</strong><div style="font-size:0.8rem;color:#666">' + esc(email) + '</div></div>' +
+        '<span class="badge info">' + esc(p.vendor?.producer_type || 'producer') + '</span>' +
+      '</div>' +
+      '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:0.85rem;">' +
+        '<label>Pickup %:</label>' +
+        '<input type="number" value="' + esc(p.fee_percent ?? 0) + '" style="width:66px;padding:6px;margin:0;" id="fee-' + p.id + '" onchange="updateFee(' + p.id + ')" title="Pickup fee %">' +
+        '<label>Pre-Del %:</label>' +
+        '<input type="number" value="' + esc(p.predelivery_fee_percent ?? 10) + '" style="width:66px;padding:6px;margin:0;" id="prefee-' + p.id + '" onchange="updateFee(' + p.id + ')" title="Predelivery fee %">' +
+        '<label style="display:flex;align-items:center;gap:4px;">' +
+          '<input type="checkbox" ' + (allowPre ? 'checked' : '') + ' style="width:16px;height:16px;margin:0;" id="pre-' + p.vendor_id + '" onchange="updatePre(' + p.vendor_id + ')">' +
+          'Predelivery' +
+        '</label>' +
+      '</div>' +
+    '</div>';
   });
-  document.getElementById('list').innerHTML = html || '<p style="color:#666;font-size:0.9rem">No producers connected</p>';
+  document.getElementById('list').innerHTML = html || '<div class="card"><p style="color:#666;font-size:0.9rem">No producers connected yet.</p></div>';
 }
 
 async function updateFee(id) {
@@ -374,27 +1231,133 @@ async function updatePre(vendorId) {
   showMsg('Predelivery updated');
 }
 
+/* ===== Reports ===== */
+function formatLocalYmd(d) {
+  const pad = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+
+function setReportPreset(preset, btn) {
+  reportPreset = preset;
+  document.querySelectorAll('#report-range-pills .pill').forEach(p => p.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  else {
+    const idx = { today: 0, '7d': 1, '30d': 2, all: 3 }[preset];
+    const pills = document.querySelectorAll('#report-range-pills .pill');
+    if (pills[idx]) pills[idx].classList.add('active');
+  }
+
+  const today = new Date();
+  const fromEl = document.getElementById('rfrom');
+  const toEl = document.getElementById('rto');
+  if (preset === 'today') {
+    const ymd = formatLocalYmd(today);
+    fromEl.value = ymd;
+    toEl.value = ymd;
+  } else if (preset === '7d') {
+    const d = new Date(today);
+    d.setDate(d.getDate() - 6);
+    fromEl.value = formatLocalYmd(d);
+    toEl.value = formatLocalYmd(today);
+  } else if (preset === '30d') {
+    const d = new Date(today);
+    d.setDate(d.getDate() - 29);
+    fromEl.value = formatLocalYmd(d);
+    toEl.value = formatLocalYmd(today);
+  } else {
+    fromEl.value = '';
+    toEl.value = '';
+  }
+  genReport();
+}
+
 async function genReport() {
   const locId = getLocId();
   const from = document.getElementById('rfrom').value;
   const to = document.getElementById('rto').value;
-  let q = 'sales?location_id=eq.' + locId + '&select=id,sale_date,total_amount,payment_method&order=sale_date.desc&limit=100';
-  if (from) q += '&sale_date=gte.' + from;
-  if (to) q += '&sale_date=lte.' + to + 'T23:59:59';
-  const sales = await api(q) || [];
-  let total = 0;
+  let sq = 'sales?location_id=eq.' + locId + '&select=id,sale_date,total_amount,payment_method&order=sale_date.desc&limit=500';
+  let dqBase = 'cash_disbursements?location_id=eq.' + locId + '&select=id,vendor_id,status,payment_method,gross_amount,location_fee,net_amount,created_at';
+  let dqSuffix = '&order=created_at.desc&limit=500';
+  if (from) {
+    sq += '&sale_date=gte.' + from;
+    dqSuffix += '&created_at=gte.' + from;
+  }
+  if (to) {
+    sq += '&sale_date=lte.' + to + 'T23:59:59';
+    dqSuffix += '&created_at=lte.' + to + 'T23:59:59';
+  }
+
+  const [salesRaw, disbRaw] = await Promise.all([
+    api(sq),
+    api(dqBase + ',admin_fee,admin_fee_producer,admin_fee_location' + dqSuffix)
+  ]);
+  let disb = disbRaw;
+  if (!Array.isArray(disb)) disb = await api(dqBase + dqSuffix);
+
+  const sales = Array.isArray(salesRaw) ? salesRaw : [];
+  const disbRows = Array.isArray(disb) ? disb : [];
+  reportSalesCache = sales;
+  reportDisbCache = disbRows;
+
+  let total = 0, cardTotal = 0, cashTotal = 0, cardCount = 0, cashCount = 0;
+  sales.forEach(s => {
+    const t = Number(s.total_amount || 0);
+    total += t;
+    const pm = String(s.payment_method || '').toLowerCase();
+    if (pm.includes('cash')) { cashTotal += t; cashCount++; }
+    else { cardTotal += t; cardCount++; }
+  });
+
+  const locCommission = disbRows.reduce((s, d) => s + (Number(d.location_fee) || 0), 0);
+  const producerPayouts = disbRows.reduce((s, d) => s + (Number(d.net_amount) || 0), 0);
+  const adminFeeLoc = disbRows.reduce((s, d) => s + (Number(d.admin_fee_location) || 0), 0);
+
+  document.getElementById('report-kpis').innerHTML =
+    '<div class="kpi-card"><div class="kpi-label">Total Sales</div><div class="kpi-val">$' + total.toFixed(2) + '</div><div class="kpi-note">' + sales.length + ' transaction(s)</div></div>' +
+    '<div class="kpi-card"><div class="kpi-label">Card Sales</div><div class="kpi-val">$' + cardTotal.toFixed(2) + '</div><div class="kpi-note">' + cardCount + ' card sale(s) · Service Fee applies</div></div>' +
+    '<div class="kpi-card"><div class="kpi-label">Cash Sales</div><div class="kpi-val">$' + cashTotal.toFixed(2) + '</div><div class="kpi-note">' + cashCount + ' cash sale(s) · $0 processing fee</div></div>' +
+    '<div class="kpi-card"><div class="kpi-label">Location Commission</div><div class="kpi-val">$' + locCommission.toFixed(2) + '</div><div class="kpi-note">0.25% Admin Fee share: $' + adminFeeLoc.toFixed(2) + '</div></div>' +
+    '<div class="kpi-card"><div class="kpi-label">Producer Payouts</div><div class="kpi-val">$' + producerPayouts.toFixed(2) + '</div><div class="kpi-note">Net owed / paid to producers</div></div>';
+
   let html = '<div class="card"><h3>Location Sales Report</h3>';
-  if (Array.isArray(sales) && sales.length) {
+  if (sales.length) {
+    html += '<div class="table-wrap"><table><tr><th>Date</th><th>Sale ID</th><th>Method</th><th>Amount</th></tr>';
     sales.forEach(s => {
       const t = Number(s.total_amount || 0);
-      total += t;
-      html += `<div style="padding:6px 0;border-bottom:1px solid #eee">${(s.sale_date||'').slice(0,10)} · $${t.toFixed(2)} · ${s.payment_method||''}</div>`;
+      const pm = String(s.payment_method || 'card');
+      const isCash = pm.toLowerCase().includes('cash');
+      html += '<tr><td>' + esc((s.sale_date || '').slice(0, 10)) + '</td><td>#' + esc(s.id) + '</td><td><span class="badge ' + (isCash ? 'open' : 'info') + '">' + esc(pm) + '</span></td><td style="font-weight:600;">$' + t.toFixed(2) + '</td></tr>';
     });
+    html += '</table></div>';
   } else {
-    html += '<p style="color:#666">No sales found for this location in the selected range.</p>';
+    html += '<p style="color:#666;font-size:0.9rem;">No sales found for this location in the selected range.</p>';
   }
-  html += `<div style="font-weight:bold;margin-top:8px">Total: $${total.toFixed(2)}</div></div>`;
+  html += '<div style="font-weight:700;margin-top:10px;color:#1B4D3E;">Total: $' + total.toFixed(2) + '</div></div>';
   document.getElementById('report-out').innerHTML = html;
+}
+
+function exportReportCsv() {
+  if (!reportSalesCache.length) {
+    showMsg('No sales in the current report range to export.', true);
+    return;
+  }
+  const lines = ['Date,Sale ID,Payment Method,Total Amount'];
+  reportSalesCache.forEach(s => {
+    lines.push([
+      (s.sale_date || '').slice(0, 10),
+      s.id || '',
+      '"' + String(s.payment_method || '').replace(/"/g, '""') + '"',
+      Number(s.total_amount || 0).toFixed(2)
+    ].join(','));
+  });
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'location-' + getLocId() + '-sales-report.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  showMsg('Sales report CSV downloaded.');
 }
 
 async function genInv() {
@@ -410,7 +1373,7 @@ async function genInv() {
     invRows.forEach(r => {
       const p = prodMap[r.product_id];
       if (!p) return;
-      html += `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span>${p.name} <small style="color:#666">(${p.category||'General'})</small></span><span>${r.inventory||0}</span></div>`;
+      html += '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee"><span>' + esc(p.name) + ' <small style="color:#666">(' + esc(p.category || 'General') + ')</small></span><strong>' + (r.inventory || 0) + '</strong></div>';
     });
   } else {
     html += '<p style="color:#666">No location inventory records found.</p>';
@@ -423,13 +1386,18 @@ function openMarketRecords() {
   location.href = 'market-records.html?location=' + encodeURIComponent(getLocId());
 }
 
-function showMsg(text) { const m = document.getElementById('msg'); m.textContent = text; m.className = 'msg ok'; setTimeout(() => m.className = 'msg', 2500); }
+function showMsg(text, isErr = false) {
+  const m = document.getElementById('msg');
+  m.textContent = text;
+  m.className = 'msg ' + (isErr ? 'err' : 'ok');
+  setTimeout(() => m.className = 'msg', 3000);
+}
+
 function logout() { localStorage.clear(); location.href = 'index.html'; }
 load();
 </script>
 <script src="shared/social-share.js"></script>
 <script>
-
 // Location Social Media links + one-tap posting (ffm-v122)
 let locSocialPanel = null;
 let locSocialInfo = null;
@@ -458,14 +1426,14 @@ async function initLocSocial() {
   }));
 }
 
-// Location Classes & Training Events (ffm-v164)
+// Location Classes & Training Events (ffm-v168)
 let locEventsCache = [];
 let activeRosterEventId = null;
 
 async function evApi(payload) {
   const headers = { 'Content-Type': 'application/json' };
-  if (window.FFMAuth) {
-    const tok = await window.FFMAuth.getValidToken();
+  if (window.FFMAuth && typeof window.FFMAuth.ensureFreshToken === 'function') {
+    const tok = await window.FFMAuth.ensureFreshToken();
     if (tok) headers.Authorization = 'Bearer ' + tok;
   }
   const r = await fetch('/.netlify/functions/location-events', {
@@ -483,6 +1451,14 @@ function evEsc(v) {
 
 function evMoney(cents) {
   return '$' + ((Number(cents) || 0) / 100).toFixed(2);
+}
+
+function evFormatLocalDatetimeInput(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const pad = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
 }
 
 function evFormatShortDate(iso) {
@@ -567,7 +1543,7 @@ function openEventEditor(evId) {
   document.getElementById('ev-max-seats').value = ev ? (ev.max_seats_per_customer || 4) : 4;
   document.getElementById('ev-waitlist').checked = ev ? Boolean(ev.allow_waitlist) : false;
   document.getElementById('ev-policy').value = ev ? (ev.cancellation_policy || '') : '';
-  document.getElementById('ev-cutoff').value = ev && ev.cutoff_at ? new Date(ev.cutoff_at).toISOString().slice(0, 16) : '';
+  document.getElementById('ev-cutoff').value = ev && ev.cutoff_at ? evFormatLocalDatetimeInput(ev.cutoff_at) : '';
   const wrap = document.getElementById('ev-dates-wrap');
   wrap.innerHTML = '';
   if (ev && Array.isArray(ev.dates) && ev.dates.length) ev.dates.forEach(addEvDateRow);
@@ -591,6 +1567,9 @@ async function saveLocationEvent() {
   if (!title) { alert('Please enter an event title.'); return; }
   if (!dates.length) { alert('Please add at least one event date.'); return; }
 
+  const cutoffLocal = document.getElementById('ev-cutoff').value;
+  const cutoffIso = cutoffLocal ? new Date(cutoffLocal).toISOString() : null;
+
   btn.disabled = true;
   btn.textContent = 'Saving…';
   const res = await evApi({
@@ -606,7 +1585,7 @@ async function saveLocationEvent() {
     capacity: document.getElementById('ev-capacity').value === '' ? null : Number(document.getElementById('ev-capacity').value),
     max_seats_per_customer: Number(document.getElementById('ev-max-seats').value) || 4,
     allow_waitlist: document.getElementById('ev-waitlist').checked,
-    cutoff_at: document.getElementById('ev-cutoff').value || null,
+    cutoff_at: cutoffIso,
     cancellation_policy: document.getElementById('ev-policy').value.trim(),
     dates
   });
@@ -642,8 +1621,7 @@ function openAiFlyerForEvent(evId) {
 
 function copyEventLink(evId) {
   const url = 'https://farmfreshmt.com/event.html?id=' + evId;
-  if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => showMsg('Registration link copied!'));
-  else prompt('Copy registration link:', url);
+  copyTextSafe(url, 'Registration link');
 }
 
 function shareEventPost(evId) {
@@ -653,10 +1631,8 @@ function shareEventPost(evId) {
   const url = 'https://farmfreshmt.com/event.html?id=' + ev.id;
   if (navigator.share) {
     navigator.share({ title: ev.title, text: postText, url }).catch(() => {});
-  } else if (navigator.clipboard) {
-    navigator.clipboard.writeText(postText).then(() => showMsg('Social post + registration link copied!'));
   } else {
-    prompt('Copy social post with registration link:', postText);
+    copyTextSafe(postText, 'Social post + registration link');
   }
 }
 
@@ -700,7 +1676,7 @@ async function openEvRoster(evId) {
       '</div>' +
       (active ? '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
         '<button type="button" class="btn' + (checked ? '' : ' sec') + '" style="padding:5px 10px;font-size:0.78rem;" onclick="toggleEvCheckin(' + r.id + ')">' + (checked ? '✓ Checked In' : 'Check In') + '</button>' +
-        '<button type="button" class="btn" style="background:#a94442;padding:5px 10px;font-size:0.78rem;" onclick="cancelEvRegistration(' + r.id + ')">Cancel' + (r.status === 'paid' ? ' &amp; Refund' : '') + '</button>' +
+        '<button type="button" class="btn danger" style="padding:5px 10px;font-size:0.78rem;" onclick="cancelEvRegistration(' + r.id + ')">Cancel' + (r.status === 'paid' ? ' &amp; Refund' : '') + '</button>' +
       '</div>' : '') +
     '</div>';
   }).join('');
@@ -786,7 +1762,6 @@ async function loadLocationEvents() {
 }
 
 loadLocationEvents();
-
 </script>
 <script src="shared/voice-help.js" defer></script>
 </body>

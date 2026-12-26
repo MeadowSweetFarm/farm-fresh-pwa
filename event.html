@@ -373,7 +373,7 @@
   }
 
   function formatDate(iso) {
-    var m = /^(d{4})-(d{2})-(d{2})/.exec(String(iso || ''));
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
     if (!m) return String(iso || '');
     var dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
     return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
@@ -414,7 +414,7 @@
   async function callApi(payload, needAuth) {
     var headers = { 'Content-Type': 'application/json' };
     if (needAuth && window.FFMAuth) {
-      var tok = await window.FFMAuth.getValidToken();
+      var tok = await window.FFMAuth.ensureFreshToken();
       if (tok) headers.Authorization = 'Bearer ' + tok;
     }
     var res = await fetch(ENDPOINT, {

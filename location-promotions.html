@@ -12,7 +12,7 @@
   .header-left { display: flex; align-items: center; gap: 10px; }
   .header img { width: 36px; height: 36px; border-radius: 50%; background: #e8f0ec; }
   .header h1 { font-size: 1.05rem; margin: 0; font-weight: 700; }
-  .header-right { display: flex; align-items: center; gap: 8px; }
+  .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .header-link { color: #fff; text-decoration: none; font-size: 0.84rem; padding: 7px 12px; border-radius: 7px; background: rgba(255,255,255,0.15); font-weight: 600; }
   .logout { background: #c0392b; color: #fff; border: none; padding: 7px 13px; border-radius: 7px; font-weight: 600; cursor: pointer; font-size: 0.84rem; }
 
@@ -115,7 +115,8 @@
     <h1>Location Promotions &amp; Display</h1>
   </div>
   <div class="header-right">
-    <a class="header-link" href="location-admin.html">Location Admin</a>
+    <a class="header-link" href="location-admin.html">&larr; Location Admin</a>
+    <a class="header-link" href="location-checkout.html">Walk-In Checkout</a>
     <button class="logout" onclick="location.href='index.html'">Logout</button>
   </div>
 </div>

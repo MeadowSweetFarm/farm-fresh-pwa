@@ -365,6 +365,13 @@ exports.handler = async (event) => {
       const res = await sb(ctx, 'location_events?id=eq.' + encodeURIComponent(id) + '&limit=1');
       if (isMissingTable(res)) return json(200, { ok: true, setupRequired: true, event: null });
       if (!res.ok || !Array.isArray(res.data) || !res.data.length) return json(404, { ok: false, error: 'Event not found' });
+      const rawEv = res.data[0];
+      if (rawEv.status !== 'published') {
+        const caller = await verifyCaller(event, ctx);
+        if (!caller.ok || !canManageLocation(caller, rawEv.location_id)) {
+          return json(404, { ok: false, error: 'Event not found' });
+        }
+      }
       const [ev] = await enrichEvents(ctx, res.data, true);
       return json(200, { ok: true, event: ev });
     }
@@ -392,7 +399,7 @@ exports.handler = async (event) => {
       const title = String(body.title || '').trim();
       if (!title) return json(400, { ok: false, error: 'Event title is required' });
       const mode = ['single', 'series', 'sessions'].includes(body.schedule_mode) ? body.schedule_mode : 'single';
-      const datesIn = Array.isArray(body.dates) ? body.dates.filter(d => d && /^d{4}-d{2}-d{2}$/.test(String(d.event_date || ''))) : [];
+      const datesIn = Array.isArray(body.dates) ? body.dates.filter(d => d && /^\d{4}-\d{2}-\d{2}$/.test(String(d.event_date || ''))) : [];
       if (!datesIn.length) return json(400, { ok: false, error: 'Add at least one event date' });
 
       const priceCents = Math.max(0, Math.round(Number(body.price_cents != null ? body.price_cents : Math.round((Number(body.price) || 0) * 100)) || 0));
@@ -524,6 +531,17 @@ exports.handler = async (event) => {
         computeAvailability(ctx, ev, eventDateId)
       ]);
       if (!avail.ok) return json(400, { ok: false, error: avail.error });
+      const todayIso = new Date(Date.now() - 7 * 3600 * 1000).toISOString().slice(0, 10);
+      if (ev.schedule_mode === 'sessions' && avail.chosenDate) {
+        if (avail.chosenDate.event_date && String(avail.chosenDate.event_date) < todayIso) {
+          return json(400, { ok: false, error: 'This session date has already passed.' });
+        }
+      } else if (Array.isArray(avail.allDates) && avail.allDates.length) {
+        const lastDate = avail.allDates[avail.allDates.length - 1].event_date;
+        if (lastDate && String(lastDate) < todayIso) {
+          return json(400, { ok: false, error: 'This event has already passed.' });
+        }
+      }
       const customer = Array.isArray(custRes.data) && custRes.data[0] ? custRes.data[0] : { id: caller.customerId, email: caller.email, name: '', phone: '' };
       const loc = Array.isArray(locRes.data) && locRes.data[0] ? locRes.data[0] : null;
       const notifyDates = ev.schedule_mode === 'sessions' && avail.chosenDate ? [avail.chosenDate] : avail.allDates;

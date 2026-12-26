@@ -570,7 +570,7 @@ async function loadMyEvents() {
   try {
     const headers = { 'Content-Type': 'application/json' };
     if (window.FFMAuth) {
-      const tok = await window.FFMAuth.getValidToken();
+      const tok = await window.FFMAuth.ensureFreshToken();
       if (tok) headers.Authorization = 'Bearer ' + tok;
     }
     const r = await fetch('/.netlify/functions/location-events', {
