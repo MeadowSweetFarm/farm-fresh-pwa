@@ -593,8 +593,32 @@
 </div>
 
 <script>
-const user = localStorage.getItem('ffm_user') || localStorage.getItem('ffm_vendor_id') || localStorage.getItem('ffm_location_id') || localStorage.getItem('location_id') || localStorage.getItem('producer_id') || localStorage.getItem('vendor_id');
-if (!user) location.href = 'login.html';
+function ffmLegacySignedIn() {
+  return localStorage.getItem('ffm_user') || localStorage.getItem('ffm_vendor_id') || localStorage.getItem('ffm_location_id') || localStorage.getItem('location_id') || localStorage.getItem('producer_id') || localStorage.getItem('vendor_id');
+}
+// Refresh an expired access token before deciding whether to send the manager to login.
+async function ffmLocationAdminGate() {
+  var A = window.FFMAuth;
+  var restored = null;
+  try {
+    if (A && typeof A.tryRestoreRoleSession === 'function') {
+      restored = await A.tryRestoreRoleSession('location');
+    } else if (A && typeof A.ensureFreshToken === 'function') {
+      await A.ensureFreshToken();
+    }
+  } catch (e) { restored = null; }
+  if (restored) return true;
+  // Keep the existing sign-in check for other signed-in roles (for example System Admin)
+  // and for sessions that still have the older local sign-in keys.
+  if (A && typeof A.ensureFreshToken === 'function') {
+    try { await A.ensureFreshToken(); } catch (e) {}
+  }
+  if (!ffmLegacySignedIn()) {
+    location.replace('login.html?role=location');
+    return false;
+  }
+  return true;
+}
 </script>
 <script>
 const SUPA_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
@@ -1397,8 +1421,12 @@ function showMsg(text, isErr = false) {
   setTimeout(() => m.className = 'msg', 3000);
 }
 
-function logout() { localStorage.clear(); location.href = 'index.html'; }
-load();
+function logout() {
+  if (window.FFMAuth && typeof FFMAuth.logout === 'function') FFMAuth.logout();
+  try { localStorage.clear(); } catch (e) {}
+  location.href = 'index.html?browse=1';
+}
+ffmLocationAdminGate().then(function (ok) { if (ok) load(); });
 </script>
 <script src="shared/social-share.js"></script>
 <script>

@@ -61,6 +61,24 @@
   }
 </style>
 <link rel="stylesheet" href="ffm-ui.css">
+<script src="shared/ffm-auth.js"></script>
+<script>
+/* Straight-in launch for a signed-in Location Admin (ffm-v173). */
+(function () {
+  try {
+    var p = new URLSearchParams(location.search);
+    if (p.get('browse') === '1') return;
+    
+    var s = window.FFMAuth && FFMAuth.getSession ? FFMAuth.getSession() : null;
+    var role = s ? String(s.role || (s.user && s.user.role) || '').toLowerCase() : '';
+    if (s && role === 'location' && FFMAuth.isJwtActive()) {
+      document.documentElement.classList.add('ffm-launch-pending');
+      setTimeout(function () { document.documentElement.classList.remove('ffm-launch-pending'); }, 5000);
+    }
+  } catch (e) {}
+})();
+</script>
+<style>html.ffm-launch-pending body { visibility: hidden; }</style>
 </head>
 <body>
 <div class="header">
@@ -97,5 +115,22 @@
 <div class="footer">
   Local roots. Real connections. A stronger Montana.
 </div>
+<script>
+(async function () {
+  function reveal() { document.documentElement.classList.remove('ffm-launch-pending'); }
+  try {
+    var p = new URLSearchParams(location.search);
+    if (p.get('browse') === '1') { reveal(); return; }
+    
+    if (!window.FFMAuth || typeof FFMAuth.tryRestoreRoleSession !== 'function') { reveal(); return; }
+    var sess = await FFMAuth.tryRestoreRoleSession('location');
+    if (sess) {
+      location.replace('location-admin.html');
+      return;
+    }
+  } catch (e) {}
+  reveal();
+})();
+</script>
 </body>
 </html>

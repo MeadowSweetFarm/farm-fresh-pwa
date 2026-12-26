@@ -229,6 +229,22 @@ async function signup() {
 function showSignup() { document.getElementById('signup').style.display = 'block'; }
 function show(text, type) { const m = document.getElementById('msg'); m.textContent = text; m.className = 'msg ' + type; }
 checkInvite();
+
+// Already signed-in Location Admin: skip the login form (ffm-v173).
+// ?switch=1 or ?logout=1 keeps the form. An explicit ?role= for another role
+// (customer, producer, admin) also keeps the form so they can sign in as that role.
+(async function skipLocationLoginIfSignedIn() {
+  try {
+    if (urlParams.get('switch') === '1' || urlParams.get('logout') === '1') return;
+    var wanted = String(urlParams.get('role') || '').trim().toLowerCase();
+    if (wanted && wanted !== 'location') return;
+    if (!window.FFMAuth || typeof FFMAuth.tryRestoreRoleSession !== 'function') return;
+    var sess = await FFMAuth.tryRestoreRoleSession('location');
+    if (!sess) return;
+    var next = safeReturnUrl(urlParams.get('next')) || safeReturnUrl(returnUrl);
+    location.replace(next || 'location-admin.html');
+  } catch (e) {}
+})();
 </script>
 </body>
 </html>

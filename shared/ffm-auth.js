@@ -323,6 +323,58 @@
     };
   }
 
+
+  function sessionRole(s) {
+    if (!s) return '';
+    var r = s.role || (s.user && s.user.role) || '';
+    return String(r).trim().toLowerCase();
+  }
+
+  function rehydrateLocationKeys(s) {
+    if (!s || sessionRole(s) !== 'location') return;
+    var u = s.user || {};
+    var id = u.id != null ? u.id : (u.location_id != null ? u.location_id : null);
+    try {
+      if (id != null && String(id) !== '') {
+        localStorage.setItem('ffm_location_id', String(id));
+        localStorage.setItem('location_id', String(id));
+      }
+      if (u.name && !localStorage.getItem('ffm_location_name')) {
+        localStorage.setItem('ffm_location_name', String(u.name));
+      }
+    } catch (_) {}
+  }
+
+  // Restore a saved role session, silently refreshing an expired access token
+  // with the stored Supabase refresh token. Returns the session only when a
+  // usable access token is available; otherwise null (never throws).
+  async function tryRestoreRoleSession(expectedRole) {
+    var want = String(expectedRole || '').trim().toLowerCase();
+    var s = getSession();
+    if (!s || !want || sessionRole(s) !== want) return null;
+    if (!isJwtActive()) {
+      // Expired and no refresh token: stale, clear so nothing can loop on it.
+      clearSession();
+      return null;
+    }
+    var token = null;
+    try {
+      token = await ensureFreshToken();
+    } catch (_) {
+      token = null;
+    }
+    if (!token) {
+      // ensureFreshToken already clears the session when Supabase rejects the
+      // refresh token (400/401). A network failure leaves it in place for later,
+      // but we still return null so the caller does not redirect.
+      return null;
+    }
+    var fresh = getSession();
+    if (!fresh || sessionRole(fresh) !== want) return null;
+    if (want === 'location') rehydrateLocationKeys(fresh);
+    return fresh;
+  }
+
   global.FFMAuth = {
     login: login,
     logout: logout,
@@ -331,6 +383,7 @@
     ensureFreshToken: ensureFreshToken,
     refreshSession: refreshSession,
     isJwtActive: isJwtActive,
-    clearSession: clearSession
+    clearSession: clearSession,
+    tryRestoreRoleSession: tryRestoreRoleSession
   };
 })(window);
