@@ -90,7 +90,7 @@
 
   <div class="section intro" id="overview">
     <h2>How the System Works</h2>
-    <p>Farm Fresh Montana connects local producers with customers through market locations and farm stores. This guide covers signing up, running your products and sales, marketing, payouts, and compliance. Updated December 25, 2026 (ffm-v147).</p>
+    <p>Farm Fresh Montana connects local producers with customers through market locations and farm stores. This guide covers signing up, running your products and sales, marketing, payouts, and compliance. Updated December 26, 2026 (ffm-v167) with the December 25 features added after the morning guide update.</p>
     <div class="pdf-bar">
       <a href="User_Guide.pdf">Complete User Guide (PDF)</a>
       <a href="docs/producer-guide.pdf">Producer Guide (PDF)</a>
@@ -98,18 +98,78 @@
       <a href="stripe-setup-guide.html">Stripe Setup Guide</a>
     </div>
     <ul class="toc">
+      <li><a href="#market-shopping">Market Landing Page &amp; Shopping</a></li>
+      <li><a href="#accounts">Customer Signup &amp; Forgot Password</a></li>
       <li><a href="#quick-launch">1. Quick Launch Onboarding</a></li>
       <li><a href="#voice-help">2. Verbal "Ask a Question" Helper</a></li>
       <li><a href="#social">3. Social Media Links &amp; One-Tap Posting</a></li>
       <li><a href="#products">4. Products, Inventory &amp; Bulk Price Change</a></li>
       <li><a href="#marketing">5. Market Specials, Flyers &amp; Pre-Delivery</a></li>
       <li><a href="#event-graphics">AI Event Graphic Builder (Illustrated Flyer &amp; Scenic Photo)</a></li>
+      <li><a href="#classes">Location Classes &amp; Training Events</a></li>
       <li><a href="#checkout">6. Location Checkout, Sales Tax &amp; Fees</a></li>
       <li><a href="#disbursements">7. Disbursements, Cash Pickup &amp; 0.25% Admin Fee</a></li>
       <li><a href="#compliance">8. Montana Compliance &amp; Admin Approval</a></li>
       <li><a href="#roles">9. Dashboards by Role</a></li>
       <li><a href="#stripe">Stripe Setup Guide</a></li>
     </ul>
+  </div>
+
+
+  <div class="section" id="market-shopping">
+    <h2>Market Landing Page &amp; Shopping</h2>
+    <p>The Market page (<a href="market.html">market.html</a>) is the shopper landing page. It opens with the <strong>Buy Local. Buy Fresh.</strong> hero, <strong>Two Ways to Shop</strong>, a smart search bar, and a role sign-in bar.</p>
+    <figure class="guide-shot">
+      <img src="images/guide/guide-market-landing.jpg" alt="Rebuilt Farm Fresh Montana Market landing page with Two Ways to Shop, smart search, and role sign-in bar" loading="lazy">
+      <figcaption><strong>Market Landing Page (<code>market.html</code>):</strong> Editorial hero with <em>Two Ways to Shop</em>, smart search across Products, Producers, and Market Locations, shopper and producer columns, and the role sign-in bar with <em>Forgot password?</em></figcaption>
+    </figure>
+    <h3>Two Ways to Shop</h3>
+    <ul>
+      <li><strong>Pre-Order Online:</strong> Pre-order online and pick up at a local farmstead location. A <strong>customer account is required</strong>. There is no guest pre-ordering. Online pre-orders are paid by card.</li>
+      <li><strong>Stop In &amp; Buy from Multiple Producers:</strong> Walk into a Farmstead Location and shop several local farms, ranches, bakers, and makers in one trip. No account is needed to walk in and shop. In person, the location accepts card or cash according to its Accepted Payments setting.</li>
+    </ul>
+    <h3>Smart Search</h3>
+    <ul>
+      <li>Use <strong>Search the market</strong>, optionally choose a category or enter a town or ZIP, then tap <strong>Search</strong>.</li>
+      <li>Filter results with <strong>All</strong>, <strong>Products</strong>, <strong>Producers</strong>, or <strong>Market Locations</strong>, and with category chips such as Fresh Produce, Meat &amp; Dairy, Pantry Staples, and Fresh Baked Goods.</li>
+      <li>Location results show the Accepted Payments badge: <em>Cash &amp; Card</em>, <em>Card Only</em>, or <em>Cash Only</em>.</li>
+    </ul>
+    <h3>Customer Account Required for Online Ordering</h3>
+    <p>A Customer Account is required for all online pre-orders, Producer Drops, and Classes &amp; Training Events. Shoppers who are not signed in see <strong>Sign In</strong> and <strong>Create Customer Account</strong>, and they return to the same page after signing in. Guest pre-ordering and guest class registration are not available.</p>
+    <figure class="guide-shot">
+      <img src="images/guide/guide-product-page.jpg" alt="Public product page with Back to Market, producer name, and Pre-Order Online" loading="lazy">
+      <figcaption><strong>Product Page (<code>product.html</code>):</strong> Shoppers can open a product directly, use <em>Back to Market</em>, see the producer and where the item is available, and tap <em>Pre-Order Online</em>. Pre-ordering still requires a customer account and is card-only.</figcaption>
+    </figure>
+    <figure class="guide-shot">
+      <img src="images/guide/guide-location-page.jpg" alt="Plow Girl Farm location page showing the Cash and Card payment badge and no staff checkout link" loading="lazy">
+      <figcaption><strong>Location Page (<code>location.html</code>):</strong> Shoppers see the location, pickup options, and the <em>Cash &amp; Card</em> payment badge. The staff Location Checkout link is not shown to shoppers.</figcaption>
+    </figure>
+    <h3>Role Sign-In Bar</h3>
+    <p>At the bottom of the Market, <strong>Log in to your account</strong> lets you choose <strong>Customer</strong>, <strong>Producer</strong>, <strong>Location</strong>, or <strong>Admin</strong>, then tap <strong>Sign In</strong>. The same bar has <strong>Forgot password?</strong>, <strong>Create customer account</strong>, and <strong>Staff: Location Checkout</strong>.</p>
+  </div>
+
+  <div class="section" id="accounts">
+    <h2>Customer Signup &amp; Forgot Password</h2>
+    <p>Customer signup is standardized. The form asks for name, email, password (at least 7 characters), and optional phone, birthday, and address. Text-message choices are clear <strong>Yes</strong> and <strong>No</strong> buttons, and both start on <strong>No</strong>.</p>
+    <figure class="guide-shot">
+      <img src="images/guide/guide-signup.jpg" alt="Customer Create Account form with SMS Yes and No buttons" loading="lazy">
+      <figcaption><strong>Create Account (<code>signup.html</code>):</strong> Text Message Preferences use clear <em>Yes</em> / <em>No</em> buttons for order texts and special-offer texts.</figcaption>
+    </figure>
+    <ol class="steps">
+      <li><div><strong>Create the account.</strong> Open <a href="signup.html">signup.html</a> from the Market, a pre-order prompt, or a class registration prompt. Fill in the form and choose Yes or No for each text-message preference.</div></li>
+      <li><div><strong>Sign in.</strong> Use <a href="login.html">login.html</a> and choose the account type: Customer, Producer, Location Admin, or System Admin.</div></li>
+      <li><div><strong>Forgot password?</strong> The link is on every login screen, including <a href="login.html">login.html</a>, the Market sign-in bar, and the customer account page. It opens <a href="reset.html">reset.html</a>.</div></li>
+      <li><div><strong>Request the reset link.</strong> Choose the account type, enter the email, and tap <strong>Send Reset Link</strong>. The emailed link expires in <strong>1 hour</strong> and can be used only once.</div></li>
+      <li><div><strong>Choose a new password.</strong> Enter a new password of at least 7 characters, confirm it, and tap <strong>Save New Password</strong>. Then log in with the new password.</div></li>
+    </ol>
+    <figure class="guide-shot">
+      <img src="images/guide/guide-login-forgot.jpg" alt="Log In screen showing the Forgot password link" loading="lazy">
+      <figcaption><strong>Log In (<code>login.html</code>):</strong> <em>Forgot password?</em> is under the Log In button. Location Checkout sends staff here with Location Admin already selected.</figcaption>
+    </figure>
+    <figure class="guide-shot">
+      <img src="images/guide/guide-reset-password.jpg" alt="Reset Password screen for requesting a password reset link" loading="lazy">
+      <figcaption><strong>Reset Password (<code>reset.html</code>):</strong> Choose the account type, enter the email, and tap <em>Send Reset Link</em>. The link is single-use and expires in 1 hour. The new password must be at least 7 characters.</figcaption>
+    </figure>
   </div>
 
   <!-- 1. Quick Launch -->
@@ -241,14 +301,46 @@
       <li><div><strong>Review and edit.</strong> Change any detail above the preview and the graphic updates instantly. You do not need to generate again just to fix wording, the date, the format, or the palette. Tap <strong>Regenerate Artwork</strong> when you want a new illustration or photo.</div></li>
       <li><div><strong>Download or share.</strong> Tap <strong>Download PNG</strong> to save the graphic. Tap <strong>Share to Social Media</strong> to open the sharing panel with a ready-to-post caption that includes your event title, date, time, address, highlights, and your location link. On a phone, Share can attach the graphic. On a computer, use <strong>Download Graphic to Attach</strong> and add the PNG to your post.</div></li>
     </ol>
+
+    <h3>Multi-Date Event Graphics &amp; Class Registration Link</h3>
+    <p>The AI Event Graphic Builder can show one date or several dates.</p>
+    <figure class="guide-shot">
+      <img src="images/guide/guide-location-multidate.jpg" alt="Location AI Event Graphic Builder in Multi-Date mode with class registration link" loading="lazy">
+      <figcaption><strong>Multi-Date Event Graphics (<code>location-promotions.html</code>):</strong> Switch between <em>Single Date</em> and <em>Multi-Date</em>, set a Start Date and optional End Date, tap <em>+ Add Date</em>, and link a Class / Event so social posts include the registration link.</figcaption>
+    </figure>
+    <ol>
+      <li>Open <a href="location-promotions.html">Location Promotions</a> and scroll to <strong>AI Event Graphic Builder</strong>.</li>
+      <li>Under the date, tap <strong>Single Date</strong> or <strong>Multi-Date</strong>.</li>
+      <li>For Multi-Date, choose a <strong>Start Date</strong> and an optional <strong>End Date</strong>. Tap <strong>+ Add Date</strong> to add separate dates. You can also type free-form date text, such as <em>Friday Jan. 1st and Saturday Jan. 2nd</em>. The preview shows the formatted dates, for example <em>Feb 6 &amp; Feb 7</em>.</li>
+      <li>To promote a class, use <strong>Link to Class / Event</strong>. Social posts then link to <code>https://farmfreshmt.com/event.html?id=...</code> for more information and registration.</li>
+      <li>Generate, download, or share the graphic as usual.</li>
+    </ol>
     <div class="note"><strong>Pro tips.</strong> Keep the illustration request short and visual, and do not ask for words in the picture — the builder adds all of the text itself, so spelling stays exact. For an Illustrated Flyer, the illustration is blended into the pastel background so there is no box around it. Use Flyer (4:5) for feed posts, Story (9:16) for Stories, and Square (1:1) when a platform crops tall images. Switch between Illustrated Flyer and Scenic Photo at any time to compare them.</div>
   </div>
 
 <div class="section" id="products">
     <h2>4. Products, Inventory, Bulk Price Change &amp; Category Icons</h2>
     <figure class="guide-shot">
-      <img src="images/guide/guide-producer-dashboard.jpg" alt="Producer Dashboard showing My Products, Print Barcodes, Print QR Codes, and Bulk Price Change" loading="lazy">
-      <figcaption><strong>Producer Dashboard (<code>producer.html</code>):</strong> Manage products, prices, inventory, barcodes, QR codes, <em>Bulk Price Change</em>, and Excel import/export from one screen.</figcaption>
+      <img src="images/guide/guide-producer-sidebar.jpg" alt="Producer Dashboard with grouped left sidebar for Catalog and Stock, Orders and Drops, Locations and Markets, Money and Reports, Marketing and Promotion, and Account and Tools" loading="lazy">
+      <figcaption><strong>Producer Dashboard (<code>producer.html</code>):</strong> Desktop view of the grouped left sidebar: <em>Catalog &amp; Stock</em>, <em>Orders &amp; Drops</em>, <em>Locations &amp; Markets</em>, <em>Money &amp; Reports</em>, <em>Marketing &amp; Promotion</em>, and <em>Account &amp; Tools</em>. On a phone, the same sections open from the <em>Menu</em> drawer.</figcaption>
+    </figure>
+
+    <h3>Grouped Left Sidebar</h3>
+    <p>On a desktop, the Producer Dashboard uses a grouped left sidebar instead of a sideways tab strip. Every producer section is still there:</p>
+    <ul>
+      <li><strong>Catalog &amp; Stock:</strong> Products, Inventory, Add Production, Transfer to Location.</li>
+      <li><strong>Orders &amp; Drops:</strong> Pre-Delivery Orders, Producer Drops.</li>
+      <li><strong>Locations &amp; Markets:</strong> Request Location, Markets.</li>
+      <li><strong>Money &amp; Reports:</strong> Disbursements, Payouts, Reports.</li>
+      <li><strong>Marketing &amp; Promotion:</strong> Marketing, Create Flyer, Social Media.</li>
+      <li><strong>Account &amp; Tools:</strong> Import Customers, Settings.</li>
+    </ul>
+    <p>On a phone, tap <strong>Menu</strong> to open the drawer. The button also shows the section you are in, such as Products.</p>
+    <h3>Home Kitchen Items</h3>
+    <p>Producers mark individual homemade or cottage items as <strong>Home Kitchen</strong> on the product record. Open <strong>Products</strong>, tap <strong>+ Add Product</strong> or <strong>Edit</strong>, and check <strong>Subject to Home Kitchen Disclosure (MCA 50-49-203)</strong>. The box starts checked or unchecked from the producer type, and you can change it for that item.</p>
+    <figure class="guide-shot">
+      <img src="images/guide/guide-home-kitchen.jpg" alt="Edit Product form with the Subject to Home Kitchen Disclosure checkbox" loading="lazy">
+      <figcaption><strong>Item-Level Home Kitchen Flag:</strong> Check <em>Subject to Home Kitchen Disclosure (MCA 50-49-203)</em> on each homemade item. Receipts mark those items with <strong>*</strong>.</figcaption>
     </figure>
     <h3>Adding Products</h3>
     <ul>
@@ -310,10 +402,28 @@
     </ul>
     <h3>Marketing Flyer Templates</h3>
     <p>Tap <strong>Create Flyer</strong> or <strong>Marketing</strong> and pick one of the <strong>13 Seasonal / Holiday Templates</strong> (Standard, New Year, Valentine's, Presidents' Day, St. Patrick's, Easter, Mother's Day, Father's Day, July 4th, Halloween, Thanksgiving, Christmas, and Veterans Day). Add your headline, offer, and featured products, and choose the Fulfillment Type. Your producer name and logo are added automatically with the Farm Fresh Montana footer. Then download a PNG, print an 8.5 × 11 flyer or 4 × 6 table tent, or copy the social post caption and link.</p>
+
+    <h3>AI Custom Graphic</h3>
+    <p>In <strong>Producer Marketing Studio</strong> (<a href="producer_campaigns.html">producer_campaigns.html</a>) and on <a href="marketing.html">Marketing</a>, <strong>Graphic Design</strong> lets you switch between <strong>13 Seasonal Templates</strong> and <strong>AI Custom Graphic</strong>.</p>
+    <figure class="guide-shot">
+      <img src="images/guide/guide-producer-templates.jpg" alt="Producer Marketing Studio showing the 13 Seasonal Templates and the AI Custom Graphic switch" loading="lazy">
+      <figcaption><strong>Producer Marketing Studio:</strong> Switch between <em>13 Seasonal Templates</em> and <em>AI Custom Graphic</em>. Product photos stay fully visible instead of being cropped.</figcaption>
+    </figure>
+    <figure class="guide-shot">
+      <img src="images/guide/guide-producer-ai-graphic.jpg" alt="Producer Marketing Studio AI Custom Graphic in Illustrated Flyer style" loading="lazy">
+      <figcaption><strong>AI Custom Graphic:</strong> Choose <em>Illustrated Flyer</em> or <em>Scenic Photo</em>, pick a format (Flyer 4:5, Square 1:1, or Story 9:16), and for an Illustrated Flyer pick one of five pastel palettes: Warm Sage, Soft Cream, Warm Linen, Harvest Blush, or Soft Sky.</figcaption>
+    </figure>
+    <ol>
+      <li>Open <strong>Create Flyer</strong> or Marketing Studio and choose <strong>AI Custom Graphic</strong>.</li>
+      <li>Choose <strong>Illustrated Flyer</strong> (boutique pastel invitation) or <strong>Scenic Photo</strong> (full-bleed Montana photo).</li>
+      <li>Optionally describe the artwork, choose the format, and choose a background palette for an Illustrated Flyer.</li>
+      <li>Tap <strong>Generate AI Artwork</strong>. Edit the headline, dates, discount, products, or pickup locations and the preview updates. Tap <strong>Regenerate Artwork</strong> for a new picture.</li>
+      <li>Download the PNG or share it to social media. Product images and logos are sized to fit, so they are not cropped.</li>
+    </ol>
     <h3>Pre-Delivery (Preorders)</h3>
     <ol>
       <li>Open <strong>Settings</strong> on the Producer Dashboard, turn on <strong>Allow Pre-Delivery</strong>, and tap <strong>Save</strong>.</li>
-      <li>Customers place a Pre-Delivery order and choose a pickup date. It appears in <strong>Pre-Delivery Orders</strong> under <strong>Pending Review</strong>.</li>
+      <li>A signed-in customer places a Pre-Delivery order and chooses a pickup date. A customer account is required; guest pre-ordering is not available. It appears in <strong>Pre-Delivery Orders</strong> under <strong>Pending Review</strong>.</li>
       <li>Tap <strong>Confirm</strong> and confirm the pickup date. The customer is sent an <strong>email or text link</strong> to confirm the order and pay.</li>
       <li>After pickup, tap <strong>Picked Up</strong>.</li>
     </ol>
@@ -352,14 +462,67 @@
       <li><strong>One-Tap SMS + Email Drop Launch &amp; Pickup Reminders:</strong> When a drop opens, tap <strong>SMS + Email Launch Alert</strong> to notify your subscribers by both text and email (with a preview and optional test send to yourself first). The day before pickup, tap <strong>Send Tomorrow's Pickup Reminder</strong> to remind customers with open orders of their location, pickup window, and order number.</li>
       <li><strong>Auto-Generated Prep List:</strong> Tap <strong>Prep List</strong> on any drop for one bake/pack screen showing every item as <strong>Prepped / Total</strong> (for example, <code>0 / 24 Sourdough Loaves</code>) with tap-to-check <code>+1</code> / <code>-1</code> / <strong>Mark Done</strong> progress, plus every customer's order and notes below.</li>
     </ol>
+    <p><strong>Customer account required:</strong> Shoppers must sign in or create a customer account to place a Producer Drop order. There is no guest drop ordering.</p>
     <p><em>Payment note:</em> Drop pre-orders follow the standard Farm Fresh Montana pre-delivery flow &mdash; no card is auto-charged when a shopper orders. After you confirm the order, the customer receives their email or text link to confirm and process payment by card. Drop orders are card-only; cash is accepted only for in-person Location Checkout purchases.</p>
+  </div>
+
+
+  <div class="section" id="classes">
+    <h2>Location Classes &amp; Training Events</h2>
+    <p>Locations can host free or billable workshops, classes, and training events. Customers need a <strong>Customer Account</strong> to register. Online registration is <strong>card-only</strong>.</p>
+    <figure class="guide-shot">
+      <img src="images/guide/guide-location-admin-payments.jpg" alt="Location Admin Accepted Payments and Classes and Training Events list" loading="lazy">
+      <figcaption><strong>Location Admin:</strong> <em>Accepted Payments</em> chooses Cash &amp; Card, Card Only, or Cash Only. <em>Classes &amp; Training Events</em> lists each class with dates, price, seats, and actions for the AI flyer, share post, link, roster, customer notice, and edit. The class list in this screenshot is sample display data used for the guide.</figcaption>
+    </figure>
+    <figure class="guide-shot">
+      <img src="images/guide/guide-location-classes.jpg" alt="Location Admin class editor with multi-day series dates, capacity, and waitlist" loading="lazy">
+      <figcaption><strong>Class / Training Event Editor:</strong> Set the title, instructor, schedule type, dates and times, price per seat, seat limit, max seats per customer, registration cutoff, waitlist, and cancellation policy.</figcaption>
+    </figure>
+    <h3>Create a Class or Event</h3>
+    <ol class="steps">
+      <li><div><strong>Open Location Admin.</strong> Sign in as the location and open <a href="location-admin.html">location-admin.html</a>. Find <strong>Classes &amp; Training Events</strong> and tap <strong>+ New Class / Event</strong>.</div></li>
+      <li><div><strong>Enter the details.</strong> Add the event title, optional instructor or host, and a description.</div></li>
+      <li><div><strong>Choose the schedule type.</strong> <strong>Single Date</strong>, <strong>Multi-Day Series</strong> (one ticket covers all dates), or <strong>Multiple Sessions</strong> (separate dates and seat caps). Add dates with <strong>+ Add Date</strong>, and enter start and end times.</div></li>
+      <li><div><strong>Set price and seats.</strong> Price per seat can be 0 for a free class. Set a seat limit or leave it blank for unlimited, set max seats per customer, an optional registration cutoff, and optionally allow a waitlist when full. Choose Published, Draft, or Cancelled.</div></li>
+      <li><div><strong>Save.</strong> Tap <strong>Save Class / Event</strong>. Published classes appear on <a href="event.html">event.html</a>.</div></li>
+    </ol>
+    <h3>Roster, Check-In, Updates &amp; Flyer</h3>
+    <ul>
+      <li><strong>Roster:</strong> open the attendee roster and check attendees in.</li>
+      <li><strong>Send Update:</strong> send a reminder or update by email and SMS to registered attendees.</li>
+      <li><strong>Create AI Flyer:</strong> opens Location Promotions with the class details ready for an Illustrated Flyer or Scenic Photo.</li>
+      <li><strong>Share Post &amp; Link</strong> and <strong>Copy Link</strong> share <code>https://farmfreshmt.com/event.html?id=...</code> so people can read more and purchase.</li>
+    </ul>
+    <h3>How Customers Register</h3>
+    <figure class="guide-shot">
+      <img src="images/guide/guide-event-directory.jpg" alt="Upcoming Classes and Training Events directory with class cards" loading="lazy">
+      <figcaption><strong>Classes Directory (<code>event.html</code>):</strong> Upcoming classes show the location, date, price, and spots left. The directory says a customer account is required and online registration is card-only. Sample classes are shown for the guide.</figcaption>
+    </figure>
+    <figure class="guide-shot">
+      <img src="images/guide/guide-event-class.jpg" alt="Class page with Customer Account Required notice and card Service Fee breakdown" loading="lazy">
+      <figcaption><strong>Class Page:</strong> Guests see <em>Customer Account Required</em> with <em>Sign In to Register</em> and <em>Create Customer Account</em>. Paid registration shows the ticket price, the card <em>Service Fee</em>, and the total due.</figcaption>
+    </figure>
+    <ul>
+      <li>Customers open the class link, choose seats, and sign in or create a customer account. Guest registration is not available.</li>
+      <li>Paid classes are card-only through Stripe Checkout. The customer pays the card Service Fee (2.9% + $0.30). The location receives the instant Stripe payout, and the 0.25% admin fee is billed monthly.</li>
+      <li>Free classes can be reserved after sign-in without a card charge.</li>
+      <li>Registered classes appear under <strong>My Classes &amp; Events</strong> on the customer account.</li>
+    </ul>
+    <div class="note"><strong>Billing:</strong> Cash is not used for online class registration. Cash is only for in-person Location Checkout when the location accepts cash. Cash has no processing fee.</div>
   </div>
 
   <!-- 6. Checkout -->
   <div class="section" id="checkout">
     <h2>6. Location Checkout, Sales Tax &amp; Fees</h2>
     <p>Open <a href="location-checkout.html">Location Checkout</a> (also called <strong>Walk-In POS</strong> in Location Admin) on a tablet, desktop, or phone. Scan a barcode or tap products, or filter with the category icon buttons, then choose <strong>Cash</strong> or <strong>Card</strong>. On a phone, tap <strong>Review &amp; Charge</strong> to open the cart.</p>
-    <p><strong>Cash is accepted only for in-person Location Checkout purchases.</strong> All online orders, Pre-Delivery orders, and Producer Drops are card-only.</p>
+    <p><strong>Cash is accepted only for in-person Location Checkout purchases.</strong> All online orders, Pre-Delivery orders, Producer Drops, confirm &amp; pay links, and Classes &amp; Training Events are card-only.</p>
+
+    <h3>Staff Sign-In Required</h3>
+    <p><strong>Location Checkout is for staff.</strong> A Location Admin or System Admin must sign in. Shoppers cannot open a location register. If nobody is signed in, Location Checkout sends the visitor to Log In with <strong>Location Admin</strong> selected, and returns them to checkout after sign-in. A location login is locked to its own location.</p>
+    <figure class="guide-shot">
+      <img src="images/guide/guide-checkout-staff-signin.jpg" alt="Location Checkout redirects to Log In with Location Admin selected" loading="lazy">
+      <figcaption><strong>Staff Sign-In for Location Checkout:</strong> Opening <code>location-checkout.html</code> without a staff sign-in shows Log In with <em>Location Admin</em> selected.</figcaption>
+    </figure>
     <h3 id="payment-mode">Location Payment Mode (Accepted Payments)</h3>
     <p>Each location chooses which payments its in-person Location Checkout accepts: <strong>Cash &amp; Card (Both)</strong>, <strong>Card Only</strong>, or <strong>Cash Only</strong>. The default is Cash &amp; Card.</p>
     <ul>
@@ -371,7 +534,7 @@
     <p>This setting only affects in-person Location Checkout. Online orders, Pre-Delivery orders, Producer Drops, and confirm &amp; pay links stay card-only.</p>
     <figure class="guide-shot">
       <img src="images/guide/guide-location-checkout.jpg" alt="Walk-In Location Checkout showing product grid, Whitefish 6% resort tax, Cash Total with zero fee, and Card Total with Service Fee" loading="lazy">
-      <figcaption><strong>Walk-In Location Checkout (<code>location-checkout.html</code>):</strong> Fast barcode scan or tap-to-add grid with category filters, Whitefish 6% resort tax on taxable items only, <strong>Cash Total with zero processing fee</strong>, Card Total with Service Fee, and the Montana informed-consumer disclosure checkbox.</figcaption>
+      <figcaption><strong>Walk-In Location Checkout (<code>location-checkout.html</code>):</strong> Fast barcode scan or tap-to-add grid with category filters, Whitefish 6% resort tax on taxable items only, <strong>Cash Total with zero processing fee</strong>, Card Total with Service Fee, and the Montana informed-consumer disclosure, which appears when the order includes an item marked with * as Home Kitchen.</figcaption>
     </figure>
     <div class="table-wrap">
       <table>
@@ -394,6 +557,13 @@
       <li>Tap <strong>Send Receipt</strong>. The customer gets a text and/or email receipt with the items, subtotal, sales tax (if any), total paid, and payment method. <strong>Cash receipts never show a Service Fee</strong>, because cash sales have zero processing fee; a card receipt shows the Service Fee only when one was charged. The screen confirms <em>Receipt sent!</em> and is ready for the next customer.</li>
       <li>If the customer does not want a digital receipt, tap <strong>No Thanks &mdash; Next Customer</strong> to clear the sale and return to checkout. <strong>Print Receipt</strong> is still available for a paper receipt.</li>
     </ol>
+
+    <h3>Home Kitchen Disclosure on Receipts</h3>
+    <ul>
+      <li>Items the producer marked as Home Kitchen are marked with <strong>*</strong> on the Location Checkout receipt.</li>
+      <li>The <strong>MCA 50-49-203</strong> informed-consumer disclosure prints only when the order includes at least one Home Kitchen item. The customer acknowledges that items marked with * were produced in a home kitchen not subject to state licensure or inspection.</li>
+      <li>If no Home Kitchen item is in the order, the disclosure is not printed.</li>
+    </ul>
     <h3>Sales Tax</h3>
     <div class="note"><strong>Rural connectivity:</strong> Location Checkout, card payments, and live inventory all work online. If your farmstead location has poor or spotty cell coverage, we recommend reliable internet such as <strong>Starlink</strong> so walk-in checkout and stock counts stay smooth on market day.</div>
     <p>Sales tax is the <strong>Whitefish resort tax of 6%</strong>, charged only on products marked Taxable. Sales in <strong>other Montana cities have 0%</strong> sales tax. Turn the Taxable box on or off when adding or editing a product.</p>
@@ -456,13 +626,6 @@
   <div class="section" id="roles">
     <h2>9. Dashboards by Role</h2>
 
-          <div class="metric"><div class="num">2</div><div class="label">Producers</div></div>
-          <div class="metric"><div class="num">3</div><div class="label">Customers</div></div>
-          <div class="metric"><div class="num">12</div><div class="label">Products</div></div>
-        </div>
-        <p class="muted" style="margin-top:10px;">Tabs: Dashboard · Locations · Producers · Customers · Categories · Reports · Audit Log · Disbursements · Marketing</p>
-      </div>
-    </div>
     <div class="role-grid">
       <div class="role">
         <h3>Producers</h3>
@@ -471,7 +634,7 @@
           <li>Confirm Pre-Delivery orders, create promotions and flyers, and post to social media.</li>
           <li>Review payouts and verify cash pickups.</li>
         </ul>
-        <p class="muted">Tabs: Products · Inventory · Transfer to Location · Pre-Delivery Orders · Add Production · Marketing · Social Media · Markets · Request Location · Payouts · Disbursements · Reports · Settings</p>
+        <p class="muted">Desktop sidebar groups: Catalog &amp; Stock · Orders &amp; Drops · Locations &amp; Markets · Money &amp; Reports · Marketing &amp; Promotion · Account &amp; Tools. On a phone, open the same sections from Menu.</p>
       </div>
       <div class="role">
         <h3>Locations</h3>
@@ -508,7 +671,7 @@
       <li>When the producer adds fresh stock, you automatically get an email and/or text that the product is back in stock, with a link to the Market.</li>
     </ol>
     <h3>Customers</h3>
-    <p>Customers browse products, place Pre-Delivery orders, confirm and pay by card from the email or text link (online, Pre-Delivery, and Drop orders are card-only), track purchase history, view their QR code, edit their profile, and reset their password.</p>
+    <p>Customers browse the Market, open product and location pages, create an account, and use Forgot password? to reset a password. A customer account is required to place Pre-Delivery orders, Producer Drop orders, and class registrations. They confirm and pay by card from the email or text link (online, Pre-Delivery, Drop, and class orders are card-only), track purchase history, view their QR code, and see My Classes &amp; Events.</p>
   </div>
 
   <div class="section" id="stripe">
