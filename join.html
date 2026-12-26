@@ -187,6 +187,105 @@
   .foot a:hover { color: var(--gold-light); }
   .foot .flip { transform: scaleX(-1); }
 
+  /* Save to Home Screen card */
+  .install {
+    position: relative;
+    margin: 4px 0 26px;
+    padding: 18px 18px 16px;
+    border: 1.5px solid var(--gold);
+    border-radius: 14px;
+    background: linear-gradient(180deg, #12301c 0%, var(--card) 100%);
+    box-shadow: 0 2px 10px rgba(0,0,0,.28);
+  }
+  .install-head { display: flex; align-items: center; gap: 14px; }
+  .install-icon {
+    flex: 0 0 auto;
+    width: 76px; height: 76px;
+    border-radius: 18px;
+    border: 1.5px solid rgba(221,169,76,.7);
+    box-shadow: 0 3px 10px rgba(0,0,0,.4);
+    display: block;
+  }
+  .install h2 {
+    margin: 0 0 4px;
+    font-weight: 600;
+    font-size: clamp(19px, 5.2vw, 24px);
+    line-height: 1.15;
+    color: var(--gold-light);
+  }
+  .install-head p {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(13px, 3.5vw, 15.5px);
+    line-height: 1.35;
+    color: #f1e8d2;
+  }
+  .install-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .install-os {
+    padding: 12px 12px 10px;
+    border: 1px solid rgba(221,169,76,.45);
+    border-radius: 10px;
+    background: rgba(11,37,20,.55);
+  }
+  .install-os h3 {
+    margin: 0 0 8px;
+    font-weight: 600;
+    font-size: clamp(15px, 4vw, 17px);
+    line-height: 1.2;
+    color: var(--cream);
+  }
+  .install-os ol {
+    list-style: none;
+    counter-reset: istep;
+    margin: 0; padding: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(13px, 3.4vw, 14.5px);
+    line-height: 1.4;
+    color: #f1e8d2;
+  }
+  .install-os li {
+    counter-increment: istep;
+    display: flex;
+    gap: 8px;
+    margin: 0 0 7px;
+  }
+  .install-os li:last-child { margin-bottom: 0; }
+  .install-os li::before {
+    content: counter(istep);
+    flex: 0 0 20px;
+    width: 20px; height: 20px;
+    margin-top: 1px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: #1d2416;
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 700;
+    font-size: 12.5px;
+    line-height: 20px;
+    text-align: center;
+  }
+  .install-os strong { color: var(--cream); }
+  .install-tip {
+    margin: 12px 0 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(12px, 3.2vw, 13.5px);
+    line-height: 1.4;
+    color: #e6dcc4;
+    text-align: center;
+  }
+  @media (max-width: 520px) {
+    .install-cols { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 380px) {
+    .install { padding: 14px 12px 12px; }
+    .install-icon { width: 62px; height: 62px; border-radius: 15px; }
+  }
+
   @media (max-width: 380px) {
     main { padding-left: 14px; padding-right: 14px; }
     .choice { grid-template-columns: 72px 1fr; padding-left: 12px; padding-right: 16px; column-gap: 10px; }
@@ -269,6 +368,35 @@
     </a>
 
     <a class="combined" href="quick-launch.html?type=both"><span>Both a Producer &amp; Farmstead Location? Start Combined Setup →</span></a>
+
+    <section class="install" aria-labelledby="install-title">
+      <div class="install-head">
+        <img class="install-icon" src="apple-touch-icon.png" width="180" height="180" alt="Farm Fresh Montana app icon: a log storefront with an FFM sign and Montana mountains behind">
+        <div>
+          <h2 id="install-title">Save Farm Fresh Montana to Your Phone</h2>
+          <p>Add Farm Fresh Montana to your phone's Home Screen for one-tap access&mdash;no app store needed.</p>
+        </div>
+      </div>
+      <div class="install-cols">
+        <div class="install-os">
+          <h3>iPhone / iPad (Safari)</h3>
+          <ol>
+            <li><span>Open <strong>farmfreshmt.com</strong> in <strong>Safari</strong>.</span></li>
+            <li><span>Tap the <strong>Share</strong> button (the square with an arrow pointing up) at the bottom of the screen.</span></li>
+            <li><span>Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</span></li>
+          </ol>
+        </div>
+        <div class="install-os">
+          <h3>Android (Chrome)</h3>
+          <ol>
+            <li><span>Open <strong>farmfreshmt.com</strong> in <strong>Chrome</strong>.</span></li>
+            <li><span>Tap the <strong>Menu</strong> button (three dots <strong>&#8942;</strong>) in the top-right corner.</span></li>
+            <li><span>Tap <strong>Add to Home screen</strong> (or <strong>Install app</strong>), then tap <strong>Add</strong>.</span></li>
+          </ol>
+        </div>
+      </div>
+      <p class="install-tip">The log-storefront FFM icon will appear on your Home Screen, just like an app.</p>
+    </section>
   </main>
 
   <footer>
