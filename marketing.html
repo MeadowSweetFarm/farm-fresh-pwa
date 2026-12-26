@@ -133,9 +133,14 @@
         </div>
       </div>
 
+      <label>Graphic Design</label>
+      <div id="producerAiControls"></div>
+      <div id="tplSection">
       <label>Seasonal / Holiday Template (13 Themes)</label>
       <select id="template" style="display:none;"></select>
       <div id="template-picker" class="tpl-picker"></div>
+      </div>
+      <div id="producerAiPreview" class="card" style="display:none;background:#E9E4DA;margin-top:10px;"></div>
 
       <div class="row" style="margin-top:8px;">
         <div>
@@ -203,6 +208,7 @@
 </div>
 
 <script src="marketing-templates.js"></script>
+<script src="shared/producer-ai-graphic.js"></script>
 <script>
 const authUser = localStorage.getItem('ffm_user') || localStorage.getItem('ffm_vendor_id') || localStorage.getItem('ffm_location_id') || localStorage.getItem('producer_id') || localStorage.getItem('vendor_id');
 if (!authUser) location.href = 'index.html';
@@ -450,6 +456,7 @@ async function openShareModal(id, preloadedCampaign) {
       + '<button type="button" class="modal-tab active" data-t="social">Social Post</button>'
       + '<button type="button" class="modal-tab" data-t="email">Email (600px)</button>'
       + '<button type="button" class="modal-tab" data-t="print">Print Flyer</button>'
+      + '<button type="button" class="modal-tab" data-t="ai">✨ AI Custom Graphic</button>'
       + '</div>'
       + '<div id="modal-stage" class="modal-stage"></div>'
       + '<div id="modal-actions" class="modal-actions"></div>'
@@ -460,6 +467,16 @@ async function openShareModal(id, preloadedCampaign) {
       const stage = document.getElementById('modal-stage');
       const actions = document.getElementById('modal-actions');
       modal.querySelectorAll('.modal-tab').forEach(b => b.classList.toggle('active', b.dataset.t === tab));
+      if (tab === 'ai') {
+        clearModalSocialPanel();
+        stage.innerHTML = '<div id="modal-ai-host"></div>';
+        actions.innerHTML = '<a class="btn btn-sm btn-outline" style="text-decoration:none;" href="producer_campaigns.html?c=' + encodeURIComponent(c.id) + '">Open Full Studio</a>';
+        if (window.FFMProducerAI) FFMProducerAI.mountStandalone(document.getElementById('modal-ai-host'), {
+          getData: function () { return data; },
+          share: { id: producerId, supabaseUrl: SB_URL, key: SB_KEY }
+        });
+        return;
+      }
       if (tab === 'social') {
         stage.innerHTML = FFMMarketing.renderSocialHTML(data, 'social_4x5');
         setTimeout(() => mountModalSocialPanel(data), 0);
@@ -761,5 +778,37 @@ function clearModalSocialPanel() {
 initMarketingSocial();
 </script>
 <script src="shared/voice-help.js" defer></script>
+<script>
+// AI Custom Graphic alongside the 13 seasonal templates (ffm-v161)
+function getMarketingFormData() {
+  const locIds = [...document.querySelectorAll('.loc-check:checked')].map(c => String(c.value));
+  const prodIds = [...document.querySelectorAll('.prod-check:checked')].map(c => String(c.value));
+  return {
+    template: selectedTemplateId,
+    fulfillment: document.getElementById('promo-type').value,
+    producerName: vendorInfo.name || 'Local Producer',
+    producerLogo: vendorInfo.logo_url || '',
+    headline: document.getElementById('headline').value.trim() || 'Seasonal Farm Special',
+    message: document.getElementById('message').value.trim(),
+    startDate: document.getElementById('open-date').value,
+    endDate: document.getElementById('close-date').value,
+    discountType: document.getElementById('discount-type').value,
+    discountValue: parseFloat(document.getElementById('discount-value').value) || 0,
+    locations: allLocations.filter(l => locIds.includes(String(l.id))),
+    products: allProducts.filter(p => prodIds.includes(String(p.id)))
+  };
+}
+const marketingAI = window.FFMProducerAI ? FFMProducerAI.mount({
+  controls: '#producerAiControls',
+  preview: '#producerAiPreview',
+  getData: getMarketingFormData,
+  share: { id: producerId, supabaseUrl: SB_URL, key: SB_KEY },
+  onModeChange: function (mode) {
+    const ai = mode === 'ai';
+    document.getElementById('tplSection').style.display = ai ? 'none' : '';
+    document.getElementById('producerAiPreview').style.display = ai ? '' : 'none';
+  }
+}) : null;
+</script>
 </body>
 </html>

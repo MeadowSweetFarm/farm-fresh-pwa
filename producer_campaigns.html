@@ -118,8 +118,12 @@
         <option value="">Build Custom Promotion...</option>
       </select>
 
+      <label class="field-label">Graphic Design</label>
+      <div id="producerAiControls"></div>
+      <div id="tplSection">
       <label class="field-label">Select Template (13 Seasonal Themes)</label>
       <div id="tplGrid" class="tpl-grid"></div>
+      </div>
     </div>
 
     <div class="sub-section">
@@ -196,6 +200,7 @@
     <div id="subformatBar" class="subformat-bar"></div>
 
     <div id="previewStage" class="preview-stage"></div>
+    <div id="producerAiPreview" class="preview-stage" style="display:none;"></div>
 
     <div id="exportBar" class="export-bar"></div>
   </section>
@@ -204,6 +209,8 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="marketing-templates.js"></script>
+<script src="shared/producer-ai-graphic.js"></script>
+<script src="shared/social-share.js"></script>
 <script>
 const SB_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
@@ -552,6 +559,25 @@ async function init() {
 }
 
 init();
+
+// AI Custom Graphic alongside the 13 seasonal templates (ffm-v161)
+const producerAI = window.FFMProducerAI ? FFMProducerAI.mount({
+  controls: '#producerAiControls',
+  preview: '#producerAiPreview',
+  getData: getCurrentData,
+  share: { id: function () { return vendorId; }, supabaseUrl: SB_URL, key: SB_KEY },
+  onModeChange: function (mode) {
+    const ai = mode === 'ai';
+    document.getElementById('tplSection').style.display = ai ? 'none' : '';
+    document.getElementById('producerAiPreview').style.display = ai ? '' : 'none';
+    document.getElementById('previewStage').style.display = ai ? 'none' : '';
+    document.querySelector('.channel-tabs').style.display = ai ? 'none' : '';
+    document.getElementById('subformatBar').style.display = ai ? 'none' : '';
+    document.getElementById('exportBar').style.display = ai ? 'none' : '';
+    if (ai) document.getElementById('activeFormatLabel').textContent = 'AI Custom Graphic';
+    else renderPreview();
+  }
+}) : null;
 </script>
 </body>
 </html>

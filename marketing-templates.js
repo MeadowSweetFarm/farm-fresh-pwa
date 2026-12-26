@@ -1014,7 +1014,7 @@
 
     const prodCards = prods.length ? prods.map(p => {
       const imgHtml = p.imageUrl
-        ? '<img src="' + escHtml(p.imageUrl) + '" alt="' + escHtml(p.name) + '" style="width:100%;height:' + (isTent ? '86px' : isFlyer ? '118px' : '108px') + ';object-fit:cover;border-radius:8px;display:block;background:#f4efe6;" onerror="this.remove()">'
+        ? '<div style="width:100%;height:' + (isTent ? '92px' : isFlyer ? '124px' : '116px') + ';box-sizing:border-box;padding:' + (isTent ? '5px' : '7px') + ';background:#ffffff;border:1px solid rgba(0,0,0,0.05);border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;"><img src="' + escHtml(p.imageUrl) + '" alt="' + escHtml(p.name) + '" style="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;object-position:center;display:block;" onerror="this.parentNode.remove()"></div>'
         : '<div style="width:100%;height:' + (isTent ? '86px' : isFlyer ? '118px' : '108px') + ';border-radius:8px;overflow:hidden;">' + getProductPlaceholderSVG(p.name, t.headerBg, t.gold) + '</div>';
 
       const priceHtml = p.hasDiscount
@@ -1033,7 +1033,7 @@
     }).join('') : '<div style="grid-column:1/-1;padding:24px;border:1.5px dashed ' + t.cardBorder + ';border-radius:12px;color:' + t.textMuted + ';font-size:13px;">Select products to showcase your farm specials here.</div>';
 
     const emblem = data.producerLogo
-      ? '<img src="' + escHtml(data.producerLogo) + '" alt="' + escHtml(data.producerName) + '" style="max-height:38px;max-width:140px;object-fit:contain;margin-bottom:4px;border-radius:6px;background:rgba(255,255,255,0.92);padding:2px 6px;">'
+      ? '<img src="' + escHtml(data.producerLogo) + '" alt="' + escHtml(data.producerName) + '" style="display:block;margin:2px auto 6px;max-height:36px;max-width:120px;width:auto;height:auto;object-fit:contain;object-position:center;border-radius:6px;background:rgba(255,255,255,0.92);padding:3px 6px;box-sizing:content-box;">'
       : '<div style="margin-bottom:3px;line-height:0;">' + getFarmEmblemSVG(t.gold) + '</div>';
 
     return '<div class="ffm-tpl-card" data-template="' + t.key + '" data-fulfillment="' + f.kind + '" style="width:100%;max-width:' + maxWidth + ';margin:0 auto;background:' + t.bodyBg + ';border-radius:14px;overflow:hidden;border:1px solid ' + t.cardBorder + ';box-shadow:0 10px 28px rgba(0,0,0,0.12);container-type:inline-size;font-family:-apple-system,BlinkMacSystemFont,\x27Segoe UI\x27,Roboto,sans-serif;color:' + t.textDark + ';">'
@@ -1103,7 +1103,7 @@
           continue;
         }
         const imgBlock = p.imageUrl
-          ? '<img src="' + escHtml(p.imageUrl) + '" alt="' + escHtml(p.name) + '" width="230" style="width:100%;max-width:230px;height:130px;object-fit:cover;border-radius:8px;display:block;border:0;">'
+          ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border:1px solid #EFEAE0;border-radius:8px;"><tr><td align="center" valign="middle" height="124" style="height:124px;padding:6px;text-align:center;"><img src="' + escHtml(p.imageUrl) + '" alt="' + escHtml(p.name) + '" style="max-width:100%;max-height:112px;width:auto;height:auto;object-fit:contain;display:inline-block;border:0;"></td></tr></table>'
           : '<div style="width:100%;height:110px;background:#F4EFE6;border-radius:8px;text-align:center;line-height:110px;font-family:Georgia,serif;font-size:26px;font-weight:bold;color:' + t.headerBg + ';">'
             + escHtml((p.name || 'FM').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('')) + '</div>';
 
@@ -1150,7 +1150,7 @@
       + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
       + '<td width="96" align="center" valign="middle" style="padding:12px 0 12px 10px;line-height:0;">' + getOrnamentSVG(t.ornament, t.gold, 'left').replace('width="84" height="70"', 'width="80" height="67"') + '</td>'
       + '<td align="center" valign="middle" style="padding:20px 6px;">'
-      + (data.producerLogo ? '<img src="' + escHtml(data.producerLogo) + '" alt="' + escHtml(data.producerName) + '" style="max-height:42px;margin-bottom:8px;border-radius:6px;background:#fff;padding:2px 6px;"><br>' : '')
+      + (data.producerLogo ? '<img src="' + escHtml(data.producerLogo) + '" alt="' + escHtml(data.producerName) + '" style="max-height:42px;max-width:140px;width:auto;height:auto;object-fit:contain;margin:4px 0 8px;border-radius:6px;background:#fff;padding:3px 6px;"><br>' : '')
       + '<div style="font-family:Georgia,\x27Times New Roman\x27,serif;font-size:22px;font-weight:bold;letter-spacing:2px;color:' + t.headerText + ';text-transform:uppercase;">' + escHtml(data.producerName) + '</div>'
       + (t.key !== 'standard' ? '<div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:' + t.gold + ';margin-top:5px;font-weight:700;">' + escHtml(t.name) + '</div>' : '')
       + '</td>'
@@ -1370,8 +1370,21 @@
 
     // Emblem + Producer Name
     if (emblemImg) {
-      const ew = Math.round(88 * S), eh = Math.round(44 * S);
-      ctx.drawImage(emblemImg, (W - ew) / 2, Math.round(headerH * 0.15), ew, eh);
+      // Contain fit inside the logo box with top/bottom padding so the logo is never clipped or stretched.
+      const boxW = Math.round(120 * S), boxH = Math.round(Math.min(headerH * 0.30, 52 * S));
+      const padL = Math.round(5 * S);
+      const iw = emblemImg.naturalWidth || emblemImg.width || boxW, ih = emblemImg.naturalHeight || emblemImg.height || boxH;
+      const lr = Math.min((boxW - padL * 2) / iw, (boxH - padL * 2) / ih);
+      const ew = iw * lr, eh = ih * lr;
+      const logoTop = Math.round(headerH * 0.08);
+      if (data.producerLogo) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        roundRectPath(ctx, (W - ew) / 2 - padL, logoTop, ew + padL * 2, eh + padL * 2, Math.round(8 * S));
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.drawImage(emblemImg, (W - ew) / 2, logoTop + padL, ew, eh);
     }
     ctx.fillStyle = t.headerText;
     ctx.textAlign = 'center';
@@ -1468,7 +1481,7 @@
       const priceReserve = Math.round(80 * S);
       const textReserve = Math.round(16 * S) + Math.round(34 * S) + Math.round(28 * S);
       const imgH = Math.max(Math.round(56 * S), Math.min(
-        Math.round(cardH * (rows === 1 ? 0.48 : 0.44)),
+        Math.round(cardH * (rows === 1 ? 0.56 : 0.50)),
         cardH - innerPad * 2 - priceReserve - textReserve
       ));
       const imgW = cardW - innerPad * 2;
@@ -1481,7 +1494,12 @@
       ctx.clip();
       const img = loadedProdImgs[idx];
       if (img) {
-        const ratio = Math.max(imgW / img.width, imgH / img.height);
+        // Contain fit: the whole product photo / label stays visible, centered with clean padding.
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(imgX, imgY, imgW, imgH);
+        const inset = Math.round(6 * S);
+        const boxW = Math.max(1, imgW - inset * 2), boxH = Math.max(1, imgH - inset * 2);
+        const ratio = Math.min(boxW / img.width, boxH / img.height);
         const dw = img.width * ratio, dh = img.height * ratio;
         ctx.drawImage(img, imgX + (imgW - dw) / 2, imgY + (imgH - dh) / 2, dw, dh);
       } else {
