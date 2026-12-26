@@ -12,7 +12,8 @@
   .header-left { display: flex; align-items: center; gap: 10px; }
   .header img { width: 36px; height: 36px; border-radius: 50%; background: #e8f0ec; }
   .header h1 { font-size: 1.05rem; margin: 0; font-weight: 700; }
-  .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .header-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap !important; max-width: 100%; }
+  @media (max-width: 520px) { .header { padding: 10px 12px; } .header-right { width: 100%; } .header-link, .logout { font-size: 0.78rem; padding: 6px 9px; } }
   .header-link { color: #fff; text-decoration: none; font-size: 0.84rem; padding: 7px 12px; border-radius: 7px; background: rgba(255,255,255,0.15); font-weight: 600; }
   .logout { background: #c0392b; color: #fff; border: none; padding: 7px 13px; border-radius: 7px; font-weight: 600; cursor: pointer; font-size: 0.84rem; }
 
