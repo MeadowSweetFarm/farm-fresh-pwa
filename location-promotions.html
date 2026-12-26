@@ -150,6 +150,13 @@
           </button>
         </div>
       </div>
+      <div class="egb-field egb-span2" id="egb-class-link-field">
+        <label for="egb-class-select">Link to Class / Event <span class="egb-optional">(optional — includes registration &amp; ticket purchase link in social posts)</span></label>
+        <select id="egb-class-select" style="width:100%;padding:10px 12px;border:1px solid #d7d0c3;border-radius:8px;font-size:16px;background:#fff;">
+          <option value="">General Farmstead Event (links to location page)</option>
+        </select>
+        <div id="egb-class-link-note" style="font-size:0.8rem;color:#1B4D3E;margin-top:5px;display:none;"></div>
+      </div>
       <div class="egb-field egb-span2">
         <label for="egb-event-title">Event Title</label>
         <input id="egb-event-title" type="text" maxlength="80" placeholder="Saturday Farmstead Market" autocomplete="off">
@@ -2216,6 +2223,7 @@ initLocPromoSocial();
   }
 
   function locationLink() {
+    if (state.linkedEventId) return 'https://farmfreshmt.com/event.html?id=' + encodeURIComponent(state.linkedEventId);
     if (window.FFMSocial && locationId) return FFMSocial.publicUrl('location', locationId);
     return 'https://farmfreshmt.com/market.html';
   }
@@ -2227,8 +2235,12 @@ initLocPromoSocial();
     if (val(F.addr)) lines.push('📍 ' + val(F.addr));
     if (val(F.hi)) lines.push('🥕 ' + val(F.hi));
     lines.push('');
-    lines.push('Fresh, healthy local food from Montana farms, ranches, makers and bakers.');
-    lines.push(locationLink());
+    if (state.linkedEventId) {
+      lines.push('More details & reserve your spot: ' + locationLink());
+    } else {
+      lines.push('Fresh, healthy local food from Montana farms, ranches, makers and bakers.');
+      lines.push(locationLink());
+    }
     lines.push('');
     lines.push('Shop, host a farmstead location, or join as a producer: https://farmfreshmt.com/join.html');
     lines.push('');
@@ -2485,6 +2497,119 @@ initLocPromoSocial();
     if (state.generated) render();
   });
   F.day.addEventListener('input', function () { state.dayAuto = !val(F.day); if (state.generated) render(); });
+  var linkedEventsList = [];
+  function updateLinkedEventNote() {
+    var note = $('egb-class-link-note');
+    if (!note) return;
+    if (state.linkedEventId) {
+      var url = locationLink();
+      note.style.display = 'block';
+      note.innerHTML = 'Social posts will link directly to registration &amp; ticket purchase: <a href="' + url + '" target="_blank" style="color:#1B4D3E;font-weight:700;">' + url + '</a>';
+    } else {
+      note.style.display = 'none';
+      note.textContent = '';
+    }
+    if ($('egb-social') && $('egb-social').style.display === 'block') {
+      $('egb-social').style.display = 'none';
+      socialPanel = null;
+    }
+  }
+
+  function applyLinkedEventData(ev) {
+    if (!ev) return;
+    state.linkedEventId = String(ev.id);
+    if (F.title && ev.title) F.title.value = ev.title;
+    if (Array.isArray(ev.dates) && ev.dates.length) {
+      var short = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var labels = ev.dates.map(function (d) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d.event_date || ''));
+        return m ? (short[Number(m[2]) - 1] + ' ' + Number(m[3])) : d.event_date;
+      });
+      if (F.date) F.date.value = labels.join(' & ');
+      if (ev.dates.length >= 2) setDateMode('multi', true);
+      else setDateMode('single', true);
+      syncDayFromDate();
+      var tStr = [ev.dates[0].start_time, ev.dates[0].end_time].filter(Boolean).join(' to ');
+      if (F.time && tStr) F.time.value = tStr;
+    }
+    var hiParts = [];
+    if (ev.price_cents > 0) hiParts.push('$' + (ev.price_cents / 100).toFixed(2) + ' per seat');
+    else hiParts.push('Free Class');
+    if (ev.capacity) hiParts.push('Limited to ' + ev.capacity + ' spots');
+    if (ev.instructor) hiParts.push('With ' + ev.instructor);
+    if (F.hi && hiParts.length) F.hi.value = hiParts.join(' · ');
+    updateLinkedEventNote();
+    if (state.generated) render();
+  }
+
+  (function applyEventQueryParams() {
+    var qp = new URLSearchParams(window.location.search);
+    var qId = qp.get('eventId');
+    var qTitle = qp.get('eventTitle');
+    var qDates = qp.get('eventDates');
+    var qTime = qp.get('eventTime');
+    var qHi = qp.get('highlights');
+    if (qTitle && F.title) F.title.value = qTitle;
+    if (qDates && F.date) {
+      F.date.value = qDates;
+      if (extractDates(qDates).length >= 2 || extractWeekdays(qDates).length >= 2 || /&|\band\b|–|,/i.test(qDates)) {
+        setDateMode('multi', true);
+      }
+      syncDayFromDate();
+    }
+    if (qTime && F.time) F.time.value = qTime;
+    if (qHi && F.hi) F.hi.value = qHi;
+    if (qId) {
+      state.linkedEventId = String(qId);
+      var sel = $('egb-class-select');
+      if (sel) {
+        var opt = document.createElement('option');
+        opt.value = String(qId);
+        opt.textContent = (qTitle || ('Class #' + qId)) + ' (Registration Link)';
+        sel.appendChild(opt);
+        sel.value = String(qId);
+      }
+      updateLinkedEventNote();
+    }
+  })();
+
+  var classSelect = $('egb-class-select');
+  if (classSelect) {
+    classSelect.addEventListener('change', function () {
+      var chosenId = classSelect.value;
+      if (!chosenId) {
+        state.linkedEventId = null;
+        updateLinkedEventNote();
+        return;
+      }
+      var match = linkedEventsList.find(function (e) { return String(e.id) === String(chosenId); });
+      if (match) applyLinkedEventData(match);
+      else { state.linkedEventId = String(chosenId); updateLinkedEventNote(); }
+    });
+    if (locationId) {
+      fetch('/.netlify/functions/location-events', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'list_public', location_id: Number(locationId) })
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || !d.ok || !Array.isArray(d.events) || !d.events.length) return;
+        linkedEventsList = d.events;
+        d.events.forEach(function (ev) {
+          var existingOpt = Array.from(classSelect.options).find(function (o) { return String(o.value) === String(ev.id); });
+          if (existingOpt) {
+            existingOpt.textContent = ev.title + ' (Registration Link)';
+          } else {
+            var o = document.createElement('option');
+            o.value = String(ev.id);
+            o.textContent = ev.title + ' (Registration Link)';
+            classSelect.appendChild(o);
+          }
+        });
+        if (state.linkedEventId) classSelect.value = String(state.linkedEventId);
+      }).catch(function () {});
+    }
+  }
+
   syncStyleUi();
   ensureIllFonts().then(function () { if (state.generated) render(); });
 

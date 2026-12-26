@@ -180,7 +180,9 @@ async function doSignup(e) {
         email: data.customer.email || email
       }));
       showMsg('Account created! Redirecting to login...', true);
-      setTimeout(() => { location.href = 'login.html'; }, 1500);
+      const _ret = new URLSearchParams(location.search).get('return');
+      const _nextLogin = (_ret && _ret.startsWith('/') && !_ret.startsWith('//')) ? ('login.html?role=customer&return=' + encodeURIComponent(_ret)) : 'login.html?role=customer';
+      setTimeout(() => { location.href = _nextLogin; }, 1500);
       return;
     }
     showMsg((data && data.error) || 'Error creating account', false);

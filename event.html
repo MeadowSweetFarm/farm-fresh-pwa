@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Classes &amp; Training Events — Farm Fresh Montana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ffm-ui.css">
+<script src="shared/ffm-auth.js"></script>
+<style>
+  :root {
+    --forest-deep: #0b2514;
+    --forest: #1B4D3E;
+    --forest-mid: #28624f;
+    --gold: #dda94c;
+    --gold-soft: #f6e7c5;
+    --cream: #FAF6F0;
+    --ink: #1b281f;
+    --muted: #55635a;
+    --line: #e4ddd0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  .topbar {
+    background: var(--forest-deep);
+    color: #fff;
+    border-bottom: 2px solid var(--gold);
+    padding: 14px 20px;
+  }
+  .topbar-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    text-decoration: none;
+  }
+  .brand-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .brand-sub {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    color: var(--gold);
+    display: block;
+  }
+  .nav-links {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .nav-links a {
+    color: #f3ede0;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 24px 16px 56px;
+  }
+  .banner {
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+  }
+  .banner.ok { background: #e6f4ea; border: 1px solid #a8d5b5; color: #134e2a; }
+  .banner.warn { background: #fff8e6; border: 1px solid #edd08a; color: #6c4b07; }
+  .banner.err { background: #fdecea; border: 1px solid #f2b4ae; color: #8c1d18; }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+  }
+  @media (max-width: 780px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 4px 18px rgba(11, 37, 20, 0.06);
+  }
+  .card.gold-edge {
+    border: 1.5px solid var(--gold);
+  }
+  .eyebrow {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    font-weight: 700;
+    color: var(--forest);
+    margin-bottom: 6px;
+  }
+  h1, h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    color: var(--forest-deep);
+  }
+  h1 { font-size: clamp(1.55rem, 3vw, 2.1rem); line-height: 1.2; margin-bottom: 10px; }
+  h2 { font-size: 1.3rem; margin-bottom: 10px; }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 16px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: #edf4f0;
+    color: var(--forest);
+  }
+  .pill.gold { background: var(--gold-soft); color: #6c4b07; }
+  .pill.red { background: #fdecea; color: #9c1f1a; }
+  .flyer-img {
+    width: 100%;
+    max-height: 460px;
+    object-fit: contain;
+    border-radius: 12px;
+    background: #f5f1e8;
+    margin-bottom: 16px;
+    border: 1px solid var(--line);
+  }
+  .meta-box {
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 14px 0;
+  }
+  .meta-row {
+    display: flex;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid #ece6da;
+    font-size: 0.93rem;
+  }
+  .meta-row:last-child { border-bottom: none; }
+  .meta-label { min-width: 96px; font-weight: 700; color: var(--forest); }
+  .desc {
+    white-space: pre-line;
+    font-size: 0.97rem;
+    color: var(--ink);
+    margin: 14px 0;
+  }
+  .policy {
+    font-size: 0.85rem;
+    color: var(--muted);
+    background: #faf8f3;
+    border-left: 3px solid var(--gold);
+    padding: 10px 12px;
+    border-radius: 0 8px 8px 0;
+    margin-top: 14px;
+  }
+  .session-opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    background: #fff;
+  }
+  .session-opt input { width: auto; margin: 0; }
+  .session-opt.selected { border-color: var(--forest); background: #f2f8f5; }
+  .session-opt.full { opacity: 0.72; }
+  label.field-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--forest);
+    margin: 12px 0 6px;
+  }
+  select, input[type="number"] {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cfc7b8;
+    border-radius: 10px;
+    font-size: 16px;
+    background: #fff;
+  }
+  .totals {
+    margin: 14px 0;
+    padding: 12px 14px;
+    background: var(--cream);
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    font-size: 0.93rem;
+  }
+  .totals-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+  }
+  .totals-row.grand {
+    border-top: 1px solid #dcd4c6;
+    margin-top: 6px;
+    padding-top: 8px;
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--forest-deep);
+  }
+  .btn {
+    display: inline-block;
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 10px;
+    border: none;
+    background: var(--forest);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1rem;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn:hover { background: var(--forest-mid); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn.gold { background: var(--gold); color: var(--forest-deep); }
+  .btn.gold:hover { background: #c9973e; }
+  .btn.outline { background: #fff; color: var(--forest); border: 1.5px solid var(--forest); }
+  .btn.outline:hover { background: #f2f8f5; }
+  .auth-box {
+    background: #fffbf2;
+    border: 1.5px solid var(--gold);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 12px;
+  }
+  .auth-box h3 {
+    font-size: 1rem;
+    color: var(--forest-deep);
+    margin-bottom: 6px;
+  }
+  .auth-box p {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .auth-actions { display: grid; gap: 8px; }
+  .signed-in-note {
+    font-size: 0.84rem;
+    color: var(--forest);
+    background: #edf6f1;
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .card-only-note {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 10px;
+    text-align: center;
+  }
+  .dir-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .dir-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 3px 12px rgba(11, 37, 20, 0.05);
+  }
+  .ticket-card {
+    background: #fff;
+    border: 2px solid var(--gold);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 6px 22px rgba(11, 37, 20, 0.09);
+  }
+  .ticket-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-bottom: 1px dashed var(--line);
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="market.html">
+      <div>
+        <span class="brand-title">Farm Fresh Montana</span>
+        <span class="brand-sub">Farmstead Classes &amp; Training Events</span>
+      </div>
+    </a>
+    <nav class="nav-links">
+      <a href="market.html">Market</a>
+      <a href="event.html">All Classes</a>
+      <a href="customer.html">My Account</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="status-banner"></div>
+  <div id="ticket-area"></div>
+  <div id="main-area"><div class="card"><p style="color:#55635a">Loading event details…</p></div></div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var ENDPOINT = '/.netlify/functions/location-events';
+  var STRIPE_PCT = 0.029;
+  var STRIPE_FIXED_CENTS = 30;
+  var params = new URLSearchParams(window.location.search);
+  var eventId = params.get('id');
+  var sessionId = params.get('session_id');
+  var canceled = params.get('canceled');
+
+  var currentEvent = null;
+  var selectedDateId = null;
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function money(cents) {
+    return '$' + ((Number(cents) || 0) / 100).toFixed(2);
+  }
+
+  function formatDate(iso) {
+    var m = /^(d{4})-(d{2})-(d{2})/.exec(String(iso || ''));
+    if (!m) return String(iso || '');
+    var dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function formatDateRow(d) {
+    var t = [d.start_time, d.end_time].filter(Boolean).join(' – ');
+    return formatDate(d.event_date) + (t ? ' · ' + t : '');
+  }
+
+  function scheduleModeLabel(mode) {
+    if (mode === 'series') return 'Multi-Day Series (1 ticket covers all dates)';
+    if (mode === 'sessions') return 'Multiple Sessions (pick your date)';
+    return 'Single-Date Class';
+  }
+
+  function calcFees(priceCents, seats) {
+    var sub = Math.max(0, Number(priceCents) || 0) * Math.max(1, Number(seats) || 1);
+    if (sub <= 0) return { sub: 0, fee: 0, total: 0 };
+    var fee = Math.round(sub * STRIPE_PCT) + STRIPE_FIXED_CENTS;
+    return { sub: sub, fee: fee, total: sub + fee };
+  }
+
+  function showBanner(type, html) {
+    document.getElementById('status-banner').innerHTML = html
+      ? '<div class="banner ' + type + '">' + html + '</div>'
+      : '';
+  }
+
+  function getCustomerSession() {
+    if (!window.FFMAuth) return null;
+    var s = window.FFMAuth.getSession();
+    if (!s || !s.access_token || String(s.role || '').toLowerCase() !== 'customer') return null;
+    if (window.FFMAuth.isExpired && window.FFMAuth.isExpired(s)) return null;
+    return s;
+  }
+
+  async function callApi(payload, needAuth) {
+    var headers = { 'Content-Type': 'application/json' };
+    if (needAuth && window.FFMAuth) {
+      var tok = await window.FFMAuth.getValidToken();
+      if (tok) headers.Authorization = 'Bearer ' + tok;
+    }
+    var res = await fetch(ENDPOINT, {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify(payload)
+    });
+    var data = await res.json().catch(function () { return {}; });
+    return { ok: res.ok, status: res.status, data: data };
+  }
+
+  function renderTicket(reg, ev) {
+    var isWaitlist = reg.status === 'waitlist';
+    var loc = ev && ev.location ? ev.location : null;
+    var dates = ev && Array.isArray(ev.dates) ? ev.dates : [];
+    var chosen = reg.event_date_id ? dates.filter(function (d) { return Number(d.id) === Number(reg.event_date_id); }) : dates;
+    var schedHtml = chosen.length ? chosen.map(function (d) { return '<div>' + esc(formatDateRow(d)) + '</div>'; }).join('') : '<div>Date TBA</div>';
+
+    document.getElementById('ticket-area').innerHTML =
+      '<div class="ticket-card">' +
+        '<div class="ticket-head">' +
+          '<div>' +
+            '<div class="eyebrow">' + (isWaitlist ? 'Waitlist Confirmation' : 'Registration Confirmed') + '</div>' +
+            '<h2>' + esc(ev ? ev.title : 'Class Registration') + '</h2>' +
+          '</div>' +
+          '<span class="pill ' + (isWaitlist ? 'gold' : '') + '">' + esc(isWaitlist ? 'Waitlisted' : (reg.status === 'paid' ? 'Paid · Confirmed' : 'Confirmed')) + '</span>' +
+        '</div>' +
+        '<div class="meta-box" style="margin-top:0">' +
+          '<div class="meta-row"><span class="meta-label">Confirmation #</span><span>REG-' + esc(reg.id) + '</span></div>' +
+          '<div class="meta-row"><span class="meta-label">Attendee</span><span>' + esc(reg.customer_name || reg.customer_email || 'Customer') + '</span></div>' +
+          '<div class="meta-row"><span class="meta-label">Seats</span><span>' + esc(reg.seats) + '</span></div>' +
+          (loc ? '<div class="meta-row"><span class="meta-label">Location</span><span>' + esc(loc.name) + (loc.address ? ' — ' + esc(loc.address) : '') + '</span></div>' : '') +
+          '<div class="meta-row"><span class="meta-label">Schedule</span><div>' + schedHtml + '</div></div>' +
+          (reg.total_cents > 0
+            ? '<div class="meta-row"><span class="meta-label">Paid (Card)</span><span>' + money(reg.total_cents) + ' (includes ' + money(reg.service_fee_cents) + ' Service Fee)</span></div>'
+            : '<div class="meta-row"><span class="meta-label">Total</span><span>Free Event</span></div>') +
+        '</div>' +
+        '<p style="font-size:0.88rem;color:#55635a;margin-bottom:14px">A confirmation has been sent to your account email' + (reg.customer_phone ? ' and phone' : '') + '. You can view all your registrations anytime under <strong>My Classes &amp; Events</strong>.</p>' +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+          '<a class="btn" style="width:auto;padding:10px 18px" href="customer.html">View My Classes</a>' +
+          '<a class="btn outline" style="width:auto;padding:10px 18px" href="market.html">Back to Market</a>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function currentRemaining(ev) {
+    if (ev.schedule_mode === 'sessions') {
+      var d = (ev.dates || []).find(function (x) { return Number(x.id) === Number(selectedDateId); });
+      return d ? d.seats_left : null;
+    }
+    return ev.seats_left;
+  }
+
+  function renderEventDetail(ev) {
+    currentEvent = ev;
+    document.title = ev.title + ' — Farm Fresh Montana';
+    if (ev.schedule_mode === 'sessions' && !selectedDateId && ev.dates && ev.dates.length) {
+      var firstOpen = ev.dates.find(function (d) { return d.seats_left === null || d.seats_left > 0; });
+      selectedDateId = (firstOpen || ev.dates[0]).id;
+    }
+
+    var loc = ev.location || {};
+    var rem = currentRemaining(ev);
+    var soldOut = rem !== null && rem <= 0;
+    var priceLabel = ev.price_cents > 0 ? money(ev.price_cents) + ' / seat' : 'Free';
+    var seatBadge = '';
+    if (soldOut) {
+      seatBadge = ev.allow_waitlist
+        ? '<span class="pill gold">Sold Out · Waitlist Open</span>'
+        : '<span class="pill red">Sold Out</span>';
+    } else if (rem !== null && ev.capacity != null && ev.schedule_mode !== 'sessions') {
+      seatBadge = '<span class="pill">' + rem + ' of ' + ev.capacity + ' spots left</span>';
+    } else if (rem !== null) {
+      seatBadge = '<span class="pill">' + rem + ' spot(s) left</span>';
+    } else {
+      seatBadge = '<span class="pill">Open Registration</span>';
+    }
+
+    var datesHtml = (ev.dates || []).map(function (d) {
+      var extra = ev.schedule_mode === 'sessions' && d.seats_left != null
+        ? ' <span style="color:#1B4D3E;font-weight:700">(' + (d.seats_left > 0 ? d.seats_left + ' left' : 'Sold out') + ')</span>'
+        : '';
+      return '<div>' + esc(formatDateRow(d)) + extra + '</div>';
+    }).join('') || '<div>Date TBA</div>';
+
+    var leftCol =
+      '<div class="card">' +
+        (ev.flyer_url ? '<img class="flyer-img" src="' + esc(ev.flyer_url) + '" alt="' + esc(ev.title) + '">' : '') +
+        '<div class="eyebrow">' + esc(loc.name || 'Farmstead Location') + '</div>' +
+        '<h1>' + esc(ev.title) + '</h1>' +
+        '<div class="pills">' +
+          '<span class="pill gold">' + esc(priceLabel) + '</span>' +
+          seatBadge +
+          '<span class="pill">' + esc(scheduleModeLabel(ev.schedule_mode)) + '</span>' +
+        '</div>' +
+        '<div class="meta-box">' +
+          '<div class="meta-row"><span class="meta-label">Schedule</span><div>' + datesHtml + '</div></div>' +
+          (ev.instructor ? '<div class="meta-row"><span class="meta-label">Instructor</span><span>' + esc(ev.instructor) + '</span></div>' : '') +
+          (loc.name ? '<div class="meta-row"><span class="meta-label">Location</span><span><a href="location.html?id=' + esc(loc.id) + '" style="color:#1B4D3E;font-weight:700">' + esc(loc.name) + '</a>' + (loc.address ? ' — ' + esc(loc.address) : '') + '</span></div>' : '') +
+          (ev.cutoff_at ? '<div class="meta-row"><span class="meta-label">Register By</span><span>' + esc(new Date(ev.cutoff_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) + '</span></div>' : '') +
+        '</div>' +
+        (ev.description ? '<div class="desc">' + esc(ev.description) + '</div>' : '') +
+        (ev.cancellation_policy ? '<div class="policy"><strong>Cancellation Policy:</strong> ' + esc(ev.cancellation_policy) + '</div>' : '') +
+      '</div>';
+
+    var returnPath = '/event.html?id=' + encodeURIComponent(ev.id);
+    var custSession = getCustomerSession();
+    var canRegister = ev.status === 'published' && !ev.cutoff_passed && (!soldOut || ev.allow_waitlist);
+    var maxSeats = Math.max(1, Number(ev.max_seats_per_customer) || 4);
+    if (rem !== null && rem > 0 && rem < maxSeats) maxSeats = rem;
+
+    var sessionPickerHtml = '';
+    if (ev.schedule_mode === 'sessions' && ev.dates && ev.dates.length) {
+      sessionPickerHtml = '<label class="field-label">Choose a Session Date</label>' +
+        ev.dates.map(function (d) {
+          var isSel = Number(d.id) === Number(selectedDateId);
+          var dFull = d.seats_left !== null && d.seats_left <= 0;
+          return '<label class="session-opt' + (isSel ? ' selected' : '') + (dFull ? ' full' : '') + '">' +
+            '<span style="display:flex;align-items:center;gap:8px">' +
+              '<input type="radio" name="session-date" value="' + esc(d.id) + '"' + (isSel ? ' checked' : '') + '>' +
+              '<span>' + esc(formatDateRow(d)) + '</span>' +
+            '</span>' +
+            '<span style="font-size:0.8rem;font-weight:700;color:' + (dFull ? '#9c1f1a' : '#1B4D3E') + '">' +
+              (d.seats_left === null ? 'Open' : (dFull ? (ev.allow_waitlist ? 'Waitlist' : 'Full') : d.seats_left + ' left')) +
+            '</span>' +
+          '</label>';
+        }).join('');
+    }
+
+    var seatOpts = '';
+    for (var i = 1; i <= maxSeats; i++) seatOpts += '<option value="' + i + '">' + i + (i === 1 ? ' seat' : ' seats') + '</option>';
+
+    var rightInner = '';
+    if (ev.status !== 'published') {
+      rightInner = '<div class="banner warn" style="margin:0">This event is currently ' + esc(ev.status) + ' and not open for registration.</div>';
+    } else if (ev.cutoff_passed) {
+      rightInner = '<div class="banner warn" style="margin:0">Registration cutoff has passed for this event.</div>';
+    } else if (soldOut && !ev.allow_waitlist) {
+      rightInner = '<div class="banner err" style="margin:0">All spots for this class have been filled.</div>';
+    } else {
+      rightInner =
+        sessionPickerHtml +
+        '<label class="field-label" for="seat-qty">Number of Seats</label>' +
+        '<select id="seat-qty">' + seatOpts + '</select>' +
+        '<div class="totals" id="fee-breakdown"></div>';
+
+      if (!custSession) {
+        rightInner +=
+          '<div class="auth-box">' +
+            '<h3>Customer Account Required</h3>' +
+            '<p>Sign in or create a free Farm Fresh Montana customer account to reserve your spot. No guest registration.</p>' +
+            '<div class="auth-actions">' +
+              '<a class="btn" href="login.html?role=customer&return=' + encodeURIComponent(returnPath) + '">Sign In to Register</a>' +
+              '<a class="btn outline" href="signup.html?return=' + encodeURIComponent(returnPath) + '">Create Customer Account</a>' +
+            '</div>' +
+          '</div>';
+      } else {
+        var btnLabel = soldOut && ev.allow_waitlist
+          ? 'Join Waitlist'
+          : (ev.price_cents > 0 ? 'Reserve Spot — Pay by Card' : 'Reserve Free Spot');
+        rightInner +=
+          '<div class="signed-in-note">Signed in as <strong>' + esc(custSession.email || 'Customer') + '</strong></div>' +
+          '<button type="button" class="btn' + (soldOut ? ' gold' : '') + '" id="reserve-btn">' + btnLabel + '</button>';
+      }
+
+      if (ev.price_cents > 0) {
+        rightInner += '<p class="card-only-note">Online class registration is card-only via Stripe Checkout. Cash is accepted only for in-person walk-in sales.</p>';
+      }
+    }
+
+    var rightCol =
+      '<div class="card gold-edge">' +
+        '<div class="eyebrow">Registration</div>' +
+        '<h2>' + (soldOut && ev.allow_waitlist ? 'Join the Waitlist' : 'Reserve Your Spot') + '</h2>' +
+        rightInner +
+      '</div>';
+
+    document.getElementById('main-area').innerHTML = '<div class="grid">' + leftCol + rightCol + '</div>';
+
+    if (canRegister) {
+      updateBreakdown();
+      var qtyEl = document.getElementById('seat-qty');
+      if (qtyEl) qtyEl.addEventListener('change', updateBreakdown);
+      document.querySelectorAll('input[name="session-date"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+          selectedDateId = Number(radio.value);
+          renderEventDetail(currentEvent);
+        });
+      });
+      var btn = document.getElementById('reserve-btn');
+      if (btn) btn.addEventListener('click', startRegistration);
+    }
+  }
+
+  function updateBreakdown() {
+    var box = document.getElementById('fee-breakdown');
+    var qtyEl = document.getElementById('seat-qty');
+    if (!box || !currentEvent) return;
+    var qty = qtyEl ? Number(qtyEl.value) || 1 : 1;
+    var rem = currentRemaining(currentEvent);
+    var isWaitlist = rem !== null && rem <= 0 && currentEvent.allow_waitlist;
+    if (isWaitlist) {
+      box.innerHTML = '<div class="totals-row grand"><span>Waitlist Deposit</span><span>$0.00</span></div>' +
+        '<div style="font-size:0.8rem;color:#55635a;margin-top:4px">No charge now — the location will contact you if a spot opens.</div>';
+      return;
+    }
+    var f = calcFees(currentEvent.price_cents, qty);
+    if (f.sub === 0) {
+      box.innerHTML = '<div class="totals-row grand"><span>Total (' + qty + (qty === 1 ? ' seat' : ' seats') + ')</span><span>Free</span></div>';
+      return;
+    }
+    box.innerHTML =
+      '<div class="totals-row"><span>Tickets (' + qty + ' × ' + money(currentEvent.price_cents) + ')</span><span>' + money(f.sub) + '</span></div>' +
+      '<div class="totals-row"><span>Service Fee (card)</span><span>' + money(f.fee) + '</span></div>' +
+      '<div class="totals-row grand"><span>Total Due</span><span>' + money(f.total) + '</span></div>';
+  }
+
+  async function startRegistration() {
+    var btn = document.getElementById('reserve-btn');
+    var qtyEl = document.getElementById('seat-qty');
+    var seats = qtyEl ? Number(qtyEl.value) || 1 : 1;
+    if (btn) { btn.disabled = true; btn.textContent = 'Processing…'; }
+    showBanner('', '');
+
+    var res = await callApi({
+      action: 'start_registration',
+      event_id: currentEvent.id,
+      event_date_id: currentEvent.schedule_mode === 'sessions' ? selectedDateId : null,
+      seats: seats
+    }, true);
+
+    if (!res.ok || !res.data || !res.data.ok) {
+      showBanner('err', esc((res.data && res.data.error) || 'Could not start registration.'));
+      if (btn) { btn.disabled = false; btn.textContent = 'Try Again'; }
+      return;
+    }
+
+    if (res.data.mode === 'checkout' && res.data.checkoutUrl) {
+      window.location.href = res.data.checkoutUrl;
+      return;
+    }
+
+    renderTicket(res.data.registration, currentEvent);
+    showBanner('ok', res.data.mode === 'waitlist'
+      ? 'You have been added to the waitlist! Check your email for details.'
+      : 'Your spot is confirmed! Check your email for your confirmation.');
+    var refreshed = await callApi({ action: 'get_event', id: currentEvent.id }, false);
+    if (refreshed.ok && refreshed.data && refreshed.data.event) renderEventDetail(refreshed.data.event);
+  }
+
+  async function renderDirectory() {
+    document.title = 'Upcoming Classes & Events — Farm Fresh Montana';
+    var res = await callApi({ action: 'list_public' }, false);
+    if (!res.ok || !res.data || !res.data.ok) {
+      document.getElementById('main-area').innerHTML = '<div class="card"><p>Unable to load classes right now. Please check back shortly.</p></div>';
+      return;
+    }
+    var list = res.data.events || [];
+    if (!list.length) {
+      document.getElementById('main-area').innerHTML =
+        '<div class="card" style="text-align:center;padding:36px 24px">' +
+          '<div class="eyebrow">Farmstead Classes &amp; Workshops</div>' +
+          '<h1>Upcoming Classes &amp; Training Events</h1>' +
+          '<p style="color:#55635a;margin:10px auto 20px;max-width:520px">No upcoming classes are posted yet. Check back soon for hands-on workshops, classes, and farmstead events across Montana.</p>' +
+          '<a class="btn" style="width:auto;padding:12px 22px" href="market.html">Browse the Market</a>' +
+        '</div>';
+      return;
+    }
+
+    var cards = list.map(function (ev) {
+      var loc = ev.location || {};
+      var firstDate = ev.dates && ev.dates[0] ? formatDateRow(ev.dates[0]) : 'Date TBA';
+      var extraDates = ev.dates && ev.dates.length > 1 ? ' (+' + (ev.dates.length - 1) + ' more)' : '';
+      var price = ev.price_cents > 0 ? money(ev.price_cents) : 'Free';
+      var seats = ev.seats_left === null ? 'Open' : (ev.seats_left > 0 ? ev.seats_left + ' spot(s) left' : (ev.allow_waitlist ? 'Waitlist' : 'Sold Out'));
+      return '<div class="dir-card">' +
+        '<div>' +
+          '<div class="eyebrow">' + esc(loc.name || 'Farmstead Location') + '</div>' +
+          '<h2 style="font-size:1.15rem;margin-bottom:6px">' + esc(ev.title) + '</h2>' +
+          '<p style="font-size:0.88rem;color:#55635a;margin-bottom:10px">' + esc(firstDate + extraDates) + '</p>' +
+          '<div class="pills" style="margin:0">' +
+            '<span class="pill gold">' + esc(price) + '</span>' +
+            '<span class="pill">' + esc(seats) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<a class="btn" href="event.html?id=' + esc(ev.id) + '">View &amp; Reserve Spot</a>' +
+      '</div>';
+    }).join('');
+
+    document.getElementById('main-area').innerHTML =
+      '<div class="eyebrow">Farmstead Classes &amp; Workshops</div>' +
+      '<h1>Upcoming Classes &amp; Training Events</h1>' +
+      '<p style="color:#55635a;margin-bottom:6px">Customer account required to register. Online class registration is card-only.</p>' +
+      '<div class="dir-grid">' + cards + '</div>';
+  }
+
+  async function init() {
+    if (canceled) {
+      showBanner('warn', 'Card checkout was canceled. No payment was taken — you can reserve your spot whenever you are ready.');
+    }
+
+    if (sessionId) {
+      showBanner('ok', 'Confirming your payment and reserving your spot…');
+      var conf = await callApi({ action: 'confirm_registration', session_id: sessionId }, false);
+      if (conf.ok && conf.data && conf.data.ok && conf.data.registration) {
+        showBanner('ok', 'Payment verified! Your registration is confirmed.');
+        renderTicket(conf.data.registration, conf.data.event);
+        if (conf.data.event) {
+          renderEventDetail(conf.data.event);
+          return;
+        }
+      } else {
+        showBanner('err', esc((conf.data && conf.data.error) || 'Could not confirm payment yet. Please refresh in a moment.'));
+      }
+    }
+
+    if (!eventId) {
+      await renderDirectory();
+      return;
+    }
+
+    var res = await callApi({ action: 'get_event', id: Number(eventId) }, false);
+    if (res.ok && res.data && res.data.setupRequired) {
+      document.getElementById('main-area').innerHTML =
+        '<div class="card"><h2>Classes &amp; Events Coming Soon</h2><p style="color:#55635a;margin-top:6px">This farmstead class is getting ready to open for registration. Please check back shortly.</p></div>';
+      return;
+    }
+    if (!res.ok || !res.data || !res.data.event) {
+      document.getElementById('main-area').innerHTML =
+        '<div class="card"><h2>Event Not Found</h2><p style="color:#55635a;margin:8px 0 14px">We could not find that class or event.</p><a class="btn" style="width:auto;padding:10px 18px" href="event.html">Browse Upcoming Classes</a></div>';
+      return;
+    }
+    renderEventDetail(res.data.event);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

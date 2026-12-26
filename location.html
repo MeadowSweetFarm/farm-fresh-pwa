@@ -61,6 +61,7 @@
   <div id="photos" class="photos"></div>
   <div id="story"></div>
   <a href="#" id="products-link" class="btn">View Products</a>
+  <div id="location-events"></div>
   <div id="products"></div>
 </div>
 <script>
@@ -169,7 +170,34 @@ function toggleHours() {
   if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
 }
 
+async function loadLocationEvents() {
+  if (!id) return;
+  try {
+    const r = await fetch('/.netlify/functions/location-events', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'list_public', location_id: Number(id) })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!d || !d.ok || d.setupRequired || !Array.isArray(d.events) || !d.events.length) return;
+    const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const html = '<h3>Upcoming Classes &amp; Events</h3>' + d.events.map(ev => {
+      const first = ev.dates && ev.dates[0] ? ev.dates[0].event_date : 'Date TBA';
+      const price = ev.price_cents > 0 ? ('$' + (ev.price_cents / 100).toFixed(2)) : 'Free';
+      const seats = ev.seats_left === null ? 'Open' : (ev.seats_left > 0 ? (ev.seats_left + ' spot(s) left') : (ev.allow_waitlist ? 'Waitlist open' : 'Sold out'));
+      return '<div class="product-card" style="border-left:3px solid #dda94c;">' +
+        '<strong>' + esc(ev.title) + '</strong>' +
+        '<div style="color:#555;font-size:0.86rem;margin:4px 0;">' + esc(first) + (ev.dates && ev.dates.length > 1 ? (' (+' + (ev.dates.length - 1) + ' more)') : '') + ' · ' + esc(price) + ' · ' + esc(seats) + '</div>' +
+        '<a href="event.html?id=' + esc(ev.id) + '" style="display:inline-block;margin-top:4px;color:#1B4D3E;font-weight:700;font-size:0.88rem;text-decoration:none;">View &amp; Reserve Spot →</a>' +
+      '</div>';
+    }).join('');
+    const el = document.getElementById('location-events');
+    if (el) el.innerHTML = html;
+  } catch (_) {}
+}
+
 load();
+loadLocationEvents();
 </script>
 <script src="shared/social-share.js"></script>
 <script>

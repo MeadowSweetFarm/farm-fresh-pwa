@@ -59,6 +59,105 @@
     </div>
   </div>
 
+  <h2>Classes &amp; Training Events</h2>
+  <div class="card" id="loc-events-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+      <p style="font-size:0.86rem;color:#555;margin:0;flex:1;min-width:200px;">Host free or billable workshops (single date, multi-day series, or multiple sessions). Customer account required; card-only online with instant Stripe payout.</p>
+      <button class="btn" type="button" id="ev-new-btn" onclick="openEventEditor()">+ New Class / Event</button>
+    </div>
+    <div id="ev-editor" style="display:none;background:#faf8f4;border:1px solid #e2dacb;border-radius:10px;padding:14px;margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong id="ev-form-heading" style="color:#1B4D3E;font-size:1rem;">New Class / Training Event</strong>
+        <button type="button" class="btn sec" style="padding:4px 10px;font-size:0.8rem;" onclick="closeEventEditor()">Cancel</button>
+      </div>
+      <input type="hidden" id="ev-id">
+      <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Event Title *</label>
+      <input id="ev-title" placeholder="e.g. Hands-On Sourdough Bread Workshop" maxlength="100">
+      <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Instructor / Host (optional)</label>
+      <input id="ev-instructor" placeholder="e.g. Sarah Miller, Meadowsweet Farm" maxlength="80">
+      <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Description</label>
+      <textarea id="ev-desc" rows="3" style="width:100%;padding:10px;margin-bottom:8px;border:1px solid #ddd;border-radius:6px;font-family:inherit;font-size:0.9rem;" placeholder="What attendees will learn, what to bring, what is included..."></textarea>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <div>
+          <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Schedule Type</label>
+          <select id="ev-mode" onchange="syncEvModeUi()" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;background:#fff;">
+            <option value="single">Single Date</option>
+            <option value="series">Multi-Day Series (1 ticket covers all dates)</option>
+            <option value="sessions">Multiple Sessions (separate dates &amp; seat caps)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Status</label>
+          <select id="ev-status" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;background:#fff;">
+            <option value="published">Published (Open)</option>
+            <option value="draft">Draft (Hidden)</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;">Event Date(s) &amp; Times *</label>
+          <button type="button" class="btn sec" style="padding:4px 10px;font-size:0.78rem;" onclick="addEvDateRow()">+ Add Date</button>
+        </div>
+        <div id="ev-dates-wrap"></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Price per Seat ($ — 0 for Free)</label>
+          <input id="ev-price" type="number" min="0" step="0.01" value="0" placeholder="0.00">
+        </div>
+        <div>
+          <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Seat Limit (blank = Unlimited)</label>
+          <input id="ev-capacity" type="number" min="1" step="1" placeholder="e.g. 12">
+        </div>
+      </div>
+      <p style="font-size:0.76rem;color:#666;margin:-2px 0 8px;">Billable classes use the standard card billing matrix: customer pays card Service Fee, your location receives instant Stripe payout minus the 0.25% monthly admin fee.</p>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Max Seats / Customer</label>
+          <input id="ev-max-seats" type="number" min="1" max="20" value="4">
+        </div>
+        <div>
+          <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Registration Cutoff (optional)</label>
+          <input id="ev-cutoff" type="datetime-local">
+        </div>
+      </div>
+
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;margin:4px 0 10px;">
+        <input type="checkbox" id="ev-waitlist" style="width:18px;height:18px;margin:0;">
+        Allow waitlist when full
+      </label>
+
+      <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Cancellation Policy (optional)</label>
+      <input id="ev-policy" placeholder="e.g. Full refund up to 48 hours before class.">
+
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button type="button" class="btn" id="ev-save-btn" onclick="saveLocationEvent()">Save Class / Event</button>
+        <button type="button" class="btn sec" onclick="closeEventEditor()">Cancel</button>
+      </div>
+    </div>
+
+    <div id="ev-roster-box" style="display:none;background:#f4f8f6;border:1px solid #c9ddd3;border-radius:10px;padding:14px;margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong id="ev-roster-title" style="color:#1B4D3E;">Attendee Roster</strong>
+        <button type="button" class="btn sec" style="padding:4px 10px;font-size:0.8rem;" onclick="closeEvRoster()">Close</button>
+      </div>
+      <div id="ev-roster-list" style="margin-bottom:12px;"></div>
+      <div style="border-top:1px solid #d7e4dd;padding-top:10px;">
+        <label style="font-size:0.82rem;font-weight:600;color:#1B4D3E;display:block;margin-bottom:4px;">Send Reminder / Update to Registered Attendees</label>
+        <textarea id="ev-update-msg" rows="2" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;font-family:inherit;font-size:0.86rem;margin-bottom:6px;" placeholder="e.g. Reminder: please bring an apron and mixing bowl!"></textarea>
+        <button type="button" class="btn" style="font-size:0.84rem;" onclick="sendEvAttendeeUpdate()">Send Update (Email &amp; SMS)</button>
+      </div>
+    </div>
+
+    <div id="ev-list"><p style="font-size:0.85rem;color:#666">Loading classes &amp; events…</p></div>
+  </div>
+
   <h2>Social Media</h2>
   <div id="loc-social-post"></div>
   <div id="loc-social-links"></div>
@@ -358,6 +457,645 @@ async function initLocSocial() {
     onSaved: () => locSocialPanel && locSocialPanel.refreshLinks()
   }));
 }
+
+// Location Classes & Training Events (ffm-v164)
+let locEventsCache = [];
+let activeRosterEventId = null;
+
+async function evApi(payload) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (window.FFMAuth) {
+    const tok = await window.FFMAuth.getValidToken();
+    if (tok) headers.Authorization = 'Bearer ' + tok;
+  }
+  const r = await fetch('/.netlify/functions/location-events', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(payload)
+  });
+  const data = await r.json().catch(() => ({}));
+  return { ok: r.ok, status: r.status, data };
+}
+
+function evEsc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function evMoney(cents) {
+  return '$' + ((Number(cents) || 0) / 100).toFixed(2);
+}
+
+function evFormatShortDate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+  if (!m) return String(iso || '');
+  const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function evBuildDatesParam(dates) {
+  if (!Array.isArray(dates) || !dates.length) return '';
+  return dates.map(d => evFormatShortDate(d.event_date)).join(' & ');
+}
+
+function evBuildTimeParam(dates) {
+  if (!Array.isArray(dates) || !dates.length) return '';
+  const d = dates[0];
+  return [d.start_time, d.end_time].filter(Boolean).join(' to ');
+}
+
+function evBuildSocialPost(ev) {
+  const locName = (document.getElementById('loc-title') || {}).textContent || 'our farmstead location';
+  const datesStr = evBuildDatesParam(ev.dates);
+  const timeStr = evBuildTimeParam(ev.dates);
+  const when = [datesStr, timeStr].filter(Boolean).join(' · ');
+  const priceStr = ev.price_cents > 0 ? evMoney(ev.price_cents) + ' per seat' : 'Free';
+  const seatsStr = ev.seats_left != null ? (' · ' + ev.seats_left + ' spot(s) left') : '';
+  const link = 'https://farmfreshmt.com/event.html?id=' + ev.id;
+  return [
+    '🌿 ' + ev.title + ' at ' + locName + '!',
+    when ? '📅 ' + when : '',
+    '🎟️ ' + priceStr + seatsStr,
+    ev.instructor ? '👩‍🌾 Hosted by ' + ev.instructor : '',
+    '',
+    'More details & reserve your spot: ' + link,
+    '',
+    '#FarmFreshMontana #MontanaEvents #ShopLocal'
+  ].filter(Boolean).join('\n');
+}
+
+function addEvDateRow(rowData) {
+  const wrap = document.getElementById('ev-dates-wrap');
+  const mode = document.getElementById('ev-mode').value;
+  const div = document.createElement('div');
+  div.className = 'ev-date-row';
+  div.style.cssText = 'display:grid;grid-template-columns:1.2fr 1fr 1fr ' + (mode === 'sessions' ? '0.8fr ' : '') + 'auto;gap:6px;margin-bottom:6px;align-items:center;';
+  div.innerHTML =
+    '<input type="date" class="ev-d-date" value="' + evEsc((rowData && rowData.event_date) || '') + '" style="margin:0;padding:8px;">' +
+    '<input type="text" class="ev-d-start" value="' + evEsc((rowData && rowData.start_time) || '') + '" placeholder="Start (e.g. 6:00 PM)" style="margin:0;padding:8px;">' +
+    '<input type="text" class="ev-d-end" value="' + evEsc((rowData && rowData.end_time) || '') + '" placeholder="End (e.g. 8:00 PM)" style="margin:0;padding:8px;">' +
+    (mode === 'sessions' ? '<input type="number" class="ev-d-cap" min="1" value="' + evEsc((rowData && rowData.session_capacity != null) ? rowData.session_capacity : '') + '" placeholder="Seats" style="margin:0;padding:8px;">' : '') +
+    '<button type="button" class="btn sec" style="padding:6px 9px;font-size:0.78rem;" onclick="this.parentElement.remove()">×</button>';
+  wrap.appendChild(div);
+}
+
+function syncEvModeUi() {
+  const rows = Array.from(document.querySelectorAll('#ev-dates-wrap .ev-date-row')).map(r => ({
+    event_date: (r.querySelector('.ev-d-date') || {}).value || '',
+    start_time: (r.querySelector('.ev-d-start') || {}).value || '',
+    end_time: (r.querySelector('.ev-d-end') || {}).value || '',
+    session_capacity: (r.querySelector('.ev-d-cap') || {}).value || ''
+  }));
+  const wrap = document.getElementById('ev-dates-wrap');
+  wrap.innerHTML = '';
+  if (!rows.length) addEvDateRow();
+  else rows.forEach(addEvDateRow);
+}
+
+function openEventEditor(evId) {
+  const ed = document.getElementById('ev-editor');
+  ed.style.display = 'block';
+  const ev = evId ? locEventsCache.find(x => Number(x.id) === Number(evId)) : null;
+  document.getElementById('ev-form-heading').textContent = ev ? 'Edit Class / Event' : 'New Class / Training Event';
+  document.getElementById('ev-id').value = ev ? ev.id : '';
+  document.getElementById('ev-title').value = ev ? (ev.title || '') : '';
+  document.getElementById('ev-instructor').value = ev ? (ev.instructor || '') : '';
+  document.getElementById('ev-desc').value = ev ? (ev.description || '') : '';
+  document.getElementById('ev-mode').value = ev ? (ev.schedule_mode || 'single') : 'single';
+  document.getElementById('ev-status').value = ev ? (ev.status || 'published') : 'published';
+  document.getElementById('ev-price').value = ev ? ((Number(ev.price_cents) || 0) / 100).toFixed(2) : '0';
+  document.getElementById('ev-capacity').value = ev && ev.capacity != null ? ev.capacity : '';
+  document.getElementById('ev-max-seats').value = ev ? (ev.max_seats_per_customer || 4) : 4;
+  document.getElementById('ev-waitlist').checked = ev ? Boolean(ev.allow_waitlist) : false;
+  document.getElementById('ev-policy').value = ev ? (ev.cancellation_policy || '') : '';
+  document.getElementById('ev-cutoff').value = ev && ev.cutoff_at ? new Date(ev.cutoff_at).toISOString().slice(0, 16) : '';
+  const wrap = document.getElementById('ev-dates-wrap');
+  wrap.innerHTML = '';
+  if (ev && Array.isArray(ev.dates) && ev.dates.length) ev.dates.forEach(addEvDateRow);
+  else addEvDateRow();
+  ed.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function closeEventEditor() {
+  document.getElementById('ev-editor').style.display = 'none';
+}
+
+async function saveLocationEvent() {
+  const btn = document.getElementById('ev-save-btn');
+  const title = document.getElementById('ev-title').value.trim();
+  const dates = Array.from(document.querySelectorAll('#ev-dates-wrap .ev-date-row')).map(r => ({
+    event_date: (r.querySelector('.ev-d-date') || {}).value || '',
+    start_time: (r.querySelector('.ev-d-start') || {}).value || '',
+    end_time: (r.querySelector('.ev-d-end') || {}).value || '',
+    session_capacity: r.querySelector('.ev-d-cap') ? r.querySelector('.ev-d-cap').value : null
+  })).filter(d => d.event_date);
+  if (!title) { alert('Please enter an event title.'); return; }
+  if (!dates.length) { alert('Please add at least one event date.'); return; }
+
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+  const res = await evApi({
+    action: 'save_event',
+    id: document.getElementById('ev-id').value ? Number(document.getElementById('ev-id').value) : null,
+    location_id: Number(getLocId()),
+    title,
+    instructor: document.getElementById('ev-instructor').value.trim(),
+    description: document.getElementById('ev-desc').value.trim(),
+    schedule_mode: document.getElementById('ev-mode').value,
+    status: document.getElementById('ev-status').value,
+    price: Number(document.getElementById('ev-price').value) || 0,
+    capacity: document.getElementById('ev-capacity').value === '' ? null : Number(document.getElementById('ev-capacity').value),
+    max_seats_per_customer: Number(document.getElementById('ev-max-seats').value) || 4,
+    allow_waitlist: document.getElementById('ev-waitlist').checked,
+    cutoff_at: document.getElementById('ev-cutoff').value || null,
+    cancellation_policy: document.getElementById('ev-policy').value.trim(),
+    dates
+  });
+  btn.disabled = false;
+  btn.textContent = 'Save Class / Event';
+  if (!res.ok || !res.data || !res.data.ok) {
+    alert((res.data && res.data.error) || 'Could not save event.');
+    return;
+  }
+  closeEventEditor();
+  showMsg('Class / Event saved!');
+  loadLocationEvents();
+}
+
+function openAiFlyerForEvent(evId) {
+  const ev = locEventsCache.find(x => Number(x.id) === Number(evId));
+  if (!ev) return;
+  const qp = new URLSearchParams();
+  qp.set('eventId', String(ev.id));
+  qp.set('eventTitle', ev.title || '');
+  const dStr = evBuildDatesParam(ev.dates);
+  if (dStr) qp.set('eventDates', dStr);
+  const tStr = evBuildTimeParam(ev.dates);
+  if (tStr) qp.set('eventTime', tStr);
+  const hiParts = [];
+  if (ev.price_cents > 0) hiParts.push(evMoney(ev.price_cents) + ' per seat');
+  else hiParts.push('Free Class');
+  if (ev.capacity) hiParts.push('Limited to ' + ev.capacity + ' spots');
+  if (ev.instructor) hiParts.push('With ' + ev.instructor);
+  if (hiParts.length) qp.set('highlights', hiParts.join(' · '));
+  window.location.href = 'location-promotions.html?' + qp.toString();
+}
+
+function copyEventLink(evId) {
+  const url = 'https://farmfreshmt.com/event.html?id=' + evId;
+  if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => showMsg('Registration link copied!'));
+  else prompt('Copy registration link:', url);
+}
+
+function shareEventPost(evId) {
+  const ev = locEventsCache.find(x => Number(x.id) === Number(evId));
+  if (!ev) return;
+  const postText = evBuildSocialPost(ev);
+  const url = 'https://farmfreshmt.com/event.html?id=' + ev.id;
+  if (navigator.share) {
+    navigator.share({ title: ev.title, text: postText, url }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(postText).then(() => showMsg('Social post + registration link copied!'));
+  } else {
+    prompt('Copy social post with registration link:', postText);
+  }
+}
+
+async function notifyEventCustomers(evId) {
+  const ev = locEventsCache.find(x => Number(x.id) === Number(evId));
+  if (!ev) return;
+  if (!confirm('Send an email & SMS announcement for "' + ev.title + '" with the registration link to opted-in customers?')) return;
+  const res = await evApi({ action: 'notify_location_customers', event_id: ev.id });
+  if (!res.ok || !res.data || !res.data.ok) {
+    alert((res.data && res.data.error) || 'Could not send announcement.');
+    return;
+  }
+  showMsg('Announcement sent! Emails: ' + (res.data.sentEmail || 0) + ', SMS: ' + (res.data.sentSms || 0));
+}
+
+async function openEvRoster(evId) {
+  const ev = locEventsCache.find(x => Number(x.id) === Number(evId));
+  activeRosterEventId = Number(evId);
+  const box = document.getElementById('ev-roster-box');
+  box.style.display = 'block';
+  document.getElementById('ev-roster-title').textContent = 'Roster & Check-In: ' + (ev ? ev.title : ('Event #' + evId));
+  document.getElementById('ev-roster-list').innerHTML = '<p style="font-size:0.85rem;color:#666">Loading roster…</p>';
+  const res = await evApi({ action: 'list_roster', event_id: activeRosterEventId });
+  if (!res.ok || !res.data || !res.data.ok) {
+    document.getElementById('ev-roster-list').innerHTML = '<p style="color:#a94442;font-size:0.85rem;">' + evEsc((res.data && res.data.error) || 'Could not load roster.') + '</p>';
+    return;
+  }
+  const rows = res.data.roster || [];
+  if (!rows.length) {
+    document.getElementById('ev-roster-list').innerHTML = '<p style="font-size:0.85rem;color:#666">No registrations yet.</p>';
+    return;
+  }
+  document.getElementById('ev-roster-list').innerHTML = rows.map(r => {
+    const active = r.status === 'paid' || r.status === 'confirmed';
+    const checked = Boolean(r.checked_in_at);
+    return '<div class="list-item" style="flex-direction:column;align-items:stretch;gap:6px;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+        '<div><strong>' + evEsc(r.customer_name || r.customer_email || 'Customer') + '</strong> · ' + r.seats + (r.seats === 1 ? ' seat' : ' seats') +
+        '<div style="font-size:0.78rem;color:#666;">' + evEsc(r.customer_email || '') + (r.customer_phone ? ' · ' + evEsc(r.customer_phone) : '') + '</div></div>' +
+        '<span class="badge ' + (active ? 'ok' : (r.status === 'waitlist' ? 'open' : 'warn')) + '">' + evEsc(r.status) + (r.total_cents > 0 ? ' · ' + evMoney(r.total_cents) : '') + '</span>' +
+      '</div>' +
+      (active ? '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+        '<button type="button" class="btn' + (checked ? '' : ' sec') + '" style="padding:5px 10px;font-size:0.78rem;" onclick="toggleEvCheckin(' + r.id + ')">' + (checked ? '✓ Checked In' : 'Check In') + '</button>' +
+        '<button type="button" class="btn" style="background:#a94442;padding:5px 10px;font-size:0.78rem;" onclick="cancelEvRegistration(' + r.id + ')">Cancel' + (r.status === 'paid' ? ' &amp; Refund' : '') + '</button>' +
+      '</div>' : '') +
+    '</div>';
+  }).join('');
+}
+
+function closeEvRoster() {
+  document.getElementById('ev-roster-box').style.display = 'none';
+  activeRosterEventId = null;
+}
+
+async function toggleEvCheckin(regId) {
+  const res = await evApi({ action: 'toggle_checkin', registration_id: regId });
+  if (res.ok && res.data && res.data.ok) openEvRoster(activeRosterEventId);
+  else alert((res.data && res.data.error) || 'Could not update check-in.');
+}
+
+async function cancelEvRegistration(regId) {
+  if (!confirm('Cancel this registration (and issue a Stripe card refund if paid)?')) return;
+  const res = await evApi({ action: 'cancel_registration', registration_id: regId });
+  if (res.ok && res.data && res.data.ok) {
+    showMsg('Registration ' + res.data.status + '.');
+    openEvRoster(activeRosterEventId);
+    loadLocationEvents();
+  } else {
+    alert((res.data && res.data.error) || 'Could not cancel registration.');
+  }
+}
+
+async function sendEvAttendeeUpdate() {
+  if (!activeRosterEventId) return;
+  const msgEl = document.getElementById('ev-update-msg');
+  const message = msgEl.value.trim();
+  if (!message) { alert('Enter a message first.'); return; }
+  const res = await evApi({ action: 'send_attendee_update', event_id: activeRosterEventId, message });
+  if (!res.ok || !res.data || !res.data.ok) {
+    alert((res.data && res.data.error) || 'Could not send update.');
+    return;
+  }
+  msgEl.value = '';
+  showMsg('Update sent! Emails: ' + (res.data.sentEmail || 0) + ', SMS: ' + (res.data.sentSms || 0));
+}
+
+async function loadLocationEvents() {
+  const listEl = document.getElementById('ev-list');
+  if (!listEl) return;
+  const res = await evApi({ action: 'list_location_events', location_id: Number(getLocId()) });
+  if (!res.ok || !res.data) {
+    listEl.innerHTML = '<p style="font-size:0.85rem;color:#666;">Sign in as a Location to manage Classes &amp; Events.</p>';
+    return;
+  }
+  if (res.data.setupRequired) {
+    listEl.innerHTML = '<p style="font-size:0.85rem;color:#856404;background:#fff3cd;padding:10px;border-radius:8px;">Classes &amp; Events will activate once the SQL update is run in Supabase.</p>';
+    return;
+  }
+  locEventsCache = res.data.events || [];
+  if (!locEventsCache.length) {
+    listEl.innerHTML = '<p style="font-size:0.85rem;color:#666;">No classes or events yet. Tap <strong>+ New Class / Event</strong> to create your first workshop.</p>';
+    return;
+  }
+  listEl.innerHTML = locEventsCache.map(ev => {
+    const datesText = evBuildDatesParam(ev.dates) || 'Date TBA';
+    const timeText = evBuildTimeParam(ev.dates);
+    const priceText = ev.price_cents > 0 ? evMoney(ev.price_cents) : 'Free';
+    const capText = ev.capacity != null ? (ev.booked_seats + ' / ' + ev.capacity + ' seats') : (ev.booked_seats + ' registered');
+    return '<div class="list-item" style="flex-direction:column;align-items:stretch;gap:8px;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">' +
+        '<div>' +
+          '<strong style="color:#1B4D3E;font-size:0.98rem;">' + evEsc(ev.title) + '</strong>' +
+          '<div style="font-size:0.82rem;color:#555;margin-top:2px;">' + evEsc(datesText) + (timeText ? ' · ' + evEsc(timeText) : '') + ' · ' + evEsc(priceText) + ' · ' + evEsc(capText) + (ev.revenue_cents > 0 ? ' · ' + evMoney(ev.revenue_cents) + ' gross' : '') + '</div>' +
+        '</div>' +
+        '<span class="badge ' + (ev.status === 'published' ? 'ok' : (ev.status === 'draft' ? 'open' : 'warn')) + '">' + evEsc(ev.status) + '</span>' +
+      '</div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+        '<button type="button" class="btn" style="padding:6px 10px;font-size:0.8rem;" onclick="openAiFlyerForEvent(' + ev.id + ')">✨ Create AI Flyer</button>' +
+        '<button type="button" class="btn sec" style="padding:6px 10px;font-size:0.8rem;" onclick="shareEventPost(' + ev.id + ')">📣 Share Post &amp; Link</button>' +
+        '<button type="button" class="btn sec" style="padding:6px 10px;font-size:0.8rem;" onclick="copyEventLink(' + ev.id + ')">🔗 Copy Link</button>' +
+        '<button type="button" class="btn sec" style="padding:6px 10px;font-size:0.8rem;" onclick="openEvRoster(' + ev.id + ')">👥 Roster (' + ev.booked_seats + ')</button>' +
+        '<button type="button" class="btn sec" style="padding:6px 10px;font-size:0.8rem;" onclick="notifyEventCustomers(' + ev.id + ')">✉ Notify Customers</button>' +
+        '<button type="button" class="btn sec" style="padding:6px 10px;font-size:0.8rem;" onclick="openEventEditor(' + ev.id + ')">Edit</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+loadLocationEvents();
+
+</script>
+<script src="shared/voice-help.js" defer></script>
+</body>
+</html>
+ + ((Number(cents) || 0) / 100).toFixed(2);
+}
+
+function evFormatShortDate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+  if (!m) return String(iso || '');
+  const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function evBuildDatesParam(dates) {
+  if (!Array.isArray(dates) || !dates.length) return '';
+  return dates.map(d => evFormatShortDate(d.event_date)).join(' & ');
+}
+
+function evBuildTimeParam(dates) {
+  if (!Array.isArray(dates) || !dates.length) return '';
+  const d = dates[0];
+  return [d.start_time, d.end_time].filter(Boolean).join(' to ');
+}
+
+function evBuildSocialPost(ev) {
+  const locName = (document.getElementById('loc-title') || {}).textContent || 'our farmstead location';
+  const datesStr = evBuildDatesParam(ev.dates);
+  const timeStr = evBuildTimeParam(ev.dates);
+  const when = [datesStr, timeStr].filter(Boolean).join(' · ');
+  const priceStr = ev.price_cents > 0 ? evMoney(ev.price_cents) + ' per seat' : 'Free';
+  const seatsStr = ev.seats_left != null ? (' · ' + ev.seats_left + ' spot(s) left') : '';
+  const link = 'https://farmfreshmt.com/event.html?id=' + ev.id;
+  return [
+    '🌿 ' + ev.title + ' at ' + locName + '!',
+    when ? '📅 ' + when : '',
+    '🎟️ ' + priceStr + seatsStr,
+    ev.instructor ? '👩‍🌾 Hosted by ' + ev.instructor : '',
+    '',
+    'More details & reserve your spot: ' + link,
+    '',
+    '#FarmFreshMontana #MontanaEvents #ShopLocal'
+  ].filter(Boolean).join('\n');
+}
+
+function addEvDateRow(rowData) {
+  const wrap = document.getElementById('ev-dates-wrap');
+  const mode = document.getElementById('ev-mode').value;
+  const div = document.createElement('div');
+  div.className = 'ev-date-row';
+  div.style.cssText = 'display:grid;grid-template-columns:1.2fr 1fr 1fr ' + (mode === 'sessions' ? '0.8fr ' : '') + 'auto;gap:6px;margin-bottom:6px;align-items:center;';
+  div.innerHTML =
+    '<input type="date" class="ev-d-date" value="' + evEsc((rowData && rowData.event_date) || '') + '" style="margin:0;padding:8px;">' +
+    '<input type="text" class="ev-d-start" value="' + evEsc((rowData && rowData.start_time) || '') + '" placeholder="Start (e.g. 6:00 PM)" style="margin:0;padding:8px;">' +
+    '<input type="text" class="ev-d-end" value="' + evEsc((rowData && rowData.end_time) || '') + '" placeholder="End (e.g. 8:00 PM)" style="margin:0;padding:8px;">' +
+    (mode === 'sessions' ? '<input type="number" class="ev-d-cap" min="1" value="' + evEsc((rowData && rowData.session_capacity != null) ? rowData.session_capacity : '') + '" placeholder="Seats" style="margin:0;padding:8px;">' : '') +
+    '<button type="button" class="btn sec" style="padding:6px 9px;font-size:0.78rem;" onclick="this.parentElement.remove()">×</button>';
+  wrap.appendChild(div);
+}
+
+function syncEvModeUi() {
+  const rows = Array.from(document.querySelectorAll('#ev-dates-wrap .ev-date-row')).map(r => ({
+    event_date: (r.querySelector('.ev-d-date') || {}).value || '',
+    start_time: (r.querySelector('.ev-d-start') || {}).value || '',
+    end_time: (r.querySelector('.ev-d-end') || {}).value || '',
+    session_capacity: (r.querySelector('.ev-d-cap') || {}).value || ''
+  }));
+  const wrap = document.getElementById('ev-dates-wrap');
+  wrap.innerHTML = '';
+  if (!rows.length) addEvDateRow();
+  else rows.forEach(addEvDateRow);
+}
+
+function openEventEditor(evId) {
+  const ed = document.getElementById('ev-editor');
+  ed.style.display = 'block';
+  const ev = evId ? locEventsCache.find(x => Number(x.id) === Number(evId)) : null;
+  document.getElementById('ev-form-heading').textContent = ev ? 'Edit Class / Event' : 'New Class / Training Event';
+  document.getElementById('ev-id').value = ev ? ev.id : '';
+  document.getElementById('ev-title').value = ev ? (ev.title || '') : '';
+  document.getElementById('ev-instructor').value = ev ? (ev.instructor || '') : '';
+  document.getElementById('ev-desc').value = ev ? (ev.description || '') : '';
+  document.getElementById('ev-mode').value = ev ? (ev.schedule_mode || 'single') : 'single';
+  document.getElementById('ev-status').value = ev ? (ev.status || 'published') : 'published';
+  document.getElementById('ev-price').value = ev ? ((Number(ev.price_cents) || 0) / 100).toFixed(2) : '0';
+  document.getElementById('ev-capacity').value = ev && ev.capacity != null ? ev.capacity : '';
+  document.getElementById('ev-max-seats').value = ev ? (ev.max_seats_per_customer || 4) : 4;
+  document.getElementById('ev-waitlist').checked = ev ? Boolean(ev.allow_waitlist) : false;
+  document.getElementById('ev-policy').value = ev ? (ev.cancellation_policy || '') : '';
+  document.getElementById('ev-cutoff').value = ev && ev.cutoff_at ? new Date(ev.cutoff_at).toISOString().slice(0, 16) : '';
+  const wrap = document.getElementById('ev-dates-wrap');
+  wrap.innerHTML = '';
+  if (ev && Array.isArray(ev.dates) && ev.dates.length) ev.dates.forEach(addEvDateRow);
+  else addEvDateRow();
+  ed.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function closeEventEditor() {
+  document.getElementById('ev-editor').style.display = 'none';
+}
+
+async function saveLocationEvent() {
+  const btn = document.getElementById('ev-save-btn');
+  const title = document.getElementById('ev-title').value.trim();
+  const dates = Array.from(document.querySelectorAll('#ev-dates-wrap .ev-date-row')).map(r => ({
+    event_date: (r.querySelector('.ev-d-date') || {}).value || '',
+    start_time: (r.querySelector('.ev-d-start') || {}).value || '',
+    end_time: (r.querySelector('.ev-d-end') || {}).value || '',
+    session_capacity: r.querySelector('.ev-d-cap') ? r.querySelector('.ev-d-cap').value : null
+  })).filter(d => d.event_date);
+  if (!title) { alert('Please enter an event title.'); return; }
+  if (!dates.length) { alert('Please add at least one event date.'); return; }
+
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+  const res = await evApi({
+    action: 'save_event',
+    id: document.getElementById('ev-id').value ? Number(document.getElementById('ev-id').value) : null,
+    location_id: Number(getLocId()),
+    title,
+    instructor: document.getElementById('ev-instructor').value.trim(),
+    description: document.getElementById('ev-desc').value.trim(),
+    schedule_mode: document.getElementById('ev-mode').value,
+    status: document.getElementById('ev-status').value,
+    price: Number(document.getElementById('ev-price').value) || 0,
+    capacity: document.getElementById('ev-capacity').value === '' ? null : Number(document.getElementById('ev-capacity').value),
+    max_seats_per_customer: Number(document.getElementById('ev-max-seats').value) || 4,
+    allow_waitlist: document.getElementById('ev-waitlist').checked,
+    cutoff_at: document.getElementById('ev-cutoff').value || null,
+    cancellation_policy: document.getElementById('ev-policy').value.trim(),
+    dates
+  });
+  btn.disabled = false;
+  btn.textContent = 'Save Class / Event';
+  if (!res.ok || !res.data || !res.data.ok) {
+    alert((res.data && res.data.error) || 'Could not save event.');
+    return;
+  }
+  closeEventEditor();
+  showMsg('Class / Event saved!');
+  loadLocationEvents();
+}
+
+function openAiFlyerForEvent(evId) {
+  const ev = locEventsCache.find(x => Number(x.id) === Number(evId));
+  if (!ev) return;
+  const qp = new URLSearchParams();
+  qp.set('eventId', String(ev.id));
+  qp.set('eventTitle', ev.title || '');
+  const dStr = evBuildDatesParam(ev.dates);
+  if (dStr) qp.set('eventDates', dStr);
+  const tStr = evBuildTimeParam(ev.dates);
+  if (tStr) qp.set('eventTime', tStr);
+  const hiParts = [];
+  if (ev.price_cents > 0) hiParts.push(evMoney(ev.price_cents) + ' per seat');
+  else hiParts.push('Free Class');
+  if (ev.capacity) hiParts.push('Limited to ' + ev.capacity + ' spots');
+  if (ev.instructor) hiParts.push('With ' + ev.instructor);
+  if (hiParts.length) qp.set('highlights', hiParts.join(' · '));
+  window.location.href = 'location-promotions.html?' + qp.toString();
+}
+
+function copyEventLink(evId) {
+  const url = 'https://farmfreshmt.com/event.html?id=' + evId;
+  if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => showMsg('Registration link copied!'));
+  else prompt('Copy registration link:', url);
+}
+
+function shareEventPost(evId) {
+  const ev = locEventsCache.find(x => Number(x.id) === Number(evId));
+  if (!ev) return;
+  const postText = evBuildSocialPost(ev);
+  const url = 'https://farmfreshmt.com/event.html?id=' + ev.id;
+  if (navigator.share) {
+    navigator.share({ title: ev.title, text: postText, url }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(postText).then(() => showMsg('Social post + registration link copied!'));
+  } else {
+    prompt('Copy social post with registration link:', postText);
+  }
+}
+
+async function notifyEventCustomers(evId) {
+  const ev = locEventsCache.find(x => Number(x.id) === Number(evId));
+  if (!ev) return;
+  if (!confirm('Send an email & SMS announcement for "' + ev.title + '" with the registration link to opted-in customers?')) return;
+  const res = await evApi({ action: 'notify_location_customers', event_id: ev.id });
+  if (!res.ok || !res.data || !res.data.ok) {
+    alert((res.data && res.data.error) || 'Could not send announcement.');
+    return;
+  }
+  showMsg('Announcement sent! Emails: ' + (res.data.sentEmail || 0) + ', SMS: ' + (res.data.sentSms || 0));
+}
+
+async function openEvRoster(evId) {
+  const ev = locEventsCache.find(x => Number(x.id) === Number(evId));
+  activeRosterEventId = Number(evId);
+  const box = document.getElementById('ev-roster-box');
+  box.style.display = 'block';
+  document.getElementById('ev-roster-title').textContent = 'Roster & Check-In: ' + (ev ? ev.title : ('Event #' + evId));
+  document.getElementById('ev-roster-list').innerHTML = '<p style="font-size:0.85rem;color:#666">Loading roster…</p>';
+  const res = await evApi({ action: 'list_roster', event_id: activeRosterEventId });
+  if (!res.ok || !res.data || !res.data.ok) {
+    document.getElementById('ev-roster-list').innerHTML = '<p style="color:#a94442;font-size:0.85rem;">' + evEsc((res.data && res.data.error) || 'Could not load roster.') + '</p>';
+    return;
+  }
+  const rows = res.data.roster || [];
+  if (!rows.length) {
+    document.getElementById('ev-roster-list').innerHTML = '<p style="font-size:0.85rem;color:#666">No registrations yet.</p>';
+    return;
+  }
+  document.getElementById('ev-roster-list').innerHTML = rows.map(r => {
+    const active = r.status === 'paid' || r.status === 'confirmed';
+    const checked = Boolean(r.checked_in_at);
+    return '<div class="list-item" style="flex-direction:column;align-items:stretch;gap:6px;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+        '<div><strong>' + evEsc(r.customer_name || r.customer_email || 'Customer') + '</strong> · ' + r.seats + (r.seats === 1 ? ' seat' : ' seats') +
+        '<div style="font-size:0.78rem;color:#666;">' + evEsc(r.customer_email || '') + (r.customer_phone ? ' · ' + evEsc(r.customer_phone) : '') + '</div></div>' +
+        '<span class="badge ' + (active ? 'ok' : (r.status === 'waitlist' ? 'open' : 'warn')) + '">' + evEsc(r.status) + (r.total_cents > 0 ? ' · ' + evMoney(r.total_cents) : '') + '</span>' +
+      '</div>' +
+      (active ? '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+        '<button type="button" class="btn' + (checked ? '' : ' sec') + '" style="padding:5px 10px;font-size:0.78rem;" onclick="toggleEvCheckin(' + r.id + ')">' + (checked ? '✓ Checked In' : 'Check In') + '</button>' +
+        '<button type="button" class="btn" style="background:#a94442;padding:5px 10px;font-size:0.78rem;" onclick="cancelEvRegistration(' + r.id + ')">Cancel' + (r.status === 'paid' ? ' &amp; Refund' : '') + '</button>' +
+      '</div>' : '') +
+    '</div>';
+  }).join('');
+}
+
+function closeEvRoster() {
+  document.getElementById('ev-roster-box').style.display = 'none';
+  activeRosterEventId = null;
+}
+
+async function toggleEvCheckin(regId) {
+  const res = await evApi({ action: 'toggle_checkin', registration_id: regId });
+  if (res.ok && res.data && res.data.ok) openEvRoster(activeRosterEventId);
+  else alert((res.data && res.data.error) || 'Could not update check-in.');
+}
+
+async function cancelEvRegistration(regId) {
+  if (!confirm('Cancel this registration (and issue a Stripe card refund if paid)?')) return;
+  const res = await evApi({ action: 'cancel_registration', registration_id: regId });
+  if (res.ok && res.data && res.data.ok) {
+    showMsg('Registration ' + res.data.status + '.');
+    openEvRoster(activeRosterEventId);
+    loadLocationEvents();
+  } else {
+    alert((res.data && res.data.error) || 'Could not cancel registration.');
+  }
+}
+
+async function sendEvAttendeeUpdate() {
+  if (!activeRosterEventId) return;
+  const msgEl = document.getElementById('ev-update-msg');
+  const message = msgEl.value.trim();
+  if (!message) { alert('Enter a message first.'); return; }
+  const res = await evApi({ action: 'send_attendee_update', event_id: activeRosterEventId, message });
+  if (!res.ok || !res.data || !res.data.ok) {
+    alert((res.data && res.data.error) || 'Could not send update.');
+    return;
+  }
+  msgEl.value = '';
+  showMsg('Update sent! Emails: ' + (res.data.sentEmail || 0) + ', SMS: ' + (res.data.sentSms || 0));
+}
+
+async function loadLocationEvents() {
+  const listEl = document.getElementById('ev-list');
+  if (!listEl) return;
+  const res = await evApi({ action: 'list_location_events', location_id: Number(getLocId()) });
+  if (!res.ok || !res.data) {
+    listEl.innerHTML = '<p style="font-size:0.85rem;color:#666;">Sign in as a Location to manage Classes &amp; Events.</p>';
+    return;
+  }
+  if (res.data.setupRequired) {
+    listEl.innerHTML = '<p style="font-size:0.85rem;color:#856404;background:#fff3cd;padding:10px;border-radius:8px;">Classes &amp; Events will activate once the SQL update is run in Supabase.</p>';
+    return;
+  }
+  locEventsCache = res.data.events || [];
+  if (!locEventsCache.length) {
+    listEl.innerHTML = '<p style="font-size:0.85rem;color:#666;">No classes or events yet. Tap <strong>+ New Class / Event</strong> to create your first workshop.</p>';
+    return;
+  }
+  listEl.innerHTML = locEventsCache.map(ev => {
+    const datesText = evBuildDatesParam(ev.dates) || 'Date TBA';
+    const timeText = evBuildTimeParam(ev.dates);
+    const priceText = ev.price_cents > 0 ? evMoney(ev.price_cents) : 'Free';
+    const capText = ev.capacity != null ? (ev.booked_seats + ' / ' + ev.capacity + ' seats') : (ev.booked_seats + ' registered');
+    return '<div class="list-item" style="flex-direction:column;align-items:stretch;gap:8px;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">' +
+        '<div>' +
+          '<strong style="color:#1B4D3E;font-size:0.98rem;">' + evEsc(ev.title) + '</strong>' +
+          '<div style="font-size:0.82rem;color:#555;margin-top:2px;">' + evEsc(datesText) + (timeText ? ' · ' + evEsc(timeText) : '') + ' · ' + evEsc(priceText) + ' · ' + evEsc(capText) + (ev.revenue_cents > 0 ? ' · ' + evMoney(ev.revenue_cents) + ' gross' : '') + '</div>' +
+        '</div>' +
+        '<span class="badge ' + (ev.status === 'published' ? 'ok' : (ev.status === 'draft' ? 'open' : 'warn')) + '">' + evEsc(ev.status) + '</span>' +
+      '</div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+        '<button type="button" class="btn" style="padding:6px 10px;font-size:0.8rem;" onclick="openAiFlyerForEvent(' + ev.id + ')">✨ Create AI Flyer</button>' +
+        '<button type="button" class="btn sec" style="padding:6px 10px;font-size:0.8rem;" onclick="shareEventPost(' + ev.id + ')">📣 Share Post &amp; Link</button>' +
+        '<button type="button" class="btn sec" style="padding:6px 10px;font-size:0.8rem;" onclick="copyEventLink(' + ev.id + ')">🔗 Copy Link</button>' +
+        '<button type="button" class="btn sec" style="padding:6px 10px;font-size:0.8rem;" onclick="openEvRoster(' + ev.id + ')">👥 Roster (' + ev.booked_seats + ')</button>' +
+        '<button type="button" class="btn sec" style="padding:6px 10px;font-size:0.8rem;" onclick="notifyEventCustomers(' + ev.id + ')">✉ Notify Customers</button>' +
+        '<button type="button" class="btn sec" style="padding:6px 10px;font-size:0.8rem;" onclick="openEventEditor(' + ev.id + ')">Edit</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+loadLocationEvents();
+
 </script>
 <script src="shared/voice-help.js" defer></script>
 </body>
