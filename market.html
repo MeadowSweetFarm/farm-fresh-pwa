@@ -3,52 +3,264 @@
 <head>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png" type="image/png">
 <meta name="theme-color" content="#1B4D3E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Farm Fresh">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Farm Fresh Montana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ffm-ui.css">
 <style>
-  * { box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #fff; margin: 0; color: #1a1a1a; }
-  .header { background: #1B4D3E; color: white; padding: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; }
-  .header img { width: 40px; height: 40px; }
-  .header h1 { font-size: 1.3rem; margin: 0; font-weight: 600; }
-  .hero-text { text-align: center; padding: 28px 16px 16px; }
-  .hero-text h2 { font-size: 2rem; margin: 0; color: #1B4D3E; font-weight: 700; }
-  .icons { display: flex; justify-content: center; gap: 8px; padding: 8px 16px 16px; }
-  .icon-item { text-align: center; flex: 1; max-width: 80px; }
-  .icon-circle { width: 56px; height: 56px; background: #e8f0ec; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px; }
-  .icon-circle svg { width: 28px; height: 28px; stroke: #1B4D3E; fill: none; stroke-width: 1.5; }
-  .icon-item span { font-size: 0.7rem; color: #444; }
-  .hero-img { width: calc(100% - 32px); max-width: 500px; height: 200px; object-fit: cover; border-radius: 12px; margin: 0 auto 20px; display: block; }
-  .container { max-width: 500px; margin: 0 auto; padding: 0 16px 24px; }
-  h3 { color: #1B4D3E; font-size: 1.05rem; margin: 16px 0 10px; font-weight: 600; }
-  .search-box { background: #fff; border: 1px solid #ddd; border-radius: 10px; display: flex; align-items: center; margin-bottom: 12px; }
-  .search-box input { flex: 1; border: none; padding: 12px 14px; font-size: 0.95rem; outline: none; background: transparent; }
-  .search-box .icon { padding-left: 12px; opacity: 0.4; }
-  .search-btn { width: 100%; background: #1B4D3E; color: white; border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-bottom: 16px; }
-  .prod-row { display: flex; gap: 8px; margin-bottom: 10px; }
-  .prod-row .search-box { flex: 1; margin-bottom: 0; }
-  .login-card { background: #f8f6f3; border-radius: 12px; padding: 20px; border: 1px solid #eee; }
-  .login-card h3 { text-align: center; margin: 0 0 14px; }
-  .field { display: flex; align-items: center; background: white; border-radius: 8px; margin-bottom: 10px; padding: 0 12px; border: 1px solid #e5e5e5; }
-  .field .icon { opacity: 0.4; margin-right: 8px; }
-  .field input { flex: 1; border: none; padding: 12px 0; font-size: 0.95rem; outline: none; }
-  .login-btn { width: 100%; background: #c8d9d0; color: #1B4D3E; border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 6px; }
-  .forgot { font-size: 0.85rem; color: #666; margin: 8px 0; }
-  .forgot a { color: #1B4D3E; }
-  .footer { text-align: center; padding: 20px 16px; font-size: 0.85rem; color: #888; }
-  .footer a { color: #1B4D3E; text-decoration: none; margin: 0 6px; }
-  #results { font-size: 0.9rem; }
-  #results a { color: #1B4D3E; text-decoration: none; font-weight: 600; }
-  .sold-out-badge { display:inline-block; background:#fdecea; color:#b3261e; border:1px solid #f5c2bd; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700; margin-left:6px; }
-  .notify-btn { margin-top:6px; background:#fff; color:#1B4D3E; border:1px solid #1B4D3E; padding:8px 12px; border-radius:8px; font-size:0.85rem; font-weight:600; cursor:pointer; }
+
+  :root {
+    --bg: #FAF6F0; --surface: #fff; --ink: #1F2933; --muted: #52606D; --light: #7B8794;
+    --green: #1B4D3E; --soft: #E8F2EE; --line: #E6E2DA; --field: #D9E2EC;
+    --forest: #0b2514; --card: #102b19; --gold: #dda94c; --gold-2: #ecc06a; --cream: #f7efdd;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Inter, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Hero band in join.html's deep forest */
+  .hero { position: relative; background: var(--forest); color: var(--cream); overflow: hidden; }
+  .hero-bg { position: absolute; inset: 0; background: url("market-hero.jpg") center 40% / cover no-repeat; opacity: .55; }
+  .hero-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,37,20,.96) 0%, rgba(11,37,20,.86) 42%, rgba(11,37,20,.45) 100%), linear-gradient(180deg, rgba(11,37,20,.2), rgba(11,37,20,.75)); }
+  .hero-in { position: relative; max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+  .topnav { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; border-bottom: 1px solid rgba(221,169,76,.28); }
+  .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; font-family: "Playfair Display", Georgia, serif; font-weight: 600; font-size: 1.25rem; color: var(--cream); }
+  .brand img { width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--gold); }
+  .nav-links { display: flex; align-items: center; gap: 10px; }
+  .nav-links a { text-decoration: none; font-size: .92rem; font-weight: 600; padding: 8px 15px; border-radius: 8px; color: var(--cream); }
+  .nav-links .signin { border: 1px solid rgba(221,169,76,.7); color: var(--gold-2); }
+  .nav-links .join { background: linear-gradient(180deg, #e6b75c, var(--gold) 55%, #d29c3f); color: #1d2416; }
+
+  .hero-copy { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; padding: 54px 0 96px; }
+  .kicker { color: var(--gold-2); font-size: .8rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 14px; }
+  .hero h1 { font-family: "Playfair Display", Georgia, serif; font-weight: 600; font-size: 3.6rem; line-height: 1.04; color: var(--cream); }
+  .hero h1 em { font-style: italic; color: var(--gold-2); }
+  .hero-copy p { margin-top: 16px; font-family: Georgia, serif; font-size: 1.12rem; line-height: 1.55; color: #f1e8d2; max-width: 520px; }
+  .hero-art { justify-self: end; width: 100%; max-width: 380px; border-radius: 18px; overflow: hidden; border: 1.5px solid rgba(221,169,76,.65); box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+  .hero-art img { display: block; width: 100%; height: auto; }
+
+  /* Smart search overlapping hero */
+  .search-wrap { position: relative; max-width: 1040px; margin: -60px auto 0; padding: 0 28px; z-index: 2; }
+  .smart { background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 18px 44px rgba(11,37,20,.18), 0 2px 6px rgba(31,41,51,.05); padding: 14px; }
+  .smart-row { display: flex; align-items: stretch; gap: 0; border: 1px solid var(--field); border-radius: 12px; overflow: hidden; background: #fff; }
+  .seg { display: flex; align-items: center; gap: 10px; padding: 0 16px; min-height: 58px; color: var(--light); }
+  .seg svg { width: 19px; height: 19px; flex: none; }
+  .seg.q { flex: 1.6; }
+  .seg.cat { flex: 1; border-left: 1px solid var(--line); color: #3E4C59; justify-content: space-between; }
+  .seg.near { flex: 1; border-left: 1px solid var(--line); }
+  .seg input, .seg select { flex: 1; border: 0; outline: 0; font: inherit; font-size: 1rem; background: transparent; color: var(--ink); min-width: 0; appearance: none; }
+  .seg select { color: #3E4C59; }
+  .seg .chev { width: 16px; height: 16px; }
+  .go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 30px; background: var(--green); color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .go svg { width: 18px; height: 18px; }
+  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 4px 2px; }
+  .filters .lbl { font-size: .8rem; font-weight: 700; color: var(--light); text-transform: uppercase; letter-spacing: .08em; margin-right: 4px; }
+  .fchip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 7px 14px; font-size: .86rem; font-weight: 600; border: 1px solid var(--line); background: #fff; color: #3E4C59; }
+  .fchip svg { width: 15px; height: 15px; }
+  .fchip.on { background: var(--green); border-color: var(--green); color: #fff; }
+  .fchip.soft { background: var(--soft); border-color: #D8E5DF; color: var(--green); }
+  .filters .sep { width: 1px; height: 22px; background: var(--line); margin: 0 6px; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+
+  /* Two-column flow */
+  .cols { display: grid; grid-template-columns: 1.25fr 1fr; gap: 22px; margin-top: 40px; }
+  .col { border-radius: 18px; padding: 26px; }
+  .col.shop { background: #fff; border: 1px solid var(--line); box-shadow: 0 2px 8px rgba(31,41,51,.05); }
+  .col h2 { font-family: "Playfair Display", Georgia, serif; font-weight: 600; font-size: 1.65rem; line-height: 1.15; }
+  .col .sub { margin-top: 6px; font-size: .93rem; line-height: 1.5; }
+  .shop h2 { color: var(--green); }
+  .shop .sub { color: var(--muted); }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+  .tile { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--line); border-radius: 12px; padding: 14px; text-decoration: none; background: #FDFCFA; }
+  .tile .i { flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--soft); color: var(--green); display: flex; align-items: center; justify-content: center; }
+  .tile .i svg { width: 21px; height: 21px; }
+  .tile strong { display: block; font-size: .95rem; color: var(--ink); margin-bottom: 2px; }
+  .tile span { display: block; font-size: .82rem; color: var(--muted); line-height: 1.4; }
+  .shop-cta { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .b { display: inline-flex; align-items: center; justify-content: center; padding: 12px 20px; border-radius: 9px; font-weight: 700; font-size: .93rem; text-decoration: none; }
+  .b.primary { background: var(--green); color: #fff; }
+  .b.out { border: 1.5px solid var(--green); color: var(--green); background: #fff; }
+
+  .col.join { background: var(--forest); color: var(--cream); border: 1px solid rgba(221,169,76,.35); }
+  .join h2 { color: var(--cream); }
+  .join .sub { color: #e9dfc8; font-family: Georgia, serif; }
+  .jcard { position: relative; display: grid; grid-template-columns: 62px 1fr auto; gap: 14px; align-items: center; margin-top: 14px; padding: 14px 16px; text-decoration: none; color: var(--cream);
+    background: var(--gold);
+    --n: 12px;
+    -webkit-mask: radial-gradient(circle at 0 0, transparent calc(var(--n) - .5px), #000 var(--n)) top left / 51% 51% no-repeat, radial-gradient(circle at 100% 0, transparent calc(var(--n) - .5px), #000 var(--n)) top right / 51% 51% no-repeat, radial-gradient(circle at 0 100%, transparent calc(var(--n) - .5px), #000 var(--n)) bottom left / 51% 51% no-repeat, radial-gradient(circle at 100% 100%, transparent calc(var(--n) - .5px), #000 var(--n)) bottom right / 51% 51% no-repeat;
+    mask: radial-gradient(circle at 0 0, transparent calc(var(--n) - .5px), #000 var(--n)) top left / 51% 51% no-repeat, radial-gradient(circle at 100% 0, transparent calc(var(--n) - .5px), #000 var(--n)) top right / 51% 51% no-repeat, radial-gradient(circle at 0 100%, transparent calc(var(--n) - .5px), #000 var(--n)) bottom left / 51% 51% no-repeat, radial-gradient(circle at 100% 100%, transparent calc(var(--n) - .5px), #000 var(--n)) bottom right / 51% 51% no-repeat; }
+  .jcard::before { content: ""; position: absolute; inset: 1.5px; background: linear-gradient(180deg, #12301c, var(--card));
+    --n2: 11px;
+    -webkit-mask: radial-gradient(circle at 0 0, transparent calc(var(--n2) - .5px), #000 var(--n2)) top left / 51% 51% no-repeat, radial-gradient(circle at 100% 0, transparent calc(var(--n2) - .5px), #000 var(--n2)) top right / 51% 51% no-repeat, radial-gradient(circle at 0 100%, transparent calc(var(--n2) - .5px), #000 var(--n2)) bottom left / 51% 51% no-repeat, radial-gradient(circle at 100% 100%, transparent calc(var(--n2) - .5px), #000 var(--n2)) bottom right / 51% 51% no-repeat;
+    mask: radial-gradient(circle at 0 0, transparent calc(var(--n2) - .5px), #000 var(--n2)) top left / 51% 51% no-repeat, radial-gradient(circle at 100% 0, transparent calc(var(--n2) - .5px), #000 var(--n2)) top right / 51% 51% no-repeat, radial-gradient(circle at 0 100%, transparent calc(var(--n2) - .5px), #000 var(--n2)) bottom left / 51% 51% no-repeat, radial-gradient(circle at 100% 100%, transparent calc(var(--n2) - .5px), #000 var(--n2)) bottom right / 51% 51% no-repeat; }
+  .jcard > * { position: relative; z-index: 1; }
+  .jcard .ji { width: 58px; height: 58px; color: var(--gold); }
+  .jcard .ji svg { width: 100%; height: 100%; stroke-width: 3; }
+  .jcard strong { display: block; font-family: "Playfair Display", Georgia, serif; font-weight: 600; font-size: 1.35rem; line-height: 1.1; }
+  .jcard span.d { display: block; font-family: Georgia, serif; font-size: .84rem; color: #f1e8d2; margin-top: 3px; line-height: 1.35; }
+  .jbtn { background: linear-gradient(180deg, #e6b75c, var(--gold) 55%, #d29c3f); color: #1d2416; font-weight: 700; font-size: .86rem; padding: 8px 14px; border-radius: 8px; white-space: nowrap; box-shadow: 0 1px 0 rgba(255,236,190,.35) inset, 0 2px 6px rgba(0,0,0,.28); }
+  .combo { display: block; text-align: center; margin-top: 14px; color: var(--gold-2); font-family: Georgia, serif; font-size: .88rem; text-decoration: none; }
+  .combo span { border-bottom: 1px solid rgba(221,169,76,.55); }
+
+  /* Sign-in bar */
+  .signin-bar { margin-top: 26px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; display: flex; align-items: center; gap: 18px; box-shadow: 0 2px 8px rgba(31,41,51,.05); }
+  .signin-bar .who { display: flex; align-items: center; gap: 12px; flex: none; }
+  .signin-bar .who .i { width: 42px; height: 42px; border-radius: 50%; background: var(--soft); color: var(--green); display: flex; align-items: center; justify-content: center; }
+  .signin-bar .who .i svg { width: 21px; height: 21px; }
+  .signin-bar strong { display: block; color: var(--green); font-size: 1.02rem; }
+  .signin-bar small { display: block; color: var(--muted); font-size: .82rem; margin-top: 1px; }
+  .roles { display: flex; gap: 6px; background: #F4F1EC; border-radius: 999px; padding: 4px; flex: none; }
+  .roles span { padding: 8px 16px; border-radius: 999px; font-size: .88rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .roles span.on { background: #fff; color: var(--green); box-shadow: 0 1px 3px rgba(31,41,51,.12); }
+  .signin-bar .right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+  .signin-bar .right a.txt { color: var(--green); font-weight: 600; font-size: .88rem; text-decoration: none; white-space: nowrap; }
+  .signin-bar .right .b { padding: 11px 22px; white-space: nowrap; flex: none; }
+
+  /* Footer */
+  footer { margin-top: 44px; background: var(--forest); color: var(--cream); padding: 28px 28px 24px; }
+  .foot-in { max-width: 1120px; margin: 0 auto; }
+  .foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; font-size: .9rem; }
+  .foot-links a { color: #f1e8d2; text-decoration: none; }
+  .divider { height: 1px; margin-top: 20px; background: linear-gradient(90deg, rgba(221,169,76,0), var(--gold) 12%, var(--gold) 88%, rgba(221,169,76,0)); opacity: .85; }
+  .foot-brand { display: flex; align-items: center; justify-content: center; gap: 16px; padding-top: 18px; }
+  .foot-brand svg.wheat { width: 118px; height: 26px; stroke: none; }
+  .foot-brand .flip { transform: scaleX(-1); }
+  .foot-brand span { font-family: "Playfair Display", Georgia, serif; color: var(--gold); font-weight: 600; font-size: 1.25rem; white-space: nowrap; }
+  .tagline { text-align: center; color: rgba(247,239,221,.7); font-size: .82rem; margin-top: 10px; font-family: Georgia, serif; }
+
+  /* Two Ways to Shop — forest & gold cards in the hero */
+  .hero-ways { margin-top: 26px; max-width: 640px; }
+  .hero-ways .wt { display: flex; align-items: center; gap: 12px; color: var(--gold-2); font-size: .76rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 12px; }
+  .hero-ways .wt::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(221,169,76,.7), rgba(221,169,76,0)); }
+  .hw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .hw { display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 14px; border-radius: 14px; background: rgba(16,43,25,.82); border: 1px solid rgba(221,169,76,.55); color: var(--cream); }
+  .hw .top { display: flex; align-items: center; gap: 10px; }
+  .hw .hi { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(221,169,76,.7); color: var(--gold-2); display: flex; align-items: center; justify-content: center; }
+  .hw .hi svg { width: 21px; height: 21px; }
+  .hw .k { font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-2); }
+  .hw h2 { font-family: "Playfair Display", Georgia, serif; font-weight: 600; font-size: 1.22rem; line-height: 1.15; color: var(--cream); }
+  .hw p { margin: 0; font-family: Inter, sans-serif; font-size: .84rem; line-height: 1.45; color: #f1e8d2; max-width: none; }
+  .hw .pay { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: rgba(221,169,76,.18); color: var(--gold-2); font-size: .76rem; font-weight: 700; }
+  .hw .pay svg { width: 13px; height: 13px; }
+  .hero-copy p.sub { margin-top: 14px; }
+  .acct { margin-top: 12px; font-size: .88rem; color: var(--muted); }
+  .acct a { color: var(--green); font-weight: 700; text-decoration: none; }
+
+  /* Account requirement */
+  .hw .acct { display: flex; align-items: flex-start; gap: 7px; font-size: .8rem; line-height: 1.4; font-weight: 600; color: var(--gold-2); }
+  .hw .acct svg { flex: none; width: 14px; height: 14px; margin-top: 2px; }
+  .hw .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 2px; }
+  .hw .wb { display: inline-flex; align-items: center; justify-content: center; padding: 8px 13px; border-radius: 8px; background: linear-gradient(180deg, #e6b75c, var(--gold) 55%, #d29c3f); color: #1d2416; font-weight: 700; font-size: .82rem; text-decoration: none; }
+  .hw .wl { color: var(--cream); font-weight: 700; font-size: .82rem; text-decoration: none; border-bottom: 1px solid rgba(247,239,221,.5); }
+  .hw .pay { margin-top: 2px; }
+  .tile .req { display: block; margin-top: 5px; font-size: .78rem; font-weight: 700; color: var(--green); }
+  .tile .req.gold { color: #7a5a12; }
+
+  @media (max-width: 900px) {
+    .hero-copy { grid-template-columns: 1fr; }
+    .hero-art { display: none; }
+    .cols { grid-template-columns: 1fr; }
+    .signin-bar { flex-wrap: wrap; }
+  }
+  @media (max-width: 600px) {
+    .hw-grid { grid-template-columns: 1fr; gap: 10px; }
+    .hero-ways { margin-top: 22px; }
+    .hw { padding: 14px; }
+    .hw .wb { width: 100%; }
+    .hero-in { padding: 0 18px; }
+    .topnav { padding: 12px 0; }
+    .brand { font-size: 1.08rem; }
+    .brand img { width: 36px; height: 36px; }
+    .nav-links a { padding: 7px 11px; font-size: .84rem; }
+    .hero-copy { padding: 30px 0 84px; }
+    .hero h1 { font-size: 2.35rem; }
+    .hero-copy p { font-size: 1rem; }
+    .search-wrap { margin-top: -58px; padding: 0 14px; }
+    .smart { padding: 10px; border-radius: 16px; }
+    .smart-row { flex-direction: column; border: 0; gap: 8px; overflow: visible; }
+    .seg { border: 1px solid var(--field) !important; border-radius: 10px; min-height: 48px; }
+    .go { border-radius: 10px; min-height: 48px; }
+    .filters { padding: 12px 2px 2px; gap: 7px; }
+    .filters .sep { display: none; }
+    .filters .lbl { width: 100%; }
+    .wrap { padding: 0 16px; }
+    .cols { margin-top: 28px; gap: 16px; }
+    .col { padding: 20px 16px; }
+    .tiles { grid-template-columns: 1fr; }
+    .shop-cta .b { flex: 1 1 100%; }
+    .jcard { grid-template-columns: 50px 1fr; row-gap: 10px; }
+    .jcard .ji { width: 48px; height: 48px; }
+    .jbtn { grid-column: 2; justify-self: start; }
+    .signin-bar { padding: 18px 16px; gap: 14px; }
+    .roles { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 12px; }
+    .roles span { text-align: center; padding: 8px 4px; font-size: .8rem; border-radius: 9px; }
+    .signin-bar .right { margin-left: 0; width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+    .signin-bar .right .b { width: 100%; order: -1; }
+    footer { padding: 24px 18px 22px; }
+    .foot-brand svg.wheat { width: 70px; }
+    .foot-brand span { font-size: 1.05rem; }
+  }
+
+  /* ---- Live page additions on top of Option B ---- */
+  body { line-height: 1.5; }
+  button { font-family: inherit; }
+  .hero h1 { font-family: "Playfair Display", Georgia, serif; font-weight: 600; letter-spacing: 0; }
+  .hero-copy h2, .col h2, .results-card h2 { font-family: "Playfair Display", Georgia, serif; letter-spacing: 0; }
+  .col h2, .results-card h2 { font-weight: 600; font-size: 1.65rem; line-height: 1.15; }
+  .bis-modal h3 { font-family: inherit; }
+  .seg select { background-image: none !important; border: 0 !important; min-height: 0 !important; padding: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+  .seg input { border: 0 !important; box-shadow: none !important; background: transparent !important; padding: 0 !important; min-height: 0 !important; }
+  .go { border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 1rem; }
+  .fchip { cursor: pointer; font-family: inherit; line-height: 1.2; }
+  .fchip.cat-chip.on { background: var(--green); border-color: var(--green); color: #fff; }
+  .roles a.role { padding: 8px 16px; border-radius: 999px; font-size: .88rem; font-weight: 600; color: var(--muted); white-space: nowrap; text-decoration: none; }
+  .roles a.role.on { background: #fff; color: var(--green); box-shadow: 0 1px 3px rgba(31,41,51,.12); }
+  .signin-bar .right a.txt.staff { color: var(--muted); font-weight: 600; }
+  .tile { color: inherit; }
+  div.tile { cursor: default; }
+  .search-wrap, #results-section, #signin { scroll-margin-top: 16px; }
+  .signin-bar { flex-wrap: wrap; }
+  .signin-bar .right { flex-wrap: wrap; justify-content: flex-end; }
+  @media (min-width: 901px) and (max-width: 1180px) { .signin-bar .right { margin-left: 0; } }
+
+  /* Results */
+  .results-card { margin-top: 28px; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 2px 8px rgba(31,41,51,.05); padding: 24px 26px; }
+  .results-card[hidden] { display: none; }
+  .results-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+  .results-card h2 { color: var(--green); }
+  .results-clear { background: #fff; border: 1.5px solid var(--green); color: var(--green); font-weight: 700; font-size: .84rem; padding: 7px 13px; border-radius: 8px; cursor: pointer; }
+  #results { font-size: .93rem; }
+  #results a { color: var(--green); text-decoration: none; font-weight: 600; }
+  .rgroup { margin-top: 14px; }
+  .rgroup h3 { display: flex; align-items: center; gap: 8px; font-size: .78rem !important; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted) !important; margin: 0 0 8px; }
+  .rgroup h3 .count { background: var(--soft); color: var(--green); border-radius: 999px; padding: 1px 9px; font-size: .76rem; letter-spacing: 0; }
+  .rgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .ritem { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #FDFCFA; display: flex; flex-direction: column; gap: 4px; }
+  .ritem .rname { font-size: 1rem; font-weight: 700; color: var(--green); }
+  .ritem .rmeta { color: var(--muted); font-size: .85rem; line-height: 1.4; }
+  .ritem .rprice { font-weight: 700; color: var(--ink); }
+  .rbadges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .rbadge { display: inline-block; background: var(--soft); color: var(--green); border: 1px solid #CFE3DA; padding: 2px 9px; border-radius: 999px; font-size: .74rem; font-weight: 700; }
+  .rbadge.gold { background: #FBF3E1; color: #7a5a12; border-color: #ecd9ad; }
+  .ract { display: inline-block; align-self: flex-start; margin-top: 8px; background: var(--green); color: #fff !important; padding: 7px 13px; border-radius: 8px; font-size: .84rem; font-weight: 700; text-decoration: none; }
+  .rnote { color: var(--muted); font-size: .84rem; margin-top: 6px; }
+  .rempty, .rstatus { color: var(--muted); padding: 14px 0 4px; }
+  .rerror { color: #b3261e; font-weight: 600; padding: 14px 0 4px; }
+  .sold-out-badge { display:inline-block; background:#fdecea; color:#b3261e; border:1px solid #f5c2bd; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:700; }
+  .notify-btn { margin-top:6px; align-self: flex-start; background:#fff; color:#1B4D3E; border:1px solid #1B4D3E; padding:8px 12px; border-radius:8px; font-size:0.85rem; font-weight:600; cursor:pointer; }
   .bis-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.45); display:none; align-items:flex-end; justify-content:center; z-index:1000; padding:12px; }
   .bis-overlay.open { display:flex; }
   .bis-modal { background:#fff; width:100%; max-width:420px; border-radius:14px; padding:18px 16px 16px; box-shadow:0 10px 30px rgba(0,0,0,0.2); margin-bottom:env(safe-area-inset-bottom, 0); }
-  .bis-modal h3 { margin:0 0 6px; color:#1B4D3E; }
+  .bis-modal h3 { margin:0 0 6px; color:#1B4D3E; font-size: 1.05rem; }
   .bis-modal p { margin:0 0 12px; color:#555; font-size:0.9rem; }
   .bis-modal label { display:block; font-size:0.82rem; color:#444; margin:8px 0 4px; font-weight:600; }
   .bis-modal input { width:100%; border:1px solid #ddd; border-radius:8px; padding:11px 12px; font-size:1rem; }
@@ -58,86 +270,134 @@
   .bis-cancel { background:#eee; color:#333; }
   .bis-status { margin-top:10px; font-size:0.9rem; min-height:1.2em; }
   @media (min-width: 520px) { .bis-overlay { align-items:center; } }
+  @media (max-width: 600px) {
+    .results-card { padding: 18px 16px; margin-top: 20px; }
+    .roles a.role { text-align: center; padding: 8px 4px; font-size: .8rem; border-radius: 9px; }
+    .rgrid { grid-template-columns: 1fr; }
+  }
 </style>
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js")</script>
-<link rel="stylesheet" href="ffm-ui.css">
 <script src="shared/ffm-auth.js"></script>
 </head>
 <body>
-<div class="header">
-  <img src="icon.png" alt="Logo">
-  <h1>Farm Fresh Montana</h1>
-</div>
-
-<div class="hero-text">
-  <h2>Buy Local Buy Fresh</h2>
-  <p style="color:#555;margin:8px 0 0;font-size:0.95rem;">Support Local Farm, Ranch, Makers & Bakers.<br>Get what you want from people you trust.</p>
-</div>
-
-<div class="icons">
-  <div class="icon-item">
-    <div class="icon-circle"><svg viewBox="0 0 24 24"><path d="M12 2C8 6 4 10 4 14a8 8 0 0016 0c0-4-4-8-8-12z"/></svg></div>
-    <span>Fresh Produce</span>
-  </div>
-  <div class="icon-item">
-    <div class="icon-circle"><svg viewBox="0 0 24 24"><path d="M12 2a4 4 0 014 4c0 1-.5 2-1 3l3 3c1-.5 2-1 3-1a4 4 0 010 8 4 4 0 01-8 0c0-1 .5-2 1-3l-3-3c-.5 1-1 2-1 3a4 4 0 11-8 0 4 4 0 014-4c1 0 2 .5 3 1l3-3c-.5-1-1-2-1-3a4 4 0 014-4z"/></svg></div>
-    <span>Meat & Dairy</span>
-  </div>
-  <div class="icon-item">
-    <div class="icon-circle"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div>
-    <span>Pantry Staples</span>
-  </div>
-  <div class="icon-item">
-    <div class="icon-circle"><svg viewBox="0 0 24 24"><path d="M4 10h16l-2 10H6L4 10z"/><path d="M8 10V6a4 4 0 018 0v4"/></svg></div>
-    <span>Fresh Baked Goods</span>
-  </div>
-</div>
-
-<img class="hero-img" src="market-hero.jpg" alt="Farm">
-
-<div class="container">
-  <h3 style="font-weight:700;color:#1B4D3E">Find a Market Location</h3>
-  <div class="search-box">
-    <span class="icon"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
-    <input id="loc-search" placeholder="Enter town or ZIP">
-  </div>
-
-  <h3 style="font-weight:700;color:#1B4D3E">Find a Product</h3>
-  <div class="prod-row">
-    <div class="search-box"><span class="icon"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span><select id="prod-category" style="flex:1;border:none;padding:12px 14px;font-size:0.95rem;outline:none;background:transparent;"><option value="">All Categories</option></select></div>
-    <div class="search-box" style="max-width:140px;"><span class="icon"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span><input id="prod-loc" placeholder="Town or ZIP"></div>
-  </div>
-  <button class="search-btn" onclick="doSearch()">Search</button>
-  
-  <h3 style="font-weight:700;color:#1B4D3E">Find a Producer</h3>
-  <div class="search-box">
-    <span class="icon"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>
-    <select id="producer-category" style="flex:1;border:none;padding:12px 14px;font-size:0.95rem;outline:none;background:transparent;"><option value="">Select Category</option></select>
-  </div>
-  <button class="search-btn" onclick="searchProducer()">Search Producers</button>
-  <div id="results"></div>
-
-  <div class="login-card">
-    <h3>Log in to your account</h3>
-    <div class="field"><span class="icon"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><input id="email" type="email" placeholder="Email or username"></div>
-    <div class="field"><span class="icon"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><input id="password" type="password" placeholder="Password"></div>
-    <div class="field" style="margin-top:6px;">
-      <span class="icon"><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
-      <select id="role" style="flex:1;border:none;padding:12px 0;font-size:0.95rem;outline:none;background:transparent;">
-        <option value="customer">Customer</option>
-        <option value="producer">Producer</option>
-        <option value="location">Location</option>
-        <option value="admin">System Admin</option>
-      </select>
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-in">
+    <nav class="topnav">
+      <a class="brand" href="market.html"><img src="icon.png" alt="Farm Fresh Montana logo"><span>Farm Fresh Montana</span></a>
+      <div class="nav-links"><a class="signin" href="login.html">Sign In</a><a class="join" href="join.html">Join</a></div>
+    </nav>
+    <div class="hero-copy">
+      <div>
+        <div class="kicker">Local roots · Real connections</div>
+        <h1>Buy Local.<br><em>Buy Fresh.</em></h1>
+        <p class="sub">Support Local Farm, Ranch, Makers &amp; Bakers. Get what you want from people you trust.</p>
+        <div class="hero-ways">
+          <div class="wt">Two Ways to Shop</div>
+          <div class="hw-grid">
+            <div class="hw">
+              <div class="top"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14.5l2.5 2.5 5-5"/></svg></span><span><span class="k">Way 1 · Online</span><h2>Pre-Order Online</h2></span></div>
+              <p>Reserve fresh items ahead of time from local producers for scheduled pickup or drop-off.</p>
+              <div class="acct"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Customer account required to pre-order. No guest pre-ordering.</span></div>
+              <div class="cta"><a class="wb" href="signup.html">Sign Up to Pre-Order</a><a class="wl" href="login.html?role=customer">Sign In to Pre-Order</a></div>
+              <span class="pay"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Pay by card online</span>
+            </div>
+            <div class="hw">
+              <div class="top"><span class="hi"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 8 L84 34 V88 H16 V34 Z"/><path d="M10 36 L50 6 L90 36"/><rect x="40" y="30" width="20" height="16" stroke-width="2.6"/><path d="M34 88 V54 H66 V88"/><path d="M34 54 L66 88 M66 54 L34 88" stroke-width="2.6"/></svg></span><span><span class="k">Way 2 · In person</span><h2>Stop In &amp; Buy from Multiple Producers</h2></span></div>
+              <p>Walk into a Farmstead Location and shop several local farms, ranches, bakers, and makers in one trip.</p>
+              <div class="acct"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.5" r="2"/><path d="M11 21l1.5-5.5L10 13l1-5 3.5 2.5 2.5 1"/><path d="M10 13l-2.5 3L6 21"/><path d="M12.5 15.5L15 18l.5 3"/></svg><span>No account needed. Just walk in and shop.</span></div>
+              <span class="pay"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Card or cash in person, per location</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-art"><img src="images/ffm-join-hero.jpg" alt="Farm Fresh Montana produce, eggs, sourdough, wheat and honey"></div>
     </div>
-    <div class="forgot"><a id="forgot-link" href='reset.html?role=customer'>Forgot password?</a></div>
-    <button class="login-btn" onclick="doLogin()">Log In</button>
-    <p style="text-align:center;margin:12px 0 0;font-size:0.9rem;">Don't have an account? <a href='/signup' style='color:#1B4D3E;font-weight:600;'>Create customer account</a></p>
-    <p style="text-align:center;margin:16px 0 0;"><a href='location-checkout.html' style='color:#1B4D3E;font-weight:600;font-size:0.95rem;'><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> Location Checkout</a></p>
-    <p style="text-align:center;margin:8px 0 0;"><a href='/customer' style='color:#1B4D3E;font-weight:600;font-size:0.95rem;'><svg class="ffm-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> Customer App</a></p>
   </div>
+</section>
+
+<div class="search-wrap" id="search">
+  <form class="smart" id="search-form" role="search" aria-label="Search the market">
+    <div class="smart-row">
+      <label class="seg q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search the market" aria-label="Search the market" autocomplete="off"></label>
+      <label class="seg cat"><select id="category" aria-label="Category"><option value="">All Categories</option></select><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>
+      <label class="seg near"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><input id="near" placeholder="Town or ZIP" aria-label="Town or ZIP" autocomplete="postal-code"></label>
+      <button class="go" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Search</button>
+    </div>
+    <div class="filters">
+      <span class="lbl">Search</span>
+      <button type="button" class="fchip type" data-type="all" aria-pressed="false">All</button>
+      <button type="button" class="fchip type on" data-type="products" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Products</button>
+      <button type="button" class="fchip type" data-type="producers" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>Producers</button>
+      <button type="button" class="fchip type" data-type="locations" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Market Locations</button>
+      <span class="sep"></span>
+      <button type="button" class="fchip soft cat-chip" data-group="Fresh Produce" aria-pressed="false">Fresh Produce</button>
+      <button type="button" class="fchip soft cat-chip" data-group="Meat &amp; Dairy" aria-pressed="false">Meat &amp; Dairy</button>
+      <button type="button" class="fchip soft cat-chip" data-group="Pantry Staples" aria-pressed="false">Pantry Staples</button>
+      <button type="button" class="fchip soft cat-chip" data-group="Fresh Baked Goods" aria-pressed="false">Fresh Baked Goods</button>
+    </div>
+  </form>
 </div>
 
+<main class="wrap">
+  <section class="results-card" id="results-section" aria-live="polite" hidden>
+    <div class="results-head">
+      <h2 id="results-title">Search results</h2>
+      <button type="button" class="results-clear" id="results-clear">Clear results</button>
+    </div>
+    <div id="results"></div>
+  </section>
+
+  <section class="cols">
+    <div class="col shop">
+      <h2>For Shoppers &amp; Locations</h2>
+      <p class="sub">Two ways to shop: pre-order online with a customer account, or stop in at a Farmstead Location and buy from multiple producers with no account needed.</p>
+      <div class="tiles">
+        <a class="tile" href="#search" data-find="locations"><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span><span><strong>Stop In &amp; Buy from Multiple Producers</strong><span>Find a Farmstead Location by town or ZIP and shop several local producers in one trip.<span class="req gold">No account needed to walk in and shop.</span></span></span></a>
+        <a class="tile" href="#search" data-find="products"><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span><span><strong>Pre-Order Online</strong><span>Reserve products ahead by category and town. Pay by card online.<span class="req">Customer account required. No guest pre-ordering.</span></span></span></a>
+        <a class="tile" href="#search" data-find="producers"><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span><span><strong>Find a Producer</strong><span>Browse Montana farms, ranches, bakers and makers.</span></span></a>
+        <a class="tile" href="/customer"><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></span><span><strong>Customer App</strong><span>Your orders, pre-orders, and favorite producers.</span></span></a>
+        <a class="tile" href="location-checkout.html"><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span><span><strong>Location Checkout</strong><span>For location staff. Requires Location or Admin sign-in.</span></span></a>
+        <div class="tile"><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span><strong>Paying for orders</strong><span>Online and pre-orders are card only. Cash is in person at Location Checkout.</span></span></div>
+      </div>
+      <div class="shop-cta"><a class="b primary" href="signup.html">Sign Up to Pre-Order</a><a class="b out" href="#search" data-find="locations">Find a Location to Stop In</a></div>
+      <p class="acct">A customer account is required to pre-order. No guest pre-ordering. Already have an account? <a href="login.html?role=customer">Sign In to Pre-Order</a></p>
+    </div>
+
+    <div class="col join">
+      <h2>For Producers &amp; Hosts</h2>
+      <p class="sub">Sell your products, host a farmstead location, or do both.</p>
+      <a class="jcard" href="quick-launch.html?type=producer">
+        <span class="ji"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9"/><path d="M12 9c-3.5 0-6-2.2-6-6 3.8 0 6 2.2 6 6z"/><path d="M12 13c3.5 0 6-2.2 6-6-3.8 0-6 2.2-6 6z"/><path d="M5 21h14"/></svg></span>
+        <span><strong>Producer</strong><span class="d">List and sell your fresh Montana products</span></span>
+        <span class="jbtn">Start Selling</span>
+      </a>
+      <a class="jcard" href="quick-launch.html?type=location">
+        <span class="ji"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 8 L84 34 V88 H16 V34 Z"/><path d="M50 16 L77 37 V82 H23 V37 Z" stroke-width="1.8"/><path d="M10 36 L50 6 L90 36"/><rect x="40" y="30" width="20" height="16" stroke-width="2.2"/><path d="M50 30 V46 M40 38 H60" stroke-width="1.8"/><path d="M34 88 V54 H66 V88"/><path d="M34 54 L66 88 M66 54 L34 88" stroke-width="2.2"/><path d="M50 54 V88" stroke-width="1.8"/></svg></span>
+        <span><strong>Location</strong><span class="d">Offer local farmstead food at your stand or store</span></span>
+        <span class="jbtn">Host a Location</span>
+      </a>
+      <a class="combo" href="quick-launch.html?type=both"><span>Both a Producer &amp; Farmstead Location? Start Combined Setup →</span></a>
+      <a class="combo" href="join.html"><span>See all the ways to join →</span></a>
+    </div>
+  </section>
+
+  <section class="signin-bar" id="signin" aria-label="Sign in">
+    <div class="who"><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span><strong>Log in to your account</strong><small>Choose your account type, then sign in.</small></span></div>
+    <div class="roles" role="group" aria-label="Account type">
+      <a class="role on" data-role="customer" aria-current="true" href="login.html?role=customer">Customer</a>
+      <a class="role" data-role="producer" href="login.html?role=producer">Producer</a>
+      <a class="role" data-role="location" href="login.html?role=location">Location</a>
+      <a class="role" data-role="admin" href="login.html?role=admin">Admin</a>
+    </div>
+    <div class="right">
+      <a class="txt" id="forgot-link" href="reset.html?role=customer">Forgot password?</a>
+      <a class="txt" href="signup.html">Create customer account</a>
+      <a class="txt staff" href="location-checkout.html">Staff: Location Checkout</a>
+      <a class="b primary" id="signin-go" href="login.html?role=customer">Sign In</a>
+    </div>
+  </section>
+</main>
 
 <div class="bis-overlay" id="bis-overlay" role="dialog" aria-modal="true" aria-labelledby="bis-title">
   <div class="bis-modal">
@@ -157,191 +417,317 @@
   </div>
 </div>
 
-<div class="footer">
-  <a href='/docs'>How It Works</a> · <a href="docs/farmers-market-registration.pdf" target="_blank">Farmers Market Registration</a> · 
-  <a href="docs/producer-guide.pdf" target="_blank">Producer Guide</a><br>
-  <a href='/privacy'>Privacy</a> · <a href='/terms'>Terms</a> · <a href="mailto:info@farmfreshmt.com">Contact</a>
-</div>
+<footer>
+  <div class="foot-in">
+    <div class="foot-links"><a href="/docs">How It Works</a><a href="docs/farmers-market-registration.pdf" target="_blank" rel="noopener">Farmers Market Registration</a><a href="docs/producer-guide.pdf" target="_blank" rel="noopener">Producer Guide</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:info@farmfreshmt.com">Contact</a></div>
+    <div class="divider"></div>
+    <div class="foot-brand"><svg class="wheat" viewBox="0 0 120 26" fill="none" aria-hidden="true"><path d="M2 13 H62" stroke="#dda94c" stroke-width="1.4"/><path d="M66 13 C78 13, 92 13, 104 13" stroke="#dda94c" stroke-width="1.4"/><g fill="#dda94c"><path d="M104 13 C108 6, 114 3, 119 3 C117 9, 111 13, 104 13Z"/><path d="M96 13 C98 6, 103 2, 108 1 C107 7, 102 12, 96 13Z"/><path d="M88 13 C89 7, 93 3, 98 2 C98 8, 94 12, 88 13Z"/><path d="M96 13 C98 20, 103 24, 108 25 C107 19, 102 14, 96 13Z"/><path d="M88 13 C89 19, 93 23, 98 24 C98 18, 94 14, 88 13Z"/><path d="M80 13 C81 8, 84 5, 88 4 C88 9, 85 12, 80 13Z"/><path d="M80 13 C81 18, 84 21, 88 22 C88 17, 85 14, 80 13Z"/></g></svg><span>www.farmfreshmt.com</span><svg class="wheat flip" viewBox="0 0 120 26" fill="none" aria-hidden="true"><path d="M2 13 H62" stroke="#dda94c" stroke-width="1.4"/><path d="M66 13 C78 13, 92 13, 104 13" stroke="#dda94c" stroke-width="1.4"/><g fill="#dda94c"><path d="M104 13 C108 6, 114 3, 119 3 C117 9, 111 13, 104 13Z"/><path d="M96 13 C98 6, 103 2, 108 1 C107 7, 102 12, 96 13Z"/><path d="M88 13 C89 7, 93 3, 98 2 C98 8, 94 12, 88 13Z"/><path d="M96 13 C98 20, 103 24, 108 25 C107 19, 102 14, 96 13Z"/><path d="M88 13 C89 19, 93 23, 98 24 C98 18, 94 14, 88 13Z"/><path d="M80 13 C81 8, 84 5, 88 4 C88 9, 85 12, 80 13Z"/><path d="M80 13 C81 18, 84 21, 88 22 C88 17, 85 14, 80 13Z"/></g></svg></div>
+    <div class="tagline">Local roots. Real connections. A stronger Montana.</div>
+  </div>
+</footer>
 
 <script>
 const SUPABASE_URL = 'https://hypkxnzjljqlryxsixyp.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cGt4bnpqbGpxbHJ5eHNpeHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzQzODQsImV4cCI6MjExMTU1MDM4NH0.UOkq8cd-jbS5KqwSDgy4HLzcgeOSzYhFGrUGMgoyru0';
-
-// Load categories
-async function loadCategories() {
-  try {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/categories?select=id,name&order=name', { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } });
-    const cats = await res.json();
-    ['prod-category', 'producer-category'].forEach(id => {
-      const sel = document.getElementById(id);
-      if (!sel) return;
-      cats.forEach(c => { const opt = document.createElement('option'); opt.value = c.name; opt.textContent = c.name; sel.appendChild(opt); });
-    });
-  } catch(e) {}
-}
-loadCategories();
-
-async function doSearch() {
-  const loc = document.getElementById('loc-search').value.trim();
-  const category = document.getElementById('prod-category').value;
-  const el = document.getElementById('results');
-  el.innerHTML = '<div style="color:#888;">Searching...</div>';
-  
-  const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
-  let html = '';
-  
-  if (loc) {
-    let res = await fetch(SUPABASE_URL + '/rest/v1/locations?select=id,name,address,service_type,payment_mode&or=(name.ilike.*' + loc + '*,address.ilike.*' + loc + '*)', { headers });
-    // Before the Location Payment Mode database update is run, payment_mode doesn't exist: fall back (treat as Cash & Card)
-    if (!res.ok) res = await fetch(SUPABASE_URL + '/rest/v1/locations?select=id,name,address,service_type&or=(name.ilike.*' + loc + '*,address.ilike.*' + loc + '*)', { headers });
-    const data = await res.json();
-    if (Array.isArray(data) && data.length) {
-      const typeLabel = { both: 'Checkout + Predelivery', pickup: 'Pickup Only', predelivery: 'Predelivery Pickup Only' };
-      html += '<b>Locations</b><br>' + data.map(l => {
-        const st = typeLabel[l.service_type] || 'Checkout + Predelivery';
-        const pm = (l.payment_mode === 'card_only' || l.payment_mode === 'cash_only') ? l.payment_mode : 'both';
-        const pmLabel = pm === 'card_only' ? 'Card Only' : pm === 'cash_only' ? 'Cash Only' : 'Cash &amp; Card';
-        return '<div style="padding:6px 0;border-bottom:1px solid #eee;"><a href="location.html?id=' + l.id + '">' + l.name + '</a> — ' + (l.address || '') + ' <span style="color:#1B4D3E;font-size:0.8rem;font-weight:600;">[' + st + ']</span> <span class="pay-mode-badge" style="display:inline-block;background:#E8F2EE;color:#1B4D3E;border:1px solid #CFE3DA;padding:2px 8px;border-radius:10px;font-size:0.75rem;font-weight:600;margin-left:4px;">' + pmLabel + '</span></div>';
-      }).join('');
-    }
-  }
-  if (category) {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/products?select=id,name,price,category,inventory,active,vendor_id&category=eq.' + encodeURIComponent(category), { headers });
-    const data = await res.json();
-    // Hidden products (active === false) stay completely hidden. Sold-out products stay visible with a Sold Out badge.
-    const list = Array.isArray(data) ? data.filter(p => p.active !== false) : [];
-    if (list.length) {
-      html += '<b>Products</b><br>' + list.map(p => {
-        const soldOut = Number(p.inventory || 0) <= 0;
-        let row = '<div style="padding:8px 0;border-bottom:1px solid #eee;"><a href="product.html?id=' + p.id + '">' + escHtml(p.name) + '</a> — $' + Number(p.price||0).toFixed(2);
-        if (soldOut) {
-          row += ' <span class="sold-out-badge">Sold Out</span>' +
-            '<div><button type="button" class="notify-btn" data-pid="' + p.id + '" data-vid="' + (p.vendor_id == null ? '' : p.vendor_id) + '" data-pname="' + escHtml(p.name) + '">&#128276; Notify Me When Back in Stock</button></div>';
-        }
-        return row + '</div>';
-      }).join('');
-    }
-  }
-  el.innerHTML = html || '<div style="color:#888;">No results found</div>';
-}
-
-async function searchProducer() {
-  const category = document.getElementById('producer-category').value;
-  const el = document.getElementById('results');
-  if (!category) { el.innerHTML = '<div style="color:#c00;font-weight:600">Please select a category</div>'; return; }
-  el.innerHTML = '<div style="color:#888;">Searching...</div>';
-  
-  const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
-  
-  // Get products in category, then find vendors
-  const prodRes = await fetch(SUPABASE_URL + '/rest/v1/products?select=vendor_id&category=eq.' + encodeURIComponent(category) + '&or=(active.eq.true,active.is.null)', { headers });
-  const prods = await prodRes.json();
-  if (!Array.isArray(prods) || !prods.length) {
-    el.innerHTML = '<div style="color:#888;">No producers found for ' + category + '</div>';
-    return;
-  }
-  
-  const vendorIds = [...new Set(prods.map(p => p.vendor_id).filter(id => id != null))];
-  if (!vendorIds.length) {
-    el.innerHTML = '<div style="color:#888;">No producers found for ' + category + '</div>';
-    return;
-  }
-  const res = await fetch(SUPABASE_URL + '/rest/v1/vendors?select=id,name,address,phone,website,allow_predelivery&id=in.(' + vendorIds.join(',') + ')', { headers });
-  const data = await res.json();
-  
-  if (!Array.isArray(data) || !data.length) {
-    el.innerHTML = '<div style="color:#888;">No producers found</div>';
-    return;
-  }
-  
-  let html = '<b>Producers</b><br>';
-  data.forEach(v => {
-    const predelivery = v.allow_predelivery;
-    const badge = predelivery ? '<span style="background:#e8f5e9;color:#1B4D3E;padding:2px 8px;border-radius:10px;font-size:0.75rem;margin-left:8px">Pre-Delivery</span>' : '';
-    const link = predelivery ? 'predelivery.html?producer=' + v.id + '&category=' + encodeURIComponent(category) : 'producer-public.html?id=' + v.id + '&category=' + encodeURIComponent(category);
-    const action = predelivery ? 'Order Now' : 'View Products';
-    html += '<div style="padding:10px 0;border-bottom:1px solid #eee;">';
-    html += '<a href="producer-public.html?id=' + v.id + '"><strong>' + v.name + '</strong></a>' + badge + '<br>';
-    html += '<span style="color:#666;font-size:0.85rem">' + (v.address || '') + '</span><br>';
-    html += '<a href="' + link + '" style="display:inline-block;margin-top:6px;background:#1B4D3E;color:white;padding:6px 12px;border-radius:6px;font-size:0.85rem;text-decoration:none">' + action + '</a>';
-    html += '</div>';
-  });
-  el.innerHTML = html;
-}
-
-// Keep the Forgot password link pointed at the role currently selected.
-(function wireForgotLink() {
-  const sel = document.getElementById('role');
-  const link = document.getElementById('forgot-link');
-  if (!sel || !link) return;
-  const sync = () => { link.href = 'reset.html?role=' + encodeURIComponent(sel.value || 'customer'); };
-  sel.addEventListener('change', sync);
-  sync();
-})();
-
-async function doLogin() {
-  const email = document.getElementById('email').value.trim().toLowerCase();
-  const pass = document.getElementById('password').value;
-  const role = document.getElementById('role').value;
-  if (!email || !pass) { alert('Enter email and password'); return; }
-  if (!role) { alert('Please select a role'); return; }
-
-  try {
-    const result = window.FFMAuth
-      ? await window.FFMAuth.login(role, email, pass)
-      : await (async () => {
-          const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/verify_ffm_login', {
-            method: 'POST',
-            headers: {
-              apikey: SUPABASE_KEY,
-              Authorization: 'Bearer ' + SUPABASE_KEY,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ p_role: role, p_email: email, p_password: pass })
-          });
-          return res.json();
-        })();
-    if (!result || !result.ok || !result.user) {
-      alert(result?.error || result?.message || 'Invalid credentials');
-      return;
-    }
-    const u = result.user;
-    if (role === 'admin') {
-      localStorage.setItem('ffm_user', JSON.stringify({ role: 'admin', id: u.id, name: u.name || 'Admin', email: u.email }));
-      location.href = 'admin.html';
-      return;
-    }
-    if (role === 'producer') {
-      localStorage.setItem('ffm_vendor_id', String(u.id));
-      localStorage.setItem('ffm_user', JSON.stringify({ role: 'producer', id: u.id, email: u.email, name: u.name }));
-      localStorage.setItem('producer', JSON.stringify(u));
-      location.href = 'producer.html';
-      return;
-    }
-    if (role === 'location') {
-      localStorage.setItem('ffm_location_id', String(u.id));
-      localStorage.setItem('location_id', String(u.id));
-      localStorage.setItem('ffm_user', JSON.stringify({ role: 'location', id: u.id, name: u.name, email: u.email }));
-      localStorage.setItem('ffm_location_name', u.name || '');
-      location.href = 'location-admin.html';
-      return;
-    }
-    if (role === 'customer') {
-      localStorage.setItem('ffm_customer_id', String(u.id));
-      localStorage.setItem('ffm_user', JSON.stringify({ role: 'customer', id: u.id, email: u.email, name: u.name }));
-      localStorage.setItem('customer', JSON.stringify(u));
-      localStorage.setItem('ffm_customer', JSON.stringify(u));
-      location.href = 'customer.html';
-      return;
-    }
-  } catch (e) {
-    alert('Login error: ' + e.message);
-  }
-}
+const SB_HEADERS = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
 
 function escHtml(v) {
   return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+// Strip characters that have meaning inside PostgREST or()/in() filters.
+function cleanTerm(v) {
+  return String(v || '').replace(/[,()*"'\\]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+// Category chips from the Option B design mapped onto the live category list.
+const CHIP_GROUPS = {
+  'Fresh Produce': ['Fruit', 'Vegetables', 'Flowers'],
+  'Meat & Dairy': ['Meat', 'Dairy', 'Cheese'],
+  'Pantry Staples': ['Flour', 'Health', 'Pet Products'],
+  'Fresh Baked Goods': ['Bakery']
+};
+
+let searchType = 'products';
+let activeGroup = '';
+let categoryNames = [];
+
+async function sbGet(path) {
+  const res = await fetch(SUPABASE_URL + '/rest/v1/' + path, { headers: SB_HEADERS });
+  if (!res.ok) throw new Error('Request failed (' + res.status + ')');
+  const data = await res.json();
+  return Array.isArray(data) ? data : [];
+}
+
+async function loadCategories() {
+  try {
+    const cats = await sbGet('categories?select=id,name&order=name');
+    categoryNames = cats.map(c => c.name);
+    const sel = document.getElementById('category');
+    cats.forEach(c => { const opt = document.createElement('option'); opt.value = c.name; opt.textContent = c.name; sel.appendChild(opt); });
+  } catch (e) {}
+}
+
+function setType(t) {
+  searchType = t;
+  document.querySelectorAll('.fchip.type').forEach(b => {
+    const on = b.getAttribute('data-type') === t;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const cat = document.getElementById('category');
+  cat.disabled = (t === 'locations');
+  cat.parentElement.style.opacity = cat.disabled ? '0.55' : '';
+}
+
+function setGroup(g) {
+  activeGroup = g || '';
+  document.querySelectorAll('.cat-chip').forEach(b => {
+    const on = !!g && b.getAttribute('data-group') === g;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+
+// Returns the list of category names to filter by, or null for "any category".
+function selectedCategories() {
+  const sel = document.getElementById('category').value;
+  if (sel) return [sel];
+  if (activeGroup) {
+    const want = CHIP_GROUPS[activeGroup] || [];
+    const live = want.filter(n => !categoryNames.length || categoryNames.includes(n));
+    return live.length ? live : want;
+  }
+  return null;
+}
+function categoryLabel() {
+  const sel = document.getElementById('category').value;
+  return sel || activeGroup || '';
+}
+function catFilter(cats) {
+  if (!cats) return '';
+  if (cats.length === 1) return '&category=eq.' + encodeURIComponent(cats[0]);
+  return '&category=in.(' + cats.map(c => '"' + encodeURIComponent(c) + '"').join(',') + ')';
+}
+
+async function loadVendors() {
+  return sbGet('vendors?select=id,name,address,phone,website,allow_predelivery&order=name');
+}
+function vendorMatchesNear(v, near) {
+  if (!near) return true;
+  const n = near.toLowerCase();
+  return String(v.address || '').toLowerCase().includes(n) || String(v.name || '').toLowerCase().includes(n);
+}
+
+async function findProducts(q, near, cats) {
+  let path = 'products?select=id,name,price,category,inventory,active,vendor_id&order=name&limit=200' + catFilter(cats);
+  if (q) path += '&name=ilike.*' + encodeURIComponent(q) + '*';
+  const [rows, vendors] = await Promise.all([sbGet(path), loadVendors().catch(() => [])]);
+  const vmap = {};
+  vendors.forEach(v => { vmap[String(v.id)] = v; });
+  return rows
+    .filter(p => p.active !== false)
+    .map(p => Object.assign({}, p, { vendor: vmap[String(p.vendor_id)] || null }))
+    .filter(p => !near || (p.vendor && vendorMatchesNear(p.vendor, near)));
+}
+
+async function findProducers(q, near, cats) {
+  let vendors = await loadVendors();
+  if (cats) {
+    const prods = await sbGet('products?select=vendor_id,active&or=(active.eq.true,active.is.null)' + catFilter(cats));
+    const ids = new Set(prods.map(p => String(p.vendor_id)));
+    vendors = vendors.filter(v => ids.has(String(v.id)));
+  }
+  if (q) {
+    const ql = q.toLowerCase();
+    const byName = vendors.filter(v => String(v.name || '').toLowerCase().includes(ql) || String(v.address || '').toLowerCase().includes(ql));
+    if (byName.length) vendors = byName;
+    else {
+      // Fall back to producers who sell a product matching the keyword.
+      const prods = await sbGet('products?select=vendor_id,active&or=(active.eq.true,active.is.null)&name=ilike.*' + encodeURIComponent(q) + '*');
+      const ids = new Set(prods.map(p => String(p.vendor_id)));
+      vendors = vendors.filter(v => ids.has(String(v.id)));
+    }
+  }
+  return vendors.filter(v => vendorMatchesNear(v, near));
+}
+
+async function findLocations(q, near) {
+  let res = await fetch(SUPABASE_URL + '/rest/v1/locations?select=id,name,address,service_type,payment_mode&order=name', { headers: SB_HEADERS });
+  // Before the Location Payment Mode database update is run, payment_mode doesn't exist: fall back (treat as Cash & Card)
+  if (!res.ok) res = await fetch(SUPABASE_URL + '/rest/v1/locations?select=id,name,address,service_type&order=name', { headers: SB_HEADERS });
+  const data = await res.json();
+  const list = Array.isArray(data) ? data : [];
+  const hit = (l, t) => { const s = t.toLowerCase(); return String(l.name || '').toLowerCase().includes(s) || String(l.address || '').toLowerCase().includes(s); };
+  return list.filter(l => (!q || hit(l, q)) && (!near || hit(l, near)));
+}
+
+function productCard(p) {
+  const soldOut = Number(p.inventory || 0) <= 0;
+  let h = '<div class="ritem">';
+  h += '<a class="rname" href="product.html?id=' + encodeURIComponent(p.id) + '">' + escHtml(p.name) + '</a>';
+  h += '<div><span class="rprice">$' + Number(p.price || 0).toFixed(2) + '</span>' + (p.category ? ' <span class="rmeta">· ' + escHtml(p.category) + '</span>' : '') + '</div>';
+  if (p.vendor) h += '<div class="rmeta">From <a href="producer-public.html?id=' + encodeURIComponent(p.vendor.id) + '">' + escHtml(p.vendor.name) + '</a></div>';
+  if (soldOut) {
+    h += '<div class="rbadges"><span class="sold-out-badge">Sold Out</span></div>' +
+      '<button type="button" class="notify-btn" data-pid="' + escHtml(p.id) + '" data-vid="' + (p.vendor_id == null ? '' : escHtml(p.vendor_id)) + '" data-pname="' + escHtml(p.name) + '">&#128276; Notify Me When Back in Stock</button>';
+  }
+  return h + '</div>';
+}
+
+function producerCard(v, cat) {
+  const predelivery = !!v.allow_predelivery;
+  const catQ = cat ? '&category=' + encodeURIComponent(cat) : '';
+  const link = predelivery ? 'predelivery.html?producer=' + encodeURIComponent(v.id) + catQ : 'producer-public.html?id=' + encodeURIComponent(v.id) + catQ;
+  let h = '<div class="ritem">';
+  h += '<a class="rname" href="producer-public.html?id=' + encodeURIComponent(v.id) + '">' + escHtml(v.name) + '</a>';
+  if (v.address) h += '<div class="rmeta">' + escHtml(v.address) + '</div>';
+  if (predelivery) h += '<div class="rbadges"><span class="rbadge">Pre-Order available</span></div>';
+  h += '<a class="ract" href="' + link + '">' + (predelivery ? 'View &amp; Pre-Order' : 'View Products') + '</a>';
+  return h + '</div>';
+}
+
+function locationCard(l) {
+  const typeLabel = { both: 'Checkout + Predelivery', pickup: 'Pickup Only', predelivery: 'Predelivery Pickup Only' };
+  const st = typeLabel[l.service_type] || 'Checkout + Predelivery';
+  const pm = (l.payment_mode === 'card_only' || l.payment_mode === 'cash_only') ? l.payment_mode : 'both';
+  const pmLabel = pm === 'card_only' ? 'Card Only' : pm === 'cash_only' ? 'Cash Only' : 'Cash &amp; Card';
+  let h = '<div class="ritem">';
+  h += '<a class="rname" href="location.html?id=' + encodeURIComponent(l.id) + '">' + escHtml(l.name) + '</a>';
+  if (l.address) h += '<div class="rmeta">' + escHtml(l.address) + '</div>';
+  h += '<div class="rbadges"><span class="rbadge">' + escHtml(st) + '</span> <span class="rbadge gold pay-mode-badge">' + pmLabel + '</span></div>';
+  h += '<a class="ract" href="location.html?id=' + encodeURIComponent(l.id) + '">View Location</a>';
+  return h + '</div>';
+}
+
+function group(title, items, render, emptyText, note) {
+  let h = '<div class="rgroup"><h3>' + title + ' <span class="count">' + items.length + '</span></h3>';
+  if (items.length) h += '<div class="rgrid">' + items.map(render).join('') + '</div>';
+  else h += '<div class="rempty">' + emptyText + '</div>';
+  if (note && items.length) h += '<div class="rnote">' + note + '</div>';
+  return h + '</div>';
+}
+
+let searchSeq = 0;
+async function runSearch(opts) {
+  opts = opts || {};
+  const q = cleanTerm(document.getElementById('q').value);
+  const near = cleanTerm(document.getElementById('near').value);
+  const cats = selectedCategories();
+  const cat = document.getElementById('category').value;
+  const section = document.getElementById('results-section');
+  const el = document.getElementById('results');
+  const seq = ++searchSeq;
+  section.hidden = false;
+  el.innerHTML = '<div class="rstatus">Searching...</div>';
+  if (opts.scroll !== false) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  const type = searchType;
+  const jobs = [];
+  if (type === 'all' || type === 'products') jobs.push(findProducts(q, near, cats).then(r => ['products', r]));
+  if (type === 'all' || type === 'producers') jobs.push(findProducers(q, near, cats).then(r => ['producers', r]));
+  if (type === 'all' || type === 'locations') jobs.push(findLocations(q, near).then(r => ['locations', r]));
+
+  let out;
+  try {
+    const pairs = await Promise.all(jobs);
+    out = {};
+    pairs.forEach(([k, v]) => { out[k] = v; });
+  } catch (e) {
+    if (seq === searchSeq) el.innerHTML = '<div class="rerror">Sorry, search is unavailable right now. Please try again.</div>';
+    return;
+  }
+  if (seq !== searchSeq) return;
+
+  const label = categoryLabel();
+  const where = [q ? '"' + q + '"' : '', label, near ? 'near ' + near : ''].filter(Boolean).join(' · ');
+  document.getElementById('results-title').textContent = where ? 'Results for ' + where : 'Search results';
+
+  let html = '';
+  if (out.products) html += group('Products', out.products, productCard, 'No products found. Try another keyword, category, or town.');
+  if (out.producers) html += group('Producers', out.producers, v => producerCard(v, cat), 'No producers found. Try another category or keyword.');
+  if (out.locations) html += group('Farmstead Locations', out.locations, locationCard, 'No locations found. Try another town or ZIP.', 'Stop in and buy from multiple producers. No account needed to walk in and shop.');
+  if (out.products && out.products.length) html += '<div class="rnote">Pre-ordering online requires a customer account. <a href="signup.html">Sign Up to Pre-Order</a> or <a href="login.html?role=customer">Sign In to Pre-Order</a>.</div>';
+  el.innerHTML = html;
+}
+
+// Backwards-compatible names for the old Market search buttons.
+function doSearch() { return runSearch(); }
+function searchProducer() { setType('producers'); return runSearch(); }
+
+(function wireSearch() {
+  const form = document.getElementById('search-form');
+  form.addEventListener('submit', e => { e.preventDefault(); runSearch(); });
+  document.querySelectorAll('.fchip.type').forEach(b => b.addEventListener('click', () => {
+    setType(b.getAttribute('data-type'));
+    runSearch();
+  }));
+  document.querySelectorAll('.cat-chip').forEach(b => b.addEventListener('click', () => {
+    const g = b.getAttribute('data-group');
+    setGroup(activeGroup === g ? '' : g);
+    document.getElementById('category').value = '';
+    if (searchType === 'locations') setType('products');
+    runSearch();
+  }));
+  document.getElementById('category').addEventListener('change', () => {
+    setGroup('');
+    if (searchType === 'locations') setType('products');
+    runSearch();
+  });
+  document.getElementById('results-clear').addEventListener('click', () => {
+    document.getElementById('results-section').hidden = true;
+    document.getElementById('results').innerHTML = '';
+  });
+  document.querySelectorAll('[data-find]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    const t = a.getAttribute('data-find');
+    setType(t);
+    document.getElementById('search').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    runSearch({ scroll: false });
+    if (t === 'locations') setTimeout(() => document.getElementById('near').focus({ preventScroll: true }), 400);
+  }));
+  setType('products');
+})();
+
+// Deep links: market.html?search=..., ?q=..., ?type=products|producers|locations|all, ?category=..., ?near=...
+(function deepLinks() {
+  const p = new URLSearchParams(location.search);
+  const s = p.get('search') || p.get('q');
+  const t = String(p.get('type') || '').toLowerCase();
+  const c = p.get('category');
+  const n = p.get('near') || p.get('zip') || p.get('town');
+  if (['all', 'products', 'producers', 'locations'].includes(t)) setType(t);
+  if (s) document.getElementById('q').value = s;
+  if (n) document.getElementById('near').value = n;
+  const start = () => {
+    if (c) {
+      const sel = document.getElementById('category');
+      if ([...sel.options].some(o => o.value === c)) sel.value = c;
+      else document.getElementById('q').value = document.getElementById('q').value || c;
+    }
+    if (s || t || c || n) runSearch();
+  };
+  if (c) loadCategories().then(start); else start();
+
+  const role = String(p.get('role') || '').toLowerCase();
+  if (['customer', 'producer', 'location', 'admin'].includes(role)) {
+    selectRole(role);
+    const bar = document.getElementById('signin');
+    if (bar && !(s || t || c || n)) setTimeout(() => bar.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+  }
+})();
+
+// Role sign-in bar: each role links to login.html?role=...; picking a role also points Sign In and Forgot password at it.
+function selectRole(role) {
+  document.querySelectorAll('.roles a.role').forEach(a => {
+    const on = a.getAttribute('data-role') === role;
+    a.classList.toggle('on', on);
+    if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+  });
+  document.getElementById('forgot-link').href = 'reset.html?role=' + encodeURIComponent(role);
+  document.getElementById('signin-go').href = 'login.html?role=' + encodeURIComponent(role);
+}
+
+loadCategories();
 
 let bisTarget = null;
 function openStockAlert(pid, vid, pname) {
